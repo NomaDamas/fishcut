@@ -1,0 +1,86 @@
+name: Product harness
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      native:
+        description: Run the Apple Silicon tests as well
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-harness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.12.9"
+          enable-cache: false
+      - name: Validate GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Lint, types and dependency direction
+        env:
+          FISHCUT_PYTHON_FLOOR_INSTALL: "1"
+        run: bash scripts/check.sh
+      - name: Repository file checks (forbidden words, document links and map, decision log, notices)
+        run: ./fishcut check
+      - name: Verify the public source export and run its repository checks
+        run: ./fishcut export-public "$RUNNER_TEMP/fishcut-public" --write
+      - name: Portable tests
+        run: bun run test:portable
+      - name: Fishcut skill checkout selection and CLI forwarding
+        run: python3 -I -m unittest discover -s .agents/skills/fishcut/tests -q
+      - name: Public DMG inputs and packaging verification
+        run: python3 -m unittest discover -s scripts/tools/tests -p test_public_dmg.py
+      - name: Repository check selection
+        run: python3 -m unittest discover -s scripts/tools/tests -p test_check_suites.py
+
+  native:
+    if: github.event.repository.visibility == 'public' && (github.event_name == 'pull_request' || inputs.native)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.12.9"
+          enable-cache: false
+      - name: Prepare native tools and locked workspaces
+        run: |
+          sh scripts/tools/setup-macos.sh
+          bun install --frozen-lockfile
+          (cd apps/desktop/electron && bun install --frozen-lockfile && node node_modules/electron/install.js)
+          ./fishcut addons install hyperframes
+          ./fishcut hf -- --version
+          bun apps/web/build.ts
+          bun run playwright install chromium
+          bun scripts/proof/e2e/tools.ts
+      - name: Test the repository tools and public export policy
+        run: ./fishcut check --suites --only scripts/tools
+      - name: Test the native workspace
+        run: bun run test
