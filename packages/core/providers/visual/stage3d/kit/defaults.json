@@ -1,0 +1,5 @@
+{
+  "_about": "What a Blender kit cut gets when it names no look or no camera (C01: the product default look is block, docs/decisions.md, #836). registry.py and the editor (packages/core/providers/visual/stage3d-kit.ts) both read this file.",
+  "look": "block",
+  "camera": "static"
+}

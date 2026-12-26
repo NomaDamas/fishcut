@@ -1,0 +1,135 @@
+/* 같이 보기 (#2543): the reference's half beside the preview, and the row of the two under them. The picture fits by the
+   rule of the preview's own (.preview-canvas in app/styles/preview.css), so two pictures of one ratio are one size. */
+.pane {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	border-right: 1px solid var(--line);
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 12px 0;
+	font-size: 12px;
+	line-height: 22px;
+}
+
+.head b {
+	font-weight: 600;
+}
+
+.close {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	margin-left: auto;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+}
+
+.close:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.close svg {
+	width: 14px;
+	height: 14px;
+}
+
+.area {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 6px 12px 12px;
+	container-type: size;
+}
+
+.video {
+	display: block;
+	width: min(100cqw, 100cqh * var(--ratio));
+	height: auto;
+	aspect-ratio: var(--ratio);
+	/* the box is the picture's own ratio but for a rounded pixel, which would show as a black line */
+	object-fit: cover;
+	background: #000;
+	box-shadow:
+		0 0 0 1px var(--line),
+		var(--shadow-raised);
+}
+
+.problem {
+	margin: 0;
+	padding: 6px 12px 0;
+	color: var(--err);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.row {
+	display: grid;
+	gap: 6px;
+	padding: 8px 12px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+	font-size: 12px;
+}
+
+.line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+}
+
+.align {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--accent-text);
+}
+
+.align:hover {
+	text-decoration: underline;
+}
+
+.sound {
+	display: flex;
+	min-width: 0;
+	gap: 2px;
+	margin: 0 0 0 auto;
+	padding: 2px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: var(--input);
+}
+
+.sound button {
+	min-height: 22px;
+	padding: 0 9px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	white-space: nowrap;
+}
+
+.sound button[aria-pressed="true"] {
+	background: var(--picker);
+	color: var(--text);
+	font-weight: 600;
+	box-shadow: 0 0 0 1px var(--control-line);
+}
+
+:root:not([data-theme="dark"]) .sound button[aria-pressed="true"] {
+	background: var(--panel);
+}

@@ -1,0 +1,272 @@
+/* The 글자 tool's 내 프리셋, 글자 효과 and 글자 조합 cards (#1162): an "Aa" face on a black or white backdrop (the card
+   face tokens --swatch-dark and --swatch-light, #1738, #1731), the name under it. */
+.text-panel-hint {
+	display: block;
+	padding: 6px 12px 0;
+	font-size: 11px;
+}
+
+.text-look-item {
+	position: relative;
+}
+
+.text-card-face.text-look-face,
+.text-card-face.text-combo-face {
+	/* black or white, the one that contrasts more with the look (data-backdrop, #1738) */
+	background: var(--swatch-dark);
+}
+
+.text-card-face[data-backdrop="light"] {
+	background: var(--swatch-light);
+}
+
+.text-cards .text-card .text-look-face span {
+	font-size: 22px;
+	font-weight: 800;
+}
+
+.text-combo-face {
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px;
+	overflow: hidden;
+}
+
+.text-combo-line {
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 11px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.text-combo-line:last-child {
+	font-size: 14px;
+}
+
+.text-card-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* The + and x are hidden by clipping, not display: none, until the card is hovered or a key focus is inside it: a
+   button that is not rendered takes no focus, so Tab would never reach it. */
+.text-look-remove,
+.text-look-add {
+	position: absolute;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--btn-bg);
+	color: var(--btn-fg);
+	line-height: 24px;
+	clip-path: inset(50%);
+}
+
+.text-look-remove {
+	top: 4px;
+	right: 4px;
+	font-size: 13px;
+}
+
+.text-look-item:hover .text-look-remove,
+.text-look-item:has(:focus-visible) .text-look-remove {
+	clip-path: none;
+}
+
+/* A card's + (CapCut식): on the face's lower right corner while the card is hovered, has key focus or is shown in the
+   카드 미리보기. */
+.text-look-add {
+	right: 6px;
+	bottom: 26px;
+	font-size: 15px;
+}
+
+.text-look-item:hover .text-look-add,
+.text-card.is-on ~ .text-look-add,
+.text-look-item:has(:focus-visible) .text-look-add {
+	clip-path: none;
+}
+
+/* The card's face is black or white (#1738). The blue ring is thin on black in light (3.3:1) and fails on white in
+   dark (2.8:1): a ring hugging the blue button that is white on a black face and black on a white face reads in both
+   themes (21:1). This ring is the button's own, so it turns off the global white band (#1831): the band doubled it
+   into a thick white halo on a black face and spilled past the card's edge on a white one. */
+.text-look-add:focus-visible,
+.text-look-remove:focus-visible {
+	outline-color: var(--swatch-light);
+	outline-offset: 0;
+	box-shadow: none;
+}
+
+.text-look-item:has(.text-card-face[data-backdrop="light"])
+	.text-look-add:focus-visible,
+.text-look-item:has(.text-card-face[data-backdrop="light"])
+	.text-look-remove:focus-visible {
+	outline-color: var(--swatch-dark);
+}
+
+.text-cards .text-card.is-on .text-card-face {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The 미리보기 head while a 카드 미리보기 shows: its name and 닫기. */
+.preview-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--text);
+	font-size: 12px;
+}
+
+.preview-card-close {
+	padding: 2px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--btn-bg);
+	color: var(--btn-fg);
+	font-size: 12px;
+}
+
+/* 이중 언어 자막's language list (없음 first), scrolling inside the panel. */
+.captions-bilingual .bilingual-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 220px;
+	overflow-y: auto;
+}
+
+.captions-bilingual label.bilingual-choice {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 2px 0;
+}
+
+/* The 정렬 row's six buttons: a gap between the three for the lines and the three for the block. */
+.insp-toggles-gap {
+	width: 8px;
+}
+
+/* The inspector's 글자 조합 sub-tab: a labelled text box per 단락, the selected text's one marked. */
+.insp-combo {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.insp-combo-paragraph {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.insp-combo-label {
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.insp-combo-paragraph.is-on .insp-combo-label {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+/* 이중 언어 자막 under 자동 자막: the target language, then the job or (no model) the CLI lines for an agent. */
+.captions-bilingual {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 6px;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+	font-size: 12px;
+}
+
+.bilingual-agent {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.bilingual-agent pre {
+	margin: 0;
+	padding: 6px 8px;
+	overflow-x: auto;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	font-size: 11px;
+	white-space: pre-wrap;
+	word-break: break-all;
+	user-select: text;
+}
+
+/* The 글자 section's 상자, 그림자 and 글자 발광 rows, and 내 프리셋으로 저장. */
+.insp-effects {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.insp-effect-toggle {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.insp-effect-toggle input {
+	accent-color: var(--selection);
+}
+
+.insp-effect-body {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px 10px;
+	margin: 6px 0 0 20px;
+}
+
+.insp-effect-body > .color-field,
+.insp-effect-body > :first-child {
+	grid-column: 1 / -1;
+}
+
+.insp-effect-num {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.insp-save-preset {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-top: 12px;
+}
+
+.insp-btn {
+	height: var(--ctl);
+	padding: 0 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text);
+	font-size: 12px;
+}
+
+.insp-btn:disabled {
+	opacity: 0.45;
+}
+
+.settings-content a {
+	color: var(--accent-text);
+}

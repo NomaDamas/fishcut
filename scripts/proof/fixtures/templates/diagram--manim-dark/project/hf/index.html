@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>diagram--manim-dark</title>
+    <style>
+      /* 에셋 경로는 hf/ 기준이어야 한다. CSS에서 ../로 올라가면 lint 오류다 */
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-Regular.otf") format("opentype"); font-weight: 400; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-SemiBold.otf") format("opentype"); font-weight: 600; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-ExtraBold.otf") format("opentype"); font-weight: 700 800; }
+    </style>
+    <link rel="stylesheet" href="src/style.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="data/timeline.js"></script>
+  </head>
+  <body>
+    <!-- data-duration은 루트, 무대(#stage), 믹스 audio를 resolve_cues.py가, Manim 영상(vmanim-main)을 packages/core/providers/visual/manim의 prerender.py가 맞춘다 -->
+    <!-- #stage의 클립 속성은 player와 Studio 미리보기가 렌더와 같은 화면을 보이게 하므로 지우지 않는다 -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="38" data-width="1080" data-height="1920">
+      <!-- 도식: manim/scene.py를 ManimGL이 그린 화면 전체(1080x1920). 자막 띠(y 1270~1450)는 비워 둔다.
+           시각을 가진 #stage 안에 두면 영상 시작이 어긋난다(lint video_nested_in_timed_element). 그래서 루트의 직속 자식이다 -->
+      <video id="vmanim-main" class="clip vmanim" src="assets/manim/main.mp4" data-start="0" data-duration="8" data-track-index="1" muted playsinline></video>
+      <div id="stage" class="clip" data-start="0" data-duration="38" data-track-index="0">
+        <!-- 자막: 도식 아래 -->
+        <div id="cap" class="cap"></div>
+
+        <!-- 장면 section은 비어 있다. 도식과 락업은 Manim이 그린다 -->
+        <section class="scene" data-layout-allow-overflow id="s-hook"></section>
+        <section class="scene" data-layout-allow-overflow id="s-end"></section>
+      </div>
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="38"></audio>
+    </div>
+    <script src="src/core.js"></script>
+    <script src="src/scenes.js"></script>
+    <script src="src/main.js"></script>
+    <script>
+      // GSAP은 시계로만 쓴다. 타임라인이 driver.t를 바꾸면 setter가 render(t)를 부른다.
+      // 등록은 인라인 스크립트에 둔다(lint가 인라인 스크립트에서만 window.__timelines를 찾는다)
+      const driver = { _t: 0 };
+      Object.defineProperty(driver, "t", {
+        get() { return this._t; },
+        set(v) { this._t = v; window.__render(v); },
+      });
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: window.TL.duration, duration: window.TL.duration, ease: "none" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

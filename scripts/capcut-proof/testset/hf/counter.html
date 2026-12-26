@@ -1,0 +1,39 @@
+<!-- CSS -->
+      #bg { inset: 0; }
+      #bars { left: 0; top: 0; width: {{W}}px; height: {{BARH}}px; display: flex; }
+      #bars i { flex: 1; }
+      #num { left: 0; width: {{W}}px; text-align: center; font-weight: 800; color: #fff; text-shadow: 0 6px 24px rgba(0,0,0,.55); }
+      #sub { left: 0; width: {{W}}px; text-align: center; font-weight: 600; color: #fff; opacity: .9; }
+      #sweep { top: 0; height: {{H}}px; width: {{SWEEPW}}px; background: rgba(255,255,255,.85); mix-blend-mode: normal; }
+      #disc { width: {{DISC}}px; height: {{DISC}}px; background: #ff3b30; border-radius: 12%; }
+      #tick { left: 0; bottom: 0; height: {{TICKH}}px; background: #00e0a0; }
+<!-- BODY -->
+        <div id="bg" class="abs"></div>
+        <div id="bars" class="abs"></div>
+        <div id="num" class="abs">00.0</div>
+        <div id="sub" class="abs">f 0</div>
+        <div id="sweep" class="abs"></div>
+        <div id="disc" class="abs"></div>
+        <div id="tick" class="abs"></div>
+<!-- JS -->
+      const FPS = {{FPS}};
+      const colors = ["#ffffff", "#ffff00", "#00ffff", "#00ff00", "#ff00ff", "#ff0000", "#0000ff"];
+      const bars = document.getElementById("bars");
+      for (const c of colors) { const i = document.createElement("i"); i.style.background = c; bars.appendChild(i); }
+      const q = (id) => document.getElementById(id);
+      const numEl = q("num"), subEl = q("sub"), bg = q("bg"), sweep = q("sweep"), disc = q("disc"), tick = q("tick");
+      numEl.style.top = Math.round(H * 0.38) + "px"; numEl.style.fontSize = Math.round(Math.min(W, H) * 0.24) + "px";
+      subEl.style.top = Math.round(H * 0.38 + Math.min(W, H) * 0.30) + "px"; subEl.style.fontSize = Math.round(Math.min(W, H) * 0.06) + "px";
+      // Every value is a pure function of the time t, so the same frame is the same pixels on every render.
+      function render(t) {
+        const f = Math.round(t * FPS);
+        const hue = (t * 36) % 360;
+        bg.style.background = "linear-gradient(" + Math.round(120 + t * 20) + "deg, hsl(" + hue + ",70%,35%), hsl(" + ((hue + 120) % 360) + ",70%,20%))";
+        numEl.textContent = (t < 10 ? "0" : "") + t.toFixed(1);
+        subEl.textContent = "f " + f;
+        sweep.style.left = Math.round((t / DUR) * (W - {{SWEEPW}})) + "px";
+        const a = t * 90;
+        disc.style.left = Math.round(W * 0.08) + "px"; disc.style.top = Math.round(H * 0.82) + "px";
+        disc.style.transform = "rotate(" + a + "deg)";
+        tick.style.width = Math.round((t / DUR) * W) + "px";
+      }

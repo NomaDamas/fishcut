@@ -1,0 +1,300 @@
+/* --- base ------------------------------------------------------------------------------------- */
+* {
+	box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+	height: 100%;
+	margin: 0;
+}
+
+body {
+	background: var(--panel);
+	color: var(--text);
+	font: var(--font-size) / 1.4 var(--font);
+	-webkit-font-smoothing: antialiased;
+}
+
+html[data-desktop="mac"],
+html[data-desktop="mac"] body {
+	background: transparent;
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+/* panels the editor hides keep their place in the markup (they stay mounted). The inspector was missing here, so its
+   hidden attribute lost to its own display: flex and a folded 속성 panel stayed on screen below the left panel (#1663). */
+:is(
+	.workspace-left,
+	.workspace-right,
+	.workspace-panel,
+	.workspace-timeline
+)[hidden] {
+	display: none;
+}
+
+.mono {
+	font-family: var(--mono);
+	font-variant-numeric: tabular-nums;
+}
+
+.dim {
+	color: var(--text-2);
+}
+
+.warn {
+	color: var(--warn);
+}
+
+.center {
+	text-align: center;
+	margin-top: 20vh;
+}
+
+/* The focus ring has two layers (#1741): the accent ring 2px off the control and a white band (--focus-band) that fills
+   the 2px gap inside the ring and 2px outside it, so the ring reads on dark or coloured grounds. A picked item draws
+   its pick as an accent outline of its own; its rule below puts the band and a second ring outside that outline.
+   A control that draws its own box-shadow keeps it, and a control that hides this outline or draws its ring inset (a
+   wrapper ring, a background change, an inset ring) sets box-shadow: none, or the band shows with no ring. */
+:where(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 6px var(--focus-band);
+}
+
+.icon {
+	flex: none;
+}
+
+/* --- controls --------------------------------------------------------------------------------- */
+/* the button look is shared/ui/Button.tsx and Button.module.css (#1234, #1250); a disabled button of any kind greys */
+.studio-app button:disabled {
+	color: var(--text-3);
+	cursor: not-allowed;
+}
+
+/* a control a CapCut draft project would refuse (#1534): dimmed like a disabled one, still hoverable for its reason */
+.studio-app [data-draft-refused] {
+	color: var(--text-3);
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+/* While a drag is on, the whole page shows the drag's cursor (#1633): `holdCursor` in shared/lib/drag-cursor.ts sets
+   data-drag-cursor on the root, so the cursor does not follow what lies under the pointer when it leaves what it grabbed. */
+html[data-drag-cursor="grabbing"] {
+	--drag-cursor: grabbing;
+}
+
+html[data-drag-cursor="ew-resize"] {
+	--drag-cursor: ew-resize;
+}
+
+html[data-drag-cursor="ns-resize"] {
+	--drag-cursor: ns-resize;
+}
+
+html[data-drag-cursor="row-resize"] {
+	--drag-cursor: row-resize;
+}
+
+html[data-drag-cursor="col-resize"] {
+	--drag-cursor: col-resize;
+}
+
+html[data-drag-cursor],
+html[data-drag-cursor] * {
+	/* biome-ignore lint/complexity/noImportantStyles: The held cursor must override even an inline cursor under the pointer. */
+	cursor: var(--drag-cursor) !important;
+}
+
+/* toolbar tools: 28px, no border, ink in --text-2 that turns --text on hover */
+.chrome-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-width: var(--ctl);
+	height: var(--ctl);
+	padding: 0 6px;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: none;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: default;
+	transition-property: background-color, color;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+}
+
+.chrome-button:hover:not(:disabled) {
+	background: var(--fill-2);
+	color: var(--text);
+}
+
+.chrome-button:active:not(:disabled),
+.chrome-button[aria-expanded="true"] {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.chrome-button:disabled {
+	color: var(--text-3);
+	opacity: 0.6;
+}
+
+.chrome-button svg {
+	width: 18px;
+	height: 18px;
+	stroke-width: 1.8;
+}
+
+.field-input,
+.insp-input,
+.insp-textarea,
+.studio-app select,
+.mac-window select,
+.settings-view select,
+.settings-dialog select {
+	min-width: 0;
+	height: var(--ctl);
+	padding: 0 8px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	color: var(--text);
+	font-size: 12px;
+}
+
+/* the editor's pickers stand up from the panel where typed entry is recessed (CapCut식, #1728) */
+.studio-app select,
+.ratio-picker-button {
+	background-color: var(--picker);
+}
+
+.field-input::placeholder,
+.insp-input::placeholder {
+	color: var(--text-3);
+}
+
+/* a disabled field reads as one: dimmed and the not-allowed cursor. Its value keeps its ink, so it stays readable and
+   every field gets the same look whichever rule sets its colour. Checkbox, radio, range and file inputs keep the
+   browser's own disabled look. */
+input:disabled:not(
+	[type="checkbox"],
+	[type="radio"],
+	[type="range"],
+	[type="file"]
+),
+select:disabled,
+textarea:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.check {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.check input,
+.app-setting-row input {
+	accent-color: var(--selection);
+}
+
+.popover-root {
+	position: relative;
+	display: inline-flex;
+}
+
+.popover-positioner {
+	z-index: 60;
+}
+
+.popover {
+	position: relative;
+	min-width: 240px;
+	max-width: calc(100vw - 16px);
+	max-height: var(--available-height);
+	box-sizing: border-box;
+	/* Base UI sizes the popup to the available room; taller content scrolls inside (#1701). */
+	overflow-y: auto;
+	padding: 6px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-lg);
+	background: var(--raise);
+	box-shadow: var(--shadow-window);
+	color: var(--text);
+	font-size: 12px;
+	-webkit-app-region: no-drag;
+}
+
+.app-settings-section {
+	margin: 0;
+	padding: 8px;
+	border: 0;
+}
+
+/* the line between two sections sits on the upper one's bottom edge: a fieldset draws its legend across its own top
+   border, and an inset shadow or a ::before line lands on the legend or under it. Half the padding goes under the
+   line, so the panel keeps its height (#1700) */
+.app-settings-section:has(+ .app-settings-section) {
+	margin-bottom: 4px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--line);
+}
+
+.app-settings-section :is(legend, h3) {
+	padding: 0;
+	margin-bottom: 6px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.app-setting-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 26px;
+}
+
+kbd {
+	font: 11px var(--mono);
+}
+
+.bundle-import {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+/* the link is as wide as its text, so its hover and focus background does not fill the card */
+.bundle-import > .mac-start-link {
+	align-self: flex-start;
+}
+
+.bundle-import ul {
+	margin: 4px 0;
+	padding-left: 18px;
+	overflow-wrap: anywhere;
+}

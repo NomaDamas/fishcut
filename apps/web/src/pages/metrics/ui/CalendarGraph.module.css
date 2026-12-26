@@ -1,0 +1,258 @@
+.calendar {
+	overflow: hidden;
+	margin-top: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-xl, 12px);
+}
+
+.head,
+.week {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr)) 84px;
+}
+
+.head {
+	background: var(--fill-1);
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 30px;
+}
+
+.head span {
+	padding-left: 9px;
+}
+
+.head .sum {
+	padding: 0 12px 0 0;
+}
+
+.week {
+	border-top: 1px solid var(--line);
+}
+
+.day {
+	min-width: 0;
+	padding: 4px 5px 8px;
+	border-right: 1px solid var(--line);
+}
+
+.day[data-today] {
+	background: var(--accent-softer);
+}
+
+.day[data-pressed] {
+	background: var(--fill-3);
+}
+
+.day[data-outside] {
+	opacity: 0.5;
+}
+
+.date {
+	display: flex;
+	width: 100%;
+	height: 24px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--text-2);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.date:not(:disabled):hover {
+	background: var(--fill-2);
+}
+
+.date strong {
+	overflow: hidden;
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+}
+
+.day[data-today] .date span {
+	color: var(--accent);
+	font-weight: 700;
+}
+
+.tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 3px 4px 0;
+}
+
+/* a picture with its tone as a stripe under it */
+.tile {
+	position: relative;
+	overflow: hidden;
+	width: 28px;
+	height: 50px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: var(--fill-2);
+}
+
+.tile::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 5px;
+	content: "";
+}
+
+.tile[data-tone="low"]::after {
+	background: var(--tone-low);
+}
+.tile[data-tone="middle"]::after {
+	background: var(--tone-middle);
+}
+.tile[data-tone="high"]::after {
+	background: var(--tone-high);
+}
+
+.picture,
+.picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.picture img {
+	object-fit: cover;
+}
+
+/* under 24 hours old: an outline, no colour */
+.tile[data-tone="new"] {
+	box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+
+.tile[data-faded] {
+	opacity: 0.2;
+}
+
+.tile[aria-pressed="true"] {
+	outline: 2px solid var(--text);
+	outline-offset: 1px;
+}
+
+.tile:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+[data-size="large"] .tile {
+	width: 36px;
+	height: 64px;
+}
+
+[data-size="dots"] .tile {
+	width: 13px;
+	height: 13px;
+	border-radius: 3px;
+}
+
+[data-size="dots"] .picture {
+	display: none;
+}
+
+[data-size="dots"] .tile::after {
+	top: 0;
+	height: auto;
+}
+
+[data-size="dots"]
+	.tile:not(
+		[data-tone="new"],
+		[data-tone="low"],
+		[data-tone="middle"],
+		[data-tone="high"]
+	)::after {
+	background: var(--fill-5);
+}
+
+.week .sum {
+	padding: 5px 12px 8px 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.week .sum strong {
+	display: block;
+	color: var(--text);
+	line-height: 22px;
+}
+
+.head .sum {
+	text-align: right;
+}
+
+.tile[data-tone="new"] .picture {
+	opacity: 0.55;
+}
+
+/* on a phone a day is one thing to press: its videos are dots there, too small for a finger, and the list under the
+   graph shows the pressed day's */
+[data-phone] .day {
+	position: relative;
+	min-height: 44px;
+}
+
+[data-phone] .date::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+[data-phone] .tile {
+	pointer-events: none;
+}
+
+@container (max-width: 1000px) {
+	.tile,
+	[data-size="large"] .tile {
+		width: 24px;
+		height: 43px;
+	}
+}
+
+@container (max-width: 700px) {
+	.head,
+	.week {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+	.sum,
+	.week .sum,
+	.date strong {
+		display: none;
+	}
+	.day {
+		padding: 4px 1px 6px;
+	}
+	.tiles {
+		gap: 2px;
+		padding: 3px 0 0;
+	}
+	.tile,
+	[data-size="large"] .tile,
+	[data-size="dots"] .tile {
+		width: 9px;
+		height: 9px;
+		border-radius: 2px;
+	}
+	.picture {
+		display: none;
+	}
+	.tile::after {
+		top: 0;
+		height: auto;
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"hook": {
+		"rate": "L1:99%",
+		"grow": "L1:hundred",
+		"result": "L2:37%"
+	}
+}

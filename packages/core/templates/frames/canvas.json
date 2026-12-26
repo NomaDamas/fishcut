@@ -1,0 +1,90 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "canvas",
+	"default_style": "explainer",
+	"label": "캔버스",
+	"summary": "흰 바탕 가운데 제품 화면 카드(840x1000)와 그 위 두 줄 자막. 화면은 HyperFrames 컴포지션 하나가 그리고, 자막, 나레이션, 음악은 문서가 얹는다",
+	"source": "기존 템플릿 기준 문서: templates/frames/canvas/FRAME.md 고정값, packages/core/templates/guides/frames/canvas/layout.md(자막 y 250~450 좌우 70, 카드 top 460 left 120 840x1000), starter/hf",
+	"canvas": {
+		"width": 1080,
+		"height": 1920,
+		"fps": {
+			"num": 30,
+			"den": 1
+		}
+	},
+	"background": "#FFFFFF",
+	"regions": {
+		"screen": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"enlarged": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"subtitle": {
+			"center_y": 350,
+			"max_width": 940,
+			"lines": 2
+		},
+		"bottom_free_from_y": 1460
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_subtitle",
+			"role": "subtitle",
+			"type": "visual",
+			"layer": 30,
+			"name": "자막"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{
+			"id": "trk_bgm",
+			"role": "bgm",
+			"type": "audio",
+			"name": "배경 음악"
+		},
+		{
+			"id": "trk_sfx",
+			"role": "sfx",
+			"type": "audio",
+			"name": "효과음"
+		}
+	],
+	"title": {
+		"presets": [],
+		"tail_us": 500000
+	},
+	"subtitle": {
+		"preset": "canvas.subtitle"
+	},
+	"composition": {
+		"dir": "hf",
+		"entry": "index.html",
+		"starter": "packages/core/templates/compositions/canvas"
+	},
+	"audio": {
+		"bgm": {
+			"library_id": "bgm_018",
+			"under_db": 14
+		}
+	}
+}

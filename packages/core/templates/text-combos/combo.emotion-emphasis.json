@@ -1,0 +1,24 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.emotion-emphasis",
+	"order": 60,
+	"label": "강조할 때",
+	"duration_us": 2000000,
+	"layers": [
+		{
+			"text": "꼭 하세요!",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"font_size": 132,
+				"color": "#FFE14D",
+				"stroke_color": "#111111",
+				"stroke_width": 6
+			},
+			"segment": {
+				"animation_in": "shrink",
+				"animation_in_us": 300000
+			}
+		}
+	]
+}

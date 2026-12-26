@@ -1,0 +1,24 @@
+{
+  "id": "shake",
+  "kind": "camera",
+  "name": {
+    "ko": "충격 흔들림",
+    "en": "Impact shake"
+  },
+  "description": {
+    "ko": "약한 손떨림 위에 충격 순간 큰 흔들림을 얹고 감쇠한다. 후처리 없이 실제 카메라가 움직인다",
+    "en": "Hand wobble plus a big decaying kick at the impact, on the real camera path"
+  },
+  "params": {
+    "strength": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "세기",
+        "en": "Strength"
+      },
+      "min": 0.2,
+      "max": 3
+    }
+  }
+}

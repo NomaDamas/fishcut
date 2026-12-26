@@ -1,0 +1,10 @@
+# ManimGL settings for project scenes, passed with --config_file. Resolution and fps come from prerender.py.
+# 3Blue1Brown's own settings are the reference (https://github.com/3b1b/videos/blob/master/custom_config.yml):
+# a black background. His text font, CMU Serif, is not on a stock Mac. A Text without a font gets Menlo, which
+# every Mac has but which has no Hangul: Korean labels name Pretendard (installed from packages/core/library/fonts).
+camera:
+  background_color: "#000000"
+  background_opacity: 1.0
+text:
+  font: "Menlo"
+  alignment: "CENTER"

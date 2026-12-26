@@ -1,0 +1,159 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "tips",
+	"label": "게시글형 AI 팁",
+	"summary": "게시글 앱 화면에서 AI 도구 팁을 번호 항목이나 목록으로 음슴체 반말로 빠르게 소개",
+	"card_summary": "AI 도구 팁을 번호 목록으로",
+	"source": "기존 템플릿 기준 문서: templates/styles/tips/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 6절(오디오), 8절(검수), style.json(voice); 자막 수치는 templates/frames/post-app/FRAME.md 1절과 render_post.py CAPTION(3어절, 720px, 목표 폭 440px)",
+	"frame": "post-app",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1"
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "도입(0~3초)",
+			"rule": "\"~를 가져옴\", \"~ 총정리해봤음\"으로 바로 시작한다. 인사, 채널 소개는 없다. 실험형은 반전을 예고하는 호기심 질문으로 연다"
+		},
+		{
+			"id": "promise",
+			"role": "topic",
+			"devices": ["promise"],
+			"label": "약속 또는 위기감(3~7초)",
+			"rule": "이득, 손해 회피, 선별(분야 1위만), 직접 해봄 중 하나를 말한다. 한 가지 팁형은 7초 안에 답을 공개한다"
+		},
+		{
+			"id": "body",
+			"role": "payload",
+			"label": "본론",
+			"rule": "번호 항목 3개(첫 번째, 두 번째, 세 번째) 또는 고정 틀 리스트 6개(분야 AI는 이름 + 한 줄 이유 + 가격)"
+		},
+		{
+			"id": "twist",
+			"role": "payload",
+			"devices": ["twist"],
+			"label": "반전 한 번(선택)",
+			"rule": "\"근데 여기서 ~하면 그냥 하수임\"처럼 본론 중후반에 한 번 꺾는다"
+		},
+		{
+			"id": "proof",
+			"role": "payload",
+			"label": "자기 증명(선택)",
+			"rule": "\"지금 이 자막도 ~로 단 거\"처럼 영상 자체로 증명한다"
+		},
+		{
+			"id": "cta",
+			"role": "cta",
+			"label": "CTA(마지막 3~4초)",
+			"rule": "\"~ 댓글에 남겨뒀음\" 또는 손해 회피 문장으로 끝낸다. 실험형은 문장 중간에서 끊어 첫 문장으로 이어지게 할 수 있다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 38000000, "max": 52000000 },
+		"screen_state_max_us": 5000000,
+		"screen_state_target_us": 3000000,
+		"first_change_max_us": 3000000,
+		"subtitle": {
+			"max_words": 3,
+			"target_us": 900000,
+			"avg_us": { "min": 320000, "max": 1800000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"음슴체 반말: \"~함\", \"~셈\", \"~거\", \"~해봤음\", \"가져옴\". 존댓말은 쓰지 않는다",
+		"쉼 없이 빠르게 읽는다. 전문 용어는 한 번만 쉬운 말로 푼다(\"토큰이라는 사용량 제한\")",
+		"초성 추임새(ㅋㅋ, ㄱㄱ, ㄹㅇ, ㅇㅇ, ㄷㄷ)는 화면 자막에만 붙이고 나레이션으로 읽지 않는다. 편당 5개 이하, 같은 초성은 두 번까지",
+		"제작자, 소속 소개 문장을 대본에 넣지 않는다. 출처는 사용자가 명시적으로 요청할 때만 설명란에 불렛으로 간단히 둔다",
+		"이모지는 없다"
+	],
+	"assets": [
+		{
+			"use": "단계, 기능 설명(비중 가장 큼)",
+			"prefer": "실제 서비스 UI 캡처, 화면 녹화(터미널 녹화, 브라우저 캡처)"
+		},
+		{
+			"use": "가격, 사양, 수치 문장",
+			"prefer": "공식 요금표, 문서 캡처 + 그 숫자에 강조 박스"
+		},
+		{ "use": "\"써봐\" 같은 행동 권유", "prefer": "그 도구의 실제 시연 영상" },
+		{
+			"use": "도구 이름이 처음 나올 때",
+			"prefer": "공식 로고. 한 화면에 하나면 한 변 최대 260px, 자료 화면 가운데"
+		},
+		{ "use": "감정, 반응, 반전", "prefer": "움짤" },
+		{
+			"use": "비유, 움짤로 표현이 안 되는 장면",
+			"prefer": "실사풍 생성 이미지(업로드 때 합성 표시)"
+		},
+		{
+			"use": "CTA",
+			"prefer": "행동 대상 그대로: 댓글 버튼 쪽을 가리키는 화살표, 좋아요 버튼 누르는 애니메이션"
+		}
+	],
+	"transitions": {
+		"cut": "cut",
+		"listed_logos": "pop_in + pop 효과음(이름이 들리는 순간)",
+		"topic_change": "whip_left + 휙 효과음"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "게시글 제목 = 대본 첫 줄",
+			"check": "title_first"
+		},
+		{
+			"item": "첫 문장이 \"~를 가져옴\" 류로 바로 본론이고 인사가 없다(실험형은 반전을 예고하는 호기심 질문)",
+			"check": null
+		},
+		{ "item": "음슴체 반말이 끝까지 유지된다", "check": null },
+		{
+			"item": "초성 추임새는 편당 5개 이하, 같은 초성은 두 번까지이고 줄의 뜻과 맞을 때만 붙는다",
+			"check": null
+		},
+		{ "item": "길이 38~52초(실험형 50~70초)", "check": "duration" },
+		{
+			"item": "첫 그림 변화 3초 이내, 5초 넘는 컷이 없다(한 컷 3초 이하 권장)",
+			"check": "first_change, screen_state, screen_state_target"
+		},
+		{
+			"item": "자막은 한 번에 한 줄, 3어절 안팎",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{ "item": "한 가지 팁형이면 7초 안에 답을 공개한다", "check": null },
+		{
+			"item": "마지막 문장이 댓글 CTA 또는 손해 회피다(실험형은 문장 중간에서 끊는 끝이어도 된다)",
+			"check": null
+		},
+		{
+			"item": "이모지가 없고, 로고는 공식 파일이다. 자막과 같은 문구를 라벨로 단 카드가 없다",
+			"check": null
+		},
+		{
+			"item": "기능을 말하는 문장은 그 기능이 실제로 도는 화면이고, 페이지 문구 캡처는 숫자와 사양 문장에만 있다",
+			"check": null
+		},
+		{
+			"item": "CTA 화면이 행동 대상(댓글 버튼, 좋아요 버튼)을 그대로 보여준다",
+			"check": null
+		},
+		{ "item": "대본에 제작자, 소속 소개 문장이 없다", "check": null },
+		{ "item": "BGM이 깔리고 마지막 0.5초에도 남아 있다", "check": "bgm" },
+		{
+			"item": "true peak -1 dBFS 아래 (내보낸 mp4에서 잰다)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

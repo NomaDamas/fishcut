@@ -1,0 +1,4 @@
+{
+	"description": "The one rule for 3D cut and shot ids. They become file and folder names and command-line values, so no path separators, no '.', no leading '-'. Read by registry.py (this folder), ../clips.py, ../render.sh and packages/core/providers/visual/types.ts.",
+	"pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$"
+}

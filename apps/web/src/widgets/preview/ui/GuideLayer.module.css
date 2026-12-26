@@ -1,0 +1,156 @@
+/* 안내선 (#2595): an 11px strip to grab with a 1px line in its middle. The line is --guide with a dark ring beside it, so
+   it shows on a bright picture and on a dark one. */
+.guide,
+.hit {
+	position: absolute;
+	--ring: color-mix(in srgb, var(--player-bg) 55%, transparent);
+}
+
+/* the ring stands on the line itself (below), not round the strip */
+.guide:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.guide::before,
+.hit {
+	background: var(--guide);
+	box-shadow: 0 0 0 0.5px var(--ring);
+}
+
+.guide::before {
+	content: "";
+	position: absolute;
+}
+
+.guide[data-axis="x"] {
+	top: 0;
+	bottom: 0;
+	width: 11px;
+	margin-left: -5.5px;
+	cursor: ew-resize;
+}
+
+.guide[data-axis="y"] {
+	right: 0;
+	left: 0;
+	height: 11px;
+	margin-top: -5.5px;
+	cursor: ns-resize;
+}
+
+.guide[data-axis="x"]::before {
+	inset: 0 5px;
+}
+
+.guide[data-axis="y"]::before {
+	inset: 5px 0;
+}
+
+.guide[data-picked][data-axis="x"]::before,
+.guide:hover[data-axis="x"]::before {
+	inset: 0 4.5px;
+}
+
+.guide[data-picked][data-axis="y"]::before,
+.guide:hover[data-axis="y"]::before {
+	inset: 4.5px 0;
+}
+
+.guide:focus-visible::before {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 1px;
+}
+
+.guide[data-out]::before {
+	background: var(--player-ink-2);
+}
+
+/* a locked line lets every press through to the picture */
+.guide[data-locked] {
+	pointer-events: none;
+}
+
+.label {
+	position: absolute;
+	display: none;
+	padding: 3px 5px;
+	border-radius: var(--r-sm);
+	background: var(--guide);
+	color: var(--guide-ink);
+	font: 600 11px / 1 var(--font);
+	font-variant-numeric: tabular-nums;
+	white-space: pre;
+	pointer-events: none;
+}
+
+.guide:is([data-picked], :hover, :focus-visible) > .label {
+	display: block;
+}
+
+.guide[data-out] > .label {
+	background: var(--player-bg);
+	color: var(--player-ink);
+}
+
+.guide[data-axis="x"] > .label {
+	bottom: 6px;
+	left: 9px;
+}
+
+.guide[data-axis="y"] > .label {
+	top: 9px;
+	right: 6px;
+}
+
+.guide[data-axis="x"][data-flip] > .label {
+	right: 9px;
+	left: auto;
+}
+
+.guide[data-axis="y"][data-flip] > .label {
+	top: auto;
+	bottom: 9px;
+}
+
+/* the line a dragged 조각 stands on now, whatever kind it is */
+.hit {
+	pointer-events: none;
+}
+
+.hit[data-axis="x"] {
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	margin-left: -1px;
+}
+
+.hit[data-axis="y"] {
+	right: 0;
+	left: 0;
+	height: 2px;
+	margin-top: -1px;
+}
+
+/* 여백 손잡이 */
+.margin {
+	position: absolute;
+	border: 2px solid var(--grid-line);
+	border-radius: 5px;
+	background: var(--swatch-light);
+	box-sizing: border-box;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+}
+
+.margin[data-axis="x"] {
+	width: 9px;
+	height: 28px;
+	cursor: ew-resize;
+}
+
+.margin[data-axis="y"] {
+	width: 28px;
+	height: 9px;
+	cursor: ns-resize;
+}

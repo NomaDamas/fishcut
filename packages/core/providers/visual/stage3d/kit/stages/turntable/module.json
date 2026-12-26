@@ -1,0 +1,28 @@
+{
+  "id": "turntable",
+  "kind": "stage",
+  "name": {
+    "ko": "회전대",
+    "en": "Turntable"
+  },
+  "description": {
+    "ko": "받침대 위 회전대. 올려놓은 소품이 한 바퀴 돌며 멈춘다",
+    "en": "A plinth with a turntable; what stands on it turns once and stops"
+  },
+  "params": {
+    "turns": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "회전 수",
+        "en": "Turns"
+      },
+      "min": 0,
+      "max": 4
+    }
+  },
+  "area": {
+    "w": 2.3,
+    "d": 2.3
+  }
+}

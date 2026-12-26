@@ -1,0 +1,517 @@
+import { describe, expect, test } from "bun:test";
+import { createHash } from "node:crypto";
+import oauth from "../../core/publishing/oauth.json" with { type: "json" };
+import { AuthRelay } from "../../core/publishing/relay.ts";
+import {
+	type Deps,
+	type Env,
+	handle,
+	LOOPBACK_PATH,
+	pseudonymOf,
+} from "../src/relay.ts";
+
+const ROOT = "https://relay.test";
+const BASE = `${ROOT}/v1/tiktok-business/`;
+const CALLBACK = `${BASE}callback/`;
+const ACCOUNT = "example-account";
+const ACCESS = "fake-account-access-1";
+const REFRESH = "fake-account-refresh-1";
+const DEVICE = "x".repeat(43);
+const HASH = createHash("sha256").update(DEVICE).digest("base64url");
+const STATE = "client-state-0123456789";
+const SCOPE = oauth.tiktokBusinessScopes.join(",");
+const SECRET = "fake-business-secret";
+const API = "https://business-api.tiktok.com/open_api/v1.3/";
+const APP = "7743012345678900123";
+const ADVERTISER = "9987654321098765432";
+const OK = { limit: async () => ({ success: true }) };
+const DENIED = { limit: async () => ({ success: false }) };
+const grant = {
+	open_id: ACCOUNT,
+	access_token: ACCESS,
+	refresh_token: REFRESH,
+	scope: SCOPE,
+	expires_in: 86400,
+	refresh_token_expires_in: 31536000,
+};
+const NOW = 1700000000000;
+
+function setup() {
+	const logs: unknown[] = [];
+	const env: Env = {
+		PUBLIC_URL: ROOT,
+		TIKTOK_BUSINESS_APP_ID: APP,
+		TIKTOK_BUSINESS_APP_SECRET: SECRET,
+		TIKTOK_CLIENT_KEY: "desktop-key",
+		TIKTOK_CLIENT_SECRET: "desktop-secret",
+		STATE_KEY: "test-only-signing-key".repeat(3),
+		RATE_LIMITER: OK,
+		ACCOUNT_LIMITER: OK,
+		USAGE: {
+			writeDataPoint: (p) => {
+				logs.push(p);
+			},
+		},
+	};
+	const calls: {
+		url: string;
+		headers: Headers;
+		body: Record<string, unknown>;
+		redirect?: string;
+	}[] = [];
+	const responses: Response[] = [];
+	let now = NOW;
+	const deps: Deps = {
+		now: () => now,
+		fetch: async (url, init) => {
+			calls.push({
+				url: String(url),
+				headers: new Headers(init?.headers),
+				body:
+					init?.body instanceof URLSearchParams
+						? Object.fromEntries(init.body)
+						: JSON.parse(String(init?.body)),
+				redirect: init?.redirect,
+			});
+			const res = responses.shift();
+			if (!res) throw new Error("unexpected provider call");
+			return res;
+		},
+	};
+	const run = (url: URL | string, init?: RequestInit) =>
+		handle(new Request(url.toString(), init), env, deps);
+	const post = (path: string, data: Record<string, unknown>) =>
+		run(BASE + path, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data),
+		});
+	async function start(mode: "accounts" | "discovery" = "accounts") {
+		const key = await AuthRelay.keyPair();
+		const url = new URL(`${BASE}authorize`);
+		url.search = new URLSearchParams({
+			mode,
+			state: STATE,
+			port: "50921",
+			ecdh: key.publicKey,
+			device_key_hash: HASH,
+		}).toString();
+		const response = await run(url);
+		expect(response.status).toBe(302);
+		const provider = new URL(response.headers.get("Location") ?? "");
+		const state = provider.searchParams.get("state") ?? "";
+		const setCookie = response.headers.get("Set-Cookie") ?? "";
+		const cookie = setCookie.split(";")[0] ?? "";
+		const callback = (params: Record<string, string>, correlation = cookie) => {
+			const back = new URL(CALLBACK);
+			back.search = new URLSearchParams({ state, ...params }).toString();
+			return run(back, { headers: { Cookie: correlation } });
+		};
+		const decode = (result: URL, aad = `tiktok-business|${mode}|${STATE}`) =>
+			AuthRelay.openTokens(
+				key.privateKey,
+				result.searchParams.get("tokens") ?? "",
+				aad,
+			);
+		return { provider, url, state, cookie, setCookie, callback, decode };
+	}
+	const answer = (data: unknown) =>
+		responses.push(Response.json({ code: 0, data }));
+	return {
+		start,
+		post,
+		run,
+		answer,
+		calls,
+		responses,
+		env,
+		logs,
+		advance: (ms: number) => {
+			now += ms;
+		},
+	};
+}
+
+function location(response: Response) {
+	expect(response.status).toBe(302);
+	expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+	expect(response.headers.get("Cache-Control")).toBe("no-store");
+	expect(response.headers.get("Set-Cookie")).toContain("Max-Age=0");
+	const to = new URL(response.headers.get("Location") ?? "");
+	expect(to.origin + to.pathname).toBe(
+		`http://127.0.0.1:50921${LOOPBACK_PATH}`,
+	);
+	expect(to.searchParams.get("state")).toBe(STATE);
+	for (const secret of [
+		ACCESS,
+		REFRESH,
+		SECRET,
+		ACCOUNT,
+		"secret-code",
+		DEVICE,
+	])
+		expect(to.href).not.toContain(secret);
+	return to;
+}
+const json = async (r: Response) => (await r.json()) as Record<string, unknown>;
+const mutate = (s: string) => (s.startsWith("a") ? "b" : "a") + s.slice(1);
+
+describe("TikTok Business authorization", () => {
+	test("Login Kit can still rotate a pre-Business v2 envelope without Business credentials", async () => {
+		const f = setup();
+		// Generated by seal() from 4f1022bea using this test's synthetic STATE_KEY,
+		// ACCOUNT and DEVICE. It must remain readable by Login Kit alone.
+		const old =
+			"yKJ9qbElCXpnbfyCHWlRwStMXdIRTQujiH6AxYCUgRf9wLmvnFfqIKWv0jwhdaM";
+		const bound = {
+			open_id: ACCOUNT,
+			device_key: DEVICE,
+			sealed_refresh_token: old,
+		};
+		expect(
+			(await f.post("refresh", { mode: "accounts", ...bound })).status,
+		).toBe(403);
+		expect(f.calls).toHaveLength(0);
+		delete f.env.TIKTOK_BUSINESS_APP_ID;
+		delete f.env.TIKTOK_BUSINESS_APP_SECRET;
+		f.responses.push(
+			Response.json({
+				open_id: ACCOUNT,
+				access_token: ACCESS,
+				refresh_token: "fixture-rotated-refresh",
+			}),
+		);
+		const response = await f.run(`${ROOT}/v1/tiktok/refresh`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(bound),
+		});
+		expect(response.status).toBe(200);
+		expect(f.calls[0]?.url).toBe("https://open.tiktokapis.com/v2/oauth/token/");
+		expect(f.calls[0]?.body.refresh_token).toBe("fixture-old-refresh");
+		const next = await json(response);
+		expect(next.access_token).toBe(ACCESS);
+		expect(typeof next.sealed_refresh_token).toBe("string");
+		expect(JSON.stringify(next)).not.toContain("fixture-rotated-refresh");
+	});
+
+	test("Accounts uses its own credentials, justified scopes and device-sealed credentials for rotation and revoke", async () => {
+		const f = setup();
+		const a = await f.start();
+		expect(a.provider.origin + a.provider.pathname).toBe(
+			"https://www.tiktok.com/v2/auth/authorize",
+		);
+		expect(Object.fromEntries(a.provider.searchParams)).toEqual({
+			client_key: APP,
+			redirect_uri: CALLBACK,
+			response_type: "code",
+			state: a.state,
+			scope: "user.info.basic,user.info.username,video.list,video.insights",
+		});
+		expect(a.state).not.toBe(STATE);
+		for (const flag of [
+			"Secure",
+			"HttpOnly",
+			"SameSite=Lax",
+			"Path=/",
+			"Max-Age=300",
+		])
+			expect(a.setCookie).toContain(flag);
+		f.answer({ ...grant, unexpected: SECRET });
+		const result = location(await a.callback({ code: "secret-code" }));
+		expect(f.calls[0]?.url).toBe(`${API}tt_user/oauth2/token/`);
+		expect(f.calls[0]?.redirect).toBe("manual");
+		expect(f.calls[0]?.headers.get("Content-Type")).toBe("application/json");
+		expect(f.calls[0]?.body).toEqual({
+			client_id: APP,
+			client_secret: SECRET,
+			auth_code: "secret-code",
+			grant_type: "authorization_code",
+			redirect_uri: CALLBACK,
+		});
+		await expect(
+			a.decode(result, `tiktok-business|discovery|${STATE}`),
+		).rejects.toThrow();
+		const found = await a.decode(result);
+		expect(found).toMatchObject({
+			mode: "accounts",
+			open_id: ACCOUNT,
+			access_token: ACCESS,
+			scope: SCOPE,
+			expires_in: 86400,
+			refresh_token_expires_in: 31536000,
+		});
+		expect(found.refresh_token).toBeUndefined();
+		expect(JSON.stringify(found)).not.toContain(SECRET);
+		expect(JSON.stringify(found)).not.toContain(REFRESH);
+		const refresh = {
+			mode: "accounts",
+			open_id: ACCOUNT,
+			device_key: DEVICE,
+			sealed_refresh_token: found.sealed_refresh_token,
+		};
+		f.answer({
+			...grant,
+			access_token: `${ACCESS}2`,
+			refresh_token: `${REFRESH}2`,
+		});
+		const refreshed = await json(await f.post("refresh", refresh));
+		expect(f.calls[1]?.url).toBe(`${API}tt_user/oauth2/refresh_token/`);
+		expect(f.calls[1]?.body).toEqual({
+			client_id: APP,
+			client_secret: SECRET,
+			grant_type: "refresh_token",
+			refresh_token: REFRESH,
+		});
+		expect(refreshed.access_token).toBe(`${ACCESS}2`);
+		expect(refreshed.sealed_refresh_token).not.toBe(found.sealed_refresh_token);
+		expect(JSON.stringify(refreshed)).not.toContain(REFRESH);
+		f.answer({});
+		f.env.RELAY_PAUSED = "all";
+		expect((await f.post("refresh", refresh)).status).toBe(503);
+		const revoked = await f.post("revoke", {
+			mode: "accounts",
+			device_key: DEVICE,
+			access_token: refreshed.access_token,
+			sealed_revoke_token: refreshed.sealed_revoke_token,
+		});
+		expect(await json(revoked)).toEqual({ ok: true });
+		expect(f.calls[2]?.url).toBe(`${API}tt_user/oauth2/revoke/`);
+		expect(f.calls[2]?.body).toEqual({
+			client_id: APP,
+			client_secret: SECRET,
+			access_token: `${ACCESS}2`,
+		});
+		for (const value of [
+			ACCOUNT,
+			SECRET,
+			ACCESS,
+			REFRESH,
+			STATE,
+			"secret-code",
+			DEVICE,
+			HASH,
+			a.state,
+		])
+			expect(JSON.stringify(f.logs)).not.toContain(value);
+	});
+
+	test("Discovery uses advertiser auth_code, preserves ID precision, never returns app credentials or accepts refresh", async () => {
+		const f = setup();
+		const a = await f.start("discovery");
+		expect(a.provider.origin + a.provider.pathname).toBe(
+			"https://business-api.tiktok.com/portal/auth",
+		);
+		expect(Object.fromEntries(a.provider.searchParams)).toEqual({
+			app_id: APP,
+			state: a.state,
+			redirect_uri: CALLBACK,
+		});
+		f.answer({
+			advertiser_ids: [ADVERTISER, "122"],
+			access_token: ACCESS,
+			refresh_token: REFRESH,
+		});
+		const payload = await a.decode(
+			location(
+				await a.callback({
+					auth_code: "ad-code",
+					code: "other-code",
+					id: "55",
+				}),
+			),
+		);
+		expect(payload).toMatchObject({
+			mode: "discovery",
+			advertiser_ids: [ADVERTISER, "122"],
+			access_token: ACCESS,
+		});
+		expect(payload.refresh_token).toBeUndefined();
+		expect(payload.sealed_refresh_token).toBeUndefined();
+		expect(f.calls[0]?.url).toBe(`${API}oauth2/access_token/`);
+		expect(f.calls[0]?.body).toEqual({
+			app_id: APP,
+			secret: SECRET,
+			auth_code: "ad-code",
+		});
+		expect((await f.post("refresh", { mode: "discovery" })).status).toBe(400);
+		f.answer({ app_id: APP });
+		const proof = {
+			mode: "discovery",
+			access_token: ACCESS,
+			sealed_revoke_token: payload.sealed_revoke_token,
+			device_key: DEVICE,
+		};
+		expect(
+			(await f.post("revoke", { ...proof, mode: "accounts" })).status,
+		).toBe(403);
+		expect(await json(await f.post("revoke", proof))).toEqual({ ok: true });
+		expect(f.calls[1]?.url).toBe(`${API}oauth2/revoke_token/`);
+		expect(f.calls[1]?.headers.get("Access-Token")).toBe(ACCESS);
+		expect(f.calls[1]?.body).toEqual({
+			app_id: APP,
+			secret: SECRET,
+			access_token: ACCESS,
+		});
+		expect(JSON.stringify(f.logs)).not.toContain(ADVERTISER);
+	});
+
+	test("a callback requires the original browser, unmodified state, matching grant and a short lifetime", async () => {
+		const f = setup();
+		const account = await f.start();
+		const other = await f.start("discovery");
+		const q = { code: "secret-code" };
+		for (const response of [
+			await f.run(CALLBACK),
+			await account.callback(q, ""),
+			await account.callback(q, other.cookie),
+			await account.callback(q, `${account.cookie}x`),
+			await account.callback(q, `${account.cookie}; ${account.cookie}`),
+			await account.callback({ state: mutate(account.state), ...q }),
+		]) {
+			expect(response.status).toBe(400);
+			expect(response.headers.get("Location")).toBeNull();
+			expect(await response.text()).not.toContain(q.code);
+		}
+		expect(location(await other.callback(q)).searchParams.has("error")).toBe(
+			true,
+		);
+		expect(
+			location(
+				await account.callback({ auth_code: "ad-code", code: "other" }),
+			).searchParams.get("error"),
+		).toBe("access_denied");
+		expect(
+			location(
+				await account.callback({
+					...q,
+					error: "denied",
+					error_description: SECRET,
+				}),
+			).searchParams.get("error"),
+		).toBe("access_denied");
+		f.advance(300_000);
+		expect((await account.callback(q)).status).toBe(400);
+		expect(f.calls).toHaveLength(0);
+	});
+
+	test("no third-party operation for an invalid device, altered proof, another app, or another account", async () => {
+		const f = setup();
+		const account = await f.start();
+		f.answer(grant);
+		const payload = await account.decode(
+			location(await account.callback({ code: "secret-code" })),
+		);
+		const op = {
+			mode: "accounts",
+			device_key: DEVICE,
+			open_id: ACCOUNT,
+			sealed_refresh_token: payload.sealed_refresh_token,
+		};
+		const revoke = {
+			mode: "accounts",
+			device_key: DEVICE,
+			access_token: ACCESS,
+			sealed_revoke_token: payload.sealed_revoke_token,
+		};
+		for (const change of [
+			{ device_key: mutate(DEVICE) },
+			{ open_id: "wrong" },
+			{ sealed_refresh_token: mutate(String(payload.sealed_refresh_token)) },
+		])
+			expect((await f.post("refresh", { ...op, ...change })).status).toBe(403);
+		for (const change of [
+			{ device_key: mutate(DEVICE) },
+			{ access_token: "different" },
+			{ sealed_revoke_token: mutate(String(payload.sealed_revoke_token)) },
+		])
+			expect((await f.post("revoke", { ...revoke, ...change })).status).toBe(
+				403,
+			);
+		expect(
+			(
+				await f.run(`${ROOT}/v1/tiktok/refresh`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(op),
+				})
+			).status,
+		).toBe(403);
+		f.env.TIKTOK_BUSINESS_APP_ID = "55667";
+		expect((await f.post("refresh", op)).status).toBe(403);
+		expect((await f.post("revoke", revoke)).status).toBe(403);
+		expect(f.calls).toHaveLength(1);
+		f.env.TIKTOK_BUSINESS_APP_ID = APP;
+		f.answer({ ...grant, open_id: "other" });
+		expect((await f.post("refresh", op)).status).toBe(403);
+	});
+
+	test("setup, pause, address limit, device block and malformed inputs fail before consent", async () => {
+		const f = setup();
+		const { url } = await f.start();
+		for (const [k, v] of Object.entries({
+			ecdh: "wrong",
+			mode: "login",
+			state: "s",
+			device_key_hash: "bad",
+			port: "999",
+		})) {
+			const u = new URL(url);
+			u.searchParams.set(k, v);
+			expect((await f.run(u)).status).toBe(400);
+		}
+		const duplicate = new URL(url);
+		duplicate.searchParams.append("mode", "discovery");
+		expect((await f.run(duplicate)).status).toBe(400);
+		f.env.TIKTOK_BUSINESS_APP_SECRET = "";
+		expect((await f.run(url)).status).toBe(503);
+		f.env.TIKTOK_BUSINESS_APP_SECRET = SECRET;
+		f.env.RELAY_PAUSED = "tiktok-business";
+		expect((await f.run(url)).status).toBe(503);
+		f.env.RELAY_PAUSED = "";
+		f.env.BLOCKLIST = await pseudonymOf(f.env, "device", HASH);
+		expect((await f.run(url)).status).toBe(403);
+		f.env.BLOCKLIST = "";
+		f.env.RATE_LIMITER = DENIED;
+		expect((await f.run(url)).status).toBe(429);
+		expect(f.calls).toHaveLength(0);
+	});
+
+	test("account block, missing scope, unsafe advertisers and service redirects never yield a grant", async () => {
+		const f = setup();
+		const reject = async (expected: string) => {
+			const a = await f.start();
+			const target = location(await a.callback({ code: "secret-code" }));
+			expect(target.searchParams.get("error")).toBe(expected);
+			expect(target.searchParams.has("tokens")).toBe(false);
+		};
+		f.env.BLOCKLIST = `tiktok-business:${ACCOUNT}`;
+		f.answer(grant);
+		await reject("blocked");
+		f.env.BLOCKLIST = "";
+		f.env.ACCOUNT_LIMITER = DENIED;
+		f.answer(grant);
+		await reject("rate_limited");
+		f.env.ACCOUNT_LIMITER = OK;
+		f.answer({ ...grant, scope: "user.info.basic" });
+		await reject("scope_missing");
+		f.responses.push(Response.redirect(`https://example.invalid/${SECRET}`));
+		await reject("service_unreachable");
+		f.responses.push(Response.json({ code: 40100, message: SECRET }));
+		await reject("rate_limited");
+		for (const [ids, error] of [
+			[[], "no_advertiser"],
+			[[Number(ADVERTISER)], "bad_answer"],
+		] as const) {
+			const a = await f.start("discovery");
+			f.answer({ access_token: ACCESS, advertiser_ids: ids });
+			await expect(
+				location(
+					await a.callback({ auth_code: "secret-code" }),
+				).searchParams.get("error"),
+			).toBe(error);
+		}
+		f.responses.push(Response.json({ code: 40001, message: SECRET }));
+		await reject("business_request_rejected");
+	});
+});

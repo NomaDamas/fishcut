@@ -1,0 +1,394 @@
+/* 영상 분석 (#2542): the conversation in the middle of the card and, behind a hairline in the same card, what the daemon
+   recorded about it. The conversation's own look is widgets/ai-dock's (`.view`). Colours, radii and heights are tokens. */
+.card {
+	container-type: inline-size;
+}
+
+.layout {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+
+.main {
+	min-height: 0;
+}
+
+.state {
+	display: grid;
+	flex: 1;
+	place-content: center;
+	justify-items: center;
+	gap: 12px;
+	padding: 24px;
+	color: var(--text-2);
+	text-align: center;
+}
+
+.state p {
+	margin: 0;
+}
+
+/* the wait for an opened analysis: where its conversation will be (`.view` in widgets/ai-dock) */
+.waiting {
+	flex: 1;
+	padding: 32px max(24px, calc((100% - 720px) / 2));
+}
+
+.rail {
+	flex: none;
+	width: 252px;
+	box-sizing: border-box;
+	overflow: auto;
+	padding: 0 16px 20px;
+	border-inline-start: 1px solid var(--sep);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.head {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* the rail's first line is on the toolbar's line, and moves the window as the toolbar does */
+.rail > .head,
+.rail > section:first-child > .head {
+	display: flex;
+	align-items: center;
+	height: var(--win-head-h);
+	-webkit-app-region: drag;
+}
+
+.part {
+	margin-top: 20px;
+	padding-top: 14px;
+	border-top: 1px solid var(--sep);
+}
+
+.quiet {
+	margin: 8px 0 0;
+	color: var(--text-2);
+}
+
+.rail > .quiet {
+	margin-top: 0;
+}
+
+/* 내 메모 (#2859): it grows with what is written and stops well short of the rail's other parts */
+.memo {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 76px;
+	max-height: 200px;
+	margin-top: 8px;
+	padding: 9px 10px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-md);
+	background: var(--input);
+	color: var(--text);
+	font: inherit;
+	line-height: 1.5;
+	resize: vertical;
+	field-sizing: content;
+}
+
+.memo::placeholder {
+	color: var(--text-3);
+}
+
+.memoActions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-top: 8px;
+}
+
+.memoActions small {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+/* the person's own words, as they were typed */
+.memoText {
+	margin: 8px 0 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.changed > p {
+	margin: 8px 0 0;
+}
+
+.changed > .memoText {
+	max-height: 200px;
+	overflow: auto;
+	padding: 8px 10px;
+	border-radius: var(--r-md);
+	background: var(--fill-2);
+}
+
+.memoWaiting,
+.again {
+	margin-top: 8px;
+}
+
+.list,
+.made {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.made {
+	margin-top: 4px;
+}
+
+.list > li {
+	border-top: 1px solid var(--sep);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	box-sizing: border-box;
+	width: calc(100% + 16px);
+	margin: 2px -8px;
+	padding: 8px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: none;
+	color: var(--text);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: default;
+	transition: background-color var(--dur) var(--ease);
+}
+
+.row:hover {
+	background: var(--fill-1);
+}
+
+.words {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	min-width: 0;
+}
+
+/* a title is another person's: two lines of it, and it never widens the rail */
+.title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	max-width: 100%;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.source .title {
+	-webkit-line-clamp: 4;
+}
+
+.quietLine {
+	max-width: 100%;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* a made video's views, marked as the 지표 page marks them (MetricsView.module.css): a low one on a warm ground */
+.views {
+	color: var(--text-2);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.views[data-tone="low"] {
+	padding: 1px 6px;
+	border-radius: 5px;
+	background: color-mix(in oklab, var(--warn) 30%, transparent);
+	color: var(--text);
+	font-weight: 600;
+}
+
+.views[data-tone="high"] {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.source {
+	display: flex;
+	gap: 14px;
+}
+
+/* a picture is a dark media surface in both themes; the whole frame shows, whatever its shape */
+.picture,
+.thumb {
+	display: grid;
+	flex: none;
+	place-items: center;
+	overflow: hidden;
+	background: var(--poster-bg);
+	color: var(--poster-ink);
+}
+
+.picture {
+	width: 84px;
+	height: 150px;
+	border-radius: var(--r-md);
+}
+
+.thumb {
+	width: 36px;
+	height: 64px;
+	border-radius: var(--r-sm);
+}
+
+.picture video,
+.thumb video {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.poster {
+	flex: none;
+	width: 36px;
+}
+
+.poster :global(.mac-poster) {
+	margin: 0;
+	border-radius: var(--r-sm);
+}
+
+.link {
+	color: var(--accent-text);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.template {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 8px;
+	margin: 8px 0 0;
+	overflow-wrap: anywhere;
+}
+
+.template strong {
+	font-weight: 600;
+}
+
+.handle {
+	padding: 1px 4px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: var(--fill-1);
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+
+.handle:hover {
+	background: var(--fill-3);
+}
+
+.use {
+	width: 100%;
+	min-height: 32px;
+	margin-top: 12px;
+}
+
+/* a narrow card (the smallest app window with its sidebar): the rail goes under the conversation, its parts side by side */
+@container (max-width: 760px) {
+	.layout {
+		flex-direction: column;
+	}
+
+	.rail {
+		width: auto;
+		max-height: 38%;
+		border-inline-start: 0;
+		border-top: 1px solid var(--sep);
+	}
+
+	.layout[data-open="true"] .rail {
+		display: grid;
+		/* four parts side by side in the smallest app window */
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: 0 24px;
+		align-content: start;
+	}
+
+	.rail > .head,
+	.rail > section:first-child > .head,
+	.rail > section > .head {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		-webkit-app-region: no-drag;
+	}
+
+	.part {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.quiet,
+	.template {
+		margin-top: 0;
+	}
+
+	.picture {
+		width: 48px;
+		height: 85px;
+	}
+}
+
+/* the phone layout (mobile.css): the page scrolls, so the conversation has the first screen and the rail follows it */
+@media (max-width: 760px) {
+	.layout {
+		display: block;
+	}
+
+	.main {
+		height: calc(100dvh - 92px);
+	}
+
+	.rail {
+		max-height: none;
+	}
+
+	/* 16px: iOS does not zoom into a field of this size */
+	.memo {
+		font-size: 16px;
+	}
+
+	.memoActions button,
+	.again {
+		min-height: 44px;
+	}
+
+	.link,
+	.handle {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+}

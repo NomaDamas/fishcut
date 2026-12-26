@@ -1,0 +1,374 @@
+/* Discovery shares the dashboard's chrome and 제품 디자인 control tokens. */
+.discovery {
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+.discovery-controls,
+.discovery-import > div,
+.discovery-tabs,
+.discovery-detail-head {
+	display: flex;
+	align-items: end;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.discovery label {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+.discovery input,
+.discovery select,
+.discovery textarea {
+	min-width: 0;
+	padding: 6px 8px;
+	border: 1px solid var(--sep);
+	border-radius: var(--r-ctl);
+	background: var(--fill-1);
+	color: var(--text);
+	font: inherit;
+}
+/* a text field is as tall as the selects and buttons beside it (--ctl), so a row and its captions line up */
+.discovery input {
+	height: var(--ctl);
+	padding: 0 8px;
+}
+.discovery-query {
+	flex: 1;
+	min-width: 180px;
+}
+.discovery-external {
+	color: var(--text-2);
+}
+.discovery-provider {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.discovery-import {
+	color: var(--text-2);
+	font-size: 12px;
+}
+.discovery-import > div {
+	margin-top: 8px;
+}
+.discovery-import input {
+	flex: 1;
+}
+/* the page's tabs (#1734) are the shared segmented control, inline at the page top like the metrics page's (#1762) */
+.discovery-tabs [role="tablist"] {
+	margin: 0;
+}
+.discovery-tabs [role="tab"] {
+	padding-inline: 12px;
+	font-variant-numeric: tabular-nums;
+}
+/* the panel under the tabs holds what the picked tab shows, spaced like the page itself */
+.discovery-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+/* The grid and the detail sheet share one cell: the sheet lies over the grid's right side and stays in view while the
+   page scrolls, so choosing a candidate never reflows the cards (#2196, R3). */
+.discovery-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+	min-width: 0;
+}
+.discovery-layout > * {
+	grid-area: 1 / 1;
+}
+.discovery-results {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 16px;
+	min-width: 0;
+}
+/* A card is its picture first (#2196, R2): the view count, the outlier and the saved mark sit on the picture, the title
+   and one byline under it. The numbers' source and date are in the detail. */
+.discovery-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0;
+	min-width: 0;
+	border: 0;
+	border-radius: var(--r-md);
+	background: transparent;
+	color: var(--text);
+	text-align: left;
+}
+.discovery-thumb {
+	position: relative;
+	display: block;
+	border-radius: var(--r-md);
+}
+.discovery-card[aria-pressed="true"] .discovery-thumb {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.discovery-card[aria-pressed="true"]:focus-visible {
+	z-index: 1;
+	outline-offset: 0;
+	box-shadow:
+		0 0 0 4px var(--focus-band),
+		0 0 0 6px var(--focus-ring);
+}
+.discovery-card img,
+.discovery-card video,
+.discovery-no-image {
+	display: block;
+	width: 100%;
+	aspect-ratio: 9 / 16;
+	object-fit: cover;
+	background: var(--fill-2);
+	border-radius: var(--r-md);
+}
+.discovery-views,
+.discovery-outlier,
+.discovery-saved {
+	position: absolute;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px;
+	border-radius: var(--r-sm);
+	/* the picture is a dark media surface in both themes (tokens.css posters and thumbnails) */
+	background: color-mix(in srgb, var(--poster-scrim) 72%, transparent);
+	color: var(--poster-ink);
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.discovery-views {
+	left: 6px;
+	bottom: 6px;
+}
+.discovery-outlier {
+	left: 6px;
+	top: 6px;
+}
+.discovery-saved {
+	right: 6px;
+	top: 6px;
+	padding: 4px;
+}
+.discovery-no-image {
+	display: grid;
+	place-items: center;
+	color: var(--text-2);
+}
+
+.discovery-account strong {
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+.discovery-account span,
+.discovery-account small {
+	font-size: 11px;
+}
+.discovery-account span,
+.discovery-account small:not(.reference-error) {
+	color: var(--text-2);
+}
+
+.discovery .discovery-card strong {
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+.discovery .discovery-results .discovery-card .discovery-byline {
+	font-size: 11px;
+	color: var(--text-2);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.discovery-detail {
+	position: sticky;
+	top: 12px;
+	z-index: 2;
+	justify-self: end;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: min(340px, 100%);
+	max-height: calc(100vh - 160px);
+	overflow-y: auto;
+	padding: 16px;
+	border: 1px solid var(--sep);
+	border-radius: var(--r-lg);
+	background: var(--surface-raised);
+	box-shadow: var(--shadow-raised);
+	overflow-wrap: anywhere;
+}
+.discovery-detail-head .chrome-button[aria-pressed="true"] {
+	color: var(--accent);
+}
+.discovery-numbers {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0;
+}
+.discovery-numbers dt {
+	color: var(--text-2);
+	font-size: 11px;
+}
+.discovery-numbers dd {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+.discovery-interpretation h3 {
+	margin: 0 0 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+.discovery-take {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+/* 찾은 후보's two scopes: all unsaved candidates or the last search only (#2196, R1) */
+.discovery-scope {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.discovery-scope button {
+	padding: 3px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--fill-2);
+	color: var(--text-2);
+	font: inherit;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.discovery-scope button[aria-pressed="true"] {
+	background: var(--fill-4);
+	color: var(--text);
+}
+.discovery-status {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.discovery-elsewhere {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font: inherit;
+}
+.discovery-detail-head {
+	align-items: start;
+	flex-wrap: nowrap;
+}
+.discovery-detail h2 {
+	flex: 1;
+	font-size: 15px;
+}
+.discovery-detail textarea {
+	min-height: 72px;
+	resize: vertical;
+}
+.discovery-detail hr {
+	width: 100%;
+	border: 0;
+	border-top: 1px solid var(--sep);
+}
+/* Followed accounts (#1650): one row per account, its own refresh and open link beside it. */
+.discovery-follow {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+.discovery-accounts {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.discovery-accounts > li {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 8px;
+	min-width: 0;
+	border: 1px solid var(--sep);
+	border-radius: var(--r-ctl);
+	background: var(--fill-1);
+}
+.discovery-account {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	padding: 4px;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: transparent;
+	color: var(--text);
+	text-align: left;
+}
+/* the picked account is the whole card, its actions included (#2196, R7) */
+.discovery-accounts > li:has(> .discovery-account[aria-pressed="true"]) {
+	outline: 2px solid var(--accent);
+}
+
+.discovery-account[aria-pressed="true"]:focus-visible {
+	z-index: 1;
+	outline-offset: 0;
+	box-shadow:
+		0 0 0 4px var(--focus-band),
+		0 0 0 6px var(--focus-ring);
+}
+.discovery-account-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+	.discovery-detail {
+		width: 100%;
+		max-height: calc(100vh - 120px);
+	}
+}
+
+.mac-window .discovery p {
+	margin: 0;
+	line-height: 1.5;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+	:is(.editor-topbar, .mac-toolbar) [data-testid="ai-dock-toggle"] {
+		min-width: 44px;
+		min-height: 44px;
+	}
+}
+/* 메모와 후보 저장 button and its "저장하지 않은 메모" note (#2420) */
+.discovery-memo-save {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}

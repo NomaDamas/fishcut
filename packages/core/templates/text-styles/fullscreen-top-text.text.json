@@ -1,0 +1,21 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "fullscreen-top-text.text",
+	"order": 36,
+	"label": "위 고정 글",
+	"frame": "fullscreen-top-text",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 700,
+		"font_size": 56,
+		"color": "#FFFFFF",
+		"line_height": 1.2,
+		"letter_spacing": -0.01,
+		"max_width": 0.7,
+		"stroke_width": 0,
+		"shadow_color": "#000000CC",
+		"shadow_blur": 12,
+		"shadow_distance": 4,
+		"shadow_angle": -45
+	}
+}

@@ -1,0 +1,19 @@
+{
+	"name": "@fishcut/server",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"main": "./main.ts",
+	"dependencies": {
+		"@earendil-works/pi-ai": "1.10.0",
+		"@earendil-works/pi-coding-agent": "1.10.0",
+		"@fishcut/core": "workspace:*",
+		"typebox": "1.3.27",
+		"woff2-encoder": "2.0.0"
+	},
+	"scripts": {
+		"start": "bun main.ts",
+		"test": "bun test",
+		"typecheck": "tsc --noEmit -p ."
+	}
+}

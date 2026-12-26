@@ -1,0 +1,6 @@
+{
+	"comment": "Where CapCut for Mac can read a media file (goal capcut-render, #1294). The app is sandboxed: without a file picker it reads only ~/Movies (entitlement assets.movies.read-write), which holds its draft folders. Owner: packages/core/capcut/readable-media.ts; scripts/capcut-proof/testset/build-drafts.py reads this file too.",
+	"placeholder_id": "0E685133-18CE-45ED-8CB8-2904A212EC80",
+	"media_dir": "Resources/fishcut-media",
+	"readable_roots": ["~/Movies"]
+}

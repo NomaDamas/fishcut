@@ -1,0 +1,166 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "hey-claude",
+	"label": "Hey Claude",
+	"summary": "Claude에게 말을 거는 복셀 출연진 꽁트. 부탁과 거절 뒤의 반전 하나를 소리 없이도 그림으로 읽히게 보인다. 화자마다 목소리와 자막 색이 있다",
+	"card_summary": "Claude에게 말 거는 반전 콩트",
+	"source": "기존 템플릿 기준 문서: templates/styles/hey-claude/STYLE.md 1절 대본 원칙, 2절 그림 규칙, 3절 자막, 4절 화자별 음성, 7절 음량; style.json voice.speakers",
+	"frame": "fullscreen",
+	"language": "en",
+	"voice": {
+		"preset": "en-ryan-narrator",
+		"by_language": {
+			"ko": { "preset": "ko-supertonic-m1", "rate": 5.4 }
+		},
+		"speakers": {
+			"aiden": {
+				"model": "qwen3-tts-customvoice-1.7b",
+				"voice": "aiden",
+				"instruct": "Natural conversational young man, relaxed, a little tired and incredulous.",
+				"caption_color": "#FFFFFF"
+			},
+			"clawd": {
+				"preset": "en-ryan-narrator",
+				"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated.",
+				"by_language": {
+					"ko": { "preset": "ko-supertonic-m1" }
+				},
+				"caption_color": "#FFD57A"
+			},
+			"codey": {
+				"model": "qwen3-tts-customvoice-1.7b",
+				"voice": "dylan",
+				"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion.",
+				"caption_color": "#9EF2DF"
+			}
+		}
+	},
+	"structure": [
+		{
+			"id": "ask",
+			"role": "context",
+			"devices": ["hook"],
+			"label": "부탁",
+			"rule": "Aiden이 Claude에게 이름으로 시작해 부탁한다(\"Hey Claude, ~\", 한국어 \"Claude, ~해 줘\"). 부탁 전에 실제 화면을 보여 준다"
+		},
+		{
+			"id": "refuse",
+			"role": "problem",
+			"label": "규칙으로 거절",
+			"rule": "단호한 거절, 사과로 시작하지 않는다. 같은 거절 카드를 처음과 끝에 같은 모양으로 띄운다"
+		},
+		{
+			"id": "jump",
+			"role": "filler",
+			"devices": ["interrupt"],
+			"label": "시간 점프",
+			"rule": "시각 카드와 조명 변화를 같은 컷에 둔다"
+		},
+		{
+			"id": "caught",
+			"role": "development",
+			"devices": ["twist"],
+			"label": "몰래 하다 들킴",
+			"rule": "거절한 쪽이 같은 일을 몰래 하다 들킨다. 문을 여는 쪽 시점으로 먼저 보이고 그다음 말한다"
+		},
+		{
+			"id": "callback",
+			"role": "outcome",
+			"devices": ["callback", "payoff"],
+			"label": "첫 거절이 돌아온다",
+			"rule": "들킨 쪽은 끝 줄 전까지 돌아보지 않는다. 끝 줄은 앞의 거절 대사를 글자 그대로 되풀이한다"
+		}
+	],
+	"numeric": {
+		"duration_us": {
+			"min": 30000000,
+			"max": 45000000
+		},
+		"subtitle": {
+			"max_words": 4,
+			"target_us": 1200000,
+			"avg_us": {
+				"min": 800000,
+				"max": 2000000
+			},
+			"one_line": true
+		}
+	},
+	"tone": [
+		"재미가 먼저다. 대사는 짧고 웃음은 상황의 뒤집힘에서 나온다",
+		"메시지는 하나이고 한 문장으로 말할 수 있어야 한다",
+		"인물은 적게(채택본은 Aiden과 Claude 둘)",
+		"말과 자막의 이름은 Claude, Codex다. 한국어 자막도 영문으로 쓰고 화자 id는 clawd, codey로 남는다",
+		"대사는 승인 뒤 바꾸지 않는다. 고치면 다시 승인받고 바뀐 줄만 다시 녹음한다"
+	],
+	"assets": [
+		{
+			"use": "장면",
+			"prefer": "toon3d 복셀 출연진과 방(visual3d.render, 화면 트랙에 화면 끝까지)"
+		},
+		{
+			"use": "몰래 하는 일",
+			"prefer": "화면 글자가 그 일을 말한다. 로고는 쓰지 않는다"
+		}
+	],
+	"transitions": {
+		"cut": "말과 행동의 시작에 컷",
+		"time": "시간 점프는 시각 카드 + 조명 변화, 곡 바꿈 직전 0.5초 페이드"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "소리를 끄고 그림만 봐도 부탁, 거절, 시간 점프, 들킴, 반전이 읽힌다",
+			"check": null
+		},
+		{
+			"item": "몸, 소품, 세트가 서로 들어가지 않고 팔이 꺾이지 않는다(visual3d.overlap)",
+			"check": null
+		},
+		{
+			"item": "자막 띠(y 1250~1470)에 얼굴, 카드, 화면 글자가 없다",
+			"check": null
+		},
+		{
+			"item": "자막이 화자 색이다(Aiden 흰색, Claude 노랑, Codex 민트: subtitles.build가 칠한다)",
+			"check": null
+		},
+		{
+			"item": "길이 30~45초",
+			"check": "duration"
+		},
+		{
+			"item": "자막 한 번에 한 줄, 4어절 이하",
+			"check": "subtitle_words"
+		},
+		{
+			"item": "자막이 상자 한 줄에 들어간다",
+			"check": "subtitle_one_line"
+		},
+		{
+			"item": "자막 평균 길이 0.8~2.0초",
+			"check": "subtitle_avg"
+		},
+		{
+			"item": "대사(나레이션)가 있다",
+			"check": "narration"
+		},
+		{
+			"item": "BGM이 깔리고 마지막 0.5초에도 남아 있다",
+			"check": "bgm"
+		},
+		{
+			"item": "true peak -1 dBTP 아래(내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 대사에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

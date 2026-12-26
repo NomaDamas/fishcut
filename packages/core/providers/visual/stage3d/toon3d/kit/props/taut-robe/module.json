@@ -1,0 +1,80 @@
+{
+  "id": "taut-robe",
+  "kind": "prop",
+  "name": {
+    "ko": "당겨진 옷",
+    "en": "Taut robe"
+  },
+  "description": {
+    "ko": "양쪽 소매가 당겨진 옷 한 벌. 손이 소매 끝을 잡는다",
+    "en": "A robe pulled tight by its two sleeves, whose cuffs hands can grip"
+  },
+  "size": {
+    "w": 1.2,
+    "d": 0.2,
+    "h": 2.16
+  },
+  "provides": [
+    "taut-cloth"
+  ],
+  "params": {
+    "cloth": {
+      "type": "color",
+      "default": "ddcea8",
+      "label": {
+        "ko": "옷감 색",
+        "en": "Cloth colour"
+      }
+    },
+    "shade": {
+      "type": "color",
+      "default": "a3926a",
+      "label": {
+        "ko": "그늘 색",
+        "en": "Shade colour"
+      }
+    },
+    "seam": {
+      "type": "color",
+      "default": "75653f",
+      "label": {
+        "ko": "솔기 색",
+        "en": "Seam colour"
+      }
+    },
+    "rope": {
+      "type": "color",
+      "default": "b39a62",
+      "label": {
+        "ko": "띠 색",
+        "en": "Rope colour"
+      }
+    },
+    "rope_dark": {
+      "type": "color",
+      "default": "5c4a2e",
+      "label": {
+        "ko": "띠 테두리 색",
+        "en": "Rope edge colour"
+      }
+    },
+    "rope_end": {
+      "type": "color",
+      "default": "8a7646",
+      "label": {
+        "ko": "띠 끝 색",
+        "en": "Rope end colour"
+      }
+    },
+    "res": {
+      "type": "number",
+      "default": 1.9,
+      "label": {
+        "ko": "그림 해상도",
+        "en": "Drawing resolution"
+      },
+      "min": 0.5,
+      "max": 4
+    }
+  }
+}

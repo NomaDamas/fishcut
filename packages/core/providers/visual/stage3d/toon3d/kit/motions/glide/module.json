@@ -1,0 +1,133 @@
+{
+  "id": "glide",
+  "kind": "motion",
+  "name": {
+    "ko": "화살표 이동",
+    "en": "Pointer glide"
+  },
+  "description": {
+    "ko": "화살표가 목표로 미끄러져 큐에 누르고 물러난다",
+    "en": "A pointer glides to its target, clicks on the cue and drifts off"
+  },
+  "cues": {
+    "click": 1.0,
+    "hide": 9999
+  },
+  "requires": {
+    "prop": [
+      "pointer"
+    ]
+  },
+  "params": {
+    "from_x": {
+      "type": "number",
+      "default": 0.9,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "from_y": {
+      "type": "number",
+      "default": 1.55,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "to_x": {
+      "type": "number",
+      "default": 0.45,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "to_y": {
+      "type": "number",
+      "default": 1.95,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": -0.9,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "scale": {
+      "type": "number",
+      "default": 0.63,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      },
+      "min": 0.05,
+      "max": 10
+    },
+    "move_seconds": {
+      "type": "number",
+      "default": 1.15,
+      "label": {
+        "ko": "이동 시간(초)",
+        "en": "Move time (s)"
+      },
+      "min": 0.05,
+      "max": 10
+    },
+    "arrive_before": {
+      "type": "number",
+      "default": 0.25,
+      "label": {
+        "ko": "누르기 전 도착(초)",
+        "en": "Arrives before the click (s)"
+      },
+      "min": 0,
+      "max": 5
+    },
+    "show_before": {
+      "type": "number",
+      "default": 1.5,
+      "label": {
+        "ko": "누르기 전 보이기(초)",
+        "en": "Visible before the click (s)"
+      },
+      "min": 0,
+      "max": 10
+    },
+    "after_x": {
+      "type": "number",
+      "default": 0.1,
+      "label": {
+        "ko": "누른 뒤 가로 이동(m)",
+        "en": "Drift x after the click (m)"
+      },
+      "min": -5,
+      "max": 5
+    },
+    "after_y": {
+      "type": "number",
+      "default": -0.35,
+      "label": {
+        "ko": "누른 뒤 세로 이동(m)",
+        "en": "Drift y after the click (m)"
+      },
+      "min": -5,
+      "max": 5
+    }
+  }
+}

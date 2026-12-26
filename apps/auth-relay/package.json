@@ -1,0 +1,16 @@
+{
+	"name": "@fishcut/auth-relay",
+	"private": true,
+	"license": "Apache-2.0",
+	"description": "Fishcut auth relay (#1121): the deployable Cloudflare Worker shell (entry, wrangler.toml, deploy and operations scripts). The request handler is the workspace package @fishcut/auth-relay-handler (packages/auth-relay); wrangler is called pinned through bunx.",
+	"type": "module",
+	"dependencies": {
+		"@fishcut/auth-relay-handler": "workspace:*"
+	},
+	"scripts": {
+		"test": "bun test",
+		"smoke": "bun test/wrangler-smoke.ts",
+		"dev": "bunx wrangler@4.156.0 dev --local",
+		"deploy": "bunx wrangler@4.156.0 deploy"
+	}
+}

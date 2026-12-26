@@ -1,0 +1,16 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "letterbox.card.title",
+	"order": 40,
+	"label": "레터박스 제목 카드 글자",
+	"frame": "letterbox",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 102,
+		"color": "#111111",
+		"line_height": 1.2,
+		"max_width": 0.95,
+		"stroke_width": 0
+	}
+}

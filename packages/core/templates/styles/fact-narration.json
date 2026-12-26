@@ -1,0 +1,171 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "fact-narration",
+	"label": "자료 화면 지식 나레이션",
+	"summary": "사진과 자료 화면을 바꿔 가며 사건 하나를 숫자와 함께 이야기로 푸는 지식 나레이션",
+	"card_summary": "사진과 자료로 푸는 사건 이야기",
+	"source": "기존 템플릿 기준 문서: templates/styles/fact-narration/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 10절(오디오), 11절(검수), style.json(voice), templates/frames/letterbox/frame.json(voice_if_registered); 자막 수치는 templates/frames/letterbox/FRAME.md 1절(5어절, 800px)",
+	"frame": "letterbox",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"if_registered": {
+			"ko": {
+				"model": "qwen3-tts-base-1.7b",
+				"voice": "aiden",
+				"voice_mode": "clone",
+				"rate": 8.5
+			}
+		},
+		"by_language": {
+			"en": { "preset": "en-ryan-narrator" }
+		}
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "도입(0~5초)",
+			"rule": "확정 제목을 첫마디로 읽고 장면 지목, 인물 소개, 인용, \"~한 이유\" 명사구 중 하나로 바로 사건에 들어간다. 인사, 채널 소개는 없다. letterbox에서는 제목을 읽는 동안 흰 제목 카드를 띄우므로 첫 문장을 짧게 쓴다"
+		},
+		{
+			"id": "background",
+			"role": "context",
+			"label": "배경(5~20초)",
+			"rule": "누가, 언제, 무엇을 했는지 연도, 나이, 기간, 금액 같은 숫자와 함께 말한다. 이슈 해설체는 훅 맥락이 \"요즘 ~가 많아짐\" 같은 흐름이면 첫 문장(훅) 다음인 이 단계에서 사례를 나열하기 전에 그 흐름과 이유를 한 줄로 먼저 말하고 사례로 받친다. 흐름을 보여 주는 통계가 없으면 \"몇 배\", \"%\" 같은 수치는 쓰지 않는다"
+		},
+		{
+			"id": "turn",
+			"role": "development",
+			"devices": ["rehook"],
+			"label": "꺾기(중반)",
+			"rule": "\"대체 왜일까요?\", \"그런데 이상한 일이 벌어졌습니다\"처럼 질문으로 궁금증을 한 번 더 건다"
+		},
+		{
+			"id": "answer",
+			"role": "outcome",
+			"devices": ["payoff", "twist"],
+			"label": "풀이와 결말",
+			"rule": "이유나 결과를 밝히고 의외의 사실 하나로 끝낸다"
+		},
+		{
+			"id": "closing",
+			"role": "coda",
+			"label": "끝맺음(마지막 3~5초)",
+			"rule": "시청자에게 묻는 질문, 공감형 여운 한 줄, 받는 사람을 좁힌 공유나 저장 CTA 한 줄 중 하나. 공유나 저장 CTA는 이슈 해설체에서 정보가 쓸모 있는 편일 때 쓴다(\"<대상>하는 친구한테 바로 공유해야겠는데?\"). 질문이 길면 고정 댓글로 내린다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 40000000, "max": 75000000 },
+		"screen_state_max_us": 3000000,
+		"first_change_max_us": 3000000,
+		"subtitle": {
+			"max_words": 5,
+			"target_us": 1500000,
+			"avg_us": { "min": 1000000, "max": 2500000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"대본은 한 줄이 한 문장이고, 60초 안팎이면 8~11줄로 쓴다",
+		"하십시오체가 기본이고 해요체를 섞는다(\"~있습니다\", \"~했습니다\"에 \"~있죠\", \"~하는데요\")",
+		"숫자를 구체적으로 말한다: 연도, 나이, 기간, 금액이 3개 이상 나오고 모두 출처가 있다",
+		"인물의 말은 따옴표로 인용하고 화면의 원문 캡처에 그 문장을 강조 박스로 짚는다",
+		"사람이 말하는 대로 쓴다. 소리 내 읽어 번역투나 어색한 서술을 고친다",
+		"처음 나오는 대상, 물건, 값마다 그게 뭔지 알 맥락을 함께 준다",
+		"이슈 해설체(지금 소식, 30~50초, 9~12줄)는 음슴체(\"~했다고 함\")로 쓰고 \"근데\", \"문제는 ~만이 아님\"으로 꺾는다"
+	],
+	"assets": [
+		{
+			"use": "사건 사진을 문장마다 교체하는 자리",
+			"prefer": "줄마다 핵심 단어의 뜻이 보이는 자료. 상황과 행동은 실제 사진, 움짤, 녹화를 먼저 찾고 맞는 것이 없을 때 생성 이미지, 이름은 공식 포스터나 로고를 쓴다. 사건 당시 공식 글, 당사자 글, 코드 화면 캡처는 숫자, 조건, 인용과 이름을 처음 밝히는 줄의 공식 소개 화면에만 쓰고, 같은 캡처를 잘라 연달아 이어 붙이지 않는다. 한 그림이 3초 넘게 머물지 않게 한다"
+		},
+		{
+			"use": "인물의 말 인용",
+			"prefer": "원문 글에서 그 문장에 강조 박스"
+		},
+		{
+			"use": "숫자",
+			"prefer": "원문 숫자에 강조 박스, 결말 숫자는 세는 숫자"
+		},
+		{
+			"use": "퍼블릭 도메인, CC 사진",
+			"prefer": "라이선스가 허용하는 범위에서 쓴다. 표기가 필요 없는 자료를 먼저 고르고, 표기가 조건인 자료를 쓰면 게시 글에 출처 표기 줄을 넣는다"
+		},
+		{
+			"use": "AI 생성 이미지",
+			"prefer": "실존 인물의 얼굴을 만들지 않는다. 실제처럼 보이면 업로드 때 합성 표시"
+		}
+	],
+	"transitions": {
+		"same_document": "push_up",
+		"other_document": "fade",
+		"story_section": "whip_left + 휙 효과음"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "제목 = 화면 제목 = 제목 카드 = 첫마디",
+			"check": "title_first"
+		},
+		{
+			"item": "첫 문장이 장면 지목, 인물 소개, 인용, 또는 \"~한 이유\" 명사구 중 하나로 바로 사건에 들어간다. 인사가 없다",
+			"check": null
+		},
+		{
+			"item": "연도, 나이, 기간, 금액 같은 숫자가 3개 이상 나오고 모두 출처가 있다",
+			"check": null
+		},
+		{
+			"item": "중반에 질문으로 한 번 꺾는다(이슈 해설체는 \"근데\", \"문제는 ~만이 아님\"으로 꺾어도 된다)",
+			"check": null
+		},
+		{
+			"item": "끝맺음이 시청자에게 묻는 질문, 공감형 여운 한 줄, 받는 사람을 좁힌 공유나 저장 CTA 한 줄(이슈 해설체만) 중 하나다",
+			"check": null
+		},
+		{
+			"item": "대본을 소리 내 읽어 번역투나 어색한 서술이 없다",
+			"check": null
+		},
+		{
+			"item": "길이 40~75초(이슈 해설체는 30~50초)",
+			"check": "duration"
+		},
+		{
+			"item": "첫 그림 변화 3초 이내, 한 그림 유지 3초 이하(영상은 한 컷 10초 이하)",
+			"check": "first_change, screen_state"
+		},
+		{
+			"item": "자막은 한 번에 한 줄, 5어절 이하",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{
+			"item": "흰 제목 카드로 시작하고 카드 구간에 자막이 없다",
+			"check": "card, card_no_subtitle"
+		},
+		{
+			"item": "인용 문장을 말할 때 원문 캡처의 그 문장에 강조 박스가 있고 자막 박스에 가리지 않는다",
+			"check": null
+		},
+		{
+			"item": "모든 에셋에 출처 기록이 있고 뉴스, 방송 화면을 그대로 쓰지 않으며 실존 인물의 얼굴을 AI로 만들지 않았다",
+			"check": null
+		},
+		{ "item": "BGM이 깔리고 마지막 0.5초에도 남아 있다", "check": "bgm" },
+		{
+			"item": "나레이션이 스타일 프로필의 목표 음량에 맞춰져 있다(음량 맞춤)",
+			"check": "narration_loudness"
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

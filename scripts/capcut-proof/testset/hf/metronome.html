@@ -1,0 +1,17 @@
+<!-- CSS -->
+      #bg { inset: 0; background: #0b0b0f; }
+      #flash { inset: 0; background: #fff; opacity: 0; }
+      #beat { left: 0; width: {{W}}px; text-align: center; top: 40%; font-size: 220px; font-weight: 800; color: #fff; mix-blend-mode: difference; }
+<!-- BODY -->
+        <div id="bg" class="abs"></div>
+        <div id="flash" class="abs"></div>
+        <div id="beat" class="abs">0</div>
+<!-- JS -->
+      // 120 bpm: a white flash of 3 frames at t = 0, 0.5, 1.0 ... in step with the click track.
+      const fl = document.getElementById("flash"), bt = document.getElementById("beat");
+      function render(t) {
+        const k = Math.floor(t / 0.5 + 1e-6);
+        const into = t - k * 0.5;
+        fl.style.opacity = into < 0.1 - 1e-6 ? "1" : "0";
+        bt.textContent = String(k % 4 + 1);
+      }

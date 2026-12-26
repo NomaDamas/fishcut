@@ -1,0 +1,624 @@
+{
+	"lines": [
+		{
+			"id": "L1",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Keep",
+					"Keep"
+				],
+				[
+					"99%",
+					"ninety nine percent"
+				],
+				[
+					"of",
+					"of"
+				],
+				[
+					"it,",
+					"it,"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"hundred",
+					"hundred"
+				],
+				[
+					"times",
+					"times"
+				],
+				[
+					"over.",
+					"over."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L2",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Only",
+					"Only"
+				],
+				[
+					"37%",
+					"thirty seven percent"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"left.",
+					"left."
+				]
+			],
+			"breaks": []
+		},
+		{
+			"id": "L3",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Small",
+					"Small"
+				],
+				[
+					"losses",
+					"losses"
+				],
+				[
+					"add",
+					"add"
+				],
+				[
+					"up",
+					"up"
+				],
+				[
+					"fast.",
+					"fast."
+				]
+			],
+			"breaks": []
+		},
+		{
+			"id": "L4",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"It",
+					"It"
+				],
+				[
+					"feels",
+					"feels"
+				],
+				[
+					"strange",
+					"strange"
+				],
+				[
+					"because",
+					"because"
+				],
+				[
+					"one",
+					"one"
+				],
+				[
+					"step",
+					"step"
+				],
+				[
+					"loses",
+					"loses"
+				],
+				[
+					"almost",
+					"almost"
+				],
+				[
+					"nothing.",
+					"nothing."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L5",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"One",
+					"One"
+				],
+				[
+					"percent",
+					"percent"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"easy",
+					"easy"
+				],
+				[
+					"to",
+					"to"
+				],
+				[
+					"ignore",
+					"ignore"
+				],
+				[
+					"on",
+					"on"
+				],
+				[
+					"its",
+					"its"
+				],
+				[
+					"own.",
+					"own."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L6",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"But",
+					"But"
+				],
+				[
+					"every",
+					"every"
+				],
+				[
+					"step",
+					"step"
+				],
+				[
+					"takes",
+					"takes"
+				],
+				[
+					"its",
+					"its"
+				],
+				[
+					"cut",
+					"cut"
+				],
+				[
+					"from",
+					"from"
+				],
+				[
+					"what",
+					"what"
+				],
+				[
+					"remains.",
+					"remains."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L7",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"So",
+					"So"
+				],
+				[
+					"the",
+					"the"
+				],
+				[
+					"loss",
+					"loss"
+				],
+				[
+					"compounds",
+					"compounds"
+				],
+				[
+					"instead",
+					"instead"
+				],
+				[
+					"of",
+					"of"
+				],
+				[
+					"simply",
+					"simply"
+				],
+				[
+					"adding.",
+					"adding."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L8",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"After",
+					"After"
+				],
+				[
+					"fifty",
+					"fifty"
+				],
+				[
+					"steps",
+					"steps"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"are",
+					"are"
+				],
+				[
+					"already",
+					"already"
+				],
+				[
+					"down",
+					"down"
+				],
+				[
+					"to",
+					"to"
+				],
+				[
+					"about",
+					"about"
+				],
+				[
+					"sixty",
+					"sixty"
+				],
+				[
+					"percent.",
+					"percent."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			]
+		},
+		{
+			"id": "L9",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"After",
+					"After"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"hundred",
+					"hundred"
+				],
+				[
+					"steps",
+					"steps"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"have",
+					"have"
+				],
+				[
+					"barely",
+					"barely"
+				],
+				[
+					"over",
+					"over"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"third.",
+					"third."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			]
+		},
+		{
+			"id": "L10",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"The",
+					"The"
+				],
+				[
+					"curve",
+					"curve"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"see",
+					"see"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"one",
+					"one"
+				],
+				[
+					"slice",
+					"slice"
+				],
+				[
+					"of",
+					"of"
+				],
+				[
+					"that",
+					"that"
+				],
+				[
+					"surface.",
+					"surface."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			]
+		},
+		{
+			"id": "L11",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Nudge",
+					"Nudge"
+				],
+				[
+					"the",
+					"the"
+				],
+				[
+					"rate",
+					"rate"
+				],
+				[
+					"to",
+					"to"
+				],
+				[
+					"ninety",
+					"ninety"
+				],
+				[
+					"eight",
+					"eight"
+				],
+				[
+					"and",
+					"and"
+				],
+				[
+					"it",
+					"it"
+				],
+				[
+					"collapses",
+					"collapses"
+				],
+				[
+					"sooner.",
+					"sooner."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			]
+		},
+		{
+			"id": "L12",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Nudge",
+					"Nudge"
+				],
+				[
+					"it",
+					"it"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"little",
+					"little"
+				],
+				[
+					"higher",
+					"higher"
+				],
+				[
+					"and",
+					"and"
+				],
+				[
+					"it",
+					"it"
+				],
+				[
+					"holds",
+					"holds"
+				],
+				[
+					"on.",
+					"on."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L13",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"That",
+					"That"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"why",
+					"why"
+				],
+				[
+					"tiny",
+					"tiny"
+				],
+				[
+					"rates",
+					"rates"
+				],
+				[
+					"matter",
+					"matter"
+				],
+				[
+					"in",
+					"in"
+				],
+				[
+					"long",
+					"long"
+				],
+				[
+					"chains.",
+					"chains."
+				]
+			],
+			"breaks": [
+				4
+			]
+		},
+		{
+			"id": "L14",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Reliable",
+					"Reliable"
+				],
+				[
+					"steps",
+					"steps"
+				],
+				[
+					"are",
+					"are"
+				],
+				[
+					"worth",
+					"worth"
+				],
+				[
+					"far",
+					"far"
+				],
+				[
+					"more",
+					"more"
+				],
+				[
+					"than",
+					"than"
+				],
+				[
+					"they",
+					"they"
+				],
+				[
+					"look.",
+					"look."
+				]
+			],
+			"breaks": [
+				4
+			]
+		}
+	]
+}

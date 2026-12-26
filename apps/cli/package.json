@@ -1,0 +1,17 @@
+{
+	"name": "@fishcut/cli",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"main": "./main.ts",
+	"bin": {
+		"fishcut": "./main.ts"
+	},
+	"dependencies": {
+		"@fishcut/core": "workspace:*"
+	},
+	"scripts": {
+		"test": "bun test",
+		"typecheck": "tsc --noEmit -p ."
+	}
+}

@@ -1,0 +1,43 @@
+{
+	"silence": {
+		"min_us": 700000,
+		"keep_us": 150000,
+		"min_cut_us": 300000
+	},
+	"fillers": {
+		"always": [
+			"음",
+			"으음",
+			"음음",
+			"흠",
+			"어",
+			"어어",
+			"어어어",
+			"으",
+			"에",
+			"에이"
+		],
+		"when_paused": ["그", "저", "뭐", "이제"],
+		"pause_us": 250000
+	},
+	"retake": {
+		"sentence_gap_us": 450000,
+		"max_gap_us": 8000000,
+		"look_ahead": 3,
+		"min_chars": 4,
+		"min_similarity": 0.75
+	},
+	"negations": [
+		"안",
+		"못",
+		"않",
+		"없",
+		"아니",
+		"말고",
+		"말라",
+		"no",
+		"not",
+		"never"
+	],
+	"sentence_end": ".?!。…"
+}

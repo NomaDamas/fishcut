@@ -1,0 +1,22 @@
+name: 버그 제보
+description: Fishcut에서 문제가 생긴 과정과 결과를 알려 주세요.
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 실행 환경과 Fishcut 버전
+      description: 운영체제와 사용한 릴리스 태그 또는 Git 커밋을 적어 주세요. 실행 중인 데몬은 `./fishcut --no-start health --json`의 `build_id`로도 식별할 수 있습니다.
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 순서
+      description: 다른 사람이 따라 할 수 있도록 입력한 명령이나 화면에서 한 동작을 순서대로 적어 주세요. 원본 영상이나 개인 프로젝트가 필요하면 같은 증상이 나는 합성 예시로 바꿔 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 예상한 결과와 실제 결과
+      description: 무엇을 기대했는지, 실제로 무엇이 보였는지 적어 주세요. 오류 메시지가 있다면 개인 경로와 인증 정보를 지운 뒤 관련 줄만 붙여 주세요.
+    validations:
+      required: true

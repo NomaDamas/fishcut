@@ -1,0 +1,379 @@
+/* 플랫폼 화면 (#2283), inside the full-screen preview area (Preview.module.css `[data-phone-view]` leaves the room for the
+   row below and sets --stage-w). Everything over the picture is measured in --u, one pixel of a 1080-wide picture, so it
+   keeps its size against the video on any phone. White on the video in both themes (--player-*), as the apps draw it. */
+.stage {
+	position: absolute;
+	inset: env(safe-area-inset-top) 0 var(--phone-foot) 0;
+	width: var(--stage-w);
+	height: calc(var(--stage-w) * 16 / 9);
+	margin: auto;
+	container-type: inline-size;
+	color: var(--player-ink);
+}
+.picture {
+	--u: calc(100cqw / 1080);
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.picture button {
+	border: 0;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.picture :global(.icon) {
+	display: block;
+	width: 1em;
+	height: 1em;
+}
+.picture :is(button, a, input):focus-visible,
+.tabs button:focus-visible {
+	outline: 2px solid var(--player-ink);
+	outline-offset: -2px;
+}
+.picture .tap {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.paused {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: calc(170 * var(--u));
+	opacity: 0.8;
+	pointer-events: none;
+}
+.shade {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(
+			color-mix(in srgb, var(--player-bg) 42%, transparent),
+			transparent 16%
+		),
+		linear-gradient(
+			to top,
+			color-mix(in srgb, var(--player-bg) 66%, transparent),
+			transparent 38%
+		);
+	pointer-events: none;
+}
+.top {
+	position: absolute;
+	top: calc(48 * var(--u));
+	right: calc(44 * var(--u));
+	left: calc(44 * var(--u));
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: calc(47 * var(--u));
+	pointer-events: none;
+}
+.top > :first-child:empty,
+.top > :global(.icon) {
+	width: calc(66 * var(--u));
+	height: calc(66 * var(--u));
+}
+.feeds {
+	display: flex;
+	gap: calc(48 * var(--u));
+	color: var(--player-ink-2);
+	font-weight: 600;
+}
+.feeds b {
+	padding-bottom: calc(8 * var(--u));
+	border-bottom: calc(6 * var(--u)) solid;
+	color: var(--player-ink);
+}
+.rail {
+	position: absolute;
+	right: calc(22 * var(--u));
+	bottom: calc(50 * var(--u));
+	display: grid;
+	justify-items: center;
+	gap: calc(34 * var(--u));
+	width: calc(130 * var(--u));
+	pointer-events: none;
+}
+/* over `.picture button`, so the one real button reads as its neighbours do */
+.picture .rail > * {
+	display: grid;
+	justify-items: center;
+	gap: calc(8 * var(--u));
+	font-size: calc(33 * var(--u));
+	font-weight: 600;
+	line-height: 1.1;
+	filter: drop-shadow(
+		0 1px 2px color-mix(in srgb, var(--player-bg) 55%, transparent)
+	);
+}
+.rail > * > :global(.icon) {
+	width: calc(84 * var(--u));
+	height: calc(84 * var(--u));
+}
+/* the one real button of the column: its touch area is wider than its picture */
+.rail > button {
+	position: relative;
+	pointer-events: auto;
+}
+.rail > button::before {
+	position: absolute;
+	inset: calc(-17 * var(--u)) calc(-22 * var(--u));
+	content: "";
+}
+.rail > .profile {
+	position: relative;
+	width: calc(104 * var(--u));
+	height: calc(104 * var(--u));
+	place-items: center;
+	border: calc(4 * var(--u)) solid var(--player-ink);
+	border-radius: 50%;
+	background: var(--accent-strong);
+}
+.rail > .profile > :global(.icon) {
+	width: calc(60 * var(--u));
+	height: calc(60 * var(--u));
+}
+.profile i {
+	position: absolute;
+	bottom: calc(-24 * var(--u));
+	display: grid;
+	place-items: center;
+	width: calc(46 * var(--u));
+	height: calc(46 * var(--u));
+	border-radius: 50%;
+	background: var(--err);
+	font-size: calc(32 * var(--u));
+}
+.rail > .sound {
+	width: calc(96 * var(--u));
+	height: calc(96 * var(--u));
+	border: calc(4 * var(--u)) solid var(--player-ink-2);
+	border-radius: 50%;
+	background: radial-gradient(var(--accent-strong) 32%, var(--player-bg) 34%);
+}
+.rail > .sound:not([data-app="tiktok"]) {
+	border-radius: calc(18 * var(--u));
+}
+.info {
+	position: absolute;
+	right: calc(190 * var(--u));
+	bottom: calc(44 * var(--u));
+	left: calc(44 * var(--u));
+	display: grid;
+	gap: calc(12 * var(--u));
+	font-size: calc(39 * var(--u));
+	line-height: 1.36;
+	text-shadow: 0 1px 3px color-mix(in srgb, var(--player-bg) 65%, transparent);
+	pointer-events: none;
+}
+.account,
+.music {
+	display: flex;
+	align-items: center;
+	gap: calc(18 * var(--u));
+	font-size: calc(42 * var(--u));
+	font-weight: 700;
+}
+.music {
+	gap: calc(10 * var(--u));
+	font-size: calc(35 * var(--u));
+	font-weight: 400;
+}
+.face {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: calc(70 * var(--u));
+	height: calc(70 * var(--u));
+	border-radius: 50%;
+	background: var(--accent-strong);
+}
+.follow {
+	padding: calc(6 * var(--u)) calc(24 * var(--u));
+	border: calc(3 * var(--u)) solid var(--player-ink);
+	border-radius: calc(14 * var(--u));
+	font-size: calc(34 * var(--u));
+	text-shadow: none;
+	white-space: nowrap;
+}
+.follow[data-app="youtube"] {
+	border-radius: 999px;
+	background: var(--player-ink);
+	color: var(--player-bg);
+}
+.info .caption {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: inherit;
+	text-align: start;
+	text-shadow: inherit;
+	white-space: pre-line;
+	pointer-events: auto;
+}
+.info .caption[aria-expanded="true"] {
+	-webkit-line-clamp: none;
+}
+.seek {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: 20px;
+	margin: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	background:
+		linear-gradient(
+			to right,
+			var(--player-ink) var(--filled),
+			var(--player-fill) var(--filled)
+		)
+		bottom / 100% 3px no-repeat;
+	cursor: pointer;
+}
+.seek::-webkit-slider-thumb {
+	width: 10px;
+	height: 10px;
+	margin-top: 14px;
+	border: 0;
+	border-radius: 50%;
+	appearance: none;
+	-webkit-appearance: none;
+	background: var(--player-ink);
+}
+.zone {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.zone > i {
+	position: absolute;
+	background: color-mix(in srgb, var(--err) 42%, transparent);
+}
+.zone > i:nth-of-type(1) {
+	inset: 0 0 auto;
+	height: var(--top);
+}
+.zone > i:nth-of-type(2) {
+	inset: auto 0 0;
+	height: var(--bottom);
+}
+.zone > i:nth-of-type(3) {
+	inset: var(--top) auto var(--bottom) 0;
+	width: var(--left);
+}
+.zone > i:nth-of-type(4) {
+	inset: var(--top) 0 var(--bottom) auto;
+	width: var(--right);
+}
+.zone > b {
+	position: absolute;
+	inset: var(--top) var(--right) var(--bottom) var(--left);
+	border: 2px dashed var(--player-ink);
+}
+.zone a,
+.zone .source {
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding: 3px 6px;
+	background: color-mix(in srgb, var(--player-bg) 72%, transparent);
+	color: var(--player-ink);
+	font-size: 11px;
+	font-weight: 500;
+}
+.zone a {
+	pointer-events: auto;
+}
+/* The Mac editor's preview (#2499, AppScreen): a picture only, so every press goes on to the canvas under it. The
+   picture there is small, so the source line follows its width. */
+.picture.still,
+.picture.still * {
+	pointer-events: none;
+}
+.still .zone .source {
+	font-size: clamp(8px, calc(30 * var(--u)), 11px);
+}
+/* the row where the apps have theirs */
+.tabs {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: grid;
+	box-sizing: border-box;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	height: var(--phone-foot);
+	padding-bottom: env(safe-area-inset-bottom);
+	border-top: 1px solid var(--player-fill);
+	background: var(--player-bg);
+	-webkit-tap-highlight-color: transparent;
+}
+.tabs button {
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	gap: 4px;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--player-ink-2);
+	font: inherit;
+	font-size: 12px;
+	line-height: 1;
+	cursor: pointer;
+}
+.tabs button[aria-pressed="true"] {
+	background: var(--player-fill);
+	color: var(--player-ink);
+	font-weight: 650;
+}
+.tabs button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+/* the AI 작업실 over the lower part; the area's own padding (--phone-foot) is this height, so the picture fits above it */
+.sheet {
+	position: absolute;
+	right: 0;
+	bottom: var(--keyboard, 0px);
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	height: min(
+		var(--phone-foot),
+		calc(100% - env(safe-area-inset-top) - var(--keyboard, 0px))
+	);
+	overflow: hidden;
+	border-radius: 18px 18px 0 0;
+	background: var(--panel);
+	color: var(--text);
+	box-shadow: var(--shadow-window);
+}
+.fold {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 100%;
+	height: 40px;
+	margin-bottom: -8px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	cursor: pointer;
+}

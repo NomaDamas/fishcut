@@ -1,0 +1,23 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.emotion-flutter",
+	"order": 40,
+	"label": "설렐 때",
+	"duration_us": 2000000,
+	"layers": [
+		{
+			"text": "어떡해",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 700,
+				"font_size": 96,
+				"color": "#FFFFFF",
+				"glow_color": "#FF6FB5",
+				"glow_size": 26
+			},
+			"segment": {
+				"animation_combo": "float"
+			}
+		}
+	]
+}

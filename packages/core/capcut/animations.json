@@ -1,0 +1,66 @@
+{
+	"schema": 1,
+	"description": "CapCut 조각 애니메이션(materials.material_animations의 animations[]) 중 코어 프리셋(packages/core/kinds/segment-animations.json)으로 같게 그리는 것. resource_id는 CapCut이 초안에 적는 애니메이션의 id이고 preset은 그 움직임을 그리는 코어 프리셋이다(docs/capcut/field-map.md 「조각 애니메이션」). type은 CapCut의 칸(in, out, group)이고 name은 CapCut이 초안에 적는 이름이다(모르면 null: 그 애니메이션은 새로 만들어 쓰지 않는다).",
+	"animations": [
+		{
+			"resource_id": "6798320778182922760",
+			"type": "in",
+			"preset": "fade_linear",
+			"name": "페이드 인"
+		},
+		{
+			"resource_id": "7210980292243231233",
+			"type": "in",
+			"preset": "type_on",
+			"name": "타자기"
+		},
+		{
+			"resource_id": "6763470111253729803",
+			"type": "in",
+			"preset": "rise",
+			"name": "밀기 U"
+		},
+		{
+			"resource_id": "6724921985282871816",
+			"type": "in",
+			"preset": "drop",
+			"name": "밀기 D"
+		},
+		{
+			"resource_id": "7403255792146584081",
+			"type": "in",
+			"preset": "from_right",
+			"name": "밀기 L"
+		},
+		{
+			"resource_id": "6724920136056181256",
+			"type": "in",
+			"preset": "from_left",
+			"name": "밀기 R"
+		},
+		{
+			"resource_id": "7648937452383587604",
+			"type": "in",
+			"preset": "pop",
+			"name": "팝 인"
+		},
+		{
+			"resource_id": "6798332733694153230",
+			"type": "in",
+			"preset": "zoom_linear",
+			"name": null
+		},
+		{
+			"resource_id": "6798320902548230669",
+			"type": "out",
+			"preset": "fade_linear",
+			"name": null
+		},
+		{
+			"resource_id": "6798332801864176142",
+			"type": "out",
+			"preset": "zoom_linear",
+			"name": null
+		}
+	]
+}

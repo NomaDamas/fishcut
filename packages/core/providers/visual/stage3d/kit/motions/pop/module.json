@@ -1,0 +1,31 @@
+{
+  "id": "pop",
+  "kind": "motion",
+  "name": {
+    "ko": "스프링 팝",
+    "en": "Spring pop"
+  },
+  "description": {
+    "ko": "앞줄부터 차례로 튀어나와 오버슈트 후 안착한다",
+    "en": "Instances spring up row by row, overshoot and settle"
+  },
+  "default_stage": "desk",
+  "params": {
+    "count": {
+      "type": "integer",
+      "default": 27,
+      "label": {
+        "ko": "개수",
+        "en": "Count"
+      },
+      "min": 1,
+      "max": 27
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  }
+}

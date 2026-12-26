@@ -1,0 +1,66 @@
+/* The button look (#1234): 28px, a fill step on hover and the next on press, the deep blue for the primary action.
+   Every value is a token from tokens.css. Base UI marks a disabled button with [data-disabled]; :disabled covers a
+   plain button wearing buttonClass(). */
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: var(--ctl);
+	padding: 0 12px;
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-ctl);
+	background: var(--control);
+	color: var(--text);
+	font-size: 12px;
+	cursor: default;
+	transition-property: background-color, color, border-color;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+}
+
+.button:hover:not(:disabled, [data-disabled]) {
+	background: color-mix(in oklab, var(--control), var(--text) 6%);
+}
+
+.button:active:not(:disabled, [data-disabled]) {
+	background: color-mix(in oklab, var(--control), var(--text) 12%);
+}
+
+.button:is(:disabled, [data-disabled]) {
+	color: var(--text-3);
+	cursor: not-allowed;
+}
+
+.icon {
+	width: var(--ctl);
+	padding: 0;
+}
+
+.ghost {
+	background: transparent;
+	border-color: transparent;
+}
+
+/* The primary states keep the weight of the old `:is(.btn-primary, .studio-app button.primary):hover` etc.
+   ((0,4,1) hover and press, (0,3,1) disabled), so they still beat styles.css rules such as `.timeline button:hover`
+   (0,3,1). */
+.primary {
+	background: var(--btn-bg);
+	border-color: transparent;
+	color: var(--btn-fg);
+	font-weight: 600;
+}
+
+:is(button, a).primary.primary:hover:not(:disabled, [data-disabled]) {
+	background: var(--btn-hover);
+}
+
+:is(button, a).primary.primary:active:not(:disabled, [data-disabled]) {
+	background: var(--btn-active);
+}
+
+:is(button, a).primary.primary:is(:disabled, [data-disabled]) {
+	background: var(--fill-3);
+	color: var(--text-3);
+}

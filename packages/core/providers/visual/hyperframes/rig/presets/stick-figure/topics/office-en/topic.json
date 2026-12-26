@@ -1,0 +1,1 @@
+{ "title": "AutoRAG stick figure short", "lang": "en", "env": "office.js", "shared_env": "office.js", "shot_helpers": ["scene.js", "office.js", "office-shots.js"], "logos": { "slack": "slack.svg", "notion": "notion.svg", "kakaotalk": "kakaotalk.svg", "microsoft-excel": "microsoft-excel.svg" } }

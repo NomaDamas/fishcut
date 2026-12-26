@@ -1,0 +1,192 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "what-if",
+	"label": "만약에",
+	"summary": "\"만약에 ~하면 어떻게 될까요?\"를 블록 3D 무대로 끝까지 따라가는 상상 이야기. 질문으로 시작해 뉴스와 숫자로 세상이 바뀌는 모습까지 간다. 화면 끝까지 3D 컷, 나레이션 전체에 확성기와 작은 방 울림",
+	"card_summary": "상상한 일을 끝까지 따라가는 이야기",
+	"source": "기존 템플릿 기준 문서: templates/styles/what-if/STYLE.md 1절 수치 표, 2절 말투와 음성, 3절 구조, 6절 소리; style.json voice, voice_fx",
+	"frame": "fullscreen",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"by_language": {
+			"en": { "preset": "en-ryan-narrator" }
+		},
+		"fx": {
+			"preset": "megaphone+room"
+		}
+	},
+	"structure": [
+		{
+			"id": "question",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "질문 제목",
+			"rule": "첫 줄 \"만약에 ~ 어떻게 될까요?\"로 전제를 건다(0~4초). 화면 틀에 제목 자리가 없으므로 자막으로 보인다"
+		},
+		{
+			"id": "scene",
+			"role": "context",
+			"label": "구체적인 첫 장면",
+			"rule": "시간, 장소, 감각으로 장면 하나를 세운다. 첫 장면은 방 전체가 보이는 넓은 구도다"
+		},
+		{
+			"id": "premise",
+			"role": "development",
+			"label": "전제가 사실이 된다",
+			"rule": "15초 안에 뉴스나 정체 공개로 전제가 이 세계의 사실이 되고 규칙 한 줄이 붙는다"
+		},
+		{
+			"id": "spread",
+			"role": "development",
+			"devices": ["escalation"],
+			"label": "번져 가는 변화",
+			"rule": "시간 표지를 따라 한 사람, 동네, 가게와 산업, 제도 순으로 커진다. 사이사이 실제 수치로 과장을 받친다"
+		},
+		{
+			"id": "turn",
+			"role": "outcome",
+			"devices": ["twist", "callback"],
+			"label": "반전이나 절정",
+			"rule": "\"그런데\"로 변화가 뜻밖의 곳에 닿거나 앞에서 깔아 둔 소품과 말이 돌아온다"
+		},
+		{
+			"id": "ask",
+			"role": "coda",
+			"label": "여운과 끝 질문",
+			"rule": "치른 대가나 되풀이될 내일로 여운을 두고 \"여러분이라면 ~?\"로 시청자에게 고르게 한다. 그 뒤 약 5초 아웃트로"
+		}
+	],
+	"numeric": {
+		"duration_us": {
+			"min": 55000000,
+			"max": 140000000
+		},
+		"subtitle": {
+			"max_words": 4,
+			"target_us": 1300000,
+			"avg_us": {
+				"min": 800000,
+				"max": 2000000
+			},
+			"one_line": false
+		}
+	},
+	"tone": [
+		"존댓말 내레이션이다. \"~습니다\", \"~죠\"로 맺고 \"~는데요\"로 다음 문장을 예고한다",
+		"한 문장에 한 장면이다. 이음말은 \"그러자\", \"그런데\", \"그래도\"",
+		"명사로 끝내 장면을 찍는다(\"가발 가게엔 반품줄\")",
+		"바뀐 세상의 새 이름을 만든다. 레퍼런스의 이름은 가져다 쓰지 않는다",
+		"수치는 실제 값만 쓰고 사실 확인을 프로젝트에 남긴다"
+	],
+	"tone_by_language": {
+		"en": [
+			{
+				"id": "hook",
+				"rule": "The narration opens on the premise as an \"If ...\" sentence, with no greeting and no question. The \"What if ...?\" question is the title and the post copy, not the first spoken words."
+			},
+			{
+				"id": "sentence-length",
+				"rule": "Three to five long sentences, 15 to 37 words each on average, so one sentence carries a premise and its first consequence. Clauses join with \"and\" and \"while\", not with a new sentence per beat. Subtitle chunks still follow the 4-word rule."
+			},
+			{
+				"id": "second-person",
+				"rule": "The viewer's own body and day are the setting: \"your skin\", \"riding a bus to school\" turned into something absurd. No named character, no joke, no slang. Deadpan, in the conditional (\"would\", \"could\"), never \"will\"."
+			},
+			{
+				"id": "escalation",
+				"rule": "Three or four consequences, each worse or stranger than the one before, in one chain: physical state, then a touch or a daily errand, then the system around it, then the bodily cost. Each step is a concrete picture."
+			},
+			{
+				"id": "number",
+				"rule": "One plain comparison number or object, not a table of figures: a multiple (\"seven times\"), a heavy object (\"a bowling ball\"), a rate (\"almost 20 times a second\"), a short duration."
+			},
+			{
+				"id": "turn",
+				"rule": "The turn is a spoken hinge, \"But ...\", \"Well, ...\" or \"Meaning, ...\", that either undoes the first idea or states its price."
+			},
+			{
+				"id": "payoff",
+				"rule": "The last sentence is a blunt physical image, not a lesson and not a question to the viewer (\"a haircut would feel like ...\", the body ending as goop). None of the English references ends on \"what would you do?\"; the Korean ending (\"여러분이라면 ~?\") has no English reference."
+			},
+			{
+				"id": "pace",
+				"rule": "77 to 119 words over 27 to 46 seconds: about 2.6 to 2.9 words per second over the whole short, gaps included (the Korean references run 5.4 to 6.0 syllables per second). The style's English rate of 5.5 syllables per second (about 3.3 words per second) is still faster than these references; the English sample used 4.4 until the person decides."
+			},
+			{
+				"id": "length",
+				"rule": "The references are 27 to 46 seconds. This style's duration range (55 to 140 seconds) comes from the Korean references and stays until the person decides to allow a shorter English cut."
+			}
+		]
+	},
+	"assets": [
+		{
+			"use": "장면",
+			"prefer": "블록 3D 무대 컷(visual3d.render, 화면 트랙에 화면 끝까지). 한 문장에 한 컷"
+		},
+		{
+			"use": "장면 속 글자(간판, TV 속보, 가격표)",
+			"prefer": "3D 무대 안 사물에 붙인 그림. 자막과 같은 문구를 다시 쓰지 않는다"
+		},
+		{
+			"use": "끝 CTA",
+			"prefer": "제품을 다룬 편만 공식 로고 카드 하나"
+		}
+	],
+	"transitions": {
+		"cut": "문장 시작에 컷. 웃음형 1.5~3초, 관찰형 4~6초",
+		"camera": "첫 컷은 넓은 구도"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "energetic",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "첫 줄이 \"만약에 ~?\" 질문이고 15초 안에 전제가 이야기 속 사실이 된다",
+			"check": null
+		},
+		{
+			"item": "컷 간격: 웃음형 한 컷 5초 이하, 관찰형 10초 이하(3D 컷이 합쳐진 클립 하나면 문서가 컷을 보지 못한다)",
+			"check": null
+		},
+		{
+			"item": "자막 띠(y 1250~1470)에 얼굴과 장면 글자가 없다",
+			"check": null
+		},
+		{
+			"item": "3D 무대 컷에 몸, 소품, 세트가 겹치지 않는다(toon3d 컷은 visual3d.overlap)",
+			"check": null
+		},
+		{
+			"item": "길이 55~140초",
+			"check": "duration"
+		},
+		{
+			"item": "자막 한 묶음 4어절 이하, 두 줄까지",
+			"check": "subtitle_words"
+		},
+		{
+			"item": "자막 평균 길이 0.8~2.0초",
+			"check": "subtitle_avg"
+		},
+		{
+			"item": "나레이션이 있고 확성기와 작은 방 울림이 걸려 있다(voice.fx)",
+			"check": "narration"
+		},
+		{
+			"item": "BGM이 깔리고 마지막 0.5초에도 남아 있다",
+			"check": "bgm"
+		},
+		{
+			"item": "true peak -1 dBTP 아래(내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

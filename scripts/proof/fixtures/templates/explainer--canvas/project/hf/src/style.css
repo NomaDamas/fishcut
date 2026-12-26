@@ -1,0 +1,63 @@
+/* 배치 숫자는 화면 틀의 layout.md: 자막 y 250~450, 카드 840x1000(top 460, left 120). 안전 영역은 engines/common/scripts/safe-zones.json.
+   글자 크기: 1080 폭 캔버스가 폰에서 약 0.36배로 줄어든다. 읽혀야 하는 글자는 34px 이상, 출처와 창 틀만 그보다 작게 둔다.
+   색은 :root 토큰만 바꿔 제품 색에 맞춘다. 흰 바탕 위 강조색(--acc-ink)은 대비 4.5:1 이상. */
+
+:root {
+  --card: #1d1f24; --head: #17191d; --line: #2c2f36; --panel: #262930; --inset: #2b2e36;
+  --txt: #eceef2; --mut: #a3a8b3;
+  --acc: #3b82f6; --acc-ink: #1d4ed8; --ok: #86d9a5; --ink: #1a1a1a;
+  --mono: "D2Coding", Menlo, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #fff; font-family: "Pretendard", sans-serif; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+
+/* 자막: 카드 위 y 250~450 */
+.cap { position: absolute; left: 70px; right: 70px; top: 250px; height: 200px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cap .cg { display: none; font-weight: 800; font-size: 64px; line-height: 1.24; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; text-wrap: balance; }
+.cap .w { display: inline-block; margin: 0 0.12em; transform-origin: 50% 85%; }
+.cap .w.on { color: var(--acc-ink); }
+
+/* 카드: 제품 화면 틀. 제품 크롬(창, 말풍선, 입력줄)은 이 안에만 둔다 */
+.card { position: absolute; left: 120px; top: 460px; width: 840px; height: 1000px; border-radius: 22px; background: var(--card); overflow: hidden; box-shadow: 0 24px 60px rgba(20, 16, 28, 0.22), 0 2px 6px rgba(20, 16, 28, 0.12); transform-origin: 50% 50%; color: var(--txt); }
+.card-head { height: 72px; background: var(--head); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 30px; font-weight: 700; font-size: 26px; color: #d9dce3; }
+.card-head .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--acc); }
+.body { position: absolute; left: 0; right: 0; top: 72px; bottom: 0; overflow: hidden; }
+/* 장면 상자는 카메라 밀기(2.5%)로 카드 밖까지 커지지만 내용은 안쪽 여백 안에 있다(data-layout-allow-overflow) */
+.scene { position: absolute; inset: 0; padding: 40px 52px 60px; visibility: hidden; transform-origin: 50% 45%; display: flex; flex-direction: column; justify-content: center; }
+
+/* 공통 조각 */
+.row.head { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 36px; }
+.row.head .pill { margin-left: auto; }
+.dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--acc); flex: none; }
+/* 사례, 조건 칩은 사실의 단서라 폰에서도 읽혀야 한다(26px 이상) */
+.pill { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 26px; white-space: nowrap; }
+.pill.ghost { border: 1.5px solid #4a4f5c; color: var(--mut); }
+
+/* hook: 카운터 */
+#s-hook .count { margin-top: 70px; display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+#s-hook .num { font-weight: 800; font-size: 200px; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: #fff; display: inline-block; transform-origin: 50% 70%; }
+#s-hook .num.done { color: var(--acc); }
+#s-hook .unit { font-weight: 700; font-size: 72px; color: var(--mut); }
+#s-hook .bar { margin-top: 40px; height: 18px; border-radius: 9px; background: #353945; overflow: hidden; }
+#s-hook .bar i { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 9px; }
+.chip { margin: 48px auto 0; width: max-content; display: flex; align-items: center; height: 82px; padding: 0 40px; border-radius: 999px; background: var(--acc); color: #fff; font-weight: 800; font-size: 42px; }
+
+/* steps: 목록 */
+.step { display: flex; align-items: center; gap: 22px; font-weight: 800; font-size: 56px; }
+.step + .step { margin-top: 44px; }
+.step .n { width: 72px; height: 72px; border-radius: 50%; background: var(--inset); color: var(--acc); font-size: 36px; display: flex; align-items: center; justify-content: center; flex: none; }
+.step small { margin-left: auto; font: 400 30px var(--mono); color: var(--mut); }
+.clockline { margin-top: 56px; display: flex; align-items: center; gap: 18px; font: 700 32px var(--mono); color: var(--acc); }
+.clockline i { flex: 1; height: 8px; border-radius: 4px; background: var(--acc); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* cmd: 한 줄 명령 */
+.ilabel { font-weight: 700; font-size: 44px; }
+.code { margin-top: 30px; background: #121418; border: 1px solid #343844; border-radius: 16px; padding: 34px 26px; font: 30px var(--mono); white-space: pre; display: flex; align-items: center; min-height: 112px; }
+.code .p { color: var(--acc); margin-right: 16px; }
+.caret { width: 15px; height: 34px; background: var(--txt); margin-left: 3px; }
+
+/* end: 락업 */
+.endname { text-align: center; font-weight: 800; font-size: 92px; line-height: 1.1; letter-spacing: -0.03em; color: #fff; }
+.endsub { margin-top: 22px; text-align: center; font-weight: 700; font-size: 44px; color: var(--acc); }

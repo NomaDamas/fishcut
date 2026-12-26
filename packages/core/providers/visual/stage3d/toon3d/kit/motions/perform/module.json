@@ -1,0 +1,182 @@
+{
+  "id": "perform",
+  "kind": "motion",
+  "name": {
+    "ko": "연기",
+    "en": "Perform"
+  },
+  "description": {
+    "ko": "출연진 한 명을 자리에 두고, 대상을 보게 하고, 음성이나 말하는 구간에 맞춰 뛰고 입을 움직인다. 전원과 표정을 값으로 받는다",
+    "en": "Puts one cast member on a place, turns it to its target, and hops and moves the mouth with a voice envelope or talk windows; takes power and expression as values"
+  },
+  "cues": {
+    "power": 0
+  },
+  "requires": {
+    "prop": [
+      "cast-member"
+    ],
+    "stage": [
+      "cast-anchors"
+    ]
+  },
+  "params": {
+    "place": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "자리 이름(배경 세트의 anchor. 비우면 좌표)",
+        "en": "Place name (a stage anchor; empty uses the position)"
+      }
+    },
+    "at_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_y": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "yaw": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "쉴 때 방향(도, 자리가 방향을 주면 무시)",
+        "en": "Resting turn (degrees; a place with its own turn wins)"
+      },
+      "min": -360,
+      "max": 360
+    },
+    "look": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "보는 대상(camera, 같은 컷의 배우 id, anchor 이름. 비우면 쉴 때 방향)",
+        "en": "What it looks at (camera, an actor id in this cut, or an anchor; empty keeps the resting turn)"
+      }
+    },
+    "cheat": {
+      "type": "number",
+      "default": 20,
+      "label": {
+        "ko": "렌즈 쪽으로 트는 최대 각(도)",
+        "en": "Most it turns toward the lens (degrees)"
+      },
+      "min": 0,
+      "max": 90
+    },
+    "talk": {
+      "type": "points",
+      "default": [],
+      "label": {
+        "ko": "말하는 구간 [시작, 끝] 초",
+        "en": "Talk windows [start, end] seconds"
+      }
+    },
+    "envelope": {
+      "type": "points",
+      "default": [],
+      "label": {
+        "ko": "음성 크기 [초, 0~1]. 있으면 talk 대신(voice_envelope.py)",
+        "en": "Voice level [seconds, 0-1]; replaces talk when given (voice_envelope.py)"
+      }
+    },
+    "late": {
+      "type": "integer",
+      "default": 0,
+      "label": {
+        "ko": "목소리보다 늦게 움직일 프레임",
+        "en": "Frames behind the voice"
+      },
+      "min": 0,
+      "max": 30
+    },
+    "power": {
+      "type": "number",
+      "default": 1,
+      "label": {
+        "ko": "처음 전원(0 꺼짐, 1 켜짐)",
+        "en": "Power at the start (0 off, 1 on)"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "power_end": {
+      "type": "number",
+      "default": 1,
+      "label": {
+        "ko": "power 큐 뒤 전원",
+        "en": "Power after the power cue"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "power_frames": {
+      "type": "integer",
+      "default": 9,
+      "label": {
+        "ko": "전원이 바뀌는 프레임 수",
+        "en": "Frames the power change takes"
+      },
+      "min": 1,
+      "max": 120
+    },
+    "expr": {
+      "type": "enum",
+      "default": "smile",
+      "enum": [
+        "smile",
+        "flat",
+        "panic"
+      ],
+      "label": {
+        "ko": "표정(얼굴이 있는 출연진만)",
+        "en": "Expression (cast with a face only)"
+      }
+    },
+    "hands": {
+      "type": "enum",
+      "default": "desk",
+      "enum": [
+        "desk",
+        "free"
+      ],
+      "label": {
+        "ko": "손(앉은 출연진만): 책상 위 또는 동작대로",
+        "en": "Hands (seated cast only): on the desk, or as the clip moves them"
+      }
+    },
+    "seed": {
+      "type": "integer",
+      "default": 1,
+      "label": {
+        "ko": "깜박임과 뜀 방향 시드",
+        "en": "Seed for blinks and hop sides"
+      },
+      "min": 0,
+      "max": 100000
+    }
+  }
+}

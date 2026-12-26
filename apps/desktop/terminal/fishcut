@@ -1,0 +1,39 @@
+#!/bin/sh
+# fishcut.app's terminal command: <program folder>/bin/fishcut. The app's menu links `fishcut` in ~/.local/bin (else
+# /usr/local/bin) to it (apps/desktop/terminal-command.cjs). It follows its own symlinks to the program folder it sits
+# in, then runs that folder's bin/bun on that folder's apps/cli/main.ts with the arguments, from the caller's folder
+# (relative paths in the arguments are the caller's). The daemon it starts runs from the same program folder (apps/cli/README.md).
+#
+# The caller's folder is not trusted as a project: bun would load its .env into the CLI and the daemon the CLI starts,
+# and would run the `preload` of its bunfig.toml, so both are switched off. The repository's ./fishcut does neither.
+#
+# The CLI's help and next-command hints name the command the way it was run (#2248): FISHCUT_CLI_NAME is `fishcut` when
+# that name on PATH is this launcher (the menu's link), else the path it was run by. The CLI takes the name out of the
+# environment it passes on.
+set -eu
+
+# A file's path with every link on the way followed (its own links, then its folder's).
+real() {
+    p=$1
+    while [ -L "$p" ]; do
+        link=$(readlink "$p")
+        case "$link" in /*) p=$link ;; *) p=$(dirname "$p")/$link ;; esac
+    done
+    echo "$(cd "$(dirname "$p")" && pwd -P)/$(basename "$p")"
+}
+
+self=$(real "$0")
+bin=$(dirname "$self")
+root=$(dirname "$bin")
+
+if [ ! -x "$bin/bun" ] || [ ! -f "$root/apps/cli/main.ts" ]; then
+    echo "fishcut: this program folder is incomplete ($root): bin/bun or apps/cli/main.ts is missing. Reinstall fishcut.app." >&2
+    exit 127
+fi
+name=$0
+if on_path=$(command -v fishcut 2>/dev/null) && [ "$(real "$on_path")" = "$self" ]; then
+    name=fishcut
+fi
+FISHCUT_CLI_NAME=$name
+export FISHCUT_CLI_NAME
+exec "$bin/bun" --no-env-file --config=/dev/null "$root/apps/cli/main.ts" "$@"

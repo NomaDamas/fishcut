@@ -1,0 +1,40 @@
+/* The 키 없음 줄 (#1735): name, state, then the button, on one fill step (no border, like the other rows of the
+   editor). A narrow panel lets the button drop under the text. Every value is a token from tokens.css. */
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 8px;
+	min-width: 0;
+	padding: 3px 3px 3px 10px;
+	border-radius: var(--r-md);
+	background: var(--fill-2);
+	font-size: 12px;
+}
+
+/* the rows of one place, one under the other; the block after them keeps a step of space */
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	margin-bottom: 8px;
+}
+
+.text {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 6px;
+	min-width: 0;
+	color: var(--text-body);
+}
+
+.name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--text);
+	font-weight: 600;
+}

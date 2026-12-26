@@ -1,0 +1,7 @@
+{
+	"input": 64,
+	"entrypoint": 65,
+	"draw": 66,
+	"output": 67,
+	"timeout": 124
+}

@@ -1,0 +1,19 @@
+.talks h3 {
+	padding: 18px 22px 6px;
+	color: var(--text-3);
+	font-size: 13px;
+	font-weight: 600;
+}
+.talks button {
+	font-size: 15px;
+}
+.talks button span span {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* over the row's own margin, whichever file comes first */
+button.settings.settings {
+	margin-top: auto;
+}

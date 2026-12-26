@@ -1,0 +1,15 @@
+{
+ "hook": {
+  "count_end": 1.228,
+  "chip": 1.418
+ },
+ "steps": {
+  "sound": 2.7,
+  "screen": 3.35,
+  "clock": 3.708
+ },
+ "cmd": {
+  "type_start": 11.58,
+  "type_end": 12.367
+ }
+}

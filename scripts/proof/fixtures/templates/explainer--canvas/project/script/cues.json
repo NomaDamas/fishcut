@@ -1,0 +1,15 @@
+{
+	"hook": {
+		"count_end": "L1:50초면|end",
+		"chip": "L1:충분 + 0.25"
+	},
+	"steps": {
+		"sound": "L2:음성,",
+		"screen": "L2:자막을",
+		"clock": "L2:시계에"
+	},
+	"cmd": {
+		"type_start": "@cmd + 0.08",
+		"type_end": "L6:줄입니다."
+	}
+}

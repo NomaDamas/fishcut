@@ -1,0 +1,8 @@
+/* a picker at the end of its row: as wide as a model's name needs, and no wider than half a narrow window */
+.picker {
+	display: flex;
+	width: 240px;
+	max-width: 100%;
+	color: var(--text);
+	font-size: 12.5px;
+}

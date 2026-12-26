@@ -1,0 +1,9 @@
+{
+  "env": "FISHCUT_LOCAL_SOUNDS",
+  "homeEnv": "FISHCUT_HOME",
+  "home": ".fishcut",
+  "default": "library/sfx-local/manifest.jsonl",
+  "tempRoots": ["/tmp", "/private/tmp", "/var/folders", "/private/var/folders"],
+  "kind": "sfx",
+  "required": ["id", "path", "sha256"]
+}

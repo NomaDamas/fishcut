@@ -1,0 +1,7 @@
+{
+  "name": "fishcut-hyperframes-engine",
+  "private": true,
+  "dependencies": {
+    "hyperframes": "0.9.16"
+  }
+}

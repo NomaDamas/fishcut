@@ -1,0 +1,153 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "post-app",
+	"default_style": "tips",
+	"label": "게시글 앱",
+	"summary": "커뮤니티 앱 게시글 화면: 위아래 짙은 배너와 모래색 경계선, 흰 본문의 게시글 제목과 글쓴이 줄, 그 아래 말에 맞춰 바뀌는 한 줄 자막, 아래쪽 자료 화면(1080x600)",
+	"source": "기존 템플릿 기준 문서: templates/frames/post-app/FRAME.md 1절(배치, 밤 사막 배너), starter/scenes.json(채널명, 메타 줄), engines/ffmpeg/scripts/render_post.py frame_png, post_caption, CAPTION",
+	"canvas": { "width": 1080, "height": 1920, "fps": { "num": 30, "den": 1 } },
+	"background": "#FFFFFF",
+	"regions": {
+		"title": { "center_y": 318, "pitch": 0, "lines": 1, "max_width": 1000 },
+		"screen": { "x": 0, "y": 936, "w": 1080, "h": 600 },
+		"enlarged": { "x": 0, "y": 780, "w": 1080, "h": 900 },
+		"subtitle": { "center_y": 692, "max_width": 720 },
+		"bottom_free_from_y": 1680
+	},
+	"tracks": [
+		{
+			"id": "trk_banner_ground",
+			"role": "banner",
+			"type": "visual",
+			"layer": 1,
+			"name": "배너 바탕"
+		},
+		{
+			"id": "trk_banner_accent",
+			"role": "banner",
+			"type": "visual",
+			"layer": 2,
+			"name": "배너 경계선"
+		},
+		{
+			"id": "trk_banner_body",
+			"role": "banner",
+			"type": "visual",
+			"layer": 3,
+			"name": "본문 바탕"
+		},
+		{
+			"id": "trk_banner_rule",
+			"role": "banner",
+			"type": "visual",
+			"layer": 4,
+			"name": "글쓴이 줄 아래 선"
+		},
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_title_1",
+			"role": "title",
+			"type": "visual",
+			"layer": 20,
+			"name": "게시글 제목"
+		},
+		{
+			"id": "trk_banner_channel",
+			"role": "banner",
+			"type": "visual",
+			"layer": 22,
+			"name": "채널명"
+		},
+		{
+			"id": "trk_banner_author",
+			"role": "banner",
+			"type": "visual",
+			"layer": 23,
+			"name": "글쓴이"
+		},
+		{
+			"id": "trk_banner_views",
+			"role": "banner",
+			"type": "visual",
+			"layer": 24,
+			"name": "조회수"
+		},
+		{
+			"id": "trk_subtitle",
+			"role": "subtitle",
+			"type": "visual",
+			"layer": 30,
+			"name": "자막"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{ "id": "trk_bgm", "role": "bgm", "type": "audio", "name": "배경 음악" },
+		{ "id": "trk_sfx", "role": "sfx", "type": "audio", "name": "효과음" }
+	],
+	"banner": [
+		{
+			"track": "trk_banner_ground",
+			"name": "배너 바탕",
+			"color": "#0B0D12",
+			"region": { "x": 0, "y": 0, "w": 1080, "h": 1920 }
+		},
+		{
+			"track": "trk_banner_accent",
+			"name": "배너 경계선",
+			"color": "#E9B872",
+			"region": { "x": 0, "y": 236, "w": 1080, "h": 1448 }
+		},
+		{
+			"track": "trk_banner_body",
+			"name": "본문 바탕",
+			"color": "#FFFFFF",
+			"region": { "x": 0, "y": 240, "w": 1080, "h": 1440 }
+		},
+		{
+			"track": "trk_banner_rule",
+			"name": "글쓴이 줄 아래 선",
+			"color": "#141414",
+			"region": { "x": 0, "y": 445, "w": 1080, "h": 4 }
+		},
+		{
+			"track": "trk_banner_channel",
+			"name": "채널명",
+			"preset": "post-app.channel",
+			"text": "AI 도구 모음",
+			"center_y": 150
+		},
+		{
+			"track": "trk_banner_author",
+			"name": "글쓴이",
+			"preset": "post-app.meta.left",
+			"text": "익명 | 18:30",
+			"center_y": 396
+		},
+		{
+			"track": "trk_banner_views",
+			"name": "조회수",
+			"preset": "post-app.meta.right",
+			"text": "조회수 2,418",
+			"center_y": 396
+		}
+	],
+	"title": {
+		"presets": ["post-app.title"],
+		"tail_us": 900000
+	},
+	"subtitle": { "preset": "post-app.subtitle" },
+	"audio": {
+		"bgm": { "library_id": "bgm_009", "under_db": 14 }
+	}
+}

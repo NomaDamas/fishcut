@@ -1,0 +1,17 @@
+/* the time and the 전체 화면 button go together: a bar too narrow for one row moves both to a second row (the time is
+   never hidden) */
+.tail {
+	flex: 1 1 auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* 전체 화면 button (#1639): the playbar's last control, pushed to the right end past the time. */
+.fullscreen {
+	margin-left: auto;
+}
+
+.fullscreen:disabled {
+	opacity: 0.4;
+}

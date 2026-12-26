@@ -1,0 +1,238 @@
+{
+  "id": "aiden",
+  "kind": "prop",
+  "name": {
+    "ko": "에이든(복셀)",
+    "en": "Aiden (voxel)"
+  },
+  "description": {
+    "ko": "의자에 앉은 블록 사람. 목이 있어 머리로 대상을 보고, 표정과 입이 움직인다. 값을 주면 트랙패드를 쓰고, 노트북을 닫고, 의자를 빼 돌아앉고, 일어나 길을 따라 걷고(Quaternius UAL Walk_Loop), 배경 세트의 문을 연다",
+    "en": "A seated block person with a neck: the head aims at the target, with a face and a moving mouth. Given the values below he uses the trackpad, shuts the laptop, rolls the chair back and swivels, gets up, walks a path (Quaternius UAL Walk_Loop) and opens the stage's door"
+  },
+  "size": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 1.7
+  },
+  "provides": [
+    "cast-member"
+  ],
+  "params": {
+    "stand": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "컷 내내 서 있음",
+        "en": "Standing the whole cut"
+      }
+    },
+    "rise_at": {
+      "type": "number",
+      "default": -99,
+      "label": {
+        "ko": "일어서기 시작(초, -99 없음)",
+        "en": "Gets up at (s, -99 never)"
+      },
+      "min": -99,
+      "max": 600
+    },
+    "lid_at": {
+      "type": "number",
+      "default": -99,
+      "label": {
+        "ko": "오른손으로 노트북 뚜껑을 닫음(초, -99 없음)",
+        "en": "Shuts the laptop lid with his right hand at (s, -99 never)"
+      },
+      "min": -99,
+      "max": 600
+    },
+    "path": {
+      "type": "records",
+      "default": [],
+      "fields": {
+        "t": {
+          "type": "number",
+          "min": 0,
+          "max": 600,
+          "label": {
+            "ko": "컷 초",
+            "en": "Cut seconds"
+          }
+        },
+        "x": {
+          "type": "number",
+          "min": -10,
+          "max": 10,
+          "label": {
+            "ko": "x(m)",
+            "en": "x (m)"
+          }
+        },
+        "z": {
+          "type": "number",
+          "min": -10,
+          "max": 10,
+          "label": {
+            "ko": "z(m)",
+            "en": "z (m)"
+          }
+        },
+        "back": {
+          "type": "number",
+          "min": 0,
+          "max": 1,
+          "label": {
+            "ko": "뒷걸음(1)",
+            "en": "Stepping back (1)"
+          }
+        }
+      },
+      "label": {
+        "ko": "걷는 길(컷 초, x, z)",
+        "en": "Walk path (cut s, x, z)"
+      }
+    },
+    "door_open_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "배경 세트의 문을 엶(초, -99 없음)",
+        "en": "Opens the stage's door at (s, -99 never)"
+      }
+    },
+    "door_close_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "문 닫힘(초, -99 없음)",
+        "en": "The door shuts at (s, -99 never)"
+      }
+    },
+    "pad": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "앉아서 오른손을 트랙패드에",
+        "en": "Seated, right hand on the trackpad"
+      }
+    },
+    "swipes": {
+      "type": "records",
+      "default": [],
+      "fields": {
+        "t": {
+          "type": "number",
+          "min": 0,
+          "max": 600,
+          "label": {
+            "ko": "컷 초",
+            "en": "Cut seconds"
+          }
+        }
+      },
+      "label": {
+        "ko": "트랙패드 스와이프(컷 초)",
+        "en": "Trackpad swipes (cut s)"
+      }
+    },
+    "hands_back_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "두 손을 무릎으로(초, -99 없음)",
+        "en": "Both hands to the lap at (s, -99 never)"
+      }
+    },
+    "push_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "의자를 뒤로 뺌(초, -99 없음)",
+        "en": "Rolls the chair back at (s, -99 never)"
+      }
+    },
+    "push_m": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "label": {
+        "ko": "의자를 빼는 거리(m)",
+        "en": "How far the chair rolls back (m)"
+      }
+    },
+    "turn_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "앉은 채 돎(초, -99 없음)",
+        "en": "Swivels at (s, -99 never)"
+      }
+    },
+    "turn_to": {
+      "type": "number",
+      "default": 0,
+      "min": -7,
+      "max": 7,
+      "label": {
+        "ko": "돌아서 볼 방향(yaw rad)",
+        "en": "Swivels to (yaw rad)"
+      }
+    },
+    "look_at": {
+      "type": "number",
+      "default": -99,
+      "min": -99,
+      "max": 600,
+      "label": {
+        "ko": "돌기 전에 문 쪽으로 고개를 돌림(초, -99면 hands_back_at)",
+        "en": "Before a swivel, turns his head to the door at (s, -99: hands_back_at)"
+      }
+    },
+    "knob_hand": {
+      "type": "enum",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "R",
+        "L"
+      ],
+      "label": {
+        "ko": "손잡이를 잡는 손 (auto: 손잡이에 가까운 쪽)",
+        "en": "The hand on the knob (auto: the side the knob is on)"
+      }
+    },
+    "knob_side": {
+      "type": "enum",
+      "default": "room",
+      "enum": [
+        "room",
+        "hall"
+      ],
+      "label": {
+        "ko": "손잡이를 잡는 쪽",
+        "en": "Which side of the door he opens it from"
+      }
+    },
+    "door_open_s": {
+      "type": "number",
+      "default": 0.45,
+      "min": 0.1,
+      "max": 5,
+      "label": {
+        "ko": "문이 열리는 시간(초)",
+        "en": "Door opening time (s)"
+      }
+    }
+  }
+}

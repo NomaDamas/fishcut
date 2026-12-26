@@ -1,0 +1,24 @@
+{
+	"schema": "shorts-project/1",
+	"template": "motion-graphics",
+	"frame": "product-stage",
+	"engine": "hyperframes",
+	"renderer": "hf",
+	"lang": "ko",
+	"voice": {
+		"provider": "supertonic",
+		"speaker": "M1",
+		"rate": 8.5,
+		"model": "supertonic-3@3cadd1ee6394adea1bd021217a0e650ede09a323+whisper-base@ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66"
+	},
+	"render": {
+		"args": [
+			"-q",
+			"delivery",
+			"-f",
+			"60",
+			"--strict"
+		]
+	},
+	"output": "out/final.mp4"
+}

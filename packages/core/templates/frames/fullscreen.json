@@ -1,0 +1,111 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "fullscreen",
+	"default_style": "explainer",
+	"label": "전체 화면",
+	"summary": "영상 한 장이 화면 끝까지 채우고 그 위에 흰 글자 검은 외곽선 자막(두 줄까지). 고정 제목, 카드, 띠가 없다. 화면 트랙에는 영상, 3D 무대 컷, 컴포지션 클립을 넣는다. --aspect 16:9는 1920x1080",
+	"source": "기존 템플릿 기준 문서: templates/frames/fullscreen/FRAME.md 배치 계약(9:16 자막 좌우 60 y 1250~1470, 16:9 자막 좌우 240 y 790~990), frame.json aspects, starter/hf/src/style.css .cap",
+	"canvas": {
+		"width": 1080,
+		"height": 1920,
+		"fps": {
+			"num": 30,
+			"den": 1
+		}
+	},
+	"background": "#000000",
+	"regions": {
+		"screen": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"enlarged": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"subtitle": {
+			"center_y": 1360,
+			"max_width": 960,
+			"lines": 2
+		},
+		"bottom_free_from_y": 1470
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_subtitle",
+			"role": "subtitle",
+			"type": "visual",
+			"layer": 30,
+			"name": "자막"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{
+			"id": "trk_bgm",
+			"role": "bgm",
+			"type": "audio",
+			"name": "배경 음악"
+		},
+		{
+			"id": "trk_sfx",
+			"role": "sfx",
+			"type": "audio",
+			"name": "효과음"
+		}
+	],
+	"title": {
+		"presets": [],
+		"tail_us": 500000
+	},
+	"subtitle": {
+		"preset": "fullscreen.subtitle"
+	},
+	"aspects": {
+		"16:9": {
+			"canvas": {
+				"width": 1920,
+				"height": 1080
+			},
+			"regions": {
+				"screen": {
+					"x": 0,
+					"y": 0,
+					"w": 1920,
+					"h": 1080
+				},
+				"enlarged": {
+					"x": 0,
+					"y": 0,
+					"w": 1920,
+					"h": 1080
+				},
+				"subtitle": {
+					"center_y": 890,
+					"max_width": 1440,
+					"lines": 2
+				},
+				"bottom_free_from_y": 990
+			},
+			"subtitle": {
+				"preset": "fullscreen.subtitle.wide"
+			}
+		}
+	},
+	"audio": {}
+}

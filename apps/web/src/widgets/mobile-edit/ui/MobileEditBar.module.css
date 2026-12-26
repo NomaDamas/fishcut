@@ -1,0 +1,55 @@
+.bar,
+.phoneBar {
+	display: grid;
+	gap: 6px;
+	padding: 8px 10px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+}
+
+.status {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 11px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.actions {
+	display: flex;
+	gap: 6px;
+	overflow-x: auto;
+	padding-bottom: 1px;
+}
+
+.phoneBar .actions {
+	flex-wrap: wrap;
+}
+
+.action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	flex: 0 0 auto;
+	min-height: 44px;
+	padding-inline: 10px;
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-ctl);
+	background: var(--control);
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+}
+
+.action:disabled {
+	color: var(--text-3);
+	cursor: not-allowed;
+}
+
+@media (width > 760px) {
+	.bar {
+		display: none;
+	}
+}

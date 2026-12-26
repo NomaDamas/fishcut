@@ -1,0 +1,16 @@
+{
+  "R1": {
+    "sha256": "d8cc04a0b33805686780aaf8805ca78d767c502aa5aefdb4211722ca8595dec2",
+    "ext": "mp3",
+    "source_title": "Connie Francis - Pretty Little Baby (Official Audio)",
+    "fetched_at": "2026-11-18T10:59:06Z",
+    "fetched_with": "yt-dlp 2026.10.26"
+  },
+  "R2": {
+    "sha256": "bf070f225b4c1c74863c359e3d34c3d1261f42f49e0efb514d808568804f1f7e",
+    "ext": "mp3",
+    "source_title": "Billie Eilish - BIRDS OF A FEATHER (Official Lyric Video)",
+    "fetched_at": "2026-11-18T10:59:06Z",
+    "fetched_with": "yt-dlp 2026.10.26"
+  }
+}

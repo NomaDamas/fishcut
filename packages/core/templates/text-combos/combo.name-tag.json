@@ -1,0 +1,39 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.name-tag",
+	"order": 20,
+	"label": "이름표",
+	"duration_us": 4000000,
+	"layers": [
+		{
+			"text": "이름",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 800,
+				"font_size": 72,
+				"color": "#FFFFFF",
+				"align": "left",
+				"max_width": 0.8,
+				"shadow_color": "#000000B3",
+				"shadow_blur": 8,
+				"shadow_distance": 4
+			},
+			"segment": { "text_in": "fade", "text_in_duration_us": 300000 }
+		},
+		{
+			"text": "하는 일",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 500,
+				"font_size": 44,
+				"color": "#FFE14D",
+				"align": "left",
+				"max_width": 0.8,
+				"vertical_align": "top"
+			},
+			"dy": 0.055,
+			"start_us": 150000,
+			"segment": { "text_in": "fade", "text_in_duration_us": 300000 }
+		}
+	]
+}

@@ -1,0 +1,89 @@
+{
+	"_about": "The production stages (glossary 제작 단계, #1609) and the stage gates in front of the paid and outward commands: the one source `./fishcut stage`, its tests, the fishcut-stage-gates hook plugin and packages/core/project/README.md read. A project's stages.json holds only the state of these stages. `{cli}` in a stage's `what` is the name of the CLI (docs/glossary.md 실행 이름); the reader fills it (`nextStage`).",
+	"schema": "fishcut.stages",
+	"version": 1,
+	"state_file": "stages.json",
+	"stages": [
+		{
+			"id": "facts",
+			"what": "the checked facts are written in the project's facts.md",
+			"approval": false,
+			"evidence": { "name": "facts.md" },
+			"requires": []
+		},
+		{
+			"id": "plan_research",
+			"what": "the planning research is written in the project's plan.md: the target viewer, the one-sentence message, and the answer to each question of the planning checklist in references/short-form-planning-hook-cta-subtitles.md, with the source or formula each answer rests on",
+			"approval": false,
+			"evidence": { "name": "plan.md" },
+			"requires": ["facts"]
+		},
+		{
+			"id": "hook_cta_research",
+			"what": "the hook and CTA research is written in the project's hook-cta.md: the hook formula and the CTA formula chosen for this video with the reason, the platform each CTA wording fits, and the answers to the hook and CTA checklists",
+			"approval": false,
+			"evidence": { "name": "hook-cta.md" },
+			"requires": ["plan_research"]
+		},
+		{
+			"id": "script_listener_check",
+			"what": "the first listener check of the script (a sub-session that gets only the script) is written in a review file",
+			"approval": false,
+			"evidence": { "pattern": "^review_[^/]+\\.md$" },
+			"requires": []
+		},
+		{
+			"id": "script_approval",
+			"what": "a person approved the script in a file (--script, one sentence per line); its normalized lines are kept, and speech synthesis needs the document's script to be the same lines",
+			"approval": true,
+			"binds": "script",
+			"requires": [
+				"script_listener_check",
+				"plan_research",
+				"hook_cta_research"
+			]
+		},
+		{
+			"id": "scene_plan",
+			"what": "the scene plan is written in the project's brief.md",
+			"approval": false,
+			"evidence": { "name": "brief.md" },
+			"requires": []
+		},
+		{
+			"id": "visual_check",
+			"what": "the visual check of the draft is written in a report file (`{cli} frames` draws the frames of the draft with the export's renderer and writes frames.json and sheet.png to give as evidence)",
+			"approval": false,
+			"evidence": {},
+			"requires": []
+		},
+		{
+			"id": "draft_approval",
+			"what": "a person approved the edit draft as it is in the document now, right before export; bound to the document hash without notes. With --file it approves one video file exported by another editor instead: bound to that file's bytes, for publishing it only",
+			"approval": true,
+			"binds": "draft",
+			"card_shows": "visual_check",
+			"requires": []
+		}
+	],
+	"gates": [
+		{
+			"id": "speech.synthesize",
+			"argv": [["speech", "synthesize"], ["job", "speech.synthesize"]],
+			"stages": ["script_approval"],
+			"script_matches": "script_approval"
+		},
+		{
+			"id": "export",
+			"argv": [["export"], ["job", "export.render"]],
+			"stages": ["visual_check", "draft_approval"]
+		},
+		{
+			"id": "publish.upload",
+			"argv": [["publish", "upload"], ["job", "publish.upload"]],
+			"stages": ["visual_check", "draft_approval"],
+			"export_after": "draft_approval",
+			"file_approval": "draft_approval"
+		}
+	]
+}

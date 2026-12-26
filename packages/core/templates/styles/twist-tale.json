@@ -1,0 +1,151 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "twist-tale",
+	"label": "반전 썰",
+	"summary": "직접 겪은 일을 반말 썰로 풀다가 중반과 끝에서 뒤집는 짧은 이야기. 장면마다 만화풍 생성 이미지",
+	"card_summary": "겪은 일을 풀다 뒤집는 짧은 썰",
+	"source": "기존 템플릿 기준 문서: templates/styles/twist-tale/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 6절(에셋), 7절(오디오), 9절(검수), style.json(voice), templates/frames/letterbox/frame.json(voice_if_registered); 자막 수치는 templates/frames/letterbox/FRAME.md 1절(5어절, 800px)",
+	"frame": "letterbox",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"if_registered": {
+			"ko": {
+				"model": "qwen3-tts-base-1.7b",
+				"voice": "aiden",
+				"voice_mode": "clone",
+				"rate": 8.5
+			}
+		}
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "도입(0~2초)",
+			"rule": "제목을 그대로 읽는다. 제목은 이야기의 결과나 유형을 먼저 말하고 반전 내용은 숨긴다. letterbox에서는 제목을 읽는 동안 흰 제목 카드를 띄우므로 첫 문장을 짧게 쓴다"
+		},
+		{
+			"id": "situation",
+			"role": "context",
+			"label": "상황(2~10초)",
+			"rule": "인물과 규칙을 대사로 세운다. 주장으로 시작하면 누구나 아는 비유로 연다"
+		},
+		{
+			"id": "twist",
+			"role": "development",
+			"devices": ["twist"],
+			"label": "첫 반전(전체의 30~70%)",
+			"rule": "대사 한 줄이나 \"알고 보니까\"로 상황을 뒤집는다"
+		},
+		{
+			"id": "unfold",
+			"role": "outcome",
+			"label": "풀이나 한 번 더 꺾기",
+			"rule": "반전의 이유를 말하거나, 반대쪽도 막혀 있음을 보여 한 번 더 꺾거나, 비슷한 사례로 넓힌다"
+		},
+		{
+			"id": "end",
+			"role": "coda",
+			"label": "끝(마지막 2~4초)",
+			"rule": "공감형 한 줄, 주장으로 돌아와 정리, 마지막 반전 한 줄 중 하나. CTA는 없다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 25000000, "max": 40000000 },
+		"screen_state_max_us": 2500000,
+		"first_change_max_us": 2500000,
+		"subtitle": {
+			"max_words": 5,
+			"target_us": 1500000,
+			"avg_us": { "min": 1000000, "max": 2500000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"대본은 9~14줄(한 줄이 한 문장)로 쓴다",
+		"반말 음슴체가 기본이다(\"~함\", \"~냄\", \"~했대\", \"~거든\", \"~더라\", \"~였음\")",
+		"대사는 말한 사람을 붙여 그대로 옮긴다(\"선배: 모르면 물어봐.\")",
+		"반전은 짧은 말로 연다(\"알고 보니까\", \"근데\", \"왜냐하면\")",
+		"끝 문장은 존댓말로 바꿔 시청자에게 말을 걸 수 있다",
+		"지어낸 이야기를 실제 겪은 일처럼 말하지 않는다"
+	],
+	"assets": [
+		{
+			"use": "모든 장면",
+			"prefer": "만화풍 생성 이미지. 캐릭터 시트를 먼저 만들고 모든 그림이 같은 그림체다"
+		},
+		{
+			"use": "한 문장이 2.5초를 넘을 때",
+			"prefer": "그림 한 장을 자르는 범위(인물 쪽으로 좁히기)나 강조 박스로 그림 2~3개로 나눈다"
+		},
+		{
+			"use": "대사 장면",
+			"prefer": "말하는 인물이 가운데 오는 그림. 소품은 그림 안에 그리되 글자는 넣지 않는다"
+		},
+		{
+			"use": "인물과 회사",
+			"prefer": "실존 인물의 얼굴, 실제 회사 이름과 로고는 그리지 않는다"
+		}
+	],
+	"transitions": {
+		"next_scene": "cut",
+		"twist": "cut + 효과음(첫 반전과 마지막 반전)"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "첫 문장이 제목 그대로다(제목 = 화면 제목 = 제목 카드)",
+			"check": "title_first"
+		},
+		{
+			"item": "제목이 결과나 유형을 말하되 반전 내용은 숨긴다",
+			"check": null
+		},
+		{
+			"item": "반말 음슴체이고 대사에 말한 사람이 붙어 있다",
+			"check": null
+		},
+		{ "item": "첫 반전이 전체 길이의 30~70% 사이에 있다", "check": null },
+		{
+			"item": "끝이 공감형 한 줄, 주장 정리, 마지막 반전 한 줄 중 하나다. CTA가 없다",
+			"check": null
+		},
+		{ "item": "길이 25~40초", "check": "duration" },
+		{
+			"item": "첫 그림 변화 2.5초 이내, 한 그림 유지 2.5초 이하",
+			"check": "first_change, screen_state"
+		},
+		{
+			"item": "자막은 한 번에 한 줄, 5어절 이하",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{
+			"item": "흰 제목 카드로 시작하고 카드 구간에 자막이 없다",
+			"check": "card, card_no_subtitle"
+		},
+		{
+			"item": "이야기가 직접 겪은 일이거나 허락받은 사연이고 기록이 있다",
+			"check": null
+		},
+		{
+			"item": "모든 그림이 같은 캐릭터 시트와 그림체이고, 그림 안에 글자가 없으며 실존 인물과 회사를 그리지 않았다",
+			"check": null
+		},
+		{ "item": "BGM이 깔리고 마지막 0.5초에도 남아 있다", "check": "bgm" },
+		{
+			"item": "나레이션이 스타일 프로필의 목표 음량에 맞춰져 있다(음량 맞춤)",
+			"check": "narration_loudness"
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "canvas.subtitle",
+	"order": 32,
+	"label": "캔버스 자막",
+	"frame": "canvas",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 64,
+		"color": "#1A1A1A",
+		"line_height": 1.24,
+		"letter_spacing": -0.02,
+		"max_width": 0.8704,
+		"stroke_width": 0
+	}
+}

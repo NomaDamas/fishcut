@@ -1,0 +1,450 @@
+/* The parts of a phone's pages (#2520). They read the start window's tokens (.mac-window), so a phone looks as the Mac's
+   window does. 44px is the least a finger gets. The element name in a selector lifts it over a global rule of one class
+   (styles.css comes after the modules, app/main.tsx). */
+div.window {
+	position: fixed;
+	inset: var(--visible-top, 0px) 0 auto;
+	height: var(--visible-height, 100dvh);
+	overflow: hidden;
+	background: var(--bg);
+	font-size: 16px;
+	line-height: 1.5;
+	-webkit-text-size-adjust: 100%;
+}
+.page {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
+		env(safe-area-inset-left);
+	background: var(--bg);
+}
+/* the old-build banner floats over the foot of the window (app/BuildBanner.tsx): the page ends above it */
+:global(:root[data-build-banner="shown"]) .page {
+	bottom: 112px;
+}
+.page[data-enter="forward"] {
+	animation: page-in calc(var(--dur) * 2) var(--panel-ease);
+}
+.page[data-enter="back"] {
+	animation: page-back calc(var(--dur) * 1.625) var(--panel-ease);
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateX(28%);
+	}
+}
+@keyframes page-back {
+	from {
+		opacity: 0.4;
+		transform: translateX(-12%);
+	}
+}
+.bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	min-height: 52px;
+	padding: 4px 8px;
+}
+/* over the list, which goes on under it: the gaps between its glass parts are the list's */
+.bar[data-over] {
+	position: absolute;
+	top: env(safe-area-inset-top);
+	right: env(safe-area-inset-right);
+	left: env(safe-area-inset-left);
+	z-index: 2;
+	gap: 8px;
+	padding: 4px 12px;
+	pointer-events: none;
+}
+.bar[data-over] > * {
+	--glass-lift: var(--glass-lift-small);
+	pointer-events: auto;
+}
+.names {
+	flex: 1;
+	min-width: 0;
+	padding-inline: 4px;
+}
+.bar[data-over] .names:empty {
+	pointer-events: none;
+}
+.bar[data-over] .names:not(:empty) {
+	flex: 0 1 auto;
+	/* the room it leaves is before the buttons at the end */
+	margin-inline-end: auto;
+	padding: 4px 18px;
+	border-radius: 999px;
+}
+.names h1,
+.names span {
+	display: block;
+	overflow: hidden;
+	margin: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.names h1 {
+	font-size: 16px;
+	font-weight: 650;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+}
+.names span {
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.35;
+	font-variant-numeric: tabular-nums;
+}
+button.icon {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--text);
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+button.icon svg {
+	width: 20px;
+	height: 20px;
+}
+button.icon:active,
+button.icon[aria-expanded="true"] {
+	background: var(--fill-2);
+}
+button.icon:disabled {
+	color: var(--text-3);
+	background: none;
+}
+
+button.button.button {
+	min-height: 48px;
+	padding-inline: 18px;
+	border-radius: 14px;
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* the sheet and the drawer: glass over the page, which is dimmed less than under a solid one. The dimming comes in by its
+   colour: glass inside an element that fades by opacity sees nothing behind that element until it is there. */
+dialog.sheetDialog[open],
+dialog.drawerDialog[open] {
+	padding: 0;
+	background-color: var(--glass-scrim);
+	animation: fade var(--dur) var(--ease);
+}
+dialog.sheetDialog[open] {
+	display: flex;
+	align-items: flex-end;
+	height: 100dvh;
+}
+dialog.drawerDialog[open] {
+	place-items: stretch start;
+}
+@keyframes fade {
+	from {
+		background-color: transparent;
+	}
+}
+.sheet {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 560px;
+	max-height: calc(var(--visible-height, 100dvh) * 0.86);
+	margin-inline: auto;
+	/* a phone's keyboard covers the foot of the window and the window stays as it is: the sheet stands on the keyboard */
+	margin-bottom: calc(
+		100dvh -
+		var(--visible-height, 100dvh) -
+		var(--visible-top, 0px)
+	);
+	padding-bottom: calc(12px + env(safe-area-inset-bottom));
+	border-radius: 24px 24px 0 0;
+	color: var(--text);
+	animation: from-below calc(var(--dur) * 1.8) var(--panel-ease);
+}
+[data-keyboard] .sheet {
+	padding-bottom: 12px;
+}
+:is(.sheet, .sheetBody, .drawer):focus-visible {
+	outline: none;
+}
+@keyframes from-below {
+	from {
+		transform: translateY(100%);
+	}
+}
+.grip {
+	flex: none;
+	height: 22px;
+	cursor: grab;
+	touch-action: none;
+}
+.grip::before {
+	display: block;
+	width: 36px;
+	height: 5px;
+	margin: 0 auto;
+	translate: 0 8px;
+	border-radius: 9px;
+	background: var(--fill-4);
+	content: "";
+}
+.sheetHead {
+	display: flex;
+	flex: none;
+	align-items: center;
+	padding: 0 8px 4px 20px;
+}
+.sheetHead h2 {
+	/* a title somebody else wrote can be longer than the sheet */
+	display: -webkit-box;
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+.sheetHead button.icon {
+	color: var(--text-2);
+}
+.sheetBody {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.drawer {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: min(84vw, 330px);
+	height: 100%;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: calc(8px + env(safe-area-inset-top)) 0
+		calc(12px + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+	color: var(--text);
+	animation: from-start calc(var(--dur) * 1.75) var(--panel-ease);
+}
+@keyframes from-start {
+	from {
+		transform: translateX(-100%);
+	}
+}
+.hidden,
+.drawerClose:not(:focus-visible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.drawerClose:focus-visible {
+	min-height: 44px;
+	margin: 4px 16px 0;
+}
+:is(button, label, div).row {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 14px;
+	width: calc(100% - 16px);
+	min-height: 48px;
+	margin: 0 8px;
+	padding: 4px 14px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--text);
+	font-size: 16px;
+	text-align: start;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+:is(button, label, div).row > svg {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	color: var(--text-2);
+}
+button.row[aria-current] {
+	background: var(--fill-2);
+	font-weight: 600;
+}
+button.row[aria-current] > svg {
+	color: var(--accent);
+}
+:is(button, label).row:active {
+	background: var(--fill-1);
+}
+button.row:disabled,
+label.row[data-disabled] {
+	color: var(--text-3);
+}
+label.row:focus-within {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+}
+.rowField {
+	display: flex;
+	flex: 1;
+	justify-content: flex-end;
+	min-width: 0;
+}
+/* the whole line opens its control, which looks like the end of any other row */
+.rowField button[role="combobox"] {
+	position: static;
+	flex: 0 1 auto;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font-size: 14px;
+}
+.rowField button::before {
+	position: absolute;
+	inset: 0;
+	content: "";
+}
+.rowText {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.rowEnd {
+	flex: none;
+	max-width: 45%;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 14px;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.rule {
+	height: 0;
+	margin: 6px 22px;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+/* What a press did, over the foot of whatever page is there by then: over its prompt, or clear of the phone's edge. It is
+   glass, so it comes in by its place and not by its opacity (.sheetDialog says why). */
+.notices {
+	position: absolute;
+	right: calc(12px + env(safe-area-inset-right));
+	bottom: max(var(--phone-foot, 0px), calc(12px + env(safe-area-inset-bottom)));
+	left: calc(12px + env(safe-area-inset-left));
+	z-index: 3;
+	pointer-events: none;
+}
+:global(:root[data-build-banner="shown"]) .notices {
+	margin-bottom: 112px;
+}
+.notices:focus-visible {
+	outline: none;
+}
+/* in an open sheet: above it, so no button of the sheet is under the line */
+.notices.inSheet {
+	top: calc(12px + env(safe-area-inset-top));
+	bottom: auto;
+}
+.notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	padding: 2px 8px 2px 18px;
+	border-radius: 24px;
+	color: var(--text);
+	font-size: 15px;
+	line-height: 1.4;
+	pointer-events: auto;
+	animation: notice-in calc(var(--dur) * 1.5) var(--panel-ease);
+}
+@keyframes notice-in {
+	from {
+		transform: translateY(16px);
+	}
+}
+.notice span {
+	flex: 1 1 auto;
+	max-width: 100%;
+	padding-block: 11px;
+	padding-inline-end: 10px;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.notice[data-failed] span {
+	color: var(--err);
+}
+.notice button {
+	flex: none;
+	min-height: 44px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--accent-text);
+	font-size: 15px;
+	font-weight: 600;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.notice button:active {
+	background: var(--fill-2);
+}
+.note {
+	padding: 10px 20px 18px;
+	color: var(--text-2);
+	font-size: 15px;
+	line-height: 1.6;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.note h2 {
+	margin-bottom: 4px;
+	color: var(--text);
+	font-size: 17px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+}
+.note p {
+	margin: 0;
+}
+.note button {
+	margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.page[data-enter],
+	dialog.sheetDialog[open],
+	dialog.drawerDialog[open],
+	.sheet,
+	.drawer,
+	.notice {
+		animation: none;
+	}
+}

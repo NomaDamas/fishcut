@@ -1,0 +1,37 @@
+/* The rename dialog of 모든 영상 (#1733). It sits in `.settings-dialog` (the dimmed screen and its dialog tokens).
+   Colours, radius, shadow, motion and easing are tokens from tokens.css; spacing and type sizes are plain px, as in the
+   start window's own rules (styles.css). */
+.panel {
+	display: grid;
+	gap: 14px;
+	width: min(400px, 100%);
+	padding: 20px 22px 18px;
+	border-radius: var(--dialog-r);
+	background: var(--dialog-panel);
+	box-shadow: var(--dialog-edge);
+	animation: rise var(--dur) var(--ease);
+}
+
+.title {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.field {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}

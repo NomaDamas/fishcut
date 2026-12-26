@@ -1,0 +1,87 @@
+/* Track rows paint the lane; the free room above them keeps the timeline background (`.tl-scroll`). */
+.tl-row[data-track-id] > .tl-lane,
+.tl-row.is-stand-in > .tl-lane {
+	background: var(--lane);
+}
+
+/* CapCut식: the row of the picked clip one step apart from the other lanes */
+.tl-row:has(.tl-seg.is-selected) > .tl-lane {
+	background: var(--lane-selected);
+}
+
+.tl-lane-hint {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--text-label);
+	font-size: 11px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* The strip for a new overlay track (CapCut식, #1142): part of the free space, with no line, head or label of its
+   own until something is dragged (a file, a media card, a clip); then it shows, label and all. */
+.timeline .tl-row.tl-new-overlay {
+	border-bottom-color: transparent;
+}
+
+.timeline .tl-row.tl-new-overlay .tl-head {
+	padding-block: 0;
+	background: transparent;
+}
+
+.tl-head-note {
+	color: var(--text-label);
+	font-size: 10px;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.timeline .tl-row.tl-new-overlay .tl-head-note,
+.timeline .tl-row.tl-new-overlay .tl-lane-hint {
+	visibility: hidden;
+	font-size: 10px;
+	line-height: 1.2;
+}
+
+.timeline .tl-row.tl-new-overlay .tl-lane {
+	border-top: 1px dashed transparent;
+	border-bottom: 1px dashed transparent;
+}
+
+.timeline
+	.tl-scroll:is(.is-drop-target, .is-dragging)
+	.tl-new-overlay
+	.tl-lane {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.timeline
+	.tl-scroll:is(.is-drop-target, .is-dragging)
+	.tl-row.tl-new-overlay
+	:is(.tl-head-note, .tl-lane-hint) {
+	visibility: visible;
+}
+
+.tl-menu-items {
+	display: flex;
+	flex-direction: column;
+	padding: 2px 2px 6px;
+	border-bottom: 1px solid var(--line);
+}
+
+.timeline .tl-menu-item {
+	gap: 8px;
+	padding: 6px 8px;
+}
+
+.timeline [data-testid="magnet-toggle"].is-on {
+	color: var(--accent-text);
+}
+
+/* a toolbar toggle that is on: 선택 모드 or 분할 모드, 자동 스냅 (#1720) */
+.tl-tools button[aria-pressed="true"] {
+	color: var(--accent-text);
+}

@@ -1,0 +1,137 @@
+{
+ "frame": {
+  "style": "letterbox",
+  "title": [
+   {
+    "text": "바다 위의",
+    "color": "#ffffff"
+   },
+   {
+    "text": "작은 등대 이야기",
+    "color": "#e6f53a"
+   }
+  ],
+  "title_size": 112,
+  "title_pitch": 132,
+  "title_center_y": 384
+ },
+ "tail": 0.9,
+ "bgm": "bgm_009",
+ "bgm_under_db": 14,
+ "captions": {
+  "size": 58,
+  "max_words": 5,
+  "highlight": "#e6f53a"
+ },
+ "events": [
+  {
+   "at": 0,
+   "kind": "video",
+   "src": "assets/visual/title_card.mp4",
+   "from": 0,
+   "speed": 1.0,
+   "captions": false,
+   "id": "title-card"
+  },
+  {
+   "at": 0.6,
+   "kind": "video",
+   "src": "assets/visual/title_card.mp4",
+   "from": 0.6,
+   "speed": 1.0,
+   "captions": false,
+   "sfx": "sfx_026"
+  },
+  {
+   "at": "seg:1",
+   "kind": "image",
+   "src": "assets/visual/s1.png"
+  },
+  {
+   "at": "seg:2",
+   "kind": "image",
+   "src": "assets/visual/s2.png"
+  },
+  {
+   "at": "seg:3",
+   "kind": "image",
+   "src": "assets/visual/s3.png"
+  },
+  {
+   "at": "seg:3+1.529",
+   "kind": "image",
+   "src": "assets/visual/s3b.png"
+  },
+  {
+   "at": "seg:4",
+   "kind": "image",
+   "src": "assets/visual/s4.png"
+  },
+  {
+   "at": "seg:5",
+   "kind": "image",
+   "src": "assets/visual/s5.png"
+  },
+  {
+   "at": "seg:6",
+   "kind": "image",
+   "src": "assets/visual/s6.png"
+  },
+  {
+   "at": "seg:7",
+   "kind": "image",
+   "src": "assets/visual/s7.png"
+  },
+  {
+   "at": "seg:8",
+   "kind": "image",
+   "src": "assets/visual/s8.png"
+  },
+  {
+   "at": "seg:9",
+   "kind": "image",
+   "src": "assets/visual/s9.png"
+  },
+  {
+   "at": "seg:10",
+   "kind": "image",
+   "src": "assets/visual/s10.png"
+  },
+  {
+   "at": "seg:10+1.699",
+   "kind": "image",
+   "src": "assets/visual/s10b.png"
+  },
+  {
+   "at": "seg:11",
+   "kind": "image",
+   "src": "assets/visual/s11.png"
+  },
+  {
+   "at": "seg:12",
+   "kind": "image",
+   "src": "assets/visual/s12.png"
+  },
+  {
+   "at": "seg:13",
+   "kind": "image",
+   "src": "assets/visual/s13.png"
+  },
+  {
+   "at": "seg:14",
+   "kind": "image",
+   "src": "assets/visual/s14.png"
+  },
+  {
+   "at": "seg:15",
+   "kind": "image",
+   "src": "assets/visual/s15.png"
+  },
+  {
+   "at": "seg:16",
+   "kind": "image",
+   "src": "assets/visual/s16.png"
+  }
+ ],
+ "overlays": []
+}

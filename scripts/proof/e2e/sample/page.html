@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Fishcut e2e sample</title>
+<style>
+	body { font: 14px system-ui, sans-serif; margin: 24px; }
+	#track { position: relative; width: 900px; height: 60px; background: #222; border-radius: 4px; }
+	#clip { position: absolute; top: 8px; left: 0; width: 120px; height: 44px; padding: 0; border: 0; background: #3b82f6; border-radius: 4px; cursor: grab; touch-action: none; }
+	#clip:active { cursor: grabbing; }
+	p { margin: 12px 0; }
+</style>
+</head>
+<body>
+<h1>Fishcut e2e sample</h1>
+<div id="track" data-testid="track">
+	<button type="button" id="clip" data-testid="clip" data-clip-id="clip-1" aria-label="clip-1"></button>
+</div>
+<p><button data-testid="undo" type="button">Undo</button> undo depth <output data-testid="depth"></output></p>
+<script>
+	// Stand-in for the timeline: one clip on one track, dragged along x. 1 px is 10 ms.
+	const PX_US = 10000;
+	// The sample daemon fills this in; the harness tests plant a failure with it (see sample/daemon.ts).
+	const fault = "__SAMPLE_FAULT__";
+	const clip = document.querySelector('[data-testid="clip"]');
+	const depth = document.querySelector('[data-testid="depth"]');
+
+	function render(state) {
+		const segment = state.document.tracks[0].segments[0];
+		clip.dataset.startUs = String(segment.startUs);
+		clip.style.left = `${segment.startUs / PX_US}px`;
+		depth.textContent = String(state.undoDepth);
+	}
+
+	async function api(path, body) {
+		const res = await fetch(path, body === undefined ? {} : {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify(body),
+		});
+		if (!res.ok) throw new Error(`${path} answered ${res.status}`);
+		return res.json();
+	}
+
+	let dragging = null;
+	clip.addEventListener("pointerdown", (event) => {
+		clip.setPointerCapture(event.pointerId);
+		dragging = { x: event.clientX, left: clip.offsetLeft };
+	});
+	clip.addEventListener("pointermove", (event) => {
+		if (!dragging || fault === "dom") return;
+		clip.style.left = `${Math.max(0, dragging.left + event.clientX - dragging.x)}px`;
+	});
+	clip.addEventListener("pointerup", async () => {
+		if (!dragging) return;
+		const startUs = clip.offsetLeft * PX_US;
+		dragging = null;
+		// one drag, one request, one undo entry
+		const state = await api("/api/move", { id: clip.dataset.clipId, startUs });
+		clip.dataset.startUs = String(startUs);
+		depth.textContent = String(state.undoDepth);
+	});
+
+	document.querySelector('[data-testid="undo"]').addEventListener("click", async () => {
+		render(await api("/api/undo", {}));
+	});
+
+	if (fault === "console") console.error("sample fault: a console error on load");
+	api("/api/document").then(render);
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "goal": "reference-remake",
+  "media_dir": "research/2026-11-18-reference-remake/references (git-ignored, goal workspace)",
+  "references": [
+    {
+      "id": "R1",
+      "duration_s": 45.633,
+      "width": 576,
+      "height": 1024,
+      "fps": 30,
+      "audio": "aac 44100 Hz stereo",
+      "file": "r1/download.mp4",
+      "sha256": "e1e035a5ae529ebc70236fc00cb67b60d8cf1ca65c3a5aba030d103da46bfae6",
+      "size_bytes": 5256649
+    },
+    {
+      "id": "R2",
+      "duration_s": 25.261,
+      "width": 576,
+      "height": 1024,
+      "fps": 30,
+      "audio": "aac 44100 Hz stereo",
+      "file": "r2/download.mp4",
+      "sha256": "8bc9d9cd7c47f50eeb83fe6c550401b55434f3ea39aa92a923446908d7a424a9",
+      "size_bytes": 1853710
+    },
+    {
+      "id": "R3",
+      "duration_s": 12.637,
+      "width": 576,
+      "height": 1024,
+      "fps": 29.833,
+      "audio": "aac 44100 Hz stereo",
+      "file": "r3/download.mp4",
+      "sha256": "dacf41f90a6df2ea409772ab02d9b621e07b0274f48a65b650015d58588e2318",
+      "size_bytes": 950209
+    }
+  ]
+}

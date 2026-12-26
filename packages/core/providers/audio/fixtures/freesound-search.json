@@ -1,0 +1,67 @@
+{
+	"count": 4,
+	"next": null,
+	"previous": null,
+	"results": [
+		{
+			"id": 900000001,
+			"name": "Deep Whoosh #1",
+			"username": "fixture_one",
+			"license": "http://creativecommons.org/publicdomain/zero/1.0/",
+			"duration": 3.155,
+			"previews": {
+				"preview-hq-mp3": "https://cdn.freesound.org/previews/900000/900000001_1-hq.mp3",
+				"preview-lq-mp3": "https://cdn.freesound.org/previews/900000/900000001_1-lq.mp3",
+				"preview-hq-ogg": "https://cdn.freesound.org/previews/900000/900000001_1-hq.ogg",
+				"preview-lq-ogg": "https://cdn.freesound.org/previews/900000/900000001_1-lq.ogg"
+			},
+			"url": "https://freesound.org/people/fixture_one/sounds/900000001/",
+			"type": "wav"
+		},
+		{
+			"id": 900000002,
+			"name": "Swosh swoosh whoosh air sound, free, high quality",
+			"username": "fixture_two",
+			"license": "http://creativecommons.org/publicdomain/zero/1.0/",
+			"duration": 0.49,
+			"previews": {
+				"preview-hq-mp3": "https://cdn.freesound.org/previews/900000/900000002_2-hq.mp3",
+				"preview-lq-mp3": "https://cdn.freesound.org/previews/900000/900000002_2-lq.mp3",
+				"preview-hq-ogg": "https://cdn.freesound.org/previews/900000/900000002_2-hq.ogg",
+				"preview-lq-ogg": "https://cdn.freesound.org/previews/900000/900000002_2-lq.ogg"
+			},
+			"url": "https://freesound.org/people/fixture_two/sounds/900000002/",
+			"type": "wav"
+		},
+		{
+			"id": 900000003,
+			"name": "Swipe Whoosh",
+			"username": "fixture_two",
+			"license": "http://creativecommons.org/publicdomain/zero/1.0/",
+			"duration": 0.447,
+			"previews": {
+				"preview-hq-mp3": "https://cdn.freesound.org/previews/900000/900000003_2-hq.mp3",
+				"preview-lq-mp3": "https://cdn.freesound.org/previews/900000/900000003_2-lq.mp3",
+				"preview-hq-ogg": "https://cdn.freesound.org/previews/900000/900000003_2-hq.ogg",
+				"preview-lq-ogg": "https://cdn.freesound.org/previews/900000/900000003_2-lq.ogg"
+			},
+			"url": "https://freesound.org/people/fixture_two/sounds/900000003/",
+			"type": "wav"
+		},
+		{
+			"id": 900000004,
+			"name": "whoosh motron very low.wav",
+			"username": "fixture_three",
+			"license": "https://creativecommons.org/licenses/by/4.0/",
+			"duration": 10.5,
+			"previews": {
+				"preview-hq-mp3": "https://cdn.freesound.org/previews/900000/900000004_3-hq.mp3",
+				"preview-lq-mp3": "https://cdn.freesound.org/previews/900000/900000004_3-lq.mp3",
+				"preview-hq-ogg": "https://cdn.freesound.org/previews/900000/900000004_3-hq.ogg",
+				"preview-lq-ogg": "https://cdn.freesound.org/previews/900000/900000004_3-lq.ogg"
+			},
+			"url": "https://freesound.org/people/fixture_three/sounds/900000004/",
+			"type": "wav"
+		}
+	]
+}

@@ -1,0 +1,713 @@
+{
+ "text": "Keep 99% of it 100 times over. Only 37% is left. Small losses add up fast. It feels strange because one step loses almost nothing. 1% is easy to ignore on its own, but every step takes its cut from what remains. So the loss compounds instead of simply adding. After 50 steps, you are already down to about 60%. After 100 steps, you have barely over a third. The curve you see is one slice of that surface. Nudge the rate to 98 and it collapses sooner. Nudge it a little higher and it holds on. That is why tiny rates matter in long chains. Reliable steps are worth far more than they look.",
+ "words": [
+  {
+   "word": "Keep",
+   "start": 0.0,
+   "end": 0.38,
+   "p": 0.921
+  },
+  {
+   "word": "99",
+   "start": 0.38,
+   "end": 0.78,
+   "p": 0.997
+  },
+  {
+   "word": "%",
+   "start": 0.78,
+   "end": 1.06,
+   "p": 0.979
+  },
+  {
+   "word": "of",
+   "start": 1.06,
+   "end": 1.2,
+   "p": 0.995
+  },
+  {
+   "word": "it",
+   "start": 1.2,
+   "end": 1.32,
+   "p": 1.0
+  },
+  {
+   "word": "100",
+   "start": 1.32,
+   "end": 1.62,
+   "p": 0.746
+  },
+  {
+   "word": "times",
+   "start": 1.62,
+   "end": 1.92,
+   "p": 0.981
+  },
+  {
+   "word": "over.",
+   "start": 1.92,
+   "end": 2.18,
+   "p": 0.999
+  },
+  {
+   "word": "Only",
+   "start": 2.52,
+   "end": 2.72,
+   "p": 0.999
+  },
+  {
+   "word": "37",
+   "start": 2.72,
+   "end": 3.26,
+   "p": 1.0
+  },
+  {
+   "word": "%",
+   "start": 3.26,
+   "end": 3.56,
+   "p": 0.999
+  },
+  {
+   "word": "is",
+   "start": 3.56,
+   "end": 3.74,
+   "p": 0.998
+  },
+  {
+   "word": "left.",
+   "start": 3.74,
+   "end": 3.98,
+   "p": 1.0
+  },
+  {
+   "word": "Small",
+   "start": 4.34,
+   "end": 4.62,
+   "p": 0.994
+  },
+  {
+   "word": "losses",
+   "start": 4.62,
+   "end": 5.02,
+   "p": 0.999
+  },
+  {
+   "word": "add",
+   "start": 5.02,
+   "end": 5.34,
+   "p": 1.0
+  },
+  {
+   "word": "up",
+   "start": 5.34,
+   "end": 5.54,
+   "p": 1.0
+  },
+  {
+   "word": "fast.",
+   "start": 5.54,
+   "end": 6.02,
+   "p": 1.0
+  },
+  {
+   "word": "It",
+   "start": 6.22,
+   "end": 6.58,
+   "p": 1.0
+  },
+  {
+   "word": "feels",
+   "start": 6.58,
+   "end": 6.82,
+   "p": 1.0
+  },
+  {
+   "word": "strange",
+   "start": 6.82,
+   "end": 7.26,
+   "p": 1.0
+  },
+  {
+   "word": "because",
+   "start": 7.26,
+   "end": 7.52,
+   "p": 0.962
+  },
+  {
+   "word": "one",
+   "start": 7.52,
+   "end": 8.18,
+   "p": 0.969
+  },
+  {
+   "word": "step",
+   "start": 8.18,
+   "end": 8.42,
+   "p": 1.0
+  },
+  {
+   "word": "loses",
+   "start": 8.42,
+   "end": 8.7,
+   "p": 1.0
+  },
+  {
+   "word": "almost",
+   "start": 8.7,
+   "end": 9.1,
+   "p": 1.0
+  },
+  {
+   "word": "nothing.",
+   "start": 9.1,
+   "end": 9.42,
+   "p": 1.0
+  },
+  {
+   "word": "1",
+   "start": 9.76,
+   "end": 9.9,
+   "p": 0.918
+  },
+  {
+   "word": "%",
+   "start": 9.9,
+   "end": 10.12,
+   "p": 1.0
+  },
+  {
+   "word": "is",
+   "start": 10.12,
+   "end": 10.5,
+   "p": 1.0
+  },
+  {
+   "word": "easy",
+   "start": 10.5,
+   "end": 10.76,
+   "p": 1.0
+  },
+  {
+   "word": "to",
+   "start": 10.76,
+   "end": 10.88,
+   "p": 1.0
+  },
+  {
+   "word": "ignore",
+   "start": 10.88,
+   "end": 11.22,
+   "p": 1.0
+  },
+  {
+   "word": "on",
+   "start": 11.22,
+   "end": 11.44,
+   "p": 1.0
+  },
+  {
+   "word": "its",
+   "start": 11.44,
+   "end": 11.56,
+   "p": 1.0
+  },
+  {
+   "word": "own,",
+   "start": 11.56,
+   "end": 11.8,
+   "p": 1.0
+  },
+  {
+   "word": "but",
+   "start": 11.84,
+   "end": 12.32,
+   "p": 1.0
+  },
+  {
+   "word": "every",
+   "start": 12.32,
+   "end": 12.6,
+   "p": 1.0
+  },
+  {
+   "word": "step",
+   "start": 12.6,
+   "end": 12.78,
+   "p": 1.0
+  },
+  {
+   "word": "takes",
+   "start": 12.78,
+   "end": 13.0,
+   "p": 1.0
+  },
+  {
+   "word": "its",
+   "start": 13.0,
+   "end": 13.12,
+   "p": 1.0
+  },
+  {
+   "word": "cut",
+   "start": 13.12,
+   "end": 13.28,
+   "p": 1.0
+  },
+  {
+   "word": "from",
+   "start": 13.28,
+   "end": 13.4,
+   "p": 1.0
+  },
+  {
+   "word": "what",
+   "start": 13.4,
+   "end": 13.52,
+   "p": 1.0
+  },
+  {
+   "word": "remains.",
+   "start": 13.52,
+   "end": 13.82,
+   "p": 1.0
+  },
+  {
+   "word": "So",
+   "start": 14.16,
+   "end": 14.46,
+   "p": 0.999
+  },
+  {
+   "word": "the",
+   "start": 14.46,
+   "end": 14.8,
+   "p": 0.81
+  },
+  {
+   "word": "loss",
+   "start": 14.8,
+   "end": 15.02,
+   "p": 0.998
+  },
+  {
+   "word": "compounds",
+   "start": 15.02,
+   "end": 15.52,
+   "p": 1.0
+  },
+  {
+   "word": "instead",
+   "start": 15.52,
+   "end": 15.8,
+   "p": 0.993
+  },
+  {
+   "word": "of",
+   "start": 15.8,
+   "end": 15.94,
+   "p": 1.0
+  },
+  {
+   "word": "simply",
+   "start": 15.94,
+   "end": 16.24,
+   "p": 1.0
+  },
+  {
+   "word": "adding.",
+   "start": 16.24,
+   "end": 16.72,
+   "p": 1.0
+  },
+  {
+   "word": "After",
+   "start": 17.22,
+   "end": 17.46,
+   "p": 0.999
+  },
+  {
+   "word": "50",
+   "start": 17.46,
+   "end": 17.8,
+   "p": 1.0
+  },
+  {
+   "word": "steps,",
+   "start": 17.8,
+   "end": 18.16,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 18.3,
+   "end": 18.36,
+   "p": 1.0
+  },
+  {
+   "word": "are",
+   "start": 18.36,
+   "end": 18.48,
+   "p": 0.999
+  },
+  {
+   "word": "already",
+   "start": 18.48,
+   "end": 18.82,
+   "p": 1.0
+  },
+  {
+   "word": "down",
+   "start": 18.82,
+   "end": 19.08,
+   "p": 1.0
+  },
+  {
+   "word": "to",
+   "start": 19.08,
+   "end": 19.28,
+   "p": 1.0
+  },
+  {
+   "word": "about",
+   "start": 19.28,
+   "end": 19.46,
+   "p": 1.0
+  },
+  {
+   "word": "60%.",
+   "start": 19.46,
+   "end": 20.1,
+   "p": 1.0
+  },
+  {
+   "word": "After",
+   "start": 20.1,
+   "end": 20.72,
+   "p": 1.0
+  },
+  {
+   "word": "100",
+   "start": 20.72,
+   "end": 21.0,
+   "p": 0.992
+  },
+  {
+   "word": "steps,",
+   "start": 21.0,
+   "end": 21.46,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 21.62,
+   "end": 21.74,
+   "p": 1.0
+  },
+  {
+   "word": "have",
+   "start": 21.74,
+   "end": 21.86,
+   "p": 1.0
+  },
+  {
+   "word": "barely",
+   "start": 21.86,
+   "end": 22.16,
+   "p": 1.0
+  },
+  {
+   "word": "over",
+   "start": 22.16,
+   "end": 22.5,
+   "p": 1.0
+  },
+  {
+   "word": "a",
+   "start": 22.5,
+   "end": 22.7,
+   "p": 0.946
+  },
+  {
+   "word": "third.",
+   "start": 22.7,
+   "end": 22.88,
+   "p": 1.0
+  },
+  {
+   "word": "The",
+   "start": 23.16,
+   "end": 23.32,
+   "p": 1.0
+  },
+  {
+   "word": "curve",
+   "start": 23.32,
+   "end": 23.56,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 23.56,
+   "end": 23.68,
+   "p": 1.0
+  },
+  {
+   "word": "see",
+   "start": 23.68,
+   "end": 23.86,
+   "p": 1.0
+  },
+  {
+   "word": "is",
+   "start": 23.86,
+   "end": 24.04,
+   "p": 1.0
+  },
+  {
+   "word": "one",
+   "start": 24.04,
+   "end": 24.26,
+   "p": 1.0
+  },
+  {
+   "word": "slice",
+   "start": 24.26,
+   "end": 24.54,
+   "p": 1.0
+  },
+  {
+   "word": "of",
+   "start": 24.54,
+   "end": 24.66,
+   "p": 1.0
+  },
+  {
+   "word": "that",
+   "start": 24.66,
+   "end": 24.76,
+   "p": 1.0
+  },
+  {
+   "word": "surface.",
+   "start": 24.76,
+   "end": 25.14,
+   "p": 1.0
+  },
+  {
+   "word": "Nudge",
+   "start": 25.54,
+   "end": 25.78,
+   "p": 1.0
+  },
+  {
+   "word": "the",
+   "start": 25.78,
+   "end": 25.92,
+   "p": 1.0
+  },
+  {
+   "word": "rate",
+   "start": 25.92,
+   "end": 26.06,
+   "p": 0.999
+  },
+  {
+   "word": "to",
+   "start": 26.06,
+   "end": 26.18,
+   "p": 1.0
+  },
+  {
+   "word": "98",
+   "start": 26.18,
+   "end": 26.54,
+   "p": 1.0
+  },
+  {
+   "word": "and",
+   "start": 26.54,
+   "end": 26.82,
+   "p": 0.702
+  },
+  {
+   "word": "it",
+   "start": 26.82,
+   "end": 26.9,
+   "p": 1.0
+  },
+  {
+   "word": "collapses",
+   "start": 26.9,
+   "end": 27.26,
+   "p": 1.0
+  },
+  {
+   "word": "sooner.",
+   "start": 27.26,
+   "end": 27.6,
+   "p": 1.0
+  },
+  {
+   "word": "Nudge",
+   "start": 28.06,
+   "end": 28.3,
+   "p": 0.999
+  },
+  {
+   "word": "it",
+   "start": 28.3,
+   "end": 28.4,
+   "p": 1.0
+  },
+  {
+   "word": "a",
+   "start": 28.4,
+   "end": 28.5,
+   "p": 1.0
+  },
+  {
+   "word": "little",
+   "start": 28.5,
+   "end": 28.62,
+   "p": 1.0
+  },
+  {
+   "word": "higher",
+   "start": 28.62,
+   "end": 28.94,
+   "p": 1.0
+  },
+  {
+   "word": "and",
+   "start": 28.94,
+   "end": 29.18,
+   "p": 1.0
+  },
+  {
+   "word": "it",
+   "start": 29.18,
+   "end": 29.3,
+   "p": 1.0
+  },
+  {
+   "word": "holds",
+   "start": 29.3,
+   "end": 29.6,
+   "p": 1.0
+  },
+  {
+   "word": "on.",
+   "start": 29.6,
+   "end": 29.86,
+   "p": 1.0
+  },
+  {
+   "word": "That",
+   "start": 30.0,
+   "end": 30.58,
+   "p": 0.917
+  },
+  {
+   "word": "is",
+   "start": 30.58,
+   "end": 30.84,
+   "p": 0.982
+  },
+  {
+   "word": "why",
+   "start": 30.84,
+   "end": 31.0,
+   "p": 0.999
+  },
+  {
+   "word": "tiny",
+   "start": 31.0,
+   "end": 31.36,
+   "p": 0.989
+  },
+  {
+   "word": "rates",
+   "start": 31.36,
+   "end": 31.68,
+   "p": 0.996
+  },
+  {
+   "word": "matter",
+   "start": 31.68,
+   "end": 32.1,
+   "p": 0.994
+  },
+  {
+   "word": "in",
+   "start": 32.1,
+   "end": 32.3,
+   "p": 0.954
+  },
+  {
+   "word": "long",
+   "start": 32.3,
+   "end": 32.62,
+   "p": 0.982
+  },
+  {
+   "word": "chains.",
+   "start": 32.62,
+   "end": 33.2,
+   "p": 0.976
+  },
+  {
+   "word": "Reliable",
+   "start": 33.64,
+   "end": 34.2,
+   "p": 0.996
+  },
+  {
+   "word": "steps",
+   "start": 34.2,
+   "end": 34.46,
+   "p": 0.985
+  },
+  {
+   "word": "are",
+   "start": 34.46,
+   "end": 34.76,
+   "p": 0.999
+  },
+  {
+   "word": "worth",
+   "start": 34.76,
+   "end": 34.96,
+   "p": 0.999
+  },
+  {
+   "word": "far",
+   "start": 34.96,
+   "end": 35.24,
+   "p": 0.994
+  },
+  {
+   "word": "more",
+   "start": 35.24,
+   "end": 35.5,
+   "p": 1.0
+  },
+  {
+   "word": "than",
+   "start": 35.5,
+   "end": 35.64,
+   "p": 0.996
+  },
+  {
+   "word": "they",
+   "start": 35.64,
+   "end": 35.76,
+   "p": 0.998
+  },
+  {
+   "word": "look.",
+   "start": 35.76,
+   "end": 36.04,
+   "p": 0.999
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "dev-demo",
+	"label": "개발 화면 시연",
+	"summary": "제목을 첫마디로 읽고 개발 도구와 기기 소식을 구어체로 전하는 실물 시연",
+	"card_summary": "개발 도구 소식을 화면으로 시연",
+	"source": "기존 템플릿 기준 문서: templates/styles/dev-demo/STYLE.md 1절(수치), 2절(말투), 3절(구조), 4절(제목), 5절(화면), 7절(오디오), 8절(검수)",
+	"frame": "letterbox",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"by_language": {
+			"en": { "preset": "en-ryan-narrator" }
+		}
+	},
+	"structure": [
+		{
+			"id": "title",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "제목으로 시작",
+			"rule": "확정 제목을 첫마디로 읽는다. 질문이나 인사를 붙이지 않는다. letterbox에서는 제목을 읽는 동안 흰 제목 카드를 띄운다. 첫 발화는 3초 안에 끝나게 제목을 짧게 쓴다"
+		},
+		{
+			"id": "background",
+			"role": "context",
+			"label": "관심을 갖게 되는 배경",
+			"rule": "지금 왜 이 소식이 흥미로운지 짧게 잇는다"
+		},
+		{
+			"id": "news",
+			"role": "demo",
+			"label": "핵심 소식과 근거",
+			"rule": "기능, 변화, 혜택을 실제로 도는 화면과 함께 전한다. 비교가 필요한 소재만 A/B로 대비한다"
+		},
+		{
+			"id": "conditions",
+			"role": "payload",
+			"devices": ["caveat"],
+			"label": "필요한 조건",
+			"rule": "\"대신\" 같은 연결어로 이해나 행동에 필요한 조건을 짧게 넣는다"
+		},
+		{
+			"id": "closing",
+			"role": "coda",
+			"label": "마무리",
+			"rule": "반응, 질문, 요약 또는 실제로 준비된 자료의 CTA로 닫는다. 강의식 맺음은 쓰지 않는다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 30000000 },
+		"screen_state_max_us": 10000000,
+		"first_change_max_us": 3000000,
+		"subtitle": {
+			"max_words": 5,
+			"target_us": 1500000,
+			"avg_us": { "min": 1000000, "max": 2500000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"친구에게 소식을 전하는 구어체: \"~음\", \"~다고\", \"~라는데\", \"~임\", \"~겠는데?\"를 문맥에 맞게 섞는다. 모든 문장을 같은 어미로 끝내거나 강의식 존댓말로 풀지 않는다",
+		"짧은 문장과 \"그래서\", \"그런데\", \"대신\"으로 흐름을 잇는다. 과장어를 복제하지 않는다",
+		"지시어는 필요할 때만 쓰고, 그 순간의 화면이 말하는 제품이나 항목을 보여주게 한다",
+		"확인한 사실만 말하고 써 본 적 없는 경험을 지어내지 않는다",
+		"초성 추임새, 이모지 자막은 없다"
+	],
+	"assets": [
+		{
+			"use": "기능과 사용법, 옵션에 따라 결과가 바뀌는 장면",
+			"prefer": "조작 화면 녹화, 공식 데모 영상"
+		},
+		{
+			"use": "CLI 도구의 설치, 실행, 결과",
+			"prefer": "터미널 실행 화면(정지 화면은 image, 실행 과정은 video)"
+		},
+		{ "use": "제품 소개, 가격", "prefer": "제품 실물 사진(공식 보도 이미지)" },
+		{
+			"use": "숫자, 사양, 규칙",
+			"prefer": "공식 문서, 비교표, 설정 파일 캡처"
+		},
+		{
+			"use": "코드나 설정이 결과를 바꾸는 원리",
+			"prefer": "시연 코드와 실행 결과"
+		},
+		{ "use": "감정, 반응, 반전", "prefer": "움짤, 사람과 상황 영상" },
+		{
+			"use": "상황, 개념, 비유",
+			"prefer": "생성 이미지, 블록 3D 무대(제품 화면과 숫자는 실제 캡처를 붙인다)"
+		}
+	],
+	"transitions": {
+		"same_page": "cut",
+		"other_document": "fade",
+		"topic_change": "whip_left + 휙 효과음",
+		"enlarged_scene": "cut"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "제목 = 화면 제목 = 첫마디이고 첫 발화가 3초 이내",
+			"check": "title_first"
+		},
+		{
+			"item": "자연스러운 구어체이고 안내문식 도입이나 강의식 맺음이 없다",
+			"check": null
+		},
+		{ "item": "말하는 대상과 그 순간의 화면이 맞다", "check": null },
+		{
+			"item": "마지막 문장이 승인된 마무리에 맞고 CTA의 자료가 실제로 있다",
+			"check": null
+		},
+		{
+			"item": "모든 사실이 공개 출처와 맞고 지어낸 경험 문장이 없다",
+			"check": null
+		},
+		{ "item": "길이 30초 이상", "check": "duration" },
+		{
+			"item": "첫 그림 변화 3초 이내, 한 그림 유지 10초 이하",
+			"check": "first_change, screen_state"
+		},
+		{
+			"item": "자막은 한 번에 한 줄, 5어절 이하, 평균 1.5초 안팎",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{
+			"item": "흰 제목 카드로 시작하고 카드 구간에 자막이 없다",
+			"check": "card, card_no_subtitle"
+		},
+		{ "item": "BGM이 깔리고 마지막 0.5초에도 남아 있다", "check": "bgm" },
+		{
+			"item": "true peak -1 dBFS 아래 (내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		},
+		{
+			"item": "기능과 사용법 문장은 실제로 도는 화면이고 생성 이미지가 증거를 대신하지 않는다",
+			"check": null
+		}
+	]
+}

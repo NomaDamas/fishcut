@@ -1,0 +1,130 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "explainer",
+	"label": "설명 쇼츠",
+	"summary": "제품, 신기능을 사실 원천(공식 문서, 제품 화면)에서 확인해 HyperFrames 모션그래픽으로 설명한다. 기본 틀은 canvas, 화면을 끝까지 채워 설명하는 주제는 fullscreen",
+	"card_summary": "제품과 신기능을 모션그래픽으로 설명",
+	"source": "기존 템플릿 기준 문서: templates/styles/explainer/STYLE.md 고정값, 지킬 것, 만드는 순서; engines/hyperframes/docs/brief-and-script.md(사실 목록, 원고 쓰기 규칙, 길이 가늠); packages/core/templates/guides/frames/canvas/design.md",
+	"frame": "canvas",
+	"frames": ["fullscreen"],
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"by_language": {
+			"en": { "preset": "en-ryan-narrator" }
+		}
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "첫 줄에 숫자나 결과",
+			"rule": "첫 줄에 숫자나 결과를 둔다. 첫 2초에 주제와 숫자가 보여야 넘기지 않는다"
+		},
+		{
+			"id": "body",
+			"role": "payload",
+			"label": "장면 하나에 메시지 하나",
+			"rule": "원고 한 줄이 장면 하나를 받친다. 장면마다 다른 시각 장치(카운터, 막대 비교, 가격 취소선, 타이핑, 툴 호출 목록, 축과 막대)를 고른다"
+		},
+		{
+			"id": "lockup",
+			"role": "brand",
+			"label": "락업",
+			"rule": "끝 장면은 제품 이름과 한 줄 요약의 락업이다. 락업 동안 자막은 없다"
+		}
+	],
+	"numeric": {
+		"duration_us": {
+			"min": 30000000,
+			"max": 45000000
+		},
+		"subtitle": {
+			"max_words": 6,
+			"target_us": 1500000,
+			"avg_us": {
+				"min": 1000000,
+				"max": 2500000
+			},
+			"one_line": false
+		}
+	},
+	"tone": [
+		"화면과 나레이션의 수치와 주장은 brief의 사실 목록 원문에서만 가져온다. 원문보다 세게 쓰지 않는다(\"30% 넘게\")",
+		"처음 듣는 대상은 소개한 뒤 숫자를 말하고 \"~죠\"는 시청자가 아는 사실에만 쓴다",
+		"발화 표기는 TTS가 읽을 그대로 쓴다(숫자는 한글 읽기, 영어 이름은 한글 발음)",
+		"40초 영상은 발화 표기 약 250자, 8~10줄이다(대본을 쓸 때의 가늠이고 자동 검사하지 않는다)",
+		"쉼표는 실제로 쉬는 곳에만 찍는다"
+	],
+	"assets": [
+		{
+			"use": "제품 기능과 흐름",
+			"prefer": "카드 안 제품 화면을 컴포지션 코드로 다시 그린 것(Claude Code 창, 입력줄, 결과)"
+		},
+		{
+			"use": "숫자 비교, 가격, 연대기",
+			"prefer": "화면에 크게 둔 데이터 그래픽 하나(큰 숫자, 막대, 가격표)"
+		},
+		{
+			"use": "수학 도표",
+			"prefer": "Manim 클립(manim-dark 틀, row 14)"
+		}
+	],
+	"transitions": {
+		"scene": "컷(박자 위) + 카드 1.2% 튐",
+		"camera": "장면마다 2.5% 밀기"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "energetic",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "모든 수치와 주장이 사실 목록의 원문과 맞다",
+			"check": null
+		},
+		{
+			"item": "첫 줄에 숫자나 결과가 있고 첫 2초에 주제가 보인다",
+			"check": null
+		},
+		{
+			"item": "장면마다 시각 장치가 다르고 화면 틀의 쓰지 말 것을 지켰다",
+			"check": null
+		},
+		{
+			"item": "길이 30~45초",
+			"check": "duration"
+		},
+		{
+			"item": "자막 한 묶음 6어절 이하, 두 줄까지",
+			"check": "subtitle_words"
+		},
+		{
+			"item": "자막 평균 길이 1.0~2.5초",
+			"check": "subtitle_avg"
+		},
+		{
+			"item": "나레이션이 있다",
+			"check": "narration"
+		},
+		{
+			"item": "BGM이 깔리고 마지막 0.5초에도 남아 있다",
+			"check": "bgm"
+		},
+		{
+			"item": "true peak -1 dBTP 아래(내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		},
+		{
+			"item": "컴포지션의 장면 시각(data/timeline.js)이 나레이션 줄 시작과 맞다",
+			"check": null
+		}
+	]
+}

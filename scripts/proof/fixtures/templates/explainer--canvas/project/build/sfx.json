@@ -1,0 +1,82 @@
+{
+ "sounds": {
+  "click": {
+   "synth": "click"
+  },
+  "tick": {
+   "synth": "tick"
+  },
+  "pop": {
+   "synth": "pop"
+  },
+  "ding": {
+   "synth": "ding"
+  },
+  "whoosh": {
+   "synth": "whoosh"
+  }
+ },
+ "events": [
+  {
+   "sound": "tick",
+   "mode": "ticks",
+   "from": 0.05,
+   "to": 1.148,
+   "count": 12,
+   "db": -32,
+   "note": "카운터 상승"
+  },
+  {
+   "sound": "ding",
+   "at": 1.228,
+   "db": -18,
+   "note": "50 도달"
+  },
+  {
+   "sound": "pop",
+   "at": 1.418,
+   "db": -20,
+   "note": "충분 칩"
+  },
+  {
+   "sound": "whoosh",
+   "at": 2.0,
+   "db": -20,
+   "note": "steps 컷"
+  },
+  {
+   "sound": "click",
+   "at": 2.7,
+   "db": -20,
+   "note": "소리 줄"
+  },
+  {
+   "sound": "click",
+   "at": 3.35,
+   "db": -20,
+   "note": "화면 줄"
+  },
+  {
+   "sound": "ding",
+   "at": 4.158,
+   "db": -20,
+   "note": "시계 선 완성"
+  },
+  {
+   "sound": "click",
+   "mode": "ticks",
+   "ease": "linear",
+   "from": 11.58,
+   "to": 12.367,
+   "count": 14,
+   "db": -28,
+   "note": "명령 타이핑"
+  },
+  {
+   "sound": "whoosh",
+   "at": 30.5,
+   "db": -19,
+   "note": "락업 컷"
+  }
+ ]
+}

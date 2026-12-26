@@ -1,0 +1,65 @@
+/* The splitter on a pane's edge (shared/ui Resizer, #1012, #1663): a thin hit area over the gap between the pane and its
+   neighbour that draws an accent line while it is pointed at or has focus. Every value is a token from tokens.css. */
+.resizer {
+	position: absolute;
+	z-index: 20;
+	touch-action: none;
+	/* a splitter beside a toolbar that drags the window is dragged itself (the AI 작업실's edge, #2498) */
+	-webkit-app-region: no-drag;
+}
+
+.resizer:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+/* The panels are islands apart by --pane-gap (#1728): an edge's hit area spans that gap and reaches 2px into the pane
+   on each side (a pane's scrollbar and the tab row's arrow stay clear); the accent line runs down the gap's middle. */
+
+/* the timeline's top edge: across the gap above it; dragging up makes it taller */
+.resizer[data-edge="top"] {
+	top: calc(-1 * var(--pane-gap) - 2px);
+	left: 0;
+	right: 0;
+	height: calc(var(--pane-gap) + 4px);
+	cursor: row-resize;
+}
+
+.resizer[data-edge="top"]:hover,
+.resizer[data-edge="top"]:focus-visible {
+	background: linear-gradient(
+		transparent calc(50% - 1px),
+		var(--accent) calc(50% - 1px) calc(50% + 1px),
+		transparent calc(50% + 1px)
+	);
+}
+
+/* a side panel's edge: the page puts it in the panel's column of the row of panels, which is not clipped like the panels
+   are, so it can reach across the gap to the canvas */
+.resizer[data-edge="right"],
+.resizer[data-edge="left"] {
+	top: 0;
+	bottom: 0;
+	width: calc(var(--pane-gap) + 4px);
+	cursor: col-resize;
+}
+
+.resizer[data-edge="right"] {
+	right: calc(-1 * var(--pane-gap) - 2px);
+}
+
+.resizer[data-edge="left"] {
+	left: calc(-1 * var(--pane-gap) - 2px);
+}
+
+.resizer[data-edge="right"]:hover,
+.resizer[data-edge="right"]:focus-visible,
+.resizer[data-edge="left"]:hover,
+.resizer[data-edge="left"]:focus-visible {
+	background: linear-gradient(
+		90deg,
+		transparent calc(50% - 1px),
+		var(--accent) calc(50% - 1px) calc(50% + 1px),
+		transparent calc(50% + 1px)
+	);
+}

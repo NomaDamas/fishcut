@@ -1,0 +1,182 @@
+{
+	"batchcomplete": true,
+	"continue": {
+		"gsroffset": 20,
+		"continue": "gsroffset||"
+	},
+	"query": {
+		"pages": [
+			{
+				"pageid": 2098328,
+				"ns": 6,
+				"title": "File:Milky Way IR Spitzer.jpg",
+				"index": 11,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 9711423,
+						"width": 3501,
+						"height": 2525,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Milky_Way_IR_Spitzer.jpg/500px-Milky_Way_IR_Spitzer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+						"thumbwidth": 480,
+						"thumbheight": 346,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Milky_Way_IR_Spitzer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Milky_Way_IR_Spitzer.jpg",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=2098328",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Milky Way IR Spitzer",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "Credit: NASA/JPL-Caltech (Spitzer Science Center)",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "image/jpeg"
+					}
+				]
+			},
+			{
+				"pageid": 900000012,
+				"ns": 6,
+				"title": "File:Fixture City night expblend.jpg",
+				"index": 4,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 1416056,
+						"width": 3000,
+						"height": 1929,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Fixture_City_night_expblend.jpg/500px-Fixture_City_night_expblend.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+						"thumbwidth": 480,
+						"thumbheight": 309,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Fixture_City_night_expblend.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Fixture_City_night_expblend.jpg",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000012",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Fixture City night expblend",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a href=\"//commons.wikimedia.org/wiki/User:Fixture_One\" title=\"User:Fixture_One\">Fixture One</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by-sa/4.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "image/jpeg"
+					}
+				]
+			},
+			{
+				"pageid": 900000013,
+				"ns": 6,
+				"title": "File:Fixture Observatory - Milky Way.jpg",
+				"index": 16,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 7585150,
+						"width": 6000,
+						"height": 3000,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Fixture_Observatory_-_Milky_Way.jpg/500px-Fixture_Observatory_-_Milky_Way.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+						"thumbwidth": 480,
+						"thumbheight": 240,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Fixture_Observatory_-_Milky_Way.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Fixture_Observatory_-_Milky_Way.jpg",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000013",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Fixture Observatory - Milky Way",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "Fixture Observatory/<a href=\"https://en.wikipedia.org/wiki/Fixture_Two\" class=\"extiw\" title=\"w:Fixture Two\">F. Two</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by/4.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "image/jpeg"
+					}
+				]
+			},
+			{
+				"pageid": 900000014,
+				"ns": 6,
+				"title": "File:Milky way in Fixture Hills.jpg",
+				"index": 15,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 27322996,
+						"width": 3648,
+						"height": 5472,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Milky_way_in_Fixture_Hills.jpg/500px-Milky_way_in_Fixture_Hills.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+						"thumbwidth": 480,
+						"thumbheight": 720,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Milky_way_in_Fixture_Hills.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Milky_way_in_Fixture_Hills.jpg",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000014",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Milky way in Fixture Hills",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a href=\"//commons.wikimedia.org/wiki/User_talk:Fixture_Three\" title=\"User talk:Fixture Three\">fixture_three</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by/4.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "image/jpeg"
+					}
+				]
+			},
+			{
+				"pageid": 900000015,
+				"ns": 6,
+				"title": "File:Fixture Band at the 90's Block Party Tour.jpg",
+				"index": 12,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 407452,
+						"width": 1263,
+						"height": 1636,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Fixture_Band_at_the_90%27s_Block_Party_Tour.jpg/500px-Fixture_Band_at_the_90%27s_Block_Party_Tour.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+						"thumbwidth": 480,
+						"thumbheight": 622,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Fixture_Band_at_the_90%27s_Block_Party_Tour.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Fixture_Band_at_the_90%27s_Block_Party_Tour.jpg",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000015",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Fixture Band at the 90's Block Party Tour",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Fixture_O%27Four&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Fixture O'Four (page does not exist)\">Fixture O'Four</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by-sa/4.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "image/jpeg"
+					}
+				]
+			}
+		]
+	}
+}

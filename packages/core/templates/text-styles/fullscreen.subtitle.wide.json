@@ -1,0 +1,18 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "fullscreen.subtitle.wide",
+	"order": 35,
+	"label": "전체 화면 자막(16:9)",
+	"frame": "fullscreen",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 64,
+		"color": "#FFFFFF",
+		"stroke_color": "#000000",
+		"stroke_width": 7,
+		"line_height": 1.16,
+		"letter_spacing": -0.01,
+		"max_width": 0.75
+	}
+}

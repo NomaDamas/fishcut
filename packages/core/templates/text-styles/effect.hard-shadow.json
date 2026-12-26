@@ -1,0 +1,16 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.hard-shadow",
+	"group": "effect",
+	"order": 210,
+	"label": "또렷한 그림자",
+	"props": {
+		"color": "#FFE14D",
+		"stroke_color": "#1A1A1A",
+		"stroke_width": 5,
+		"shadow_color": "#1A1A1A",
+		"shadow_blur": 0,
+		"shadow_distance": 8,
+		"shadow_angle": -45
+	}
+}

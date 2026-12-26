@@ -1,0 +1,19 @@
+{
+	"schema": "shorts-project/1",
+	"template": "dev-demo",
+	"frame": "post-app",
+	"engine": "ffmpeg",
+	"renderer": "post",
+	"lang": "ko",
+	"voice": {
+		"provider": "local",
+		"speaker": "sohee",
+		"rate": 8.5
+	},
+	"render": {
+		"args": [
+			"--sheet"
+		]
+	},
+	"output": "render/tips--post-app.mp4"
+}

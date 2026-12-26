@@ -1,0 +1,41 @@
+{
+  "id": "magnet",
+  "kind": "motion",
+  "name": {
+    "ko": "자석 조립",
+    "en": "Magnet assembly"
+  },
+  "description": {
+    "ko": "흩어진 것들이 떨다가 가속하며 벽으로 달라붙는다",
+    "en": "Scattered instances tremble, then accelerate and snap into a wall"
+  },
+  "default_stage": "desk",
+  "params": {
+    "cols": {
+      "type": "integer",
+      "default": 4,
+      "label": {
+        "ko": "가로 수",
+        "en": "Columns"
+      },
+      "min": 1,
+      "max": 5
+    },
+    "rows": {
+      "type": "integer",
+      "default": 3,
+      "label": {
+        "ko": "세로 수",
+        "en": "Rows"
+      },
+      "min": 1,
+      "max": 3
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  }
+}

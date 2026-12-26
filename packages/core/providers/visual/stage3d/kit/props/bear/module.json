@@ -1,0 +1,35 @@
+{
+  "id": "bear",
+  "kind": "prop",
+  "name": {
+    "ko": "북극곰",
+    "en": "Polar bear"
+  },
+  "description": {
+    "ko": "상자를 든 블록 북극곰",
+    "en": "A blocky polar bear holding a box"
+  },
+  "size": {
+    "w": 1.15,
+    "d": 1.0,
+    "h": 2.1
+  },
+  "params": {
+    "fur": {
+      "type": "color",
+      "default": "f6f7f9",
+      "label": {
+        "ko": "털 색",
+        "en": "Fur colour"
+      }
+    },
+    "box": {
+      "type": "color",
+      "default": "c89b62",
+      "label": {
+        "ko": "상자 색",
+        "en": "Box colour"
+      }
+    }
+  }
+}

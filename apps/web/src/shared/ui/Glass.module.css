@@ -1,0 +1,51 @@
+/* 유리: the one surface of what floats over something that scrolls, on a phone and in the Mac's window. What it is made of
+   and where it is solid instead is in tokens.css (--glass-*). It takes the place of the part's own fill, edge and shadow;
+   `--glass-ring` is a part's own edge (a focus, a warning), and `--glass-lift` may be smaller on a small part.
+   Never put one inside another: a backdrop filter sees nothing outside the glass it is in. */
+.glass.glass {
+	/* the third ink, the red and the blue hold on a page of one colour, not over what scrolls by */
+	--text-3: var(--text-2);
+	--err: var(--glass-err);
+	--accent-text: var(--glass-accent-text);
+	--glass-fill: color-mix(in srgb, var(--raise) var(--glass-tint), transparent);
+	border: 0;
+	background: var(--glass-fill);
+	backdrop-filter: var(--glass-filter);
+	box-shadow: var(--glass-ring, 0 0 #0000), var(--glass-rim), var(--glass-lift);
+}
+.thick.thick {
+	--text-2: var(--glass-text-2);
+	--glass-tint: var(--glass-tint-thick);
+	--glass-filter: var(--glass-filter-thick);
+}
+/* the band of the page's focus ring (base.css), which the glass's own edge would take away */
+button.glass.glass:focus-visible {
+	--glass-ring: 0 0 0 6px var(--focus-band);
+}
+/* the finger's mark lies on the glass, not in its place */
+button.glass.glass:active {
+	background: linear-gradient(var(--fill-3), var(--fill-3)) var(--glass-fill);
+}
+/* The list that goes on under it. Its words fade toward the window's edge and are gone in the 10px under the prompt, so
+   none is cut there and none stands clear in the gaps beside the glass. Its scroll bar does not fade: a Mac with a mouse
+   always shows one, and at the end it stands beside the prompt. `--over-top` and `--over-foot` are the heights of what
+   floats over it (standsOver). */
+.under {
+	/* and 8px, so that the ring of a focused button is clear of the glass too */
+	scroll-padding-block: calc(var(--over-top, 0px) + 8px)
+		calc(var(--over-foot, 0px) + 8px);
+	mask:
+		linear-gradient(#000, #000) right / 12px 100% no-repeat,
+		linear-gradient(
+			to bottom,
+			rgb(0 0 0 / 0.1),
+			#000 var(--over-top, 0px),
+			#000 calc(100% - var(--over-foot, 0px)),
+			rgb(0 0 0 / 0.5) calc(100% - var(--over-foot, 0px) * 0.45),
+			transparent
+				calc(
+					100% -
+					min(var(--over-foot, 0px), 10px + env(safe-area-inset-bottom))
+				)
+		);
+}

@@ -1,0 +1,114 @@
+{
+ "sounds": {
+  "tick": {
+   "synth": "tick"
+  },
+  "whoosh": {
+   "synth": "whoosh"
+  },
+  "click": {
+   "synth": "click"
+  },
+  "ding": {
+   "synth": "ding"
+  }
+ },
+ "events": [
+  {
+   "sound": "tick",
+   "at": 0.749,
+   "db": -34,
+   "note": "list-card: 훅 컷 2"
+  },
+  {
+   "sound": "tick",
+   "at": 1.501,
+   "db": -34,
+   "note": "list-card: 훅 컷 3"
+  },
+  {
+   "sound": "tick",
+   "at": 2.52,
+   "db": -34,
+   "note": "list-card: 훅 컷 4"
+  },
+  {
+   "sound": "tick",
+   "at": 3.06,
+   "db": -34,
+   "note": "list-card: 훅 컷 5"
+  },
+  {
+   "sound": "whoosh",
+   "at": 3.94,
+   "db": -22,
+   "note": "list-card: 1번 와이프"
+  },
+  {
+   "sound": "click",
+   "at": 6.19,
+   "db": -22,
+   "note": "list-card: 2번 와이프"
+  },
+  {
+   "sound": "whoosh",
+   "at": 8.19,
+   "db": -22,
+   "note": "list-card: 3번 와이프"
+  },
+  {
+   "sound": "click",
+   "at": 10.19,
+   "db": -22,
+   "note": "list-card: 4번 와이프"
+  },
+  {
+   "sound": "whoosh",
+   "at": 11.69,
+   "db": -22,
+   "note": "list-card: 5번 와이프"
+  },
+  {
+   "sound": "click",
+   "at": 13.94,
+   "db": -22,
+   "note": "list-card: 6번 와이프"
+  },
+  {
+   "sound": "whoosh",
+   "at": 15.94,
+   "db": -22,
+   "note": "list-card: 7번 와이프"
+  },
+  {
+   "sound": "click",
+   "at": 17.94,
+   "db": -22,
+   "note": "list-card: 8번 와이프"
+  },
+  {
+   "sound": "whoosh",
+   "at": 19.19,
+   "db": -22,
+   "note": "list-card: 9번 와이프"
+  },
+  {
+   "sound": "click",
+   "at": 20.69,
+   "db": -22,
+   "note": "list-card: 10번 와이프"
+  },
+  {
+   "sound": "whoosh",
+   "at": 23.0,
+   "db": -19,
+   "note": "list-card: 엔딩 편집점"
+  },
+  {
+   "sound": "ding",
+   "at": 23.921,
+   "db": -20,
+   "note": "list-card: 키워드 \"세팅\""
+  }
+ ]
+}

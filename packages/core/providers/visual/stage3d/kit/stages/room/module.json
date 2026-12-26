@@ -1,0 +1,38 @@
+{
+  "id": "room",
+  "kind": "stage",
+  "name": {
+    "ko": "방과 탁자",
+    "en": "Room with a table"
+  },
+  "description": {
+    "ko": "벽과 탁자가 있는 방. 움직이는 카메라가 찾아내는 창, 시계, 화분, 칸막이 문이 화면 밖에 있다",
+    "en": "A room with a table; a window, clock, plant and door wait outside the home view for moving cameras"
+  },
+  "params": {
+    "board_text": {
+      "type": "string",
+      "default": "메모",
+      "label": {
+        "ko": "칠판 글자",
+        "en": "Board text"
+      }
+    }
+  },
+  "area": {
+    "w": 3.4,
+    "d": 1.4
+  },
+  "provides": [
+    "door"
+  ],
+  "textures": [
+    {
+      "style": "clock"
+    },
+    {
+      "style": "board",
+      "text": "$board_text"
+    }
+  ]
+}

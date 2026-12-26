@@ -1,0 +1,81 @@
+# 미디어: 라이선스 에셋(효과음, 유튜브 오디오 라이브러리, 레퍼런스 영상)와 생성물. 메타데이터만 추적한다.
+*.wav
+*.mp3
+*.mp4
+*.mov
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.webm
+*.part
+# README documentation demo, captured from the local editor.
+!docs/assets/readme-demo.mp4
+# AC-9 reference fixtures keep their narration as FLAC (scripts/proof/fixtures/templates/README.md)
+!/scripts/proof/fixtures/templates/*/project/**/narration.flac
+# README 시연의 나레이션도 FLAC으로 둔다(scripts/readme-demo/README.md)
+!/scripts/readme-demo/project/media/speech/narration.flac
+# 제목 카드 배경은 Blender와 Unity 없이도 쓰도록 영상을 함께 둔다(packages/core/library/README.md)
+!/packages/core/library/animations/title-cards/*/*.mp4
+/packages/core/library/animations/title-cards/*/build/
+
+# 저장소 밖에 둘 로컬 자료: 조사 원자료(레퍼런스 전사, 프레임, 내려받은 메타데이터)와 옛 체크아웃의 영상 작업 폴더.
+# 데몬은 영상 프로젝트를 ~/.fishcut/projects에 만들고 완성 파일을 ~/Movies/Fishcut에 내보낸다. 공개본도 이 둘을 뺀다(PUBLIC_EXPORT.md)
+/research/
+/projects/
+
+# 클론마다 따로 연결하는 오디오 폴더(`./fishcut library link`). 링크일 수 있어 끝 슬래시를 붙이지 않는다
+/packages/core/library/audio/sfx
+/packages/core/library/audio/bgm
+/packages/core/library/audio/src
+/packages/core/library/audio/.packs/
+
+# 시크릿
+.env
+# fishcut.app 빌드가 프로그램 폴더에 쓰는 내장 앱 클라이언트(apps/desktop/stage.ts, #1120). 체크아웃에 두고 시험해도 커밋하지 않는다
+/built-in-apps.json
+# 인증 중계 서버의 로컬 실행 비밀과 wrangler 상태(apps/auth-relay/README.md). 실제 값은 Worker 비밀 변수에만 둔다
+/apps/auth-relay/.dev.vars
+/apps/auth-relay/.wrangler/
+
+# 엔진 의존성 (bun.lock으로 다시 설치)
+packages/core/providers/visual/hyperframes/node_modules/
+packages/core/providers/visual/hyperframes/.run/
+
+# 도구 캐시
+.DS_Store
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.gstack/
+
+# 로컬 도구가 세션 포인터를 쓰는 폴더는 로컬 자료다.
+.context/
+
+# GJC 실행 원장, 세션 상태, SDK 상태는 로컬 런타임 자료다.
+.gjc/
+
+# 개인 프롬프트 기록 훅이 cwd마다 `prompts/<날짜>.json`을 쓴다. 이미 추적하는 기록은 그대로 추적된다
+**/prompts/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json
+**/prompts/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json.tmp
+
+# current 워크스페이스(apps/*, packages/*): 루트 bun.lock으로 다시 설치한다
+/node_modules/
+apps/*/node_modules/
+apps/desktop/electron/node_modules/
+apps/desktop/dist/
+packages/*/node_modules/
+# current 웹 앱 빌드 결과(bun apps/web/build.ts). 데몬이 이 폴더를 / 로 연다
+apps/web/dist/
+# 체크아웃의 데몬이 시작할 때 화면을 다시 빌드하는 동안의 옆 폴더(apps/server/src/web-sync.ts, #2152)
+apps/web/dist.build-*/
+apps/web/dist.old-*/
+
+# capcut-render Proof 보고서와 임시 데몬 폴더(scripts/capcut-proof)
+/.capcut-proof/
+
+# reference-remake Proof 보고서와 임시 데몬 폴더(scripts/remake-proof)
+/.remake-proof/
+
+# 시험 파일별 시간(기기마다 다름). `bun run test --update-timings`가 만들고 다음 실행이 느린 파일부터 시작한다(#2301)
+/.cache/

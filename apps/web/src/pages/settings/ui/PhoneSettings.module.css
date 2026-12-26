@@ -1,0 +1,66 @@
+/* The settings on a phone (#2520). */
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+fieldset.group {
+	min-width: 0;
+	margin: 0;
+	padding: 8px 0 10px;
+	border: 0;
+}
+.group h2 {
+	padding: 6px 22px;
+	color: var(--text-2);
+	font-size: 14px;
+	font-weight: 600;
+}
+.group p {
+	margin: 0;
+	padding: 6px 22px 0;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.55;
+	word-break: keep-all;
+}
+.failed p {
+	padding-bottom: 10px;
+	color: var(--err);
+}
+.failed button {
+	margin-inline: 22px;
+}
+.about {
+	padding: 0 20px;
+	font-size: 14px;
+	line-height: 1.6;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.about summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 48px;
+	font-size: 16px;
+	list-style: none;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.about summary::-webkit-details-marker {
+	display: none;
+}
+.about summary svg {
+	color: var(--text-2);
+}
+.about[open] summary svg {
+	rotate: 180deg;
+}
+.about a {
+	color: var(--accent-text);
+	text-decoration: underline;
+}

@@ -1,0 +1,124 @@
+{
+  "id": "hold",
+  "kind": "camera",
+  "name": {
+    "ko": "고정",
+    "en": "Hold"
+  },
+  "description": {
+    "ko": "움직이지 않는 카메라",
+    "en": "A camera that does not move"
+  },
+  "params": {
+    "fov": {
+      "type": "number",
+      "default": 33,
+      "label": {
+        "ko": "화각(도)",
+        "en": "Field of view (degrees)"
+      },
+      "min": 10,
+      "max": 90
+    },
+    "x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "y": {
+      "type": "number",
+      "default": 1.9,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 30
+    },
+    "z": {
+      "type": "number",
+      "default": 8.2,
+      "label": {
+        "ko": "거리(m)",
+        "en": "Distance (m)"
+      },
+      "min": -40,
+      "max": 60
+    },
+    "look_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "보는 곳 x",
+        "en": "Look-at x"
+      },
+      "min": -40,
+      "max": 40
+    },
+    "look_y": {
+      "type": "number",
+      "default": 1.9,
+      "label": {
+        "ko": "보는 곳 y",
+        "en": "Look-at y"
+      },
+      "min": -5,
+      "max": 30
+    },
+    "look_z": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "보는 곳 z",
+        "en": "Look-at z"
+      },
+      "min": -40,
+      "max": 40
+    },
+    "roll": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "기울기",
+        "en": "Roll"
+      },
+      "min": -0.5,
+      "max": 0.5
+    },
+    "focus_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "초점 x(m)",
+        "en": "Focus x (m)"
+      },
+      "min": -40,
+      "max": 40
+    },
+    "focus_y": {
+      "type": "number",
+      "default": 1.5,
+      "label": {
+        "ko": "초점 y(m)",
+        "en": "Focus y (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "focus_z": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "초점 z(m)",
+        "en": "Focus z (m)"
+      },
+      "min": -40,
+      "max": 40
+    }
+  }
+}

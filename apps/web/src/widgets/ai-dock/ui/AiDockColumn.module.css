@@ -1,0 +1,43 @@
+/* The AI dock's column slides open and shut (#2116). The column's width goes 0 <-> the dock's width; the dock keeps its
+   own width inside it (`.dock` is a fixed width), so nothing reflows while the column is moving, the clip hides what has
+   not come in, and the dock slides --panel-slide toward the page's edge and fades. The transitions are on only while a
+   slide is under way (data-moving, from shared/lib usePresence), so a drag on the splitter or a resize of the window
+   is never slowed. Under reduced motion the tokens are 0s and the slide is a cut. */
+.column {
+	position: relative;
+	display: flex;
+	flex: none;
+	width: 0;
+	min-width: 0;
+	min-height: 0;
+}
+
+.column[data-open="true"] {
+	width: var(--dock-w, clamp(320px, 28vw, 400px));
+}
+
+.column[data-moving="true"] {
+	transition: width var(--panel-dur) var(--panel-ease);
+}
+
+.clip {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+
+.column[data-moving="true"] .clip {
+	overflow: clip;
+}
+
+.column[data-moving="true"] .clip > * {
+	transition:
+		opacity var(--panel-content-dur) ease-out,
+		transform var(--panel-content-dur) ease-out;
+}
+
+.column[data-open="false"] .clip > * {
+	opacity: 0;
+	transform: translateX(var(--panel-slide));
+}

@@ -1,0 +1,59 @@
+{
+	"schema": 2,
+	"why": "AC-12 of goal current-finish (#947, #1020): which files each 범위 of the `## 검사 규칙` table in docs/glossary.md covers. The words, their replacements and their exceptions live only in that table.",
+	"exclude": [
+		"research/**",
+		"projects/**",
+		"goal-evidence/**",
+		"GOAL.md",
+		"docs/glossary.md",
+		"docs/decisions.md",
+		"docs/decisions/**",
+    "docs/private/**",
+		"THIRD_PARTY_NOTICES.md",
+		"packages/core/templates/guides/styles/*/refs/**",
+		"scripts/proof/fixtures/templates/*/project/**",
+		"**/node_modules/**",
+		"**/vendor/**",
+		"**/*.lock",
+		"scripts/proof/tests/glossary-check.test.ts",
+		"scripts/proof/tests/fixtures/glossary/**"
+	],
+	"why_exclude": "research/ (git-ignored local notes) and projects/ are records and user work; goal-evidence/ (a goal run writes it again), docs/decisions.md, docs/decisions/** and GOAL.md are dated history and user quotes; the glossary names the words it bans; THIRD_PARTY_NOTICES.md quotes package texts; packages/core/templates/guides/styles/*/refs/ are transcripts and scripts of other people's reference videos and the user's quoted feedback (quoted sources, as in #1020's count). scripts/proof/fixtures/templates/*/project/ are the reference reference projects row 0 captured as reference made them (AC-9 input; the product-stage copy is the three.js starter whose tool words the glossary exempted before #947). The ./fishcut launcher and scripts/tools/fishcut_tools.py are checked like any other code (row 5 removed them from this list). In Markdown, block quotes and `code spans` are quoted sources and identifiers, not our words.",
+	"scopes": {
+		"문서": {
+			"include": [
+				"*.md",
+				"docs/**/*.md",
+				".agents/skills/**/*.md",
+				"apps/**/*.md",
+				"packages/**/*.md",
+				"scripts/**/*.md"
+			],
+			"text": "markdown"
+		},
+		"화면 문구": {
+			"include": [
+				"apps/web/src/**/*.ts",
+				"apps/web/src/**/*.tsx",
+				"apps/web/index.html",
+				"apps/desktop/*.cjs"
+			],
+			"text": "strings"
+		},
+		"CLI 도움말": {
+			"include": ["apps/cli/src/**/*.ts", "apps/cli/main.ts", "fishcut"],
+			"text": "strings"
+		},
+		"식별자": {
+			"include": [
+				"apps/**/*.{ts,tsx,js,cjs,mjs,json,html,css}",
+				"packages/**/*.{ts,tsx,js,cjs,mjs,json,py}",
+				"scripts/**/*.{ts,tsx,js,cjs,mjs,json,py,sh}",
+				".agents/skills/**/*.{ts,js,json,py,sh}",
+				"fishcut"
+			],
+			"text": "identifiers"
+		}
+	}
+}

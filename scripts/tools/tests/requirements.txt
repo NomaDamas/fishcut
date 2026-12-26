@@ -1,0 +1,8 @@
+# The Python dependencies of every tool and provider test suite, in one place. `./fishcut check --suites` runs each
+# suite with `uv run --with-requirements scripts/tools/tests/requirements.txt`; to run one suite by hand use the same
+# flag, e.g. `uv run --no-project --with-requirements scripts/tools/tests/requirements.txt python -m pytest scripts/tools/tests`.
+# Pillow is pinned: image tests compare pixels drawn with this version.
+pytest
+pillow==12.3.0
+numpy
+soundfile

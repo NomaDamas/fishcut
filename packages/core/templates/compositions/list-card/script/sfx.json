@@ -1,0 +1,84 @@
+{
+	"sounds": {
+		"tick": {
+			"synth": "tick"
+		},
+		"whoosh": {
+			"synth": "whoosh"
+		},
+		"click": {
+			"synth": "click"
+		},
+		"ding": {
+			"synth": "ding"
+		}
+	},
+	"events": [
+		{
+			"sound": "tick",
+			"at": "hook.h2",
+			"db": -34,
+			"note": "list-card: 훅 컷 2"
+		},
+		{
+			"sound": "tick",
+			"at": "hook.h3",
+			"db": -34,
+			"note": "list-card: 훅 컷 3"
+		},
+		{
+			"sound": "tick",
+			"at": "hook.h4",
+			"db": -34,
+			"note": "list-card: 훅 컷 4"
+		},
+		{
+			"sound": "tick",
+			"at": "hook.h5",
+			"db": -34,
+			"note": "list-card: 훅 컷 5"
+		},
+		{
+			"sound": "whoosh",
+			"at": "cards.c1",
+			"db": -22,
+			"note": "list-card: 1번 와이프"
+		},
+		{
+			"sound": "click",
+			"at": "cards.c2",
+			"db": -22,
+			"note": "list-card: 2번 와이프"
+		},
+		{
+			"sound": "whoosh",
+			"at": "cards.c3",
+			"db": -22,
+			"note": "list-card: 3번 와이프"
+		},
+		{
+			"sound": "click",
+			"at": "cards.c4",
+			"db": -22,
+			"note": "list-card: 4번 와이프"
+		},
+		{
+			"sound": "whoosh",
+			"at": "cards.c5",
+			"db": -22,
+			"note": "list-card: 5번 와이프"
+		},
+		{
+			"sound": "whoosh",
+			"at": "cta.cut",
+			"db": -19,
+			"note": "list-card: 엔딩 편집점"
+		},
+		{
+			"sound": "ding",
+			"at": "cta.w4",
+			"db": -20,
+			"note": "list-card: 키워드 \"세팅\""
+		}
+	]
+}

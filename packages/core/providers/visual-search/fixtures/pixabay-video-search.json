@@ -1,0 +1,94 @@
+{
+	"total": 42,
+	"totalHits": 42,
+	"hits": [
+		{
+			"id": 900000061,
+			"pageURL": "https://pixabay.com/videos/example-900000061/",
+			"type": "film",
+			"tags": "rain, window",
+			"duration": 14,
+			"videos": {
+				"large": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000061-large.mp4",
+					"width": 1080,
+					"height": 1920,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000061-large.jpg"
+				},
+				"medium": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000061-medium.mp4",
+					"width": 720,
+					"height": 1280,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000061-medium.jpg"
+				},
+				"small": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000061-small.mp4",
+					"width": 540,
+					"height": 960,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000061-small.jpg"
+				},
+				"tiny": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000061-tiny.mp4",
+					"width": 360,
+					"height": 640,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000061-tiny.jpg"
+				}
+			},
+			"views": 1,
+			"downloads": 1,
+			"likes": 0,
+			"comments": 0,
+			"user_id": 77,
+			"user": "Rain_Maker",
+			"userImageURL": ""
+		},
+		{
+			"id": 900000062,
+			"pageURL": "https://pixabay.com/videos/example-900000062/",
+			"type": "film",
+			"tags": "beach, waves",
+			"duration": 9,
+			"videos": {
+				"large": {
+					"url": "",
+					"width": 0,
+					"height": 0,
+					"size": 0,
+					"thumbnail": ""
+				},
+				"medium": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000062-medium.mp4",
+					"width": 1920,
+					"height": 1080,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000062-medium.jpg"
+				},
+				"small": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000062-small.mp4",
+					"width": 1280,
+					"height": 720,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000062-small.jpg"
+				},
+				"tiny": {
+					"url": "https://cdn.pixabay.com/video/2026/01/01/900000062-tiny.mp4",
+					"width": 640,
+					"height": 360,
+					"size": 1000000,
+					"thumbnail": "https://cdn.pixabay.com/video/2026/01/01/900000062-tiny.jpg"
+				}
+			},
+			"views": 1,
+			"downloads": 1,
+			"likes": 0,
+			"comments": 0,
+			"user_id": 78,
+			"user": "Wave_Maker",
+			"userImageURL": ""
+		}
+	]
+}

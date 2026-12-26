@@ -1,0 +1,10 @@
+{
+  "name": "fishcut-stage-gates",
+  "version": "0.1.0",
+  "description": "Fishcut production stage gates: before an agent runs fishcut speech synthesize, export or publish upload, the hook asks `fishcut stage check` and blocks the command until the project's stages (script approval, visual check, draft approval) are done; direct edits of a project's stages.json are refused.",
+  "author": { "name": "NomaDamas" },
+  "homepage": "https://github.com/NomaDamas/fishcut",
+  "repository": "https://github.com/NomaDamas/fishcut",
+  "license": "Apache-2.0",
+  "keywords": ["fishcut", "hooks", "video", "approval"]
+}

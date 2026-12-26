@@ -1,0 +1,43 @@
+{
+  "id": "suitcase",
+  "kind": "prop",
+  "name": {
+    "ko": "여행 가방",
+    "en": "Suitcase"
+  },
+  "description": {
+    "ko": "선글라스를 얹은 파란 여행 가방",
+    "en": "A blue suitcase with sunglasses on top"
+  },
+  "size": {
+    "w": 1.15,
+    "d": 0.8,
+    "h": 2.2
+  },
+  "params": {
+    "color": {
+      "type": "color",
+      "default": "3d7dd8",
+      "label": {
+        "ko": "가방 색",
+        "en": "Case colour"
+      }
+    },
+    "rib": {
+      "type": "color",
+      "default": "2f6fd0",
+      "label": {
+        "ko": "줄 색",
+        "en": "Rib colour"
+      }
+    },
+    "sunglasses": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "선글라스",
+        "en": "Sunglasses"
+      }
+    }
+  }
+}

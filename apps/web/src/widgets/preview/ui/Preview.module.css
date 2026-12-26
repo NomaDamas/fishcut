@@ -1,0 +1,184 @@
+/* 같이 보기 (#2543): the picture's half, and before it what stands beside it (widgets/reference BesideReference). Alone,
+   the picture's half is the whole room. */
+.pair {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+}
+
+.mine {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.side {
+	padding: 10px 12px 0;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 22px;
+}
+
+/* both pictures hang from the names over them, whatever height is left */
+.pair[data-beside] .area:not(:fullscreen, [data-fullscreen-viewport]) {
+	align-items: flex-start;
+	padding-top: calc(6px + var(--ruler));
+}
+
+/* 눈금자 (#2595, Rulers.tsx): the strips take their thickness off the top and the left of the area, so the picture stays
+   clear of them and everything centred on the area moves with it. */
+.area {
+	--ruler: 0px;
+}
+
+.area[data-ruler] {
+	--ruler: 20px;
+	padding: calc(12px + var(--ruler)) 12px 12px calc(12px + var(--ruler));
+}
+
+/* The Mac editor's 플랫폼 화면 (#2499): the video stands in a 9:16 screen fitted to the area, by the phone's rule below.
+   `.backdrop` is that screen behind the canvas (black where the video does not reach it), `.screen` the same box in
+   front of it for the buttons. Both are centred where the canvas is: on the area without the 눈금자. */
+.area[data-app-screen] > * {
+	--stage-w: min(100cqw, 100cqh * 9 / 16);
+}
+
+.area[data-app-screen] :global(.preview-canvas) {
+	position: relative;
+	width: min(var(--stage-w), var(--stage-w) * 16 / 9 * var(--ratio));
+	box-shadow: none;
+}
+
+.backdrop,
+.screen {
+	position: absolute;
+	inset: var(--ruler) 0 0 var(--ruler);
+	width: var(--stage-w);
+	height: calc(var(--stage-w) * 16 / 9);
+	margin: auto;
+	pointer-events: none;
+}
+
+.backdrop {
+	background: var(--player-bg);
+	box-shadow:
+		0 0 0 1px var(--line),
+		var(--shadow-raised);
+}
+
+.screen {
+	container-type: inline-size;
+	color: var(--player-ink);
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport]) .backdrop {
+	box-shadow: none;
+}
+
+/* 미리보기 격자 (#2499), laid on the canvas box: each line is a light pixel with a dark one beside it, so it shows on a
+   bright picture and on a dark one. */
+.grid {
+	position: absolute;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.grid > i {
+	position: absolute;
+	background: var(--player-ink-2);
+}
+
+.grid > i[data-axis="x"] {
+	top: 0;
+	bottom: 0;
+	width: 1px;
+	margin-left: -0.5px;
+	box-shadow: 1px 0 0 color-mix(in srgb, var(--player-bg) 55%, transparent);
+}
+
+.grid > i[data-axis="y"] {
+	right: 0;
+	left: 0;
+	height: 1px;
+	margin-top: -0.5px;
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--player-bg) 55%, transparent);
+}
+
+/* columns and rows that stand apart: each cell filled, with an edge that shows on any picture */
+.grid > b {
+	position: absolute;
+	box-sizing: border-box;
+	border: 1px solid var(--grid-line);
+	background: color-mix(in srgb, var(--grid-line) 14%, transparent);
+	box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--player-bg) 45%, transparent);
+}
+
+/* the placed 안내선 in full screen, where nothing can be grabbed */
+.guides > i {
+	background: var(--guide);
+}
+
+/* The preview area when it is the full-screen element (#1639): the browser lays it over the whole screen, and this sets
+   what is inside. Black ground (the rest around the picture is letterbox), no padding and no frame shadow; the picture
+   is fitted by the area's own rule (.preview-canvas in app/styles/preview.css). The controls bar is FullscreenBar; with
+   it hidden the pointer goes too (data-controls, set by PreviewFullscreen). */
+.area:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport]) {
+	padding: 0;
+	background: var(--player-bg);
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport])[data-controls="hidden"] {
+	cursor: none;
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport]) :global(.preview-canvas) {
+	box-shadow: none;
+}
+
+/* 플랫폼 화면 (#2283): the picture stands in a 9:16 screen, as the apps show it, above the row of apps (or above the AI
+   작업실). --phone-foot is that row's or sheet's height; PlatformView.module.css draws both from it. */
+.area:is(:fullscreen, [data-fullscreen-viewport])[data-phone-view] {
+	--phone-foot: calc(54px + env(safe-area-inset-bottom));
+	--fullscreen-bar-foot: var(--phone-foot);
+	padding: env(safe-area-inset-top) 0 var(--phone-foot);
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport])[data-phone-view="ai"] {
+	--phone-foot: 56dvh;
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport])[data-phone-view] > * {
+	--stage-w: min(100cqw, 100cqh * 9 / 16);
+}
+
+.area:is(:fullscreen, [data-fullscreen-viewport])[data-phone-view]:has(
+		[data-testid="platform-view"]
+	)
+	:global(.preview-canvas) {
+	width: min(var(--stage-w), var(--stage-w) * 16 / 9 * var(--ratio));
+}
+
+.area[data-fullscreen-viewport] {
+	position: fixed;
+	inset: 0;
+	z-index: 2147483647;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	border: 0;
+	overflow: hidden;
+	overscroll-behavior: contain;
+	touch-action: none;
+}

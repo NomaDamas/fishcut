@@ -1,0 +1,31 @@
+{
+	"chromium": "156.0.8078.4",
+	"projectId": "0b9d7c1e-3f2a-4c5d-8e6f-7a8b9c0d1e2f",
+	"runs": [
+		{
+			"firstInteractiveMs": 59.430875000000015,
+			"keyboardResponseMs": 2.187166000000161
+		},
+		{
+			"firstInteractiveMs": 64.89862500000027,
+			"keyboardResponseMs": 2.780500000000302
+		},
+		{
+			"firstInteractiveMs": 58.94566699999996,
+			"keyboardResponseMs": 31.407500000000255
+		},
+		{
+			"firstInteractiveMs": 99.22162500000013,
+			"keyboardResponseMs": 8.129749999999603
+		},
+		{
+			"firstInteractiveMs": 106.3214579999999,
+			"keyboardResponseMs": 4.411499999999705
+		}
+	],
+	"p95": {
+		"firstInteractiveMs": 106.3214579999999,
+		"keyboardResponseMs": 31.407500000000255
+	},
+	"baseline": null
+}

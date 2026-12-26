@@ -1,0 +1,69 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "fullscreen-top-text",
+	"default_style": "tap-skit",
+	"label": "전체 화면 + 위 고정 글",
+	"summary": "직접 촬영한 세로 영상 한 장이 화면 끝까지 채우고 위쪽(y 215~485)에 영상 내내 바뀌지 않는 흰 글 한 덩어리(1~4줄)가 놓인다. 자막, 제목 줄, 카드, 나레이션과 배경 음악 트랙이 없고 소리는 영상에 담긴 것과 효과음 트랙뿐이다",
+	"source": "2026-11-23 결정(docs/decisions.md)과 레퍼런스 5편의 실측(git이 무시하는 research/ 조사 폴더). 위 고정 글은 가운데 y 350이다(2026-11-24 사용자 결정으로 처음 값 435에서 85px 올렸다). 1~4줄이 packages/core/templates/safe-zones.json의 TikTok 위쪽 여백(160) 아래, y 600 위에 들고, 한 줄일 때만 가이드 프로필의 위쪽 제외 구역(최대 288px)도 피한다. fullscreen 틀은 고치지 않았다(그 틀의 대본 스타일 explainer, what-if, hey-claude의 새 프로젝트와 style check가 그대로여야 하고, what-if와 hey-claude의 예시 포스터 도장은 그 틀 파일의 해시를 읽는다)",
+	"canvas": {
+		"width": 1080,
+		"height": 1920,
+		"fps": {
+			"num": 60,
+			"den": 1
+		}
+	},
+	"background": "#000000",
+	"regions": {
+		"screen": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"enlarged": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"bottom_free_from_y": 1920
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_banner_top_text",
+			"role": "banner",
+			"type": "visual",
+			"layer": 22,
+			"name": "위 고정 글"
+		},
+		{
+			"id": "trk_sfx",
+			"role": "sfx",
+			"type": "audio",
+			"name": "효과음"
+		}
+	],
+	"title": {
+		"presets": [],
+		"tail_us": 500000
+	},
+	"banner": [
+		{
+			"track": "trk_banner_top_text",
+			"name": "위 고정 글",
+			"preset": "fullscreen-top-text.text",
+			"text": "위 고정 글을 여기에 쓴다",
+			"center_y": 350
+		}
+	],
+	"audio": {}
+}

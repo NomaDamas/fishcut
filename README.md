@@ -1,67 +1,147 @@
-# fishcut
+<p align="center">
+  <img src="apps/web/pwa/fishcut-192.png" alt="" width="72" height="72">
+</p>
 
-**AI agents draft shorts. You finish them.**
+<h1 align="center">fishcut</h1>
 
-fishcut is a local shorts editor for coding agents such as Claude Code, Codex, Cursor, Gemini, and Pi. Agents work through its CLI and skills, so any agent that can run commands and read skills can use it. Give an agent a topic, develop a draft with a reusable template, then review and finish the video in the editor.
+<p align="center">
+  <b>Give your agent a video editor.</b><br>
+  An open-source harness for short-form video. Your agent cuts from the command line,<br>
+  you fix it on the timeline, and both of you share one undo history.
+</p>
 
-[Website](https://fishcut.nomadamas.org/) | [English website](https://fishcut.nomadamas.org/en/)
+<p align="center">
+  <a href="#quick-start">Quick start</a> |
+  <a href="https://fishcut.nomadamas.org/en/">Website</a> |
+  <a href="docs/architecture.md">Architecture</a> |
+  <a href="README.ko.md">한국어</a>
+</p>
 
-> **Development preview:** the features and videos below show the current development build. This public repository contains the project introduction; the source code and installation guide are being prepared for release.
+<p align="center">
+  <img src="docs/assets/readme-demo.gif" width="100%" alt="The fishcut editor. An agent is asked to add captions and to cut to six photos on the words they show, and the clips appear on the timeline. A person drags one caption higher, undoes their own edit and then the agent's edits with the same shortcut, redoes them all, and plays the result.">
+</p>
 
-## See it in action
+<p align="center">
+  <sub>One real session. The agent's 22-second turn is sped up, and the clock shows real time. <a href="docs/assets/readme-demo.mp4">Watch the MP4</a>. Photos: NASA/JPL-Caltech.</sub>
+</p>
 
-[![Watch the fishcut editor demo: script, vertical preview, and layer timeline](https://fishcut.nomadamas.org/assets/shots/demo-edit-poster.webp)](https://fishcut.nomadamas.org/assets/shots/demo-edit.mp4)
+An agent can make a first cut in under a minute. Getting the details right still takes a person. fishcut keeps both in one document: an agent's edit is an ordinary editor command, so you can open it, change it, or undo it.
 
-**[Watch the editor demo](https://fishcut.nomadamas.org/assets/shots/demo-edit.mp4)** - a 34-second silent recording. Click the preview to open the MP4.
+## Quick start
 
-### Made with fishcut
+You need a Mac with Apple Silicon and [Homebrew](https://brew.sh).
 
-Click a thumbnail to watch the full video with audio. These are finished shorts, separate from the editor recording above.
+```sh
+git clone https://github.com/NomaDamas/fishcut.git
+cd fishcut
+sh scripts/tools/setup-macos.sh    # Bun, Node.js, Python, uv, and a pinned ffmpeg build
+bun install --frozen-lockfile
+bun apps/web/build.ts
+(cd apps/desktop/electron && bun install --frozen-lockfile && node node_modules/electron/install.js)
+./fishcut check
+```
 
-| A browser request, explained in Korean | Reverse Engineer Anything, explained in English |
-|:---:|:---:|
-| [<img src="https://fishcut.nomadamas.org/assets/shorts/browser-journey-ko.jpg" alt="Korean short explaining what happens when you type a website address into a browser" width="180">](https://fishcut.nomadamas.org/assets/shorts/browser-journey-ko-full.mp4) | [<img src="https://fishcut.nomadamas.org/assets/shorts/rea-reverse-engineer-en.jpg" alt="English short introducing Reverse Engineer Anything" width="180">](https://fishcut.nomadamas.org/assets/shorts/rea-reverse-engineer-en-full.mp4) |
-| [Watch the full short - 1 min](https://fishcut.nomadamas.org/assets/shorts/browser-journey-ko-full.mp4) | [Watch the full short - 41 sec](https://fishcut.nomadamas.org/assets/shorts/rea-reverse-engineer-en-full.mp4) |
+Make a project and open it:
 
-More examples and editor screens are on the [website](https://fishcut.nomadamas.org/en/).
+```sh
+./fishcut create --frame letterbox --name my-first-short
+./fishcut web-url                  # open the printed address in your browser
+```
 
-## The workflow
+The first narration needs a voice model. Press 「모델 받기」 in the narration step, or run `./fishcut models download supertonic-3 --wait` (Korean, 415 MB). `./fishcut models` lists the others. The first word timing then downloads its own models, which takes a few minutes once.
 
-1. **Choose a topic and a visual template.** Ask your coding agent for a product demo, a list of tips, a comparison, or an explainer.
-2. **Review the script, then build the draft.** The agent gathers sources and prepares narration, caption timing, visuals, motion, and audio. Paid voice generation requires a separate approval.
-3. **Finish it in the local editor.** Adjust text, scene timing, media, sound effects, and BGM. Agent edits through the CLI appear in the open editor, so you can keep working on the same project.
-4. **Render, review, and choose where it goes.** Export a vertical MP4, check the picture and sound, then review the destination and upload settings. Publishing requires your confirmation.
+`bun apps/desktop/launch.ts` opens the same editor in a desktop window. Frames built with HyperFrames need `./fishcut addons install hyperframes` once.
 
-## In the current development build
+### Use it with your agent
 
-- **Reusable templates.** Separate the visual layout from the script style. Start from a frame, reuse a saved tips template, or develop a new template from a reference.
-- **A local visual editor.** Work with a vertical preview, script panel, media library, layer timeline, and audio controls. Document projects support draft comparison before saving and rendering.
-- **Voice and caption timing.** Local narration supports voice cloning. A free M1 voice option and paid Typecast/ElevenLabs integrations are connected in development, with end-to-end generation validation still in progress. Korean is the default; supported styles also produce English shorts.
-- **Motion and 3D explainers.** Combine screen recordings, images, captions, and graphics. FFmpeg and HyperFrames render the video; ManimGL supplies animated 3D diagrams.
-- **Mobile preview guides.** Check captions and key visuals against approximate interface overlays and recommended safe zones for YouTube Shorts, Instagram Reels, and TikTok.
-- **Versioned MP4 exports.** Keep finished renders outside the working project, with separate versions for revisions.
-- **Channel planning and upload flows.** Save each channel's audience, tone, language, and publishing defaults. The editor includes YouTube uploads and scheduling, Instagram Reels publishing, and TikTok inbox drafts for completion in the TikTok app.
+Start your agent in this folder and ask for a video. Claude Code, Codex, Cursor, Gemini, Pi, or anything else that can run a shell command will work.
 
-The native workflow targets **macOS on Apple Silicon**. A **Docker Compose** runtime is also being tested. Voice providers and publishing services need their own setup; provider validation and platform app reviews are still in progress.
+> Make a 30-second short about our new release. Use the letterbox frame.
 
-## Visual templates
+To use it from any other folder, or with only `fishcut.app` installed, connect the agent once: click 「연결」 next to it in the app's settings under 「외부 에이전트 연결」, or run `./fishcut external-agents connect claude-code` (`./fishcut external-agents` lists the agents it knows).
 
-All frames target **9:16, 1080 × 1920** video. Choose the layout first; fishcut connects a matching script style automatically. You can also select another compatible style for the topic.
+The agent starts from the [fishcut skill](.agents/skills/fishcut/SKILL.md). It proposes the message first and waits for you to approve the script before it makes the voice and the cut. The CLI holds it to that: `speech synthesize`, `export` and `publish upload` stop until the approvals they need are on record.
 
-| Frame | Best suited to |
+fishcut also has a built-in agent, based on Pi. Connect a model in the app's settings under 「모델과 연결」: sign in with your ChatGPT, GitHub Copilot, Grok, Kimi or Meta subscription, paste an API key, or pick a local server such as Ollama. Models you already set up in Pi are there too. Then run `./fishcut` with no arguments, or open the AI panel in the editor.
+
+## Every edit is a command
+
+The editor, the CLI and the built-in agent send the same JSON commands to one local daemon.
+
+```sh
+P=~/.fishcut/projects/261222-my-first-short    # `create` prints this path
+
+./fishcut apply  --project $P \
+  '{"type":"text.insert_combo","params":{"combo_id":"combo.headline","at_us":0}}'
+./fishcut show   --project $P                  # the revision, and who made the last edit
+./fishcut undo   --project $P                  # takes back the newest edit, yours or the agent's
+./fishcut stage status --project $P            # what still waits for you before an export
+```
+
+A JSON array is a batch. It applies completely or not at all, and it is one undo entry. `./fishcut commands` lists every command with its parameters.
+
+`./fishcut export` renders the MP4 once the draft is checked and approved. You can export from the editor at any time.
+
+## What you can do
+
+- **Cut to the voice.** Narration is timed word by word, so captions and cuts can start on a spoken word.
+- **See who changed what.** Every history entry records whether you, an agent or the system made the edit.
+- **Start from a format.** Frames set the layout and script styles set the writing. Both are JSON files. `./fishcut templates list` shows them.
+- **Open CapCut drafts.** fishcut reads plain-text drafts from CapCut (international), keeps the fields it does not know, and tells you what it could not render. It does not open encrypted drafts. See the [support table](docs/capcut/feature-table.md).
+- **Learn from a reference.** Break a video down into cuts, transcript, music and sound effects, and keep the notes in your project.
+- **Bring your own generators.** Local voices work without an account. Paid voices and models are providers you add, and the app asks first when you pick a paid API on a generation screen.
+- **Publish when you say so.** Connect YouTube, Instagram or TikTok. In the app, a person presses the final button. From the CLI, an upload needs the approval hash of the video and settings that were reviewed.
+
+## How it works
+
+```mermaid
+flowchart LR
+    you([You]) --> editor[Editor]
+    agent([Your agent]) --> cli[CLI]
+    editor --> daemon[One local daemon]
+    cli --> daemon
+    pi([Built-in agent]) --> daemon
+    daemon --> doc[(One document<br/>One undo history)]
+    doc --> compositor[One compositor]
+    compositor --> preview[Preview]
+    compositor --> mp4[MP4]
+```
+
+The preview and the export are drawn by the same compositor. Projects, voices and tokens stay on your Mac, and editing and rendering work without any outside service. The [architecture document](docs/architecture.md) explains each part.
+
+## Status
+
+fishcut is a development preview.
+
+- It runs on macOS with Apple Silicon.
+- The editor screens are in Korean. The CLI help is in English, and the agent replies in your language when you ask it to.
+- CapCut support is still growing. Resources that fishcut cannot find in your local CapCut cache are reported, not replaced.
+- There is no packaged app to download yet. You build it from this source.
+- Day-to-day development happens in a private repository, and this one receives reviewed copies of it. Development will move here as the project matures.
+
+## Documentation
+
+The documents are written in Korean.
+
+| Document | What it covers |
 |---|---|
-| `letterbox` | Product demos and commentary, with a fixed title, source footage, and captions on a dark background |
-| `post-app` | Tips and lists presented as a community post, with a header, title, captions, and supporting media |
-| `canvas` | Explainers with a light canvas, central cards, and motion graphics |
-| `canvas-dark` | Comparisons, prices, large numbers, and charts on a dark canvas |
-| `manim-dark` | Mathematical and technical explainers built around animated 3D diagrams |
+| [User guide](docs/user-guide.md) | Phone access, templates, voices and languages, where files go, the command table |
+| [CLI](apps/cli/README.md) | Every command and option |
+| [Production workflow](.agents/skills/fishcut/references/WORKFLOW.md) | How an agent makes a video, and where it stops for you |
+| [Architecture](docs/architecture.md) | The document, commands, history, planner and compositor |
+| [CapCut support](docs/capcut/feature-table.md) | What opens, what renders and what does not |
+| [Document map](docs/document-map.md) | Which document owns which fact |
 
-Script styles cover demos, explainers, factual narration, post readings, tips, and stories with a twist. The layout and script style can be reused independently where their rendering requirements match.
+## Contributing
 
-## Public release status
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Before you open a pull request, run `bash scripts/check.sh && ./fishcut check`.
 
-This repository currently contains the project introduction. The codebase and setup instructions are being prepared for public release.
+## License
 
-Active development continues in a separate development repository. Reviewed code and redistributable assets will be brought here after private project files, third-party reference material, credentials, and local run records are removed. Development will move to this repository as the project matures.
+The code and documents are [Apache-2.0](LICENSE).
 
-Built by [NomaDamas](https://github.com/NomaDamas).
+- Bundled fonts, icons and logos, and the packages, programs and models that fishcut installs keep their own licenses. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists them. FFmpeg runs as a separate program under the GPL.
+- Product logos are trademarks of their owners and are not covered by this license.
+- Sound effects and music are not in this repository. Check the terms of each file before you publish a video with it.
+
+CapCut, YouTube, Instagram and TikTok are trademarks of their owners. fishcut is not affiliated with or endorsed by them.

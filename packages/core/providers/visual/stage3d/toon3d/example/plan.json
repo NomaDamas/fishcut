@@ -1,0 +1,11 @@
+{
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "shots": [
+    {"shot": "hold", "frames": 108, "cues": {"look": 1.3}, "opts": {}},
+    {"shot": "phone", "frames": 66, "cues": {"bubble": 0.5}, "opts": {}},
+    {"shot": "impact", "frames": 96, "cues": {"hit": 1.25}, "opts": {}},
+    {"shot": "closeup", "frames": 96, "cues": {"smile": 1.0}, "opts": {}}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "bolt",
+  "kind": "camera",
+  "name": {
+    "ko": "볼트캠",
+    "en": "Bolt cam"
+  },
+  "description": {
+    "ko": "넓게 고정했다가 순식간에 측면 근접으로 옮겨 흔들림 없이 멈춘다",
+    "en": "Holds wide, then snaps to a close side view and stops dead"
+  },
+  "params": {
+    "start": {
+      "type": "number",
+      "default": 1.15,
+      "label": {
+        "ko": "시작(초)",
+        "en": "Start (s)"
+      },
+      "min": 0,
+      "max": 2.4
+    }
+  }
+}

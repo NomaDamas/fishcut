@@ -1,0 +1,5 @@
+node_modules/
+.run/
+# Committed bench fixtures (the root .gitignore ignores media files).
+!fixtures/*.mp4
+!fixtures/*.webm

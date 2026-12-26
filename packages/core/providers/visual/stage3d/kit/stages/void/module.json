@@ -1,0 +1,17 @@
+{
+  "id": "void",
+  "kind": "stage",
+  "name": {
+    "ko": "빈 배경 세트",
+    "en": "Empty stage"
+  },
+  "description": {
+    "ko": "바닥도 벽도 없는 큰 책상 크기의 빈 배경 세트. --alpha로 렌더하면 소품만 남고 배경은 투명하다",
+    "en": "A desk-sized stage with no floor or walls; rendered with --alpha only the props remain and the background is transparent"
+  },
+  "params": {},
+  "area": {
+    "w": 5.35,
+    "d": 7.25
+  }
+}

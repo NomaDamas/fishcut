@@ -1,0 +1,21 @@
+.root {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.progress {
+	width: 120px;
+	height: 6px;
+}
+
+.status {
+	color: var(--content-secondary);
+	font-size: 12px;
+}
+
+.error {
+	color: var(--status-error);
+	font-size: 12px;
+}

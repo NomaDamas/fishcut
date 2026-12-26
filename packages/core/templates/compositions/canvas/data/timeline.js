@@ -1,0 +1,2 @@
+// 장면 시각과 이벤트 큐(window.TL). 장면 경계 scenes와 큐 cues를 초로 적는다. 자막은 현재 문서의 자막 트랙이 그리므로 captions.lines는 비운다.
+window.TL = {"duration": 32.0, "fps": 30, "beat": 0.5, "scenes": [{"id": "hook", "start": 0.0, "end": 2.0}, {"id": "steps", "start": 2.0, "end": 11.5}, {"id": "cmd", "start": 11.5, "end": 30.5}, {"id": "end", "start": 30.5, "end": 32.0}], "cues": {"hook": {"count_end": 1.228, "chip": 1.418}, "steps": {"sound": 2.7, "screen": 3.35, "clock": 3.708}, "cmd": {"type_start": 11.58, "type_end": 12.367}}, "captions": {"lines": []}};

@@ -1,0 +1,12 @@
+{
+  "id": "block",
+  "kind": "look",
+  "name": {
+    "ko": "블록(기본)",
+    "en": "Block (default)"
+  },
+  "description": {
+    "ko": "제품 기본 재질. 배경 세트와 소품이 적은 색과 텍스처를 그대로 쓴다",
+    "en": "The product default: stages and props render with the colours and textures they ask for"
+  }
+}

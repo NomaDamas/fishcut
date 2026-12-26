@@ -1,0 +1,67 @@
+{
+  "id": "fixed",
+  "kind": "motion",
+  "name": {
+    "ko": "놓아 두기",
+    "en": "Fixed"
+  },
+  "description": {
+    "ko": "소품을 배경 세트의 이름 붙은 자리나 좌표에 두고 움직이지 않는다",
+    "en": "Puts a prop at one of the stage's named places or at a point, and leaves it there"
+  },
+  "requires": {
+    "prop": [
+      "set-piece"
+    ]
+  },
+  "params": {
+    "place": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "배경 세트의 이름 붙은 자리(비우면 좌표)",
+        "en": "The stage's named place (empty: the point below)"
+      }
+    },
+    "at_x": {
+      "type": "number",
+      "default": 0,
+      "min": -20,
+      "max": 20,
+      "label": {
+        "ko": "x(m)",
+        "en": "x (m)"
+      }
+    },
+    "at_y": {
+      "type": "number",
+      "default": 0,
+      "min": -20,
+      "max": 20,
+      "label": {
+        "ko": "바닥 위 높이(m)",
+        "en": "Height above the floor (m)"
+      }
+    },
+    "at_z": {
+      "type": "number",
+      "default": 0,
+      "min": -20,
+      "max": 20,
+      "label": {
+        "ko": "z(m)",
+        "en": "z (m)"
+      }
+    },
+    "yaw": {
+      "type": "number",
+      "default": 0,
+      "min": -360,
+      "max": 360,
+      "label": {
+        "ko": "방향(도, 자리의 방향이 있으면 그 값)",
+        "en": "Yaw (degrees; a place with its own yaw uses that)"
+      }
+    }
+  }
+}

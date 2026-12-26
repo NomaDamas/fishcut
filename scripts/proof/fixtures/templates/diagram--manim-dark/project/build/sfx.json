@@ -1,0 +1,33 @@
+{
+ "sounds": {
+  "tick": {
+   "synth": "click"
+  },
+  "pop": {
+   "synth": "pop"
+  },
+  "ding": {
+   "synth": "ding"
+  }
+ },
+ "events": [
+  {
+   "sound": "tick",
+   "at": 0.32,
+   "db": -20,
+   "note": "단계별 정확도가 쓰인다"
+  },
+  {
+   "sound": "pop",
+   "at": 2.643,
+   "db": -20,
+   "note": "결과가 나온다"
+  },
+  {
+   "sound": "ding",
+   "at": 36.7,
+   "db": -19,
+   "note": "락업"
+  }
+ ]
+}

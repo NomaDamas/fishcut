@@ -1,0 +1,29 @@
+/* 보기 in the preview's head (#2499), beside the size line; it keeps its width in a preview column as narrow as 300px */
+.button {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	margin-left: -6px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	font: inherit;
+	white-space: nowrap;
+	cursor: default;
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+/* something lies over the picture */
+.button[data-on] {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}

@@ -1,0 +1,12 @@
+# 다시 만들 수 있는 큰 파일과 중간 산출물. 채점 근거(시트, json)는 커밋한다
+*.wav
+*.mp4
+# TTS 작업 폴더에는 음성 설정이 든 manifest가 있다
+build/tts/
+# 다시 합성하기 전에 옮겨 둔 TTS 폴더(build/tts_<구분>/)도 같은 이유로 뺀다
+build/tts_*/
+build/snap*/frame-*.png
+build/render.log
+hf/.thumbnails/
+hf/.waveform-cache/
+hf/snapshots/

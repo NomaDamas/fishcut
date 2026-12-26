@@ -1,0 +1,123 @@
+{
+ "frame": {
+  "channel": "AI 도구 모음",
+  "title": "AI 도구 쓰는 팁 세 가지",
+  "meta_left": "익명 | 18:30",
+  "meta_right": "조회수 2,418",
+  "header_color": "#0B0D12",
+  "header_text_color": "#F3E7D3",
+  "accent_color": "#E9B872",
+  "icons": false,
+  "arrow_color": "#1A1D24",
+  "arrow_shape": "round"
+ },
+ "tail": 0.9,
+ "bgm": "bgm_009",
+ "bgm_under_db": 14,
+ "captions": {
+  "size": 66
+ },
+ "events": [
+  {
+   "at": 0,
+   "kind": "blank",
+   "bg": "#ffffff"
+  },
+  {
+   "at": "seg:1",
+   "kind": "image",
+   "src": "assets/visual/s1.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:2",
+   "kind": "image",
+   "src": "assets/visual/s2.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:3",
+   "kind": "image",
+   "src": "assets/visual/s3.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:4",
+   "kind": "image",
+   "src": "assets/visual/s4.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:5",
+   "kind": "image",
+   "src": "assets/visual/s5.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:6",
+   "kind": "image",
+   "src": "assets/visual/s6.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:7",
+   "kind": "image",
+   "src": "assets/visual/s7.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:8",
+   "kind": "image",
+   "src": "assets/visual/s8.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:9",
+   "kind": "image",
+   "src": "assets/visual/s9.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:10",
+   "kind": "image",
+   "src": "assets/visual/s10.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:11",
+   "kind": "image",
+   "src": "assets/visual/s11.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:12",
+   "kind": "image",
+   "src": "assets/visual/s12.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:13",
+   "kind": "image",
+   "src": "assets/visual/s13.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:14",
+   "kind": "image",
+   "src": "assets/visual/s14.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:15",
+   "kind": "image",
+   "src": "assets/visual/s15.png",
+   "motion": "kb_in"
+  },
+  {
+   "at": "seg:16",
+   "kind": "image",
+   "src": "assets/visual/s16.png",
+   "motion": "kb_in"
+  }
+ ]
+}

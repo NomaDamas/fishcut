@@ -1,0 +1,88 @@
+.cuts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cuts li {
+	display: grid;
+	gap: 4px;
+	width: 72px;
+	color: var(--text-2);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+.still {
+	display: block;
+	width: 72px;
+	height: 128px;
+	border-radius: var(--r-md);
+	background: var(--fill-1);
+	object-fit: cover;
+}
+.proposal {
+	display: grid;
+	justify-items: start;
+	gap: 14px;
+	width: 100%;
+	container-type: inline-size;
+}
+.answer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+.name {
+	color: var(--text-2);
+	overflow-wrap: anywhere;
+}
+.proposal ol {
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border-bottom: 1px solid var(--dock-rule);
+	list-style: none;
+}
+.proposal li {
+	display: grid;
+	grid-template-columns: 84px 84px minmax(0, 1fr);
+	gap: 16px;
+	padding: 10px 0;
+	border-top: 1px solid var(--dock-rule);
+	overflow-wrap: anywhere;
+}
+.proposal dl {
+	display: grid;
+	gap: 8px;
+	width: 100%;
+	margin: 0;
+}
+.proposal dl > div {
+	display: grid;
+	grid-template-columns: 84px minmax(0, 1fr);
+	gap: 2px 16px;
+}
+.proposal dt {
+	color: var(--text-2);
+}
+.proposal dd {
+	grid-column: 2;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.time {
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+@container (max-width: 480px) {
+	.proposal li {
+		grid-template-columns: 84px minmax(0, 1fr);
+		gap: 2px 16px;
+	}
+	.proposal li > :last-child {
+		grid-column: 2;
+	}
+}

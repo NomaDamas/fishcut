@@ -1,0 +1,899 @@
+{
+	"_about": "What styleVoice() and preferRegistered() gave for every shipped script style in ko, en and ja (a language the style does not name) before the styles named voice presets (#1675): the pick, the rate, the speakers, the effects and the registered clone, as origin/main db2b11921 resolved them (tap-skit, added by #1635, as origin/main ce898c75a resolved it). packages/core/templates/voice-resolution.test.ts holds today's resolution to these values, so moving a style's voice into a preset cannot change what a narration is made with. This file is not edited: the one deliberate change since (English rate 7.4 -> 6.0, docs/decisions.md 2026-11-24) is applied by the test (expectedNow). A later intended change of a style's voice goes in the test the same way, with its decision in docs/decisions.md.",
+	"styles": {
+		"dev-demo": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"diagram": {
+			"language": "en",
+			"rate": 7.4,
+			"languages": {
+				"ko": {
+					"voice": {
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 7.4,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"explainer": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"fact-narration": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"if_registered": {
+							"model": "qwen3-tts-base-1.7b",
+							"voice": "aiden",
+							"voice_mode": "clone",
+							"rate": 8.5
+						}
+					},
+					"registered": {
+						"model": "qwen3-tts-base-1.7b",
+						"voice": "aiden",
+						"voice_mode": "clone",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"hey-claude": {
+			"language": "en",
+			"rate": 7.4,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 5.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "supertonic-3",
+								"voice": "M1"
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 5.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "supertonic-3",
+								"voice": "M1"
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 5.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "supertonic-3",
+								"voice": "M1"
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"registered": {
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					},
+					"unregistered": {
+						"rate": 7.4,
+						"speakers": {
+							"aiden": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "aiden",
+								"instruct": "Natural conversational young man, relaxed, a little tired and incredulous."
+							},
+							"clawd": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "ryan",
+								"instruct": "Dry, sarcastic and slightly wounded, deadpan, understated."
+							},
+							"codey": {
+								"model": "qwen3-tts-customvoice-1.7b",
+								"voice": "dylan",
+								"instruct": "Flat, calm, confident and faintly smug, even monotone, no emotion."
+							}
+						}
+					}
+				}
+			}
+		},
+		"motion-graphics": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"post-story": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"if_registered": {
+							"model": "qwen3-tts-base-1.7b",
+							"voice": "aiden",
+							"voice_mode": "clone",
+							"rate": 8.5
+						}
+					},
+					"registered": {
+						"model": "qwen3-tts-base-1.7b",
+						"voice": "aiden",
+						"voice_mode": "clone",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"tap-skit": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"tips": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"top-list": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"twist-tale": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"if_registered": {
+							"model": "qwen3-tts-base-1.7b",
+							"voice": "aiden",
+							"voice_mode": "clone",
+							"rate": 8.5
+						}
+					},
+					"registered": {
+						"model": "qwen3-tts-base-1.7b",
+						"voice": "aiden",
+						"voice_mode": "clone",
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"en": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {}
+					}
+				}
+			}
+		},
+		"what-if": {
+			"language": "ko",
+			"rate": 8.5,
+			"languages": {
+				"ko": {
+					"voice": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"registered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"unregistered": {
+						"model": "supertonic-3",
+						"voice": "M1",
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					}
+				},
+				"en": {
+					"voice": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"registered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"unregistered": {
+						"model": "qwen3-tts-customvoice-1.7b",
+						"voice": "ryan",
+						"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+						"rate": 7.4,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					}
+				},
+				"ja": {
+					"voice": {
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"registered": {
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					},
+					"unregistered": {
+						"rate": 8.5,
+						"speakers": {},
+						"fx": {
+							"preset": "megaphone+room"
+						}
+					}
+				}
+			}
+		}
+	}
+}

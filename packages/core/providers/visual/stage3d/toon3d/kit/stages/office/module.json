@@ -1,0 +1,50 @@
+{
+  "id": "office",
+  "kind": "stage",
+  "name": {
+    "ko": "사무실",
+    "en": "Office"
+  },
+  "description": {
+    "ko": "밝은 현대식 사무실. 벽의 도표, 화분, 책상과 노트북",
+    "en": "A bright modern office with a chart on the wall, plants, a desk and a laptop"
+  },
+  "area": {
+    "w": 9,
+    "d": 12
+  },
+  "params": {
+    "floor": {
+      "type": "color",
+      "default": "cdbfa6",
+      "label": {
+        "ko": "바닥 색",
+        "en": "Floor colour"
+      }
+    },
+    "wall": {
+      "type": "color",
+      "default": "f1eee6",
+      "label": {
+        "ko": "벽 색",
+        "en": "Wall colour"
+      }
+    },
+    "ceiling": {
+      "type": "color",
+      "default": "e9e6de",
+      "label": {
+        "ko": "천장 색",
+        "en": "Ceiling colour"
+      }
+    },
+    "screen": {
+      "type": "image",
+      "default": "",
+      "label": {
+        "ko": "노트북 화면 그림",
+        "en": "Laptop screen image"
+      }
+    }
+  }
+}

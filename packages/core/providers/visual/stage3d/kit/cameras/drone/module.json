@@ -1,0 +1,24 @@
+{
+  "id": "drone",
+  "kind": "camera",
+  "name": {
+    "ko": "드론 하강",
+    "en": "Drone descent"
+  },
+  "description": {
+    "ko": "높은 상공에서 내려다보다 대상 앞까지 내려온다",
+    "en": "Starts high overhead and descends to the subject"
+  },
+  "params": {
+    "height": {
+      "type": "number",
+      "default": 13.25,
+      "label": {
+        "ko": "시작 높이",
+        "en": "Start height"
+      },
+      "min": 4,
+      "max": 30
+    }
+  }
+}

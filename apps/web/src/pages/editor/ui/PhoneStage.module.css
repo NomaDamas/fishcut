@@ -1,0 +1,186 @@
+/* The picture over a phone's conversation (#2520): a black media surface with white controls in both themes, as the
+   full-screen player is (--player-*). The page says how high it is, whole and folded (MobileProject.module.css). */
+.stage {
+	--line-h: 34px;
+	position: relative;
+	flex: none;
+	height: var(--picture-h);
+	overflow: hidden;
+	background: var(--player-bg);
+	color: var(--player-ink);
+	transition: height calc(var(--dur) * 1.9) var(--panel-ease);
+}
+.stage[data-folded] {
+	height: var(--strip-h);
+}
+.picture {
+	position: absolute;
+	inset: 0 0 var(--line-h);
+	display: flex;
+	flex-direction: column;
+}
+.stage[data-folded] .picture {
+	inset: 6px auto 6px 16px;
+	width: min(92px, calc(52px * var(--picture)));
+	overflow: hidden;
+	border-radius: 4px;
+}
+/* the preview's own head says only what went wrong here, over the picture */
+.picture :global(.preview-head) {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 1;
+	flex-wrap: wrap;
+	height: auto;
+	min-height: 0;
+	padding: 8px 16px;
+	border: 0;
+	background: color-mix(in srgb, var(--player-bg) 72%, transparent);
+	color: var(--player-ink);
+	font-size: 13px;
+	line-height: 1.4;
+	pointer-events: none;
+}
+.picture :global(.preview-head .warn) {
+	color: inherit;
+}
+.picture :global(:is(.preview-size, .preview-title)),
+.picture
+	:global(.preview-head:not(:has(> :not(.preview-size, .preview-title)))),
+.stage[data-folded] :global(.preview-head) {
+	display: none;
+}
+.picture :global(.preview-area:not([data-fullscreen="1"])) {
+	padding: 0;
+}
+.picture :global(.preview-canvas) {
+	box-shadow: none;
+}
+button.play {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.play span {
+	display: grid;
+	place-items: center;
+	width: 60px;
+	height: 60px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--player-bg) 55%, transparent);
+	backdrop-filter: blur(8px);
+}
+button.play svg {
+	width: 24px;
+	height: 24px;
+}
+.stage button:focus-visible,
+.stage input:focus-visible {
+	outline: 2px solid var(--player-ink);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+.line {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: var(--line-h);
+	padding: 0 4px 0 16px;
+	font-size: 12.5px;
+	font-variant-numeric: tabular-nums;
+}
+.stage[data-folded] .line {
+	--line-h: var(--strip-h);
+	padding-inline-start: calc(28px + min(92px, 52px * var(--picture)));
+}
+/* 44px for the finger: the line stands in the middle of the lower 34px, the rest reaches over the picture */
+.seek {
+	--middle: calc(100% - var(--line-h) / 2);
+	flex: 1;
+	align-self: flex-end;
+	min-width: 0;
+	height: max(44px, var(--line-h));
+	margin: 0;
+	appearance: none;
+	background:
+		linear-gradient(
+			to right,
+			var(--player-ink) var(--filled),
+			var(--player-fill) var(--filled)
+		)
+		0 calc(var(--middle) + 1.5px) / 100% 3px no-repeat;
+	cursor: pointer;
+	touch-action: none;
+}
+.seek::-webkit-slider-runnable-track {
+	height: 100%;
+	background: none;
+}
+.seek::-webkit-slider-thumb {
+	width: 22px;
+	height: 100%;
+	border: 0;
+	appearance: none;
+	background: radial-gradient(
+		circle at 50% var(--middle),
+		var(--player-ink) 5.5px,
+		transparent 6px
+	);
+}
+.seek::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	background: var(--player-ink);
+}
+button.full {
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	align-self: stretch;
+	width: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.full::before {
+	position: absolute;
+	inset: calc(var(--line-h) - max(44px, var(--line-h))) 0 0;
+	content: "";
+}
+button.full svg {
+	width: 17px;
+	height: 17px;
+}
+.stage[data-folded] .play span {
+	width: 26px;
+	height: 26px;
+	backdrop-filter: none;
+}
+.stage[data-folded] .play svg {
+	width: 12px;
+	height: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.stage {
+		transition: none;
+	}
+}

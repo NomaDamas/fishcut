@@ -1,0 +1,11 @@
+# Copy to .dev.vars (git-ignored) for `bun run dev`. Fake values only: a local run never talks to Meta or TikTok unless
+# you point it there. The real values are Worker secrets (README "비밀 변수").
+META_APP_ID=111111111111111
+META_CONFIG_ID=222222222222222
+META_APP_SECRET=fake-meta-secret
+TIKTOK_CLIENT_KEY=fake-tiktok-key
+TIKTOK_CLIENT_SECRET=fake-tiktok-secret
+TIKTOK_BUSINESS_APP_ID=3333333333333333333
+TIKTOK_BUSINESS_APP_SECRET=fake-tiktok-business-secret
+STATE_KEY=fake-state-key-at-least-32-characters-long
+PUBLIC_URL=http://127.0.0.1:8787

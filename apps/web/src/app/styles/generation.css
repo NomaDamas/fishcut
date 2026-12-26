@@ -1,0 +1,386 @@
+/* Model generation uses the editor's existing form and panel tokens. */
+.generation-fields[hidden] {
+	display: none;
+}
+.generation-fields {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.generation-panel select,
+.generation-panel input:not([type="checkbox"]),
+.generation-panel textarea {
+	width: 100%;
+	min-width: 0;
+}
+.generation-panel textarea {
+	resize: vertical;
+	min-height: 120px;
+	font: inherit;
+	line-height: 1.6;
+	color: inherit;
+	background: var(--input);
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	padding: 10px;
+}
+.generation-status {
+	color: var(--text-label);
+	font-size: 10px;
+	overflow-wrap: anywhere;
+}
+.generation-paid {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-2);
+}
+.generation-actions {
+	display: flex;
+	gap: 8px;
+}
+.generation-panel progress {
+	width: 100%;
+}
+.generation-result {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	margin-top: 14px;
+	padding: 12px 10px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: var(--panel);
+}
+.generation-result img,
+.generation-result video {
+	width: 100%;
+	max-height: 220px;
+	object-fit: contain;
+	background: var(--preview-ground);
+}
+.generation-result audio {
+	width: 100%;
+}
+
+.tool-category-view:not([hidden]) {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	flex-direction: column;
+	overflow: hidden;
+}
+.generation-panel .studio-layers-head {
+	padding: 0;
+}
+
+.generation-voices {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+	width: 100%;
+}
+.generation-voices > :is(input, select) {
+	min-width: 0;
+	width: 100%;
+}
+
+/* Compact generation panel: controls scroll; deliberate actions stay below them. */
+.generation-panel {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	gap: 0;
+	overflow: hidden;
+}
+.generation-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	/* AI 이미지 holds one button per agent image (Codex, Grok #1929) beside 새로고침: on a narrow panel the actions
+	   go under the title instead of breaking each name in two */
+	flex-wrap: wrap;
+	row-gap: 4px;
+	padding: 10px 12px 8px;
+	flex: none;
+}
+.generation-heading-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	/* at the left panel's narrowest the three buttons take two lines rather than run past the panel */
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-left: auto;
+}
+.generation-heading-actions .chrome-button {
+	white-space: nowrap;
+}
+.generation-heading b {
+	font-size: 12px;
+}
+.generation-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 0 12px 12px;
+}
+.generation-panel .step-field {
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+	gap: 5px;
+}
+.generation-source {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 8px;
+}
+.generation-source[hidden] {
+	display: none;
+}
+.generation-more {
+	border-top: 1px solid var(--line);
+	padding-top: 9px;
+}
+.generation-more > summary {
+	min-height: 24px;
+	cursor: pointer;
+	color: var(--text-2);
+	font-size: 11px;
+}
+.generation-more > .generation-fields {
+	padding-top: 12px;
+}
+.generation-footer[hidden] {
+	display: none;
+}
+.generation-footer,
+.captions-footer,
+.publish-footer {
+	flex: none;
+	padding: 10px 12px 12px;
+	border-top: 1px solid var(--line);
+	background: var(--sidebar-solid);
+	display: grid;
+	gap: 9px;
+}
+.generation-paid input {
+	margin: 0;
+}
+.generation-paid-estimate {
+	margin-left: auto;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+/* 생성's row keeps its own type and square corners (#1250, user choice B3): 13px, no rounding, 30px tall */
+.generation-actions > button {
+	flex: 1;
+	min-width: 0;
+	min-height: 30px;
+	border-radius: 0;
+	font-size: 13px;
+}
+.generation-result-title {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	font-size: 11px;
+	overflow-wrap: anywhere;
+}
+.generation-result-title > span,
+.generation-result-source {
+	font-size: 10px;
+}
+.generation-job {
+	display: grid;
+	gap: 6px;
+	font-size: 11px;
+	padding-top: 12px;
+}
+.voice-picker {
+	position: relative;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.voice-picker input {
+	width: 100%;
+}
+.voice-picker-list {
+	position: absolute;
+	z-index: 10;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+	max-height: 180px;
+	overflow-y: auto;
+	background: var(--raise);
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-sm);
+	box-shadow: var(--shadow-raised);
+	padding: 4px;
+}
+.voice-picker-list > [role="option"] {
+	padding: 7px 8px;
+	border-radius: var(--r-sm);
+	font-size: 12px;
+	cursor: default;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.voice-picker-list > [role="option"] > span:first-child {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.voice-select-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.voice-select-row > select {
+	flex: 1;
+	min-width: 0;
+}
+.voice-picker > input {
+	flex: 1;
+	min-width: 0;
+}
+.voice-preview {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex: none;
+}
+.voice-preview-error {
+	font-size: 11px;
+}
+.voice-picker-list > .is-active {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+.voice-picker-list > [aria-selected="true"] {
+	font-weight: 600;
+}
+.voice-picker-list > span {
+	display: block;
+	padding: 8px;
+	font-size: 11px;
+}
+.generation-audio {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-top: 6px;
+}
+.generation-audio > audio {
+	display: none;
+}
+.generation-audio-play {
+	width: 28px;
+	height: 28px;
+	flex: none;
+	border-radius: 50%;
+	border: 0;
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+.generation-audio-track {
+	flex: 1;
+	min-width: 0;
+	display: grid;
+	gap: 4px;
+}
+.generation-audio-track > input {
+	width: 100%;
+	margin: 0;
+}
+.generation-audio-track > span {
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+}
+
+.generation-inputs:not([hidden]) {
+	display: grid;
+	gap: 12px;
+}
+.generation-edit-input {
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	margin-top: 12px;
+	padding: 8px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	color: var(--text-2);
+	font-size: 11px;
+	text-align: left;
+}
+.generation-edit-input > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.generation-panel .step-field > span {
+	color: var(--text-2);
+}
+.generation-panel .generation-text > span {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.generation-edit-input > b {
+	flex: none;
+	font-weight: 500;
+	color: var(--accent-text);
+}
+
+.generation-before-actions {
+	display: grid;
+	gap: 9px;
+}
+.generation-regeneration {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.generation-regeneration .generation-actions {
+	flex: none;
+}
+.generation-regeneration .generation-actions > button {
+	min-height: 26px;
+	padding-inline: 10px;
+	font-size: 11px;
+}
+.generation-insert {
+	width: 100%;
+	min-height: 30px;
+}
+
+.audio-library-panel {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	flex-direction: column;
+	overflow: hidden;
+}

@@ -1,0 +1,61 @@
+{
+  "id": "tower-collapse",
+  "kind": "motion",
+  "name": {
+    "ko": "탑 무너짐",
+    "en": "Tower collapse"
+  },
+  "description": {
+    "ko": "쌓인 탑이 흔들리다 위부터 무너지고, 주인공이 그 속에서 앞으로 솟는다",
+    "en": "A stacked tower sways and falls from the top while the hero rises forward out of it"
+  },
+  "default_stage": "room",
+  "params": {
+    "count": {
+      "type": "integer",
+      "default": 17,
+      "label": {
+        "ko": "탑을 이루는 수",
+        "en": "Instances in the tower"
+      },
+      "min": 4,
+      "max": 17
+    },
+    "tag": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "주인공 위 표 글자(비우면 없음)",
+        "en": "Tag above the hero (empty for none)"
+      }
+    },
+    "halo": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "후광",
+        "en": "Halo"
+      }
+    }
+  },
+  "cues": {
+    "fall": 0.85,
+    "rise": 1.1
+  },
+  "requires": {
+    "area": {
+      "w": 3.0,
+      "d": 1.2
+    }
+  },
+  "provides": [
+    "rider",
+    "hero-rig"
+  ],
+  "textures": [
+    {
+      "style": "tag",
+      "text": "$tag"
+    }
+  ]
+}

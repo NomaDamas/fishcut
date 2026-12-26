@@ -1,0 +1,18 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.yellow-tag",
+	"group": "effect",
+	"order": 250,
+	"label": "노란 표",
+	"props": {
+		"color": "#1A1A1A",
+		"background": "#FFE14D",
+		"background_radius": 12,
+		"background_pad_x": 22,
+		"background_pad_y": 10,
+		"shadow_color": "#00000080",
+		"shadow_blur": 8,
+		"shadow_distance": 6,
+		"shadow_angle": -60
+	}
+}

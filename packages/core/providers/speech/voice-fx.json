@@ -1,0 +1,29 @@
+{
+	"schema": "fishcut/voice-fx/1",
+	"presets": {
+		"radio": {
+			"label": { "ko": "무전기", "en": "Radio" },
+			"description": {
+				"ko": "가벼운 무전기. 300 Hz-3.6 kHz만 남기고 살짝 눌러 중역을 띄운다. 포화는 없다",
+				"en": "Light walkie-talkie: keeps 300 Hz-3.6 kHz, gentle compression, mid presence lift, no saturation"
+			},
+			"filter": "highpass=f=300:p=2,lowpass=f=3600:p=2,acompressor=threshold=0.1:ratio=3:attack=5:release=80:makeup=2,equalizer=f=1800:t=q:w=1.2:g=3,alimiter=limit=0.89:level=0:latency=1"
+		},
+		"megaphone": {
+			"label": { "ko": "확성기", "en": "Megaphone" },
+			"description": {
+				"ko": "확성기. 450 Hz-3.2 kHz로 좁히고 세게 포화시켜 찢어지는 소리를 낸다",
+				"en": "Megaphone: narrows to 450 Hz-3.2 kHz and drives a hard saturation"
+			},
+			"filter": "highpass=f=450:p=2,lowpass=f=3200:p=2,volume=36dB,asoftclip=type=tanh:oversample=4,lowpass=f=3800:p=2,equalizer=f=1500:t=q:w=1:g=3,volume=-20dB,alimiter=limit=0.89:level=0:latency=1"
+		},
+		"room": {
+			"label": { "ko": "작은 방 울림", "en": "Room" },
+			"description": {
+				"ko": "작은 방 리버브. 고정 시드 핑크 노이즈 임펄스 응답(RT60 약 0.45초, 180 Hz-6 kHz)을 원음에 더한다. 다른 효과 뒤에 '+room'으로 쌓는다",
+				"en": "Small-room reverb: a fixed-seed pink-noise impulse response (RT60 about 0.45 s, 180 Hz-6 kHz) added to the dry voice. Stack it after another effect with '+room'"
+			},
+			"graph": "[in]asplit[d][s];anoisesrc=d=0.9:c=pink:r=48000:a=0.5:seed=7,volume=volume=exp(-6.9*t/0.45):eval=frame,highpass=f=180,lowpass=f=6000[ir];[s][ir]afir=dry=1:wet=4[w];[d][w]amix=inputs=2:weights=1 1:normalize=0,alimiter=limit=0.89:level=0:latency=1[out]"
+		}
+	}
+}

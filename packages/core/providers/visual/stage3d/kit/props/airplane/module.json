@@ -1,0 +1,35 @@
+{
+  "id": "airplane",
+  "kind": "prop",
+  "name": {
+    "ko": "비행기",
+    "en": "Airplane"
+  },
+  "description": {
+    "ko": "받침대 위 블록 비행기",
+    "en": "A blocky airplane on a stand"
+  },
+  "size": {
+    "w": 2.2,
+    "d": 2.2,
+    "h": 1.9
+  },
+  "params": {
+    "tail": {
+      "type": "color",
+      "default": "2f6fd0",
+      "label": {
+        "ko": "꼬리 색",
+        "en": "Tail colour"
+      }
+    },
+    "stand": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "받침대",
+        "en": "Stand"
+      }
+    }
+  }
+}

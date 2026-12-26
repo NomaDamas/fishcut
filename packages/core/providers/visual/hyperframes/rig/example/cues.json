@@ -1,0 +1,6 @@
+{
+	"door": { "open": "L1:문을", "see": "L1:열었습니다", "empty": "L2:텅" },
+	"ask": { "stop": "L3:말합니다", "talk": "L4:회의", "done": "L4:끝났는데요" },
+	"phone": { "up": "@phone + 0.35", "open": "L5:열어", "notice": "L6:공지가", "moved": "L7:두" },
+	"alarm": { "on": "L8:꼭" }
+}

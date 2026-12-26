@@ -1,0 +1,61 @@
+{
+	"schema": 1,
+	"why": "AC-11 of goal v2-finish (#947): one editor. After the reference editors are deleted, no document or skill may send a reader to them. The check reads this file; scripts/proof/tests/one-editor-check.test.ts proves each pattern on a sample line and its control.",
+	"files": {
+		"include": ["**/*.md"],
+		"exclude": [
+			"research/**",
+			"projects/**",
+			"goal-evidence/**",
+			"docs/decisions.md",
+			"docs/decisions/**",
+			"docs/private/decisions/**",
+			"GOAL.md",
+			"**/node_modules/**",
+			"**/vendor/**"
+		],
+		"why_exclude": "research/ (git-ignored local notes) and projects/ are records and user work, goal-evidence/ (a goal run writes it again), docs/decisions.md, docs/decisions/** and docs/private/decisions/** (the full text of the same records, #2508) are dated history, GOAL.md is the goal scaffold that the result PR drops. Lines that start with '>' are quoted history in any file."
+	},
+	"patterns": [
+		{
+			"id": "editor-dir",
+			"regex": "(^|[^A-Za-z0-9_./-])editor/",
+			"what": "a path into the reference editor folder (editor/README.md, editor/server)",
+			"sample": "서버, 화면, HTTP는 `editor/README.md`를 읽는다",
+			"control": "v2 화면은 `apps/web/src/editor/`가 아니라 `apps/web`에 있다"
+		},
+		{
+			"id": "fishcut-editor-command",
+			"regex": "\\./fishcut (edit|editor|desktop|runtime [a-z|]*editor)\\b",
+			"what": "a v1-only ./fishcut subcommand that starts or drives a reference editor",
+			"sample": "에이전트는 `./fishcut editor` 순서로 이어받는다",
+			"control": "내보내기는 `./fishcut export`로 한다"
+		},
+		{
+			"id": "reference-editor-name",
+			"regex": "\\b(post|hf|short)((, ?| ?/ ?| and | ?와 | ?과 )(post|hf|short))*,? ?(편집기|에디터|editors?(?![A-Za-z]))",
+			"what": "the v1 post, hf or short editor by name",
+			"sample": "post, hf, short 편집기는 버그 수정만 받는다",
+			"control": "post 렌더러는 ffmpeg로 그린다"
+		},
+		{
+			"id": "studio-v1",
+			"regex": "(Studio ?(v1|서버|server)|v1 ?Studio|Studio\\(canonical\\))",
+			"what": "the v1 Studio editor or its server",
+			"sample": "편집기는 Studio(canonical)를 제자리에서 키운다",
+			"control": "YouTube Studio에서 업로드를 확인한다"
+		},
+		{
+			"id": "cli-editor-doc",
+			"regex": "cli-editor\\.md",
+			"what": "the v1 guide to driving the reference editor from the CLI",
+			"sample": "에디터 CLI 편집은 `references/cli-editor.md`",
+			"control": "v2 CLI는 `apps/cli/README.md`"
+		}
+	],
+	"help": {
+		"why": "./fishcut must be the v2 CLI: the same usage text for the same command. The program name is normalised so the usage line may say ./fishcut, or the path the check ran ./fishcut by (the CLI names the command it was run by, #2248).",
+		"commands": [[], ["create"], ["export"], ["style", "check"], ["speech"]],
+		"program_names": ["bun apps/cli/main.ts", "./fishcut"]
+	}
+}

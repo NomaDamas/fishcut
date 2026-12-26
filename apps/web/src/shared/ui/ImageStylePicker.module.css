@@ -1,0 +1,67 @@
+/* The 그림체 picker (#1616; `div.grid` and `button.option` outrank Radio.module.css chips): a grid of chips, each a
+   preview picture (6:5) over the preset's name. Every value is a token from tokens.css; the swatch colors come from the
+   preset data (inline), the only colors not tokens. */
+div.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+	gap: 6px;
+}
+
+button.option {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 5px;
+	min-width: 0;
+	padding: 4px 4px 6px;
+	border-radius: 8px;
+	text-align: left;
+}
+
+.frame {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 6 / 5;
+	overflow: hidden;
+	border-radius: 5px;
+	background: var(--fill-2);
+}
+
+.preview {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* no preview picture: the preset's colors in a row */
+.swatches {
+	display: flex;
+	gap: 2px;
+}
+
+.swatch {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+
+/* 자동: an empty frame with the word, no picture */
+.autoFrame {
+	background: var(--control);
+	box-shadow: inset 0 0 0 1px var(--field-edge);
+}
+
+.autoMark {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.name {
+	max-width: 100%;
+	padding: 0 4px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

@@ -1,0 +1,34 @@
+{
+  "id": "swish",
+  "kind": "camera",
+  "name": {
+    "ko": "스위시 팬",
+    "en": "Swish pan"
+  },
+  "description": {
+    "ko": "옆을 보다가 약 10프레임에 빠르게 돌아 대상에 멈춘다",
+    "en": "Looks aside, then whips to the subject in about 10 frames"
+  },
+  "params": {
+    "duration": {
+      "type": "number",
+      "default": 0.33,
+      "label": {
+        "ko": "도는 시간(초)",
+        "en": "Whip time (s)"
+      },
+      "min": 0.1,
+      "max": 1
+    },
+    "angle": {
+      "type": "number",
+      "default": 64,
+      "label": {
+        "ko": "옆을 보는 각도",
+        "en": "Aside angle"
+      },
+      "min": 10,
+      "max": 120
+    }
+  }
+}

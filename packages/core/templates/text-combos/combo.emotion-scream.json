@@ -1,0 +1,24 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.emotion-scream",
+	"order": 70,
+	"label": "내적 비명",
+	"duration_us": 2000000,
+	"layers": [
+		{
+			"text": "망했어요!!",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"font_size": 132,
+				"color": "#FF4D4D",
+				"stroke_color": "#111111",
+				"stroke_width": 6,
+				"shadow_color": "#00000099"
+			},
+			"segment": {
+				"animation_combo": "pulse"
+			}
+		}
+	]
+}

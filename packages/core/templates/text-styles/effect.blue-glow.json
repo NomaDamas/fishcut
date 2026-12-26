@@ -1,0 +1,12 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.blue-glow",
+	"group": "effect",
+	"order": 220,
+	"label": "파란 빛",
+	"props": {
+		"color": "#FFFFFF",
+		"glow_color": "#4DD9FF",
+		"glow_size": 20
+	}
+}

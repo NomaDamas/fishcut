@@ -1,0 +1,28 @@
+{
+	"schema": "shorts-project/1",
+	"template": "explainer",
+	"frame": "fullscreen",
+	"engine": "hyperframes",
+	"renderer": "hf",
+	"lang": "ko",
+	"voice": {
+		"provider": "local",
+		"speaker": "sohee",
+		"rate": 8.5
+	},
+	"render": {
+		"args": [
+			"-q",
+			"delivery",
+			"-f",
+			"30",
+			"--strict"
+		]
+	},
+	"output": "out/final.mp4",
+	"aspect": "9:16",
+	"music": {
+		"bgm": "bgm_018",
+		"start": 0
+	}
+}

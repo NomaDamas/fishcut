@@ -1,0 +1,13 @@
+{
+	"note": "AC-4's 프리비즈 clip rules (previz-clip.ts). A clip is read as small grey frames (`size`); a frame pair's change is the mean absolute difference of its pixels (0..255). `hold`: a run of still pairs (change under `still`) that shows one picture for at least `hold_frames` frames while the reference's mean change over the same pairs is at least `ref_moving` fails (a frozen frame where the reference moves; a tpad clone or a single capture). `static`: when the cut's track moves (hands plus body travel at least `track_moving_per_s` picture widths a second, or the head turns at least `track_head_deg`), the clip's mean change must be at least `static_ratio` of the reference's mean change and at least `static_min`. Numbers measured on R1 and R2 (2026-11-20, #1588): see scripts/remake-proof/README.md. `wrist_travel_min`, `wrist_drawn_ratio`: when the measured wrists travel at least wrist_travel_min picture widths over the checked frames, the drawn wrists must travel at least wrist_drawn_ratio of it.",
+	"size": [36, 64],
+	"still": 0.01,
+	"ref_moving": 0.1,
+	"hold_frames": 8,
+	"track_moving_per_s": 0.15,
+	"track_head_deg": 12,
+	"static_ratio": 0.05,
+	"static_min": 0.1,
+	"wrist_travel_min": 0.05,
+	"wrist_drawn_ratio": 0.3
+}

@@ -1,0 +1,36 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.headline",
+	"order": 10,
+	"label": "머리글 + 제목",
+	"duration_us": 3000000,
+	"layers": [
+		{
+			"text": "오늘의 소식",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 700,
+				"font_size": 52,
+				"color": "#1A1A1A",
+				"background": "#FFE14D",
+				"background_radius": 14,
+				"background_pad_x": 22,
+				"background_pad_y": 10
+			},
+			"dy": -0.13,
+			"segment": { "text_in": "fade", "text_in_duration_us": 300000 }
+		},
+		{
+			"text": "제목을 입력하세요",
+			"preset": "sample.title",
+			"props": { "font_size": 104, "shadow_color": "#00000099" },
+			"start_us": 200000,
+			"segment": {
+				"text_in": "rise",
+				"text_in_stagger_us": 33333,
+				"text_in_duration_us": 266667,
+				"text_in_rise": 0.2
+			}
+		}
+	]
+}

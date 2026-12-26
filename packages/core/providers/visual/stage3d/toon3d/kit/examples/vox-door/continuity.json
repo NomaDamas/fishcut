@@ -1,0 +1,474 @@
+{
+ "_doc": "The world state of the vox-door example, cut by cut. Schema: .agents/skills/fishcut/references/continuity-ledger.md. By day Aiden swipes the trackpad, shuts the laptop, rolls the chair back, swivels, gets up and walks out through the door into the hallway; it swings shut. At night he pulls it open from the hall and steps back out of its swing. Clawd wears a badge (the wear motion), and the chair stays where he left it.",
+ "version": 1,
+ "fps": 30,
+ "tolerance": {
+  "gaze_deg": {
+   "head": 15,
+   "body": 35
+  },
+  "place_m": 0.01,
+  "visible_share": 0.2
+ },
+ "cast": {
+  "aiden": {
+   "src": "script"
+  },
+  "clawd": {
+   "src": "script"
+  }
+ },
+ "places": {
+  "seat": {
+   "src": "script",
+   "note": "Aiden's chair at the laptop"
+  },
+  "desk_spot": {
+   "src": "script",
+   "note": "Clawd on the desk right of the laptop"
+  },
+  "door": {
+   "src": "script",
+   "note": "in the room just inside the doorway"
+  },
+  "hall_door": {
+   "src": "script",
+   "note": "in the hall right of the door, facing its knob"
+  },
+  "hall_back": {
+   "src": "script",
+   "note": "in the hall, a step back out of the door's swing"
+  }
+ },
+ "targets": {
+  "laptop_screen": {
+   "src": "script"
+  },
+  "doorway": {
+   "src": "script"
+  },
+  "hall": {
+   "src": "script"
+  }
+ },
+ "initial": {
+  "aiden.place": {
+   "v": "seat",
+   "src": "script"
+  },
+  "clawd.place": {
+   "v": "desk_spot",
+   "src": "script"
+  },
+  "clawd.badge": {
+   "v": "on",
+   "src": "script"
+  },
+  "room.light": {
+   "v": "day",
+   "src": "script"
+  },
+  "laptop.lid": {
+   "v": "open",
+   "src": "script"
+  },
+  "chair.place": {
+   "v": "at_desk",
+   "src": "script"
+  },
+  "door.state": {
+   "v": "closed",
+   "src": "script"
+  }
+ },
+ "events": [
+  {
+   "id": "lid_shut",
+   "cut": "w1",
+   "frame": 16,
+   "until": 30,
+   "field": "laptop.lid",
+   "from": "open",
+   "to": "closed",
+   "cause": "Aiden pulls the lid down with his right hand; the screen and its light go out",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "chair_pushed_back",
+   "cut": "w2",
+   "frame": 21,
+   "until": 88,
+   "field": "chair.place",
+   "from": "at_desk",
+   "to": "pushed_back",
+   "cause": "He pushes off the desk's edge and rolls the chair back, swivels toward the door, and as he gets up it rolls a little further",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "aiden_walks_to_door",
+   "cut": "w2",
+   "frame": 21,
+   "until": 99,
+   "field": "aiden.place",
+   "from": "seat",
+   "to": "door",
+   "cause": "He rolls back, swivels, gets up clear of the chair and walks toward the door",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "door_opens",
+   "cut": "w3",
+   "frame": 14,
+   "until": 27,
+   "field": "door.state",
+   "from": "closed",
+   "to": "open",
+   "cause": "He takes the knob and pushes the door open; it swings out into the lit hallway",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "aiden_goes_out",
+   "cut": "w3",
+   "frame": 0,
+   "until": 96,
+   "field": "aiden.place",
+   "from": "door",
+   "to": "absent",
+   "cause": "He walks up to the door and, once it is open, steps through into the hallway and away along it",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "door_shuts",
+   "cut": "w3",
+   "frame": 79,
+   "until": 92,
+   "field": "door.state",
+   "from": "open",
+   "to": "closed",
+   "cause": "The door swings shut behind him",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "night",
+   "cut": "w4",
+   "frame": 0,
+   "field": "room.light",
+   "from": "day",
+   "to": "night",
+   "cause": "Time skip to the night: the hall has one dim lamp on, the room is lit by the laptop alone",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "lid_open_again",
+   "cut": "w4",
+   "frame": 0,
+   "field": "laptop.lid",
+   "from": "closed",
+   "to": "open",
+   "cause": "Time skip: the lid he shut is open again and lit",
+   "visible": false,
+   "src": "script"
+  },
+  {
+   "id": "aiden_back_at_door",
+   "cut": "w4",
+   "frame": 0,
+   "field": "aiden.place",
+   "from": "absent",
+   "to": "hall_door",
+   "cause": "At night Aiden is back in the hall at the door",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "door_opens_again",
+   "cut": "w4",
+   "frame": 18,
+   "until": 53,
+   "field": "door.state",
+   "from": "closed",
+   "to": "open",
+   "cause": "From the hall he pulls the door open toward himself",
+   "visible": true,
+   "src": "script"
+  },
+  {
+   "id": "aiden_steps_back",
+   "cut": "w4",
+   "frame": 19,
+   "until": 53,
+   "field": "aiden.place",
+   "from": "hall_door",
+   "to": "hall_back",
+   "cause": "He steps back out of the door's swing as it opens",
+   "visible": true,
+   "src": "script"
+  }
+ ],
+ "cuts": [
+  {
+   "id": "w1",
+   "beat": "Aiden swipes the trackpad, then shuts the laptop with his right hand.",
+   "src": "script",
+   "why": {
+    "after_previous": "Opens the example.",
+    "before_next": "w2: the same moment, seen from the door."
+   },
+   "cast": [
+    "aiden",
+    "clawd"
+   ],
+   "state": {
+    "room": {
+     "light": "day",
+     "src": "script"
+    },
+    "laptop": {
+     "lid": {
+      "first": "open",
+      "last": "closed"
+     },
+     "src": "script"
+    },
+    "chair": {
+     "place": "at_desk",
+     "src": "script"
+    },
+    "aiden": {
+     "place": "seat",
+     "src": "script"
+    },
+    "clawd": {
+     "place": "desk_spot",
+     "badge": "on",
+     "src": "script"
+    },
+    "door": {
+     "state": "closed",
+     "src": "script"
+    }
+   },
+   "visible": [],
+   "gaze": {
+    "aiden": {
+     "target": "laptop_screen",
+     "src": "script"
+    },
+    "clawd": {
+     "target": "aiden",
+     "src": "script"
+    }
+   },
+   "speakers": [],
+   "expression": {
+    "aiden": {
+     "v": "flat",
+     "src": "script"
+    }
+   }
+  },
+  {
+   "id": "w2",
+   "beat": "Seen from the door: he turns his head to it, takes his hands back, rolls the chair back, swivels, gets up and starts toward it.",
+   "src": "script",
+   "why": {
+    "after_previous": "Same moment as the end of w1 (a cut in the pause).",
+    "before_next": "w3: he reaches the door."
+   },
+   "cast": [
+    "aiden",
+    "clawd"
+   ],
+   "state": {
+    "room": {
+     "light": "day",
+     "src": "script"
+    },
+    "laptop": {
+     "lid": "closed",
+     "src": "script"
+    },
+    "chair": {
+     "place": {
+      "first": "at_desk",
+      "last": "pushed_back"
+     },
+     "src": "script"
+    },
+    "aiden": {
+     "place": {
+      "first": "seat",
+      "last": "door"
+     },
+     "src": "script"
+    },
+    "clawd": {
+     "place": "desk_spot",
+     "badge": "on",
+     "src": "script"
+    },
+    "door": {
+     "state": "closed",
+     "src": "script"
+    }
+   },
+   "visible": [],
+   "gaze": {
+    "aiden": {
+     "target": "doorway",
+     "first": "laptop_screen",
+     "_why": "the head goes to the door first, the body follows",
+     "src": "script"
+    },
+    "clawd": {
+     "target": "aiden",
+     "src": "script"
+    }
+   },
+   "speakers": [],
+   "expression": {
+    "aiden": {
+     "v": "flat",
+     "src": "script"
+    }
+   }
+  },
+  {
+   "id": "w3",
+   "beat": "At the door: he pushes it open into the hallway, steps through and goes off along it; the door swings shut behind him.",
+   "src": "script",
+   "why": {
+    "after_previous": "Same walk, now at the door.",
+    "before_next": "The day ends; w4 is the night."
+   },
+   "cast": [
+    "aiden"
+   ],
+   "state": {
+    "room": {
+     "light": "day",
+     "src": "script"
+    },
+    "laptop": {
+     "lid": "closed",
+     "src": "script"
+    },
+    "chair": {
+     "place": "pushed_back",
+     "src": "script"
+    },
+    "aiden": {
+     "place": {
+      "first": "door",
+      "last": "absent"
+     },
+     "src": "script"
+    },
+    "clawd": {
+     "place": "desk_spot",
+     "badge": "on",
+     "src": "script"
+    },
+    "door": {
+     "state": "closed",
+     "src": "script"
+    }
+   },
+   "visible": [],
+   "gaze": {
+    "aiden": {
+     "target": "hall",
+     "first": "doorway",
+     "_why": "the door at eye height as he walks up; the hall as he steps out",
+     "src": "script"
+    }
+   },
+   "speakers": [],
+   "expression": {
+    "aiden": {
+     "v": "flat",
+     "src": "script"
+    }
+   }
+  },
+  {
+   "id": "w4",
+   "beat": "Night, from the hall: he pulls the door open and steps back; the dark room shows the laptop's glow with Clawd beside it.",
+   "src": "script",
+   "why": {
+    "after_previous": "A named time skip; he comes back the way he left.",
+    "before_next": "Ends the example."
+   },
+   "cast": [
+    "aiden",
+    "clawd"
+   ],
+   "state": {
+    "room": {
+     "light": {
+      "first": "day",
+      "last": "night"
+     },
+     "src": "script"
+    },
+    "laptop": {
+     "lid": {
+      "first": "closed",
+      "last": "open"
+     },
+     "src": "script"
+    },
+    "chair": {
+     "place": "pushed_back",
+     "src": "script"
+    },
+    "aiden": {
+     "place": {
+      "first": "absent",
+      "last": "hall_back"
+     },
+     "src": "script"
+    },
+    "clawd": {
+     "place": "desk_spot",
+     "badge": "on",
+     "src": "script"
+    },
+    "door": {
+     "state": {
+      "first": "closed",
+      "last": "open"
+     },
+     "src": "script"
+    }
+   },
+   "visible": [],
+   "gaze": {
+    "aiden": {
+     "target": "laptop_screen",
+     "first": "doorway",
+     "_why": "the door, then the glow in the room as it opens",
+     "src": "script"
+    },
+    "clawd": {
+     "target": "laptop_screen",
+     "src": "script"
+    }
+   },
+   "speakers": [],
+   "expression": {
+    "aiden": {
+     "v": "flat",
+     "src": "script"
+    }
+   }
+  }
+ ]
+}

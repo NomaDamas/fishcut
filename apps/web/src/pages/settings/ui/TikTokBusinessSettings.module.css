@@ -1,0 +1,18 @@
+/* what a grant says or asks under its line: waiting for the browser, the advertiser, a confirmation, an error */
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
+	padding: 0 14px 10px;
+	color: var(--text-2);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.body:empty {
+	display: none;
+}
+
+.pick {
+	max-width: min(100%, 200px);
+}

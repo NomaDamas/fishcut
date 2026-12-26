@@ -1,0 +1,761 @@
+/* --- timeline (toolbar, ruler, track heads, clip colours, coral playhead, context line) ----- */
+.timeline {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	/* clipped to its island here, not on the island, so the island's top edge (Resizer) reaches into the gap (#1728) */
+	border-radius: inherit;
+	overflow: hidden;
+	background: var(--panel);
+	font-size: 11px;
+}
+
+.tl-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	/* icon-only tools (#1730): a 27px button and the app's focus ring (2px out, 2px wide) need 35px, 전체 맞춤 35.4px.
+	   The row scrolls sideways (overflow-x), which clips it top and bottom too: 36px inside the 1px line, 37px. */
+	min-height: 37px;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--line);
+	overflow-x: auto;
+	flex: none;
+}
+
+.tl-title {
+	flex: none;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.tl-tools {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+}
+
+.timeline button {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 5px 7px;
+	border: 1px solid transparent;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: inherit;
+	white-space: nowrap;
+	cursor: default;
+}
+
+/* a tool is its icon alone (CapCut식, D2, #1730): 6 + 15 + 6 px and the 1px edge make a 29x27 target */
+.tl-tools button {
+	padding: 5px 6px;
+}
+
+.timeline button:hover:not(:disabled) {
+	background: var(--fill-3);
+}
+
+.timeline button:disabled {
+	opacity: 0.35;
+}
+
+.tl-tools svg {
+	width: 15px;
+	height: 15px;
+}
+
+.tl-divider {
+	width: 1px;
+	height: 18px;
+	background: var(--line-2);
+}
+
+.tl-zoom {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--text-2);
+	white-space: nowrap;
+}
+
+/* the zoom slider is the 2px ink line of the other editor sliders (#1731, .insp-range) and not the browser's accent
+   one (#1739): in the dark theme the accent thumb and fill stand 2.73:1 off the panel, below the 3:1 a control's
+   mark needs (WCAG 1.4.11), and the ink ones 13:1 */
+.tl-zoom .insp-range {
+	flex: none;
+	width: 90px;
+}
+
+.timeline .tl-icon {
+	padding: 4px;
+}
+
+.tl-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* Free space around the tracks uses the timeline's own background, the head column included;
+   only the track rows' lanes are shaded */
+.tl-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--panel);
+}
+
+/* Rows follow the ruler and the overlay drop strip. The area scrolls vertically when they do not fit. Row heights come from widgets/timeline/lib/track-height.ts (inline). */
+.tl-content {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 100%;
+	min-height: 100%;
+}
+
+.tl-row {
+	display: flex;
+	flex: none;
+	box-sizing: border-box;
+	border-bottom: 1px solid var(--line);
+}
+
+.tl-room {
+	flex: 0 0 24px;
+	min-height: 0;
+}
+
+/* the grid of track rows (#1700): its rows keep their own heights under the room */
+.tl-rows {
+	flex: none;
+}
+
+.timeline .tl-scroll:is(.is-drop-target, .is-dragging) .tl-room[data-drop] {
+	background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.tl-row-ruler {
+	height: 30px;
+	position: sticky;
+	top: 0;
+	z-index: 6;
+	background: var(--panel);
+}
+
+.tl-head {
+	position: sticky;
+	left: 0;
+	z-index: 5;
+	/* the width is widgets/timeline/lib/scale.ts headWidth, set on .timeline (narrower with the names off) */
+	flex: 0 0 var(--tl-head-width, 150px);
+	width: var(--tl-head-width, 150px);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 4px 0 10px;
+	background: var(--panel);
+	border-right: 1px solid var(--line-2);
+}
+
+.tl-corner {
+	z-index: 7;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	color: var(--accent-text);
+	font-size: 11px;
+}
+
+.tl-head-name {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+/* a row's bottom edge in its head: drag to change 트랙 높이 (snaps to 낮게, 기본, 높게) */
+.tl-head-resize {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 5px;
+	cursor: row-resize;
+	touch-action: none;
+}
+
+.tl-head-resize:hover {
+	background: linear-gradient(transparent 3px, var(--accent) 3px);
+}
+
+/* track names turned off (트랙 설정): icons only, the name still read by a screen reader */
+.tl-head-name b.is-name-off {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.tl-head-name svg {
+	width: 12px;
+	height: 12px;
+	color: var(--text-2);
+}
+
+.tl-head-name b {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+/* above the row-edge resize grip, so the head buttons keep their whole box */
+.tl-head-tools {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 0;
+}
+
+/* 24px tall in every row (#1739): the row's height is `MIN_ROW` in lib/track-height.ts, this button and its divider. The
+   width is the padding and the 11px icon, as it was (#1708 keeps it) */
+.timeline .tl-head-btn {
+	height: var(--ctl);
+	padding: 2px 4px;
+	color: var(--text-2);
+}
+
+.tl-head-btn:disabled {
+	opacity: 0.3;
+	pointer-events: none;
+}
+
+/* the label names the press (잠그기, 숨기기, 소리 끄기), so the state is a look, not aria-pressed:
+   unlocked, hidden or muted (#1700) */
+.tl-head-btn.is-off {
+	color: var(--text-3);
+}
+
+.tl-head-btn svg {
+	width: 11px;
+	height: 11px;
+}
+
+.tl-ruler {
+	position: relative;
+	flex: 1;
+	/* the ticks run to the edge of the view (#1747); a label at the edge does not widen the scroll area */
+	overflow-x: clip;
+	/* a press jumps the playhead here and a drag scrubs it; not the text bar it was */
+	cursor: pointer;
+	user-select: none;
+	touch-action: none;
+}
+
+.tl-tick {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	padding: 9px 0 0 4px;
+	border-left: 1px solid var(--line-2);
+	color: var(--text-2);
+	font: 10px var(--mono);
+	pointer-events: none;
+}
+
+/* a 범위 tints the ruler under its labels: --text-2 is 4.22:1 light, 4.16:1 dark there, --text-body clears 4.5:1 (#1688) */
+.tl-range ~ .tl-tick {
+	color: var(--text-body);
+}
+
+/* notes on the ruler (#680): a small flag at the note's time */
+.tl-note {
+	position: absolute;
+	top: 2px;
+	width: 8px;
+	height: 8px;
+	margin-left: -4px;
+	border-radius: 2px 2px 2px 0;
+	background: var(--accent);
+	pointer-events: none;
+}
+
+.tl-note.is-resolved {
+	background: var(--text-3);
+	opacity: 0.6;
+}
+
+.tl-lane {
+	position: relative;
+	flex: 1;
+}
+
+.tl-row.is-hidden .tl-lane {
+	opacity: 0.45;
+}
+
+/* clips: media colours, the same in both themes */
+.tl-seg {
+	--trim-grip-width: 8px;
+	position: absolute;
+	top: 5px;
+	bottom: 5px;
+	min-width: 3px;
+	padding: 0;
+	border: 1px solid var(--clip-video-edge);
+	border-radius: var(--r-sm);
+	background: var(--clip-video);
+	color: var(--clip-ink);
+	font: 11px var(--font);
+	text-align: left;
+	overflow: hidden;
+	touch-action: none;
+	user-select: none;
+}
+
+/* A clip is grabbed to move it, its edges to trim it (#1001); `.timeline button` would otherwise set the arrow. While
+   it is carried the page shows `grabbing` (drag cursor block at the top of this file, #1633). On a locked track a
+   press on the clip still selects it, so its body keeps the arrow, and its edges only trim, which is refused. */
+.timeline .tl-seg {
+	position: absolute;
+	display: block;
+	padding: 0;
+	color: var(--clip-ink);
+	cursor: move;
+}
+
+.timeline .tl-seg:hover:not(:disabled) {
+	background: var(--clip-video);
+	filter: brightness(1.12);
+}
+
+.tl-seg.kind-text {
+	background: var(--clip-text);
+	border-color: var(--clip-text-edge);
+}
+
+.tl-seg.kind-audio {
+	background: var(--clip-audio);
+	border-color: var(--clip-audio-edge);
+}
+
+.tl-seg.kind-solid {
+	background: var(--clip-shape);
+	border-color: var(--clip-shape-edge);
+}
+
+.timeline .tl-seg.kind-text:hover {
+	background: var(--clip-text);
+}
+
+.timeline .tl-seg.kind-audio:hover {
+	background: var(--clip-audio);
+}
+
+.timeline .tl-seg.kind-solid:hover {
+	background: var(--clip-shape);
+}
+
+.tl-seg.kind-placeholder,
+.timeline .tl-seg.kind-placeholder:hover {
+	background: repeating-linear-gradient(
+		-45deg,
+		#5a5a62 0 6px,
+		#4a4a52 6px 12px
+	);
+	border-color: #7a7a82;
+}
+
+.tl-seg.is-selected {
+	border: 2px solid var(--clip-selected);
+	box-shadow: inset 0 0 0 1px #111;
+	z-index: 3;
+}
+
+.tl-seg.is-locked {
+	cursor: default;
+	filter: saturate(0.45);
+}
+
+.timeline-frame-previews {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.timeline-frame-previews > * {
+	flex: none;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.62;
+}
+
+/* Waveform of a sound clip (#1005): drawn for the visible part of the clip only, behind its name (which gets a
+   dark tab, as over frame previews). Over a video's frame previews it is a dark strip along the bottom. */
+.tl-wave {
+	position: absolute;
+	top: 2px;
+	height: calc(100% - 4px);
+	color: var(--clip-wave);
+	pointer-events: none;
+}
+
+.tl-wave.is-strip {
+	top: 0;
+	height: 100%;
+}
+
+/* a clip's sound (#1177): the whole clip for a sound file and for a video at 오디오 파형 크기 100%; under a video's
+   frame previews a dark band along the bottom (CapCut식, its height the 오디오 파형 크기 inline) holding the
+   waveform, the fade shapes, the fade handles and the volume line */
+.tl-sound {
+	container: clip-sound / inline-size;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.tl-sound.is-band {
+	top: auto;
+	height: 30%;
+	background: rgb(0 0 0 / 0.55);
+}
+
+/* the dB under the pointer while the volume line is dragged */
+.tl-volume-db {
+	position: absolute;
+	left: 50%;
+	bottom: 6px;
+	z-index: 4;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: rgb(0 0 0 / 0.8);
+	color: #fff;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+/* a sound clip's envelope (CapCut식, #1144): fade shapes over the clip (and its name), and on the selected clip
+   the fade handles at the top and the volume line */
+.tl-fade {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.tl-fade-in {
+	left: 0;
+}
+
+.tl-fade-out {
+	right: 0;
+}
+
+.tl-fade path {
+	fill: rgb(0 0 0 / 0.55);
+	stroke: rgb(255 255 255 / 0.85);
+	stroke-width: 1.5px;
+	vector-effect: non-scaling-stroke;
+}
+
+.tl-fade-handle {
+	--knob-size: 9px;
+	/* The circle grows by 1.125px per side on hover; leave 2px beyond each trim grip. */
+	--safe-edge: calc(var(--trim-grip-width) + 2px);
+	--fade-offset: clamp(
+		var(--safe-edge),
+		calc(var(--fade-distance) - var(--knob-size) / 2),
+		calc(100% - var(--safe-edge) - var(--knob-size))
+	);
+	position: absolute;
+	top: 1px;
+	/* the sound box under it passes the pointer to the clip; the handle takes it */
+	pointer-events: auto;
+	z-index: 3;
+	width: var(--knob-size);
+	height: var(--knob-size);
+	box-sizing: border-box;
+	border: 2px solid #111;
+	border-radius: 50%;
+	background: #fff;
+	/* a knob picked up and carried sideways, not an edge resized: the trim edge beside it is the ew-resize one */
+	cursor: grab;
+	touch-action: none;
+	transition: transform var(--dur, 0.12s);
+}
+
+/* Percentages resolve inside the clip border, the same box used by the trim grips. */
+.tl-fade-handle-in {
+	left: var(--fade-offset);
+}
+.tl-fade-handle-out {
+	right: var(--fade-offset);
+}
+
+/* Two 10px edge reserves, two 9px circles, 2px gap. Fades remain editable in the inspector. */
+@container clip-sound (width < 40px) {
+	.tl-fade-handle {
+		display: none;
+	}
+}
+
+.tl-fade-handle:hover {
+	transform: scale(1.25);
+}
+
+.tl-volume-line {
+	position: absolute;
+	pointer-events: auto;
+	left: 0;
+	right: 0;
+	z-index: 2;
+	height: 7px;
+	margin-top: -3px;
+	cursor: ns-resize;
+	touch-action: none;
+}
+
+.tl-volume-line::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 2.5px;
+	height: 2px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+}
+
+.tl-seg-label {
+	position: relative;
+	display: block;
+	padding: 1px 8px;
+	line-height: 17px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+}
+
+.tl-seg:has(.timeline-frame-previews) .tl-seg-label,
+.tl-seg:has(.tl-wave) .tl-seg-label {
+	display: inline-block;
+	max-width: 100%;
+	background: rgb(0 0 0 / 0.55);
+	text-shadow: 0 1px 2px #000;
+	border-bottom-right-radius: 4px;
+}
+
+/* the length as 시간 표시 right after the name (CapCut식): the name gives way, the length stays whole */
+.tl-seg .tl-seg-label:has(.tl-seg-length) {
+	display: inline-flex;
+	align-items: baseline;
+	max-width: 100%;
+}
+
+.tl-seg-name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tl-seg-length {
+	flex: none;
+	margin-left: 8px;
+	font: 10px var(--mono);
+	opacity: 0.85;
+}
+
+.tl-trim {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 1;
+	width: var(--trim-grip-width);
+	cursor: ew-resize;
+}
+
+.tl-trim-start {
+	left: 0;
+}
+
+.tl-trim-end {
+	right: 0;
+}
+
+.timeline .tl-seg.is-locked {
+	cursor: default;
+}
+
+.tl-seg.is-locked .tl-trim {
+	cursor: not-allowed;
+}
+
+.tl-seg.is-selected .tl-trim {
+	background: var(--selection);
+	opacity: 0.85;
+}
+
+/* 분할 모드 (#1720): a press cuts where it lands, so the body and the edges of a clip show the same crosshair (an edge
+   does not trim here); a locked track's clip cannot be cut, which `not-allowed` says */
+.timeline[data-mode="split"] .tl-seg:not(.is-locked),
+.timeline[data-mode="split"] .tl-seg:not(.is-locked) .tl-trim {
+	cursor: crosshair;
+}
+
+.timeline[data-mode="split"] .tl-seg.is-locked {
+	cursor: not-allowed;
+}
+
+/* the edge a press would trim shows itself under the pointer, selected clip or not (the grips of a selected clip
+   stay drawn) */
+.tl-seg:not(.is-locked) .tl-trim:hover {
+	background: var(--selection);
+	opacity: 0.85;
+}
+
+/* CapCut식: round grips at the bottom of a selected clip's two ends */
+.tl-seg.is-selected .tl-trim::after {
+	content: "";
+	position: absolute;
+	bottom: 3px;
+	left: 50%;
+	width: 7px;
+	height: 7px;
+	margin-left: -3.5px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+/* 훑기: the line under a pointer resting over the timeline (the preview shows that time), and while a segment is
+   dragged the guide at its moving edge (CapCut식, #1142). */
+.tl-hover,
+.tl-guide,
+.tl-drop-mark {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	border-left: 1px solid var(--timeline-guide);
+	z-index: 7;
+	pointer-events: none;
+}
+
+/* Where a file dragged from the desktop would go in (#1001) is drawn as the guide is (CapCut식: the same yellow, so
+   the place a drop snaps to reads as one line). */
+.tl-guide,
+.tl-drop-mark {
+	border-left-width: 2px;
+}
+
+/* the ring that carries the yellow lines on the light lane and over any clip, as the playhead's white ring does for
+   the coral line (#1739, tokens.css --timeline-guide-ring). Like the playhead's it is a box-shadow: no room taken,
+   and the box's left edge is still the time */
+.tl-hover,
+.tl-guide,
+.tl-drop-mark {
+	box-shadow: 0 0 0 1px var(--timeline-guide-ring);
+}
+
+.tl-playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 0;
+	/* the box's left edge is the time (the e2e test reads it); the line is 2px to its right */
+	border-left: 2px solid var(--playhead);
+	/* a 1px ring carries the line over the dark fixed-colour clips where the light lanes leave it (light only) */
+	box-shadow: 0 0 0 1px var(--playhead-ring);
+	z-index: 8;
+	pointer-events: none;
+}
+
+/* The line itself can be grabbed in the lanes to scrub (#1005), a few px either side of it. Not over the ruler
+   (its height), which seeks on its own press. */
+.tl-playhead-grip {
+	position: absolute;
+	top: 30px;
+	bottom: 0;
+	left: -5px;
+	width: 12px;
+	cursor: ew-resize;
+	pointer-events: auto;
+	touch-action: none;
+}
+
+.tl-playhead::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: -7px;
+	border: 6px solid transparent;
+	border-top: 9px solid var(--playhead);
+	transform: translateX(1px);
+}
+
+/* a time under the sticky head column (the lanes scrolled sideways): the slider stays for the keyboard, its line,
+   head and grip go (#1700) */
+.tl-playhead.is-behind-head {
+	border-left-color: transparent;
+	box-shadow: none;
+}
+
+.tl-playhead.is-behind-head::before {
+	display: none;
+}
+
+.tl-playhead.is-behind-head .tl-playhead-grip {
+	pointer-events: none;
+}
+
+.tl-context {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 27px;
+	padding: 0 10px;
+	border-top: 1px solid var(--line);
+	color: var(--text-2);
+	font-size: 11px;
+	flex: none;
+}
+
+.tl-context > span {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tl-context b {
+	color: var(--accent-text);
+	font-weight: 500;
+}
+
+.tl-context small {
+	font-size: 10px;
+}

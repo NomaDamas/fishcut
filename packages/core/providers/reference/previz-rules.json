@@ -1,0 +1,466 @@
+{
+	"version": 1,
+	"note": "Single source of truth for the 프리비즈 mapping (previz.ts, previz-motion.ts, previz-track.ts): what a shot's camera in the 분석 기록 (`motion`), the first frame (`desk`) and the per-frame reading of the cut (`track`, python/previz_track.py) become in a CozyClay scene (`scene`, the pinhole camera with a vertical field of view in degrees, the cameraKeys `fovDeg` of CozyClay 3.2.3). Props are in previz-props.json.",
+	"output": {
+		"w": 1080,
+		"h": 1920,
+		"aspect": "9:16",
+		"default_fps": 30
+	},
+	"motion": {
+		"source_width_px": 480,
+		"pan_min_px_per_s": 8,
+		"labels": {
+			"push-in": "push-in",
+			"dolly-in": "push-in",
+			"zoom-in": "push-in",
+			"pull-out": "pull-out",
+			"dolly-out": "pull-out",
+			"zoom-out": "pull-out",
+			"pan": "pan",
+			"track": "pan",
+			"tilt": "pan",
+			"truck": "pan"
+		},
+		"smooth_move_default": "pan",
+		"static_motions": ["static", "static_with_subject_motion", "unknown"],
+		"push": {
+			"floor_change": 0.08,
+			"ceil_change": 0.45
+		},
+		"pan": {
+			"floor_frame_share": 0.06,
+			"ceil_frame_share": 0.5
+		},
+		"handheld": {
+			"key_every_frames": 3,
+			"base_amp_frame_share": 0.004,
+			"shake_amp_frame_share": 0.012,
+			"max_shake": 1
+		},
+		"zoom_min_change": 0.05
+	},
+	"desk": {
+		"note": "First-frame reading of a cut (readPrevizScan in previz-desk.ts, python/scene_detect.py): which surface, which objects, which hands, which person. remake/evidence.ts reads it as live-action evidence; previz-motion.ts reads the person and `pitch_deg` (the camera pitch by camera angle word and by tall props). `aliases` map a COCO label to an object kind; `holds_others` are kinds whose box may hold other things that are not duplicates of it (a desk lamp's long arm).",
+		"min_conf": 0.3,
+		"priority_labels": ["tablet"],
+		"open_vocab": {
+			"note": "Second detector pass (python/scene_detect.py, OWL-ViT, Apache-2.0, free, local) for props COCO has no class for. `label` is what the box is called in the scan, `text` the query, `min_score` the score a box needs, `max` how many boxes of the label are kept.",
+			"model": "google/owlvit-base-patch32",
+			"queries": [
+				{
+					"label": "desk lamp",
+					"text": "a desk lamp",
+					"min_score": 0.3,
+					"max": 1
+				},
+				{
+					"label": "pen holder",
+					"text": "a clear pen holder with pens",
+					"min_score": 0.2,
+					"max": 1
+				},
+				{
+					"label": "lantern",
+					"text": "a white lantern",
+					"min_score": 0.12,
+					"max": 1
+				},
+				{
+					"label": "notebook",
+					"text": "a notebook",
+					"min_score": 0.28,
+					"max": 1
+				},
+				{
+					"label": "tablet",
+					"text": "a tablet",
+					"min_score": 0.4,
+					"max": 1
+				}
+			]
+		},
+		"max_objects": 10,
+		"max_hands": 2,
+		"dup_iou": 0.5,
+		"dup_contain": 0.8,
+		"tablet_min_width_frac": 0.35,
+		"person": {
+			"closeup_min_area": 0.6,
+			"tall_min_height": 0.55,
+			"tall_min_aspect": 1.6,
+			"behind_head_m": 1.25,
+			"behind_clearance_m": 0.45,
+			"behind_scale_min": 0.55,
+			"behind_scale_max": 1.0,
+			"partial_edge_margin": 0.015,
+			"partial_min_edges": 2,
+			"full_min_top": 0.15,
+			"full_min_height": 0.5,
+			"full_frame_w_max": 4.5,
+			"full_half_width_m": 0.4,
+			"full_desk_gap_m": 0.1,
+			"full_scale_min": 0.3,
+			"full_scale_max": 1.4
+		},
+		"pitch_deg": {
+			"default": 52,
+			"hands": 54,
+			"person_behind": 28,
+			"person_full": 18,
+			"tall_props": 26,
+			"angles": {
+				"overhead": 80,
+				"high angle": 62,
+				"eye level": 25,
+				"low angle": 15,
+				"ground": 10
+			}
+		},
+		"surface_labels": [
+			"dining table",
+			"bench",
+			"couch",
+			"bed",
+			"chair",
+			"diningtable"
+		],
+		"aliases": {
+			"laptop": "laptop",
+			"keyboard": "keyboard",
+			"book": "book",
+			"cell phone": "phone",
+			"remote": "phone",
+			"cup": "cup",
+			"bowl": "cup",
+			"wine glass": "cup",
+			"bottle": "bottle",
+			"vase": "bottle",
+			"mouse": "mouse",
+			"desk lamp": "lamp",
+			"pen holder": "pen_holder",
+			"lantern": "lantern",
+			"notebook": "notebook",
+			"tablet": "tablet",
+			"tv": "monitor",
+			"tvmonitor": "monitor"
+		},
+		"generic_labels": [
+			"spoon",
+			"knife",
+			"fork",
+			"scissors",
+			"toothbrush",
+			"clock",
+			"handbag",
+			"backpack",
+			"suitcase",
+			"umbrella",
+			"potted plant",
+			"teddy bear",
+			"frisbee",
+			"sports ball",
+			"orange",
+			"apple",
+			"banana",
+			"donut",
+			"cake",
+			"sandwich",
+			"pizza",
+			"hair drier",
+			"tie",
+			"sink",
+			"oven",
+			"microwave",
+			"pottedplant"
+		],
+		"holds_others": ["lamp"]
+	},
+	"track": {
+		"note": "Per-frame reading of a cut (python/previz_track.py, previz-track.ts). MediaPipe Tasks models (Apache-2.0 code; model cards: Google MediaPipe) are fetched once from the pinned URL and checked against the sha256. The detectors are scene_detect.py's (RT-DETR r50vd COCO, OWL-ViT base patch32, Apache-2.0). `hand`: a measured hand counts when its score is at least min_score and its box overlaps a person box (grown by person_margin) by person_min_overlap of its own area, and, when the pose sees both wrists, lies within pose_wrist_max_dist of one; gaps up to max_gap frames are filled; a track seen in fewer than min_share of the frames is dropped. `object`: boxes of prop labels (previz-props.json) linked across samples by overlap (link_iou) or centre distance (link_dist, picture widths); a track seen in fewer than min_share of the samples is dropped. `box_hand`: with no measured hand, a cropped person box (an arm coming in, readPrevizScan's hands) in at least min_share of the samples stands in for one hand: its fingertips `inset` in from the box's inner end, knuckle and wrist knuckle_back and wrist_back picture widths toward the edges it touches.",
+		"models": [
+			{
+				"name": "pose_landmarker_heavy",
+				"url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
+				"sha256": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b"
+			},
+			{
+				"name": "hand_landmarker",
+				"url": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+				"sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+			},
+			{
+				"name": "face_landmarker",
+				"url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+				"sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+			}
+		],
+		"detect_every": 3,
+		"detect_max": 60,
+		"coco_min": 0.2,
+		"open_vocab": [
+			{
+				"label": "desk lamp",
+				"text": "a desk lamp",
+				"min_score": 0.3,
+				"max": 1
+			},
+			{
+				"label": "pen holder",
+				"text": "a clear pen holder with pens",
+				"min_score": 0.2,
+				"max": 1
+			},
+			{
+				"label": "lantern",
+				"text": "a white lantern",
+				"min_score": 0.12,
+				"max": 1
+			},
+			{
+				"label": "notebook",
+				"text": "a notebook",
+				"min_score": 0.28,
+				"max": 2
+			},
+			{
+				"label": "tablet",
+				"text": "a tablet",
+				"min_score": 0.4,
+				"max": 1
+			},
+			{
+				"label": "jar",
+				"text": "a glass jar",
+				"min_score": 0.2,
+				"max": 1
+			},
+			{
+				"label": "pencil",
+				"text": "a pencil",
+				"min_score": 0.3,
+				"max": 1
+			},
+			{
+				"label": "guitar",
+				"text": "a guitar",
+				"min_score": 0.3,
+				"max": 1
+			},
+			{
+				"label": "window",
+				"text": "a window",
+				"min_score": 0.3,
+				"max": 1
+			},
+			{
+				"label": "blinds",
+				"text": "window blinds",
+				"min_score": 0.3,
+				"max": 1
+			},
+			{
+				"label": "hedge",
+				"text": "a hedge of green bushes",
+				"min_score": 0.25,
+				"max": 1
+			},
+			{
+				"label": "tumbler",
+				"text": "a pink tumbler",
+				"min_score": 0.3,
+				"max": 1
+			}
+		],
+		"hand": {
+			"min_score": 0.5,
+			"person_min_conf": 0.2,
+			"person_margin": 0.03,
+			"person_min_overlap": 0.3,
+			"pose_wrist_min_vis": 0.5,
+			"pose_wrist_max_dist": 0.15,
+			"new_track_dist": 0.25,
+			"max_gap": 6,
+			"min_share": 0.2
+		},
+		"object": {
+			"min_conf": 0.35,
+			"skip_labels": [
+				"person",
+				"dining table",
+				"chair",
+				"bed",
+				"couch",
+				"bench"
+			],
+			"dup_iou": 0.5,
+			"dup_contain": 0.8,
+			"link_iou": 0.15,
+			"link_dist": 0.12,
+			"min_share": 0.34,
+			"max": 10,
+			"relabel": [
+				{
+					"from": ["laptop", "book", "keyboard"],
+					"with": ["notebook", "tablet"],
+					"min_iou": 0.6,
+					"min_width": 0.5,
+					"to": "tablet"
+				}
+			]
+		},
+		"box_hand": {
+			"edge_margin": 0.02,
+			"inset": 0.03,
+			"wrist_back": -0.09,
+			"knuckle_back": -0.03,
+			"min_share": 0.5
+		}
+	},
+	"scene": {
+		"note": "Scene of a cut built from its track (previz-motion.ts, scene schema fishcut.previz-scene). Distances in metres, angles in degrees. `camera`: the phone-like pinhole every scene uses (fov_deg vertical), pitched down by the desk pitch table (`desk.pitch_deg`) and placed so the desk props are their real size in the picture (`frame_width_m` limits). `rig`: the current CozyClay X Bot seated by CozyClay's sitInSeat on a seat of `seat_h`; the camera and hand targets use the active rig's measured proportions. `hands`: wrist targets sit hand_h above the desk top; an arm reaches arm_reach from the shoulder. `pov`: a cut with hands but no person is filmed by the person whose hands they are: the body sits behind the camera, its shoulders `reach` back from the hands. `held`: an object whose box sits in a hand's box (grown by `grow`) in at least `min_share` of the frames it is seen with that hand, and that moves at least `min_travel` picture widths (or is a kind that is always held when touched), rides the hand. `keys_every`: a key every N frames for moving things. `handheld`: smooth drift of a camera rea-video calls handheld, amplitude amp_m (+ shake_m x shake), periods in frames. `face`: the selfie camera keeps the eye point where the reference's eyes are; eye_w_m is the real eye-corner span the measured span stands for, depth limits in metres.",
+		"camera": {
+			"fov_deg": 64,
+			"frame_width_m": {
+				"min": 0.12,
+				"max": 1.8,
+				"default": 0.6
+			},
+			"desk_top_m": 0.74,
+			"min_distance_m": 0.25,
+			"close_object_area": 0.25,
+			"min_prop_votes": 2
+		},
+		"rig": {
+			"model": "x-bot-tpose",
+			"seat_h": 0.47,
+			"seat_size": [0.44, 0.47, 0.42],
+			"head_above_seat": 0.86,
+			"shoulder_above_seat": 0.61,
+			"shoulder_half_w": 0.18,
+			"arm_reach": 0.52,
+			"hips_above_seat": 0.17,
+			"tint": "#e8c3a8",
+			"seat_color": "#6b5a4c",
+			"shoulder_fwd_m": 0.02
+		},
+		"hands": {
+			"hand_h": 0.035,
+			"elbow_r": [-0.7, -0.6, -0.2],
+			"elbow_l": [0.7, -0.6, -0.2],
+			"spine_pitch": 22,
+			"head_pitch": 34
+		},
+		"pov": {
+			"reach": 0.38,
+			"behind_camera_m": 0.08,
+			"max_push_m": 0.6,
+			"seen_penalty": 10
+		},
+		"held": {
+			"grow": 0.04,
+			"min_share": 0.5,
+			"min_travel": 0.04,
+			"always": ["pencil", "phone", "case", "mouse"],
+			"local": {
+				"pencil": [0.0, 0.08, 0.03],
+				"default": [0.0, 0.09, 0.04]
+			},
+			"local_rot": {
+				"pencil": [0, 0, 90],
+				"default": [0, 0, 0]
+			}
+		},
+		"keys_every": 1,
+		"head_every": 2,
+		"handheld": {
+			"amp_m": 0.004,
+			"shake_m": 0.01,
+			"periods": [47, 29, 71],
+			"key_every": 3
+		},
+		"face": {
+			"eye_w_m": 0.117,
+			"depth_min_m": 0.25,
+			"depth_max_m": 1.2,
+			"pitch_deg": -7,
+			"key_every": 3,
+			"eye_up": 0.45,
+			"eye_fwd": 0.085,
+			"jaw_open": 0.16,
+			"jaw_hold": 4
+		},
+		"person": {
+			"min_area_closeup": 0.35,
+			"max_turn_deg": 75,
+			"shoulder_w_m": 0.34,
+			"default_frame_w_m": 1.0,
+			"frame_w_m": [0.35, 3.0],
+			"pitch_deg": 8,
+			"lean_drop_m": 0.06,
+			"lean_forward_m": 0.1,
+			"pose_min_vis": 0.8,
+			"pose_min_torso": 0.05,
+			"pose_min_shoulder_w": 0.05,
+			"pose_min_share": 0.6,
+			"pose_min_torso_ratio": 1.0
+		},
+		"background": {
+			"window_sky": 0.3,
+			"outdoor_green": 0.18,
+			"wall_back_m": 0.7,
+			"wall_color": "#e9e4dc",
+			"floor_color": "#cfc6b8",
+			"desk_color": "#efefed",
+			"color_gain": 1.12
+		},
+		"dress": {
+			"person": [
+				{
+					"recipe": "hair_straight",
+					"bone": "head",
+					"local": [0, 0.07, -0.01]
+				},
+				{
+					"recipe": "face_features",
+					"bone": "head",
+					"local": [0, 0.085, 0.03]
+				}
+			],
+			"selfie": [
+				{
+					"recipe": "hair_long_wavy",
+					"bone": "head",
+					"local": [0, 0.07, -0.01]
+				},
+				{
+					"recipe": "face_shell",
+					"bone": "head",
+					"local": [0, 0.055, 0.065]
+				},
+				{
+					"recipe": "face_features",
+					"bone": "head",
+					"local": [0, 0.03, 0.04]
+				},
+				{
+					"recipe": "lips",
+					"bone": "head",
+					"local": [0, -0.025, 0.148],
+					"visible": "mclosed_vis"
+				},
+				{
+					"recipe": "mouth_open",
+					"bone": "head",
+					"local": [0, -0.027, 0.146],
+					"visible": "mopen_vis"
+				},
+				{
+					"recipe": "hoodie",
+					"bone": "chest",
+					"local": [0, -0.05, 0.01]
+				}
+			]
+		}
+	}
+}

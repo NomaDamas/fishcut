@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>{{TITLE}}</title>
+    <style>
+      /* 에셋 경로는 hf/ 기준이어야 한다. CSS에서 ../로 올라가면 lint 오류다.
+         글꼴은 모두 프로젝트에 들어 있는 파일이다(시스템 글꼴을 쓰지 않아 어느 기기에서나 같은 화면). 출처는 SOURCES.md */
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-Regular.otf") format("opentype"); font-weight: 400; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-SemiBold.otf") format("opentype"); font-weight: 600; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-ExtraBold.otf") format("opentype"); font-weight: 700 800; }
+      /* 강조 단어(제목, CTA 키워드)와 숫자: Source Serif 4. 한글 강조는 나눔명조 ExtraBold로 넘어간다 */
+      @font-face { font-family: "List Serif"; src: url("assets/fonts/SourceSerif4-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; }
+      @font-face { font-family: "List Serif"; src: url("assets/fonts/SourceSerif4-It.otf") format("opentype"); font-weight: 400; font-style: italic; }
+      @font-face { font-family: "List Serif KO"; src: url("assets/fonts/NanumMyeongjo-ExtraBold.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+    </style>
+    <link rel="stylesheet" href="src/style.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="data/timeline.js"></script>
+    <script src="data/list.js"></script>
+  </head>
+  <body>
+    <!-- data-duration은 루트, 무대(#stage), 믹스 audio, 전체 길이 영상 모두 resolve_cues.py가 영상 길이로 맞춘다 -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1080" data-height="1920">
+      <!-- 회색 판, 카드, 와이프, 훅 컷, 검정 3x2 엔딩이 구워진 영상. 만드는 곳은 list_card.py video -->
+      <video id="vmain" class="clip" src="assets/video/main.mp4" data-start="0" data-duration="1" data-duration-source="composition" data-track-index="1" muted playsinline></video>
+      <div id="stage" class="clip" data-start="0" data-duration="1" data-track-index="0">
+        <!-- 제목, 목록, CTA 글자는 hf/data/list.js(script/list.json에서 list_card.py prepare가 만듦)로 scenes.js가 채운다 -->
+        <div id="light">
+          <div class="rule-clip"><div id="rules"></div></div>
+          <h1 id="title"></h1>
+          <ol id="list"></ol>
+        </div>
+        <div id="cap" class="cap"></div>
+        <div id="cta"></div>
+        <section class="scene" data-layout-allow-overflow id="s-hook"></section>
+        <section class="scene" data-layout-allow-overflow id="s-list"></section>
+        <section class="scene" data-layout-allow-overflow id="s-cta"></section>
+        <section class="scene" data-layout-allow-overflow id="s-end"></section>
+      </div>
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="1"></audio>
+    </div>
+    <script src="src/core.js"></script>
+    <script src="src/scenes.js"></script>
+    <script src="src/main.js"></script>
+    <script>
+      // GSAP은 시계로만 쓴다. 타임라인이 driver.t를 바꾸면 setter가 render(t)를 부른다.
+      // 등록은 인라인 스크립트에 둔다(lint가 인라인 스크립트에서만 window.__timelines를 찾는다)
+      const driver = { _t: 0 };
+      Object.defineProperty(driver, "t", {
+        get() { return this._t; },
+        set(v) { this._t = v; window.__render(v); },
+      });
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: window.TL.duration, duration: window.TL.duration, ease: "none" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "id": "badge",
+  "kind": "prop",
+  "name": {
+    "ko": "목걸이 명찰",
+    "en": "Lanyard badge"
+  },
+  "description": {
+    "ko": "끈에 매달린 흰 카드. 윗띠 색과 카드 글자를 고른다. wear 동작이 출연진 목에 건다",
+    "en": "A white card on a strap, with a coloured top band and a word on the card. The wear motion hangs it round a cast member's neck"
+  },
+  "size": {
+    "w": 0.08,
+    "d": 0.01,
+    "h": 0.17
+  },
+  "provides": [
+    "worn-piece"
+  ],
+  "params": {
+    "text": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "카드 글자",
+        "en": "Word on the card"
+      }
+    },
+    "color": {
+      "type": "enum",
+      "default": "red",
+      "enum": [
+        "red",
+        "blue",
+        "green",
+        "black"
+      ],
+      "label": {
+        "ko": "윗띠, 끈, 글자 색",
+        "en": "Band, strap and word colour"
+      }
+    },
+    "strap": {
+      "type": "number",
+      "default": 0.07,
+      "min": 0.02,
+      "max": 0.3,
+      "label": {
+        "ko": "끈 길이(m)",
+        "en": "Strap length (m)"
+      }
+    }
+  }
+}

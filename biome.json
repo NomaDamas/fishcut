@@ -1,0 +1,50 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+	"root": true,
+	"files": {
+		"includes": [
+			"apps/**",
+			"packages/**",
+			"scripts/proof/**",
+			"scripts/readme-demo/*",
+			"scripts/tools/**/*.ts",
+			"!!**/node_modules",
+			"!!**/.wrangler",
+			"!!**/prompts/*.json",
+			"!**/dist",
+			"!**/dist.build-*",
+			"!**/dist.old-*",
+			"!**/.run",
+			"!packages/core/templates/compositions",
+			"!packages/core/templates/guides",
+			"!packages/core/providers/visual/hyperframes/rig",
+			"!packages/core/providers/visual/hyperframes/package.json",
+			"!packages/core/providers/visual/stage3d",
+			"!packages/core/providers/visual/hyperframes/python/tests/fixtures",
+			"!packages/core/library/audio",
+			"!packages/core/library/logos",
+			"!packages/core/library/animations",
+			"!packages/core/capcut/fixtures",
+			"!scripts/proof/fixtures",
+			"!scripts/proof/tests/fixtures"
+		]
+	},
+	"formatter": {
+		"enabled": true
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"a11y": {
+				"noLabelWithoutControl": {
+					"level": "error",
+					"options": { "inputComponents": ["Radio"] }
+				}
+			}
+		}
+	},
+	"assist": {
+		"enabled": true
+	}
+}

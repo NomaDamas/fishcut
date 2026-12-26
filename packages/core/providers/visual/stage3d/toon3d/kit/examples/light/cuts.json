@@ -1,0 +1,38 @@
+{
+ "w": 1080,
+ "h": 1920,
+ "fps": 30,
+ "defaults": {"params": {"prop": {"hat": "gat", "moustache": "2a1f22", "arm_width": 8}}},
+ "cuts": [
+  {
+   "id": "indoor",
+   "frames": 60,
+   "stage": "painted-room",
+   "camera": "hold",
+   "params": {
+    "look": {"preset": "warm-interior", "sky": false},
+    "stage": {"alcove": true, "wainscot": true},
+    "camera": {"y": 3.4, "z": 7.4, "look_y": 1.0, "focus_y": 1.2, "focus_z": -0.4}
+   },
+   "actors": [
+    {"id": "host", "prop": "official", "motion": "stand", "params": {"prop": {"color": "2f6db0", "belt": "c23a2c", "tilt": 0.6},
+     "motion": {"at_x": -0.3, "at_z": -0.4, "expr": "smile", "facing": 1, "hand": "r", "hand_x": 860, "hand_y": 330, "hand_dip": 60, "hand_bend": 0.3}}, "cues": {"rise": 0.8}}
+   ]
+  },
+  {
+   "id": "night",
+   "frames": 60,
+   "stage": "palace-yard",
+   "camera": "hold",
+   "params": {
+    "look": {"preset": "night"},
+    "stage": {"hills": "1c3040", "clouds": false},
+    "camera": {"y": 1.5, "z": 7.6, "look_y": 1.6, "focus_y": 1.4, "focus_z": -0.3}
+   },
+   "actors": [
+    {"id": "guard", "prop": "official", "motion": "stand", "params": {"prop": {"color": "6a4aa6", "belt": "e0c25a", "seed": 9},
+     "motion": {"at_x": 0.2, "at_z": -0.3, "expr": "nervous", "facing": -1, "hand": "l", "hand_x": 160, "hand_y": 420, "hand_bend": 0.25}}}
+   ]
+  }
+ ]
+}

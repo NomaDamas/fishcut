@@ -1,0 +1,14 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.round-box",
+	"group": "effect",
+	"order": 240,
+	"label": "둥근 상자",
+	"props": {
+		"color": "#1A1A1A",
+		"background": "#FFFFFF",
+		"background_radius": 24,
+		"background_pad_x": 28,
+		"background_pad_y": 14
+	}
+}

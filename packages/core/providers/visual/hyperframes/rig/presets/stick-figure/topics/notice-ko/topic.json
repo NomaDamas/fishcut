@@ -1,0 +1,1 @@
+{ "title": "교수님 공지가 대체 어디 있었더라", "lang": "ko", "env": "room.js", "shared_env": "room.js", "shot_helpers": ["scene.js", "notice.js", "notice-shots.js"], "logos": { "kakaotalk": "kakaotalk.svg", "gmail": "gmail.svg", "hancom-hwp": "hancom-hwp.svg", "nomadamas": "nomadamas-mark.png" } }

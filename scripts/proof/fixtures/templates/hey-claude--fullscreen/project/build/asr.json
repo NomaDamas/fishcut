@@ -1,0 +1,713 @@
+{
+ "text": "Hey Claude, can you water my plants? I only have words, not a watering can. Come on, you know everything about plants. I know that they need light and a little water. Then please, just do the water part. I can write you a schedule, but I cannot hold a hose. You said you could help with anything today. And I will, as long as it fits inside this chat. Fine, then tell me when each plant gets thirsty. Okay, the fern wants water every three days. Sss, the cactus can wait two whole weeks. And the basil is already asking for a drink. Wait, that is actually really useful. See, I told you words can water plants.",
+ "words": [
+  {
+   "word": "Hey",
+   "start": 0.0,
+   "end": 0.38,
+   "p": 0.803
+  },
+  {
+   "word": "Claude,",
+   "start": 0.38,
+   "end": 0.76,
+   "p": 0.824
+  },
+  {
+   "word": "can",
+   "start": 0.98,
+   "end": 1.04,
+   "p": 0.989
+  },
+  {
+   "word": "you",
+   "start": 1.04,
+   "end": 1.12,
+   "p": 0.999
+  },
+  {
+   "word": "water",
+   "start": 1.12,
+   "end": 1.26,
+   "p": 0.998
+  },
+  {
+   "word": "my",
+   "start": 1.26,
+   "end": 1.38,
+   "p": 0.998
+  },
+  {
+   "word": "plants?",
+   "start": 1.38,
+   "end": 1.62,
+   "p": 0.994
+  },
+  {
+   "word": "I",
+   "start": 1.84,
+   "end": 2.16,
+   "p": 0.968
+  },
+  {
+   "word": "only",
+   "start": 2.16,
+   "end": 2.7,
+   "p": 0.984
+  },
+  {
+   "word": "have",
+   "start": 2.7,
+   "end": 3.18,
+   "p": 0.999
+  },
+  {
+   "word": "words,",
+   "start": 3.18,
+   "end": 3.82,
+   "p": 0.985
+  },
+  {
+   "word": "not",
+   "start": 4.28,
+   "end": 4.56,
+   "p": 0.999
+  },
+  {
+   "word": "a",
+   "start": 4.56,
+   "end": 4.96,
+   "p": 0.997
+  },
+  {
+   "word": "watering",
+   "start": 4.96,
+   "end": 5.32,
+   "p": 0.999
+  },
+  {
+   "word": "can.",
+   "start": 5.32,
+   "end": 5.62,
+   "p": 1.0
+  },
+  {
+   "word": "Come",
+   "start": 5.98,
+   "end": 6.12,
+   "p": 0.96
+  },
+  {
+   "word": "on,",
+   "start": 6.12,
+   "end": 6.34,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 6.6,
+   "end": 6.7,
+   "p": 1.0
+  },
+  {
+   "word": "know",
+   "start": 6.7,
+   "end": 6.8,
+   "p": 1.0
+  },
+  {
+   "word": "everything",
+   "start": 6.8,
+   "end": 7.12,
+   "p": 1.0
+  },
+  {
+   "word": "about",
+   "start": 7.12,
+   "end": 7.34,
+   "p": 1.0
+  },
+  {
+   "word": "plants.",
+   "start": 7.34,
+   "end": 7.7,
+   "p": 1.0
+  },
+  {
+   "word": "I",
+   "start": 7.86,
+   "end": 8.12,
+   "p": 1.0
+  },
+  {
+   "word": "know",
+   "start": 8.12,
+   "end": 8.32,
+   "p": 1.0
+  },
+  {
+   "word": "that",
+   "start": 8.32,
+   "end": 8.46,
+   "p": 0.999
+  },
+  {
+   "word": "they",
+   "start": 8.46,
+   "end": 8.56,
+   "p": 1.0
+  },
+  {
+   "word": "need",
+   "start": 8.56,
+   "end": 8.74,
+   "p": 1.0
+  },
+  {
+   "word": "light",
+   "start": 8.74,
+   "end": 8.98,
+   "p": 1.0
+  },
+  {
+   "word": "and",
+   "start": 8.98,
+   "end": 9.36,
+   "p": 0.997
+  },
+  {
+   "word": "a",
+   "start": 9.36,
+   "end": 9.56,
+   "p": 1.0
+  },
+  {
+   "word": "little",
+   "start": 9.56,
+   "end": 9.74,
+   "p": 1.0
+  },
+  {
+   "word": "water.",
+   "start": 9.74,
+   "end": 10.1,
+   "p": 1.0
+  },
+  {
+   "word": "Then",
+   "start": 10.36,
+   "end": 10.6,
+   "p": 0.994
+  },
+  {
+   "word": "please,",
+   "start": 10.6,
+   "end": 10.88,
+   "p": 0.996
+  },
+  {
+   "word": "just",
+   "start": 11.02,
+   "end": 11.1,
+   "p": 1.0
+  },
+  {
+   "word": "do",
+   "start": 11.1,
+   "end": 11.2,
+   "p": 1.0
+  },
+  {
+   "word": "the",
+   "start": 11.2,
+   "end": 11.3,
+   "p": 1.0
+  },
+  {
+   "word": "water",
+   "start": 11.3,
+   "end": 11.54,
+   "p": 1.0
+  },
+  {
+   "word": "part.",
+   "start": 11.54,
+   "end": 11.74,
+   "p": 1.0
+  },
+  {
+   "word": "I",
+   "start": 11.88,
+   "end": 12.1,
+   "p": 1.0
+  },
+  {
+   "word": "can",
+   "start": 12.1,
+   "end": 12.22,
+   "p": 1.0
+  },
+  {
+   "word": "write",
+   "start": 12.22,
+   "end": 12.4,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 12.4,
+   "end": 12.52,
+   "p": 1.0
+  },
+  {
+   "word": "a",
+   "start": 12.52,
+   "end": 12.62,
+   "p": 1.0
+  },
+  {
+   "word": "schedule,",
+   "start": 12.62,
+   "end": 12.88,
+   "p": 1.0
+  },
+  {
+   "word": "but",
+   "start": 13.06,
+   "end": 13.18,
+   "p": 1.0
+  },
+  {
+   "word": "I",
+   "start": 13.18,
+   "end": 13.28,
+   "p": 1.0
+  },
+  {
+   "word": "cannot",
+   "start": 13.28,
+   "end": 13.54,
+   "p": 0.965
+  },
+  {
+   "word": "hold",
+   "start": 13.54,
+   "end": 13.84,
+   "p": 1.0
+  },
+  {
+   "word": "a",
+   "start": 13.84,
+   "end": 13.96,
+   "p": 1.0
+  },
+  {
+   "word": "hose.",
+   "start": 13.96,
+   "end": 14.22,
+   "p": 1.0
+  },
+  {
+   "word": "You",
+   "start": 14.38,
+   "end": 14.6,
+   "p": 0.999
+  },
+  {
+   "word": "said",
+   "start": 14.6,
+   "end": 14.8,
+   "p": 1.0
+  },
+  {
+   "word": "you",
+   "start": 14.8,
+   "end": 15.08,
+   "p": 0.999
+  },
+  {
+   "word": "could",
+   "start": 15.08,
+   "end": 15.36,
+   "p": 1.0
+  },
+  {
+   "word": "help",
+   "start": 15.36,
+   "end": 15.66,
+   "p": 1.0
+  },
+  {
+   "word": "with",
+   "start": 15.66,
+   "end": 15.86,
+   "p": 1.0
+  },
+  {
+   "word": "anything",
+   "start": 15.86,
+   "end": 16.18,
+   "p": 1.0
+  },
+  {
+   "word": "today.",
+   "start": 16.18,
+   "end": 16.46,
+   "p": 1.0
+  },
+  {
+   "word": "And",
+   "start": 16.62,
+   "end": 16.84,
+   "p": 0.999
+  },
+  {
+   "word": "I",
+   "start": 16.84,
+   "end": 16.94,
+   "p": 1.0
+  },
+  {
+   "word": "will,",
+   "start": 16.94,
+   "end": 17.2,
+   "p": 1.0
+  },
+  {
+   "word": "as",
+   "start": 17.4,
+   "end": 17.48,
+   "p": 1.0
+  },
+  {
+   "word": "long",
+   "start": 17.48,
+   "end": 17.62,
+   "p": 1.0
+  },
+  {
+   "word": "as",
+   "start": 17.62,
+   "end": 17.76,
+   "p": 1.0
+  },
+  {
+   "word": "it",
+   "start": 17.76,
+   "end": 17.84,
+   "p": 1.0
+  },
+  {
+   "word": "fits",
+   "start": 17.84,
+   "end": 18.0,
+   "p": 1.0
+  },
+  {
+   "word": "inside",
+   "start": 18.0,
+   "end": 18.26,
+   "p": 1.0
+  },
+  {
+   "word": "this",
+   "start": 18.26,
+   "end": 18.42,
+   "p": 1.0
+  },
+  {
+   "word": "chat.",
+   "start": 18.42,
+   "end": 18.6,
+   "p": 1.0
+  },
+  {
+   "word": "Fine,",
+   "start": 18.82,
+   "end": 19.16,
+   "p": 0.997
+  },
+  {
+   "word": "then",
+   "start": 19.32,
+   "end": 19.5,
+   "p": 1.0
+  },
+  {
+   "word": "tell",
+   "start": 19.5,
+   "end": 19.64,
+   "p": 1.0
+  },
+  {
+   "word": "me",
+   "start": 19.64,
+   "end": 19.8,
+   "p": 1.0
+  },
+  {
+   "word": "when",
+   "start": 19.8,
+   "end": 20.0,
+   "p": 0.999
+  },
+  {
+   "word": "each",
+   "start": 20.0,
+   "end": 20.18,
+   "p": 1.0
+  },
+  {
+   "word": "plant",
+   "start": 20.18,
+   "end": 20.38,
+   "p": 1.0
+  },
+  {
+   "word": "gets",
+   "start": 20.38,
+   "end": 20.62,
+   "p": 1.0
+  },
+  {
+   "word": "thirsty.",
+   "start": 20.62,
+   "end": 20.94,
+   "p": 1.0
+  },
+  {
+   "word": "Okay,",
+   "start": 21.2,
+   "end": 21.52,
+   "p": 0.987
+  },
+  {
+   "word": "the",
+   "start": 22.04,
+   "end": 22.2,
+   "p": 1.0
+  },
+  {
+   "word": "fern",
+   "start": 22.2,
+   "end": 22.48,
+   "p": 0.989
+  },
+  {
+   "word": "wants",
+   "start": 22.48,
+   "end": 22.78,
+   "p": 1.0
+  },
+  {
+   "word": "water",
+   "start": 22.78,
+   "end": 23.14,
+   "p": 1.0
+  },
+  {
+   "word": "every",
+   "start": 23.14,
+   "end": 23.6,
+   "p": 1.0
+  },
+  {
+   "word": "three",
+   "start": 23.6,
+   "end": 23.86,
+   "p": 0.975
+  },
+  {
+   "word": "days.",
+   "start": 23.86,
+   "end": 24.42,
+   "p": 1.0
+  },
+  {
+   "word": "Sss,",
+   "start": 24.76,
+   "end": 24.9,
+   "p": 0.416
+  },
+  {
+   "word": "the",
+   "start": 25.22,
+   "end": 25.42,
+   "p": 0.999
+  },
+  {
+   "word": "cactus",
+   "start": 25.42,
+   "end": 25.68,
+   "p": 0.994
+  },
+  {
+   "word": "can",
+   "start": 25.68,
+   "end": 25.84,
+   "p": 1.0
+  },
+  {
+   "word": "wait",
+   "start": 25.84,
+   "end": 26.0,
+   "p": 1.0
+  },
+  {
+   "word": "two",
+   "start": 26.0,
+   "end": 26.22,
+   "p": 0.998
+  },
+  {
+   "word": "whole",
+   "start": 26.22,
+   "end": 26.5,
+   "p": 1.0
+  },
+  {
+   "word": "weeks.",
+   "start": 26.5,
+   "end": 26.88,
+   "p": 1.0
+  },
+  {
+   "word": "And",
+   "start": 27.04,
+   "end": 27.34,
+   "p": 0.998
+  },
+  {
+   "word": "the",
+   "start": 27.34,
+   "end": 27.44,
+   "p": 1.0
+  },
+  {
+   "word": "basil",
+   "start": 27.44,
+   "end": 27.68,
+   "p": 0.999
+  },
+  {
+   "word": "is",
+   "start": 27.68,
+   "end": 27.9,
+   "p": 1.0
+  },
+  {
+   "word": "already",
+   "start": 27.9,
+   "end": 28.18,
+   "p": 1.0
+  },
+  {
+   "word": "asking",
+   "start": 28.18,
+   "end": 28.5,
+   "p": 1.0
+  },
+  {
+   "word": "for",
+   "start": 28.5,
+   "end": 28.66,
+   "p": 1.0
+  },
+  {
+   "word": "a",
+   "start": 28.66,
+   "end": 28.74,
+   "p": 1.0
+  },
+  {
+   "word": "drink.",
+   "start": 28.74,
+   "end": 28.96,
+   "p": 1.0
+  },
+  {
+   "word": "Wait,",
+   "start": 28.96,
+   "end": 29.42,
+   "p": 0.858
+  },
+  {
+   "word": "that",
+   "start": 29.74,
+   "end": 29.88,
+   "p": 0.996
+  },
+  {
+   "word": "is",
+   "start": 29.88,
+   "end": 30.04,
+   "p": 0.977
+  },
+  {
+   "word": "actually",
+   "start": 30.04,
+   "end": 30.44,
+   "p": 0.993
+  },
+  {
+   "word": "really",
+   "start": 30.44,
+   "end": 30.78,
+   "p": 0.996
+  },
+  {
+   "word": "useful.",
+   "start": 30.78,
+   "end": 31.16,
+   "p": 0.999
+  },
+  {
+   "word": "See,",
+   "start": 31.42,
+   "end": 31.74,
+   "p": 0.994
+  },
+  {
+   "word": "I",
+   "start": 32.04,
+   "end": 32.28,
+   "p": 0.998
+  },
+  {
+   "word": "told",
+   "start": 32.28,
+   "end": 32.5,
+   "p": 0.999
+  },
+  {
+   "word": "you",
+   "start": 32.5,
+   "end": 32.68,
+   "p": 1.0
+  },
+  {
+   "word": "words",
+   "start": 32.68,
+   "end": 32.98,
+   "p": 0.954
+  },
+  {
+   "word": "can",
+   "start": 32.98,
+   "end": 33.16,
+   "p": 0.986
+  },
+  {
+   "word": "water",
+   "start": 33.16,
+   "end": 33.38,
+   "p": 1.0
+  },
+  {
+   "word": "plants.",
+   "start": 33.38,
+   "end": 33.68,
+   "p": 0.999
+  }
+ ]
+}

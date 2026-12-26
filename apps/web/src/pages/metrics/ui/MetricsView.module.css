@@ -1,0 +1,142 @@
+/* The new 지표 screen (#2657). The tone colours are set here once and inherited by its parts; the parts narrow by the
+   width of this box, not of the window. Their container queries have no name: Bun's CSS modules rename the name in a
+   query and not in the declaration, and a named query then never matches. */
+.view {
+	--side: 24px;
+	--tone-low: var(--warn);
+	--tone-middle: var(--text-3);
+	--tone-high: var(--accent);
+	--tone-tint: color-mix(in oklab, var(--warn) 30%, transparent);
+	container-type: inline-size;
+	min-width: 0;
+}
+
+.view[data-phone] {
+	--side: 14px;
+}
+
+/* what the syncs say, under the channel row */
+.notes {
+	padding: 10px var(--side) 0;
+}
+
+.notes:empty,
+.foot:empty {
+	display: none;
+}
+
+/* the chosen channel's sync row when it has nothing to say above */
+.foot {
+	padding: 0 var(--side) 24px;
+}
+
+.section {
+	padding: 16px var(--side) 12px;
+	border-bottom: 1px solid var(--sep, var(--line));
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 20px;
+	margin-top: 14px;
+}
+
+/* the shape switch sits on its row's edges, not the inspector's inset */
+.controls [data-testid="metrics-view"] {
+	margin: 0;
+}
+
+.view[data-phone] .controls [data-testid="metrics-view"] [role="tab"] {
+	min-width: 56px;
+	min-height: 44px;
+}
+
+.caption {
+	margin: 8px 0 0;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.list {
+	padding: 14px var(--side) 28px;
+}
+
+.head {
+	display: flex;
+	min-height: 28px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin-bottom: 10px;
+}
+
+.head h2 {
+	margin: 0;
+	font-size: 14px;
+}
+
+.note {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.filters {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.filters button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 28px;
+	padding: 0 9px 0 11px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--fill-3);
+	color: var(--text);
+	font-size: 12px;
+}
+
+/* on a phone a finger's room above and below the chip, which keeps its size so the list does not move */
+.view[data-phone] .filters button {
+	position: relative;
+}
+
+.view[data-phone] .filters button::before {
+	content: "";
+	position: absolute;
+	inset: -8px 0;
+}
+
+.legend {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.legend i {
+	width: 22px;
+	height: 14px;
+	border-radius: 4px;
+	background: var(--tone-tint);
+}
+
+/* the filters leave no row */
+.noMatch {
+	margin: 12px 0 0;
+	color: var(--text-2);
+}
+
+.empty {
+	margin: 0;
+	padding: 24px var(--side);
+	color: var(--text-2);
+}

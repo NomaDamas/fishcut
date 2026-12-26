@@ -1,0 +1,68 @@
+/* The narration step's voice block (#1623): the voice in use, the voices made before it, 시험 듣기, and the paid
+   confirmation. Every color is a token from shared/ui/tokens.css. */
+.box {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.now {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	font-size: 11px;
+	color: var(--text-2);
+}
+
+.now strong {
+	min-width: 0;
+	color: var(--text);
+	font-weight: 600;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding: 3px 4px 3px 8px;
+	border-radius: 6px;
+	background: var(--fill-2);
+	font-size: 11px;
+	color: var(--text-body);
+}
+
+.name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sample {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+}
+
+.paid {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-2);
+}

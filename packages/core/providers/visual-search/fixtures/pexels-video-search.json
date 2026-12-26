@@ -1,0 +1,118 @@
+{
+	"page": 1,
+	"per_page": 20,
+	"total_results": 120,
+	"url": "https://www.pexels.com/videos/",
+	"videos": [
+		{
+			"id": 900000041,
+			"width": 2160,
+			"height": 3840,
+			"duration": 12,
+			"url": "https://www.pexels.com/video/example-900000041/",
+			"image": "https://images.pexels.com/videos/900000041/free-video-900000041.jpg?auto=compress&cs=tinysrgb&fit=crop&h=630&w=1200",
+			"user": {
+				"id": 1,
+				"name": "Example Videographer",
+				"url": "https://www.pexels.com/@example-videographer"
+			},
+			"video_files": [
+				{
+					"id": 1,
+					"quality": "uhd",
+					"file_type": "video/mp4",
+					"width": 2160,
+					"height": 3840,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000041/900000041-uhd_2160_3840_25fps.mp4"
+				},
+				{
+					"id": 2,
+					"quality": "hd",
+					"file_type": "video/mp4",
+					"width": 1080,
+					"height": 1920,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000041/900000041-hd_1080_1920_25fps.mp4"
+				},
+				{
+					"id": 3,
+					"quality": "sd",
+					"file_type": "video/mp4",
+					"width": 540,
+					"height": 960,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000041/900000041-sd_540_960_25fps.mp4"
+				},
+				{
+					"id": 4,
+					"quality": "hd",
+					"file_type": "video/mp4",
+					"width": 1080,
+					"height": 1920,
+					"fps": 25.0,
+					"link": "https://player.vimeo.com/video-files/900000041/900000041-hd_1080_1920_25fps.mp4"
+				}
+			],
+			"video_pictures": []
+		},
+		{
+			"id": 900000042,
+			"width": 1920,
+			"height": 1080,
+			"duration": 20,
+			"url": "https://www.pexels.com/video/example-900000042/",
+			"image": "https://images.pexels.com/videos/900000042/free-video-900000042.jpg",
+			"user": {
+				"id": 2,
+				"name": "Landscape Maker",
+				"url": "https://www.pexels.com/@example-landscape-maker"
+			},
+			"video_files": [
+				{
+					"id": 5,
+					"quality": "hd",
+					"file_type": "video/mp4",
+					"width": 1920,
+					"height": 1080,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000042/900000042-hd_1920_1080_25fps.mp4"
+				},
+				{
+					"id": 6,
+					"quality": "sd",
+					"file_type": "video/mp4",
+					"width": 640,
+					"height": 360,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000042/900000042-sd_640_360_25fps.mp4"
+				}
+			],
+			"video_pictures": []
+		},
+		{
+			"id": 900000043,
+			"width": 1080,
+			"height": 1920,
+			"duration": 5,
+			"url": "https://www.pexels.com/video/example-900000043/",
+			"image": "https://images.pexels.com/videos/900000043/x.jpg",
+			"user": {
+				"id": 3,
+				"name": "No Files",
+				"url": "https://www.pexels.com/@example-no-files"
+			},
+			"video_files": [
+				{
+					"id": 7,
+					"quality": "hd",
+					"file_type": "video/quicktime",
+					"width": 1080,
+					"height": 1920,
+					"fps": 25.0,
+					"link": "https://videos.pexels.com/video-files/900000043/900000043-hd_1080_1920_25fps.mp4"
+				}
+			]
+		}
+	]
+}

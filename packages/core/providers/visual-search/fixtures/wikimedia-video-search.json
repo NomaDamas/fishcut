@@ -1,0 +1,187 @@
+{
+	"batchcomplete": true,
+	"continue": {
+		"gsroffset": 20,
+		"continue": "gsroffset||"
+	},
+	"query": {
+		"pages": [
+			{
+				"pageid": 33078305,
+				"ns": 6,
+				"title": "File:20,000 Leagues Under the Sea (1916).webm",
+				"index": 8,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 1269256237,
+						"width": 1456,
+						"height": 1080,
+						"duration": 5152.898,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/20%2C000_Leagues_Under_the_Sea_%281916%29.webm/500px--20%2C000_Leagues_Under_the_Sea_%281916%29.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+						"thumbwidth": 480,
+						"thumbheight": 356,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/20%2C000_Leagues_Under_the_Sea_%281916%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:20,000_Leagues_Under_the_Sea_(1916).webm",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=33078305",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "20,000 Leagues Under the Sea (1916)",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<bdi><a href=\"https://en.wikipedia.org/wiki/en:Stuart_Paton\" class=\"extiw\" title=\"w:en:Stuart Paton\"><span title=\"British director, screenwriter and actor (1883-1944)\">Stuart Paton</span></a></bdi>",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "video/webm"
+					}
+				]
+			},
+			{
+				"pageid": 900000022,
+				"ns": 6,
+				"title": "File:Ocean in Fixture Bay.webm",
+				"index": 1,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 2928602,
+						"width": 1920,
+						"height": 1080,
+						"duration": 15.472,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ocean_in_Fixture_Bay.webm/500px--Ocean_in_Fixture_Bay.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+						"thumbwidth": 480,
+						"thumbheight": 270,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Ocean_in_Fixture_Bay.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Ocean_in_Fixture_Bay.webm",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000022",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Ocean in Fixture Bay",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a href=\"//commons.wikimedia.org/wiki/User:Fixture_Five\" title=\"User:Fixture Five\">User: Fixture Five</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "video/webm"
+					}
+				]
+			},
+			{
+				"pageid": 87208968,
+				"ns": 6,
+				"title": "File:Draining the Oceans NASA video.webm",
+				"index": 3,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 11450422,
+						"width": 1280,
+						"height": 640,
+						"duration": 51.458,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Draining_the_Oceans_NASA_video.webm/500px--Draining_the_Oceans_NASA_video.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+						"thumbwidth": 480,
+						"thumbheight": 240,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Draining_the_Oceans_NASA_video.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Draining_the_Oceans_NASA_video.webm",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=87208968",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Draining the Oceans NASA video",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "NASA Scientific Visualization Studio",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by-sa/3.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "video/webm"
+					}
+				]
+			},
+			{
+				"pageid": 900000024,
+				"ns": 6,
+				"title": "File:Fixture surface waves 02.ogv",
+				"index": 19,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 61631351,
+						"width": 1920,
+						"height": 1080,
+						"duration": 20.96,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Fixture_surface_waves_02.ogv/500px--Fixture_surface_waves_02.ogv.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+						"thumbwidth": 480,
+						"thumbheight": 270,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Fixture_surface_waves_02.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Fixture_surface_waves_02.ogv",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000024",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Fixture surface waves 02",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a href=\"//commons.wikimedia.org/wiki/User:Fixture_Six\" title=\"User:Fixture_Six\">Fixture_Six</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "application/ogg"
+					}
+				]
+			},
+			{
+				"pageid": 900000025,
+				"ns": 6,
+				"title": "File:Fixture Pollution of the Ocean.webm",
+				"index": 2,
+				"imagerepository": "local",
+				"imageinfo": [
+					{
+						"size": 24312520,
+						"width": 1920,
+						"height": 1080,
+						"duration": 83,
+						"thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Fixture_Pollution_of_the_Ocean.webm/500px--Fixture_Pollution_of_the_Ocean.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+						"thumbwidth": 480,
+						"thumbheight": 270,
+						"url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Fixture_Pollution_of_the_Ocean.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+						"descriptionurl": "https://commons.wikimedia.org/wiki/File:Fixture_Pollution_of_the_Ocean.webm",
+						"descriptionshorturl": "https://commons.wikimedia.org/w/index.php?curid=900000025",
+						"extmetadata": {
+							"ObjectName": {
+								"value": "Fixture Pollution of the Ocean",
+								"source": "mediawiki-metadata"
+							},
+							"Artist": {
+								"value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/@fixture_channel\">Fixture Foundation</a>",
+								"source": "commons-desc-page"
+							},
+							"LicenseUrl": {
+								"value": "https://creativecommons.org/licenses/by/3.0",
+								"source": "commons-desc-page"
+							}
+						},
+						"mime": "video/webm"
+					}
+				]
+			}
+		]
+	}
+}

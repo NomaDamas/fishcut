@@ -1,0 +1,52 @@
+/* The unfolded versions of one video on 모든 영상 (#2205). Tokens from tokens.css. */
+.row {
+	grid-column: 1 / -1;
+	min-width: 0;
+	padding: 16px;
+	border-radius: var(--r-xl);
+	background: var(--fill-2);
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.head h2 {
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 15px;
+}
+
+.head > :last-child {
+	margin-left: auto;
+}
+
+.count,
+.time {
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+/* room round the cards for the focus ring and the hover lift, which the scroll box would cut */
+.list {
+	display: flex;
+	gap: 16px;
+	margin: 0 -6px;
+	padding: 6px;
+	overflow-x: auto;
+	list-style: none;
+}
+
+.list > li {
+	flex: 0 0 160px;
+}
+
+.name {
+	overflow-wrap: anywhere;
+}

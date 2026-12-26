@@ -1,0 +1,26 @@
+{
+	"schema": "fishcut.addons",
+	"version": 1,
+	"about": "The addons (docs/glossary.md 애드온; contract in README.md next to this file): what Fishcut installs into the data folder instead of the program folder, so fishcut.app and every checkout find one install and an app update keeps it. One addon version is the folder <addons folder>/<id>/<key>; the key names the pinned version, so another pin lands in another folder. `program_build_file` is the file only fishcut.app's program folder has (program-root.ts PROGRAM_BUILD_FILE): with it hints spell the terminal command `fishcut`, without it `./fishcut`; `terminal_menu_install` is the app menu item that links that command (apps/desktop/bridge.cjs). The addons folder is $env, else <$data_dir_env or ~/<default_data_dir>>/<folder>. `install` is the Fishcut CLI arguments that install it, the same in the app and a checkout (the CLI puts the name it was run by in front). audio-pack's `pack_schema`, `repository` and `former_repositories` are what a pack.json must say: scripts/tools/library_pack.py writes them and audio-pack.ts checks them. index.ts, audio-pack.ts and addons.py read this file.",
+	"folder": "addons",
+	"env": "FISHCUT_ADDONS_DIR",
+	"data_dir_env": "FISHCUT_DATA_DIR",
+	"program_build_file": "build.json",
+	"terminal_menu_install": "터미널 명령 설치…",
+	"default_data_dir": ".fishcut",
+	"addons": {
+		"hyperframes": {
+			"pin_dir": "packages/core/providers/visual/hyperframes",
+			"key_files": ["package.json", "bun.lock"],
+			"install": ["addons", "install", "hyperframes"]
+		},
+		"audio-pack": {
+			"pin_dir": "packages/core/library/audio",
+			"manifest": "pack.json",
+			"install": ["library", "install"],
+			"pack_schema": "shorts-audio-pack/1",
+			"repository": "NomaDamas/fishcut-dev",
+			"former_repositories": ["NomaDamas/fishcut", "NomaDamas/shorts"]
+		}
+	}
+}

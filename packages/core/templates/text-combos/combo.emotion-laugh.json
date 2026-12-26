@@ -1,0 +1,60 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.emotion-laugh",
+	"order": 80,
+	"label": "빵 터질 때",
+	"duration_us": 2000000,
+	"layers": [
+		{
+			"text": "ㅋㅋㅋㅋㅋ",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"color": "#FFFFFF",
+				"stroke_color": "#111111",
+				"stroke_width": 4,
+				"font_size": 120
+			},
+			"segment": {
+				"animation_in": "rise",
+				"animation_in_us": 300000
+			}
+		},
+		{
+			"text": "ㅋㅋㅋ",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"color": "#FFFFFF",
+				"stroke_color": "#111111",
+				"stroke_width": 4,
+				"font_size": 72
+			},
+			"dx": -0.35,
+			"dy": -0.22,
+			"start_us": 150000,
+			"segment": {
+				"animation_in": "rise",
+				"animation_in_us": 300000
+			}
+		},
+		{
+			"text": "ㅋㅋㅋㅋ",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"color": "#FFFFFF",
+				"stroke_color": "#111111",
+				"stroke_width": 4,
+				"font_size": 88
+			},
+			"dx": 0.3,
+			"dy": 0.24,
+			"start_us": 300000,
+			"segment": {
+				"animation_in": "rise",
+				"animation_in_us": 300000
+			}
+		}
+	]
+}

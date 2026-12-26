@@ -1,0 +1,837 @@
+/* The AI dock (#1956, #2091). One composer look for the column, the drawer and the home's start:
+   a rounded card with the prompt on top and one row of tools under it (attach, model, settings, a round send), as
+   chat products draw it. The dark screen's fields have no border (AGENTS.md): the card is set off by its fill. */
+.dock {
+	--dock-rule: var(--sep, var(--line));
+	--dock-pad: 14px;
+	/* the conversation fills the dock and goes on under its head and its prompt, which are glass (shared/ui/glass.ts).
+	   Their heights are on this element (standsOver) */
+	--over-top: calc(var(--dock-head, 48px) + var(--dock-below, 0px));
+	position: relative;
+	display: flex;
+	flex: 0 0 var(--dock-w, clamp(320px, 28vw, 400px));
+	flex-direction: column;
+	width: var(--dock-w, clamp(320px, 28vw, 400px));
+	min-width: 0;
+	min-height: 0;
+	box-sizing: border-box;
+	border-inline-start: 1px solid var(--dock-rule);
+	background: var(--panel);
+	color: var(--text);
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+/* head: one row. The video (or the title in an editor) on the left, the conversation tools on the right. */
+.head {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 48px;
+	padding: 6px 8px 6px 10px;
+	-webkit-app-region: drag;
+	user-select: none;
+}
+.head :is(button, a, select, label, :global(.popover)) {
+	-webkit-app-region: no-drag;
+}
+.head > button {
+	flex: none;
+}
+/* a strip from edge to edge: it has a lower edge only, and throws no shadow */
+.headGlass {
+	--glass-rim: 0 0.5px 0 var(--dock-rule);
+	--glass-lift: 0 0 #0000;
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+}
+/* what stands under the head: why there is no video to choose, 프로젝트 정보 */
+.below {
+	position: absolute;
+	top: var(--dock-head, 48px);
+	right: 0;
+	left: 0;
+	z-index: 2;
+	padding-top: 6px;
+}
+.title {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	margin: 0;
+	padding-inline-start: 4px;
+	font-size: 13px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+.title svg {
+	flex: none;
+	color: var(--accent);
+}
+.scope {
+	position: relative;
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+}
+/* the page's select look (`.mac-window select`) is a form field; here the video is the head's title */
+.scope > select.project {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: auto;
+	min-height: 32px;
+	padding: 4px 26px 4px 8px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 650;
+	text-overflow: ellipsis;
+	appearance: none;
+	cursor: pointer;
+}
+.scope > select.project:hover:not(:disabled) {
+	background: var(--fill-2);
+}
+.scope > select.project:disabled {
+	color: var(--text-2);
+	opacity: 1;
+	cursor: default;
+}
+.scope > select.project:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+}
+.scope > svg {
+	position: absolute;
+	right: 8px;
+	width: 14px;
+	height: 14px;
+	color: var(--text-2);
+	pointer-events: none;
+}
+.scopeNote {
+	margin: 0 10px 6px;
+	padding: 10px 12px;
+	border-radius: var(--r-xl);
+}
+.menu {
+	display: grid;
+	gap: 1px;
+	min-width: 200px;
+}
+.menuItem {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-height: 32px;
+	padding: 6px 9px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-size: 13px;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+.menuItem svg {
+	width: 15px;
+	height: 15px;
+	color: var(--text-2);
+}
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+	background: var(--fill-2);
+	outline: none;
+}
+.menuItem:disabled {
+	color: var(--text-3);
+	cursor: default;
+}
+.note,
+.status,
+.facts dt,
+.empty,
+.working {
+	color: var(--text-2);
+}
+.note,
+.empty,
+.working {
+	margin: 0;
+}
+.info {
+	max-height: 40dvh;
+	overflow: auto;
+	overscroll-behavior: contain;
+	margin: 0 10px 6px;
+	padding: 10px 12px;
+	border-radius: var(--r-xl);
+}
+.facts {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 4px 12px;
+	margin: 0;
+	font-size: 12px;
+}
+.facts dd {
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.activity {
+	margin-top: 10px;
+}
+.activity h3 {
+	margin: 0 0 6px;
+	font-size: 12px;
+}
+.activity ul {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.activity li {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	color: var(--text-2);
+}
+.activity [data-status="failed"] {
+	color: var(--err);
+}
+.sources {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--dock-rule);
+}
+.sources h3 {
+	margin: 0 0 4px;
+	font-size: 12px;
+}
+.sources ul {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.sources li {
+	display: grid;
+	justify-items: start;
+	gap: 2px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.sources a {
+	color: var(--accent-text);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.sourceAbout {
+	color: var(--text-2);
+	font-size: 12px;
+}
+.sources :global(.btn) {
+	margin-top: 4px;
+}
+
+/* the conversation */
+.thread {
+	/* the hidden names of who speaks stay in it, or they make the dock scroll with its head and its prompt */
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 14px;
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: calc(8px + var(--over-top, 0px)) var(--dock-pad)
+		calc(12px + var(--over-foot, 0px));
+	user-select: text;
+}
+.empty {
+	margin-block: auto;
+	align-self: center;
+	max-width: 24ch;
+	text-align: center;
+	line-height: 1.65;
+	text-wrap: balance;
+}
+/* what the page picked (#2658), in a dock that has no conversation to put it in */
+.lockedLead {
+	min-height: 0;
+	overflow: auto;
+	padding: calc(8px + var(--dock-head, 48px)) var(--dock-pad) 12px;
+}
+/* an empty conversation: a short question and the starters, at the bottom, next to the prompt they fill */
+.intro {
+	display: grid;
+	gap: 4px;
+	margin-top: auto;
+	padding: 0 2px;
+}
+.intro h3 {
+	margin: 0;
+	font-size: 17px;
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+	font-weight: 650;
+	text-wrap: balance;
+}
+.intro p {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+}
+.starters,
+.heroStarters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.starters {
+	margin-top: 10px;
+}
+.heroStarters {
+	justify-content: center;
+	padding: 14px 8px 0;
+}
+.starter {
+	min-height: 30px;
+	padding: 5px 12px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--fill-2);
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+	transition: background-color var(--dur) var(--ease);
+}
+.starter:hover {
+	background: var(--fill-3);
+}
+.starter:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+.jump {
+	--glass-lift: var(--glass-lift-small);
+	position: absolute;
+	bottom: calc(var(--over-foot, 124px) + 6px);
+	left: 50%;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 12px;
+	border-radius: 999px;
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+	transform: translateX(-50%);
+	cursor: pointer;
+}
+.modelHint {
+	margin: 0 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+.messages {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.message {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+.message[data-role="user"] {
+	align-self: flex-end;
+	max-width: 86%;
+	padding: 8px 13px;
+	border-radius: 18px 18px 4px 18px;
+	background: var(--fill-3);
+}
+.author {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-bottom: 6px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+.author svg {
+	color: var(--accent);
+}
+.message:where([data-role="user"]) > p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.6;
+	white-space: pre-wrap;
+}
+.skillsRead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+	color: var(--text-2);
+	font-size: 11px;
+}
+.skillsRead button {
+	border: 0;
+	border-radius: var(--r-ctl);
+	padding: 2px 5px;
+	background: var(--fill-2);
+	color: var(--text);
+	font: inherit;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+.skillsRead button:hover {
+	background: var(--fill-3);
+}
+.skillsRead button:focus-visible {
+	outline: 2px solid var(--focus-ring);
+}
+
+.working {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+}
+.working span {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--accent);
+	animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+	50% {
+		opacity: 0.35;
+		transform: scale(0.75);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.working span {
+		animation: none;
+	}
+}
+:global(:root[data-motion="reduced"]) .working span {
+	animation: none;
+}
+.historyButton {
+	align-self: flex-start;
+	padding: 3px 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font: inherit;
+	font-size: 12px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.approval {
+	padding: 12px;
+	border-radius: var(--r-xl);
+	background: var(--fill-1);
+	box-shadow: inset 0 0 0 1px var(--dock-rule);
+	overflow-wrap: anywhere;
+}
+.approval h3 {
+	margin: 0;
+	font-size: 13px;
+}
+.approval p {
+	margin: 6px 0 10px;
+}
+.approval button + button {
+	margin-inline-start: 6px;
+}
+
+/* the composer */
+.composer {
+	display: grid;
+	gap: 6px;
+	flex: none;
+	padding: 4px 10px max(10px, env(safe-area-inset-bottom));
+}
+.said {
+	--glass-lift: var(--glass-lift-small);
+	padding: 7px 12px;
+	border-radius: 14px;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+.composeBox {
+	container-type: inline-size;
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+	padding: 10px 8px 6px 12px;
+	border-radius: 20px;
+	transition: box-shadow var(--dur) var(--ease);
+}
+/* the card shows where the typing goes: one ring in the accent, as the field's own focus mark */
+.composeBox:focus-within {
+	--glass-ring: 0 0 0 1.5px
+		color-mix(in srgb, var(--focus-ring) 75%, transparent);
+}
+.prompt {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 24px;
+	max-height: min(160px, 24dvh);
+	padding: 2px 2px 6px;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-size: 14px;
+	line-height: 1.5;
+	resize: none;
+	overflow: auto;
+	field-sizing: content;
+}
+.prompt::placeholder {
+	color: var(--text-2);
+	opacity: 1;
+}
+.prompt:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+/* a narrow column takes a second line: every choice stays readable, the permission mode most of all. The send button
+   stands in the last line's end wherever the choices break: `::after` keeps its room there. */
+.composerTools {
+	--send: 32px;
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	min-width: 0;
+}
+.composerTools::after {
+	content: "";
+	flex: none;
+	width: calc(var(--send) + 2px);
+	height: var(--send);
+}
+/* a turn that runs with words in the prompt: send them, or stop */
+.composerTools:has(> .send + .send)::after {
+	width: calc(2 * var(--send) + 6px);
+}
+/* at the column's least width the choices give up their arrows, so they and the send button share the second line */
+@container (max-width: 350px) {
+	.composerTools > button[aria-haspopup="listbox"] > svg:last-child {
+		display: none;
+	}
+}
+.composerTools > :global(.chrome-button) {
+	flex: none;
+	margin-inline-start: auto;
+	border-radius: 999px;
+}
+.status {
+	font-size: 12px;
+}
+/* the loading icon takes room in the narrow tool row: it stands beside the words, which wrap between words */
+.waiting {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	word-break: keep-all;
+}
+.waiting > svg {
+	flex: none;
+}
+.attach {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 999px;
+	color: var(--text-2);
+	cursor: pointer;
+}
+.attach:hover {
+	background: var(--fill-2);
+	color: var(--text);
+}
+.attach input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.attach:focus-within {
+	outline: 2px solid var(--focus-ring);
+}
+/* the round send (and stop) button: filled when there is something to send */
+.send {
+	position: absolute;
+	inset-inline-end: 0;
+	bottom: 0;
+	display: inline-grid;
+	place-items: center;
+	width: var(--send);
+	height: var(--send);
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: var(--btn-bg);
+	color: var(--btn-fg, #fff);
+	cursor: pointer;
+	transition:
+		background-color var(--dur) var(--ease),
+		opacity var(--dur) var(--ease);
+}
+.send:has(+ .send) {
+	inset-inline-end: calc(var(--send) + 4px);
+}
+.send:hover:not(:disabled) {
+	background: var(--btn-hover);
+}
+.send:disabled {
+	background: var(--fill-3);
+	color: var(--text-3);
+	cursor: default;
+}
+.send[data-kind="stop"] {
+	background: var(--text);
+	color: var(--panel);
+}
+.send:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+.error {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin: 0 4px;
+	color: var(--err);
+	overflow-wrap: anywhere;
+}
+.srOnly {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* the home's start: the prompt alone, larger, centred in the page */
+.hero {
+	width: 100%;
+	max-width: 720px;
+	margin-inline: auto;
+}
+.hero .thread {
+	max-height: 40vh;
+}
+.hero .composer {
+	padding: 0;
+}
+.hero .composeBox {
+	padding: 16px 12px 10px 18px;
+	border-radius: 24px;
+}
+.hero .prompt {
+	min-height: 72px;
+	font-size: 15px;
+}
+/* 영상 분석 (#2542): the conversation is the view. It scrolls across the whole middle, with a column of --talk in it, and
+   goes on under the prompt, as in the dock; before there is one the question and the prompt stand in the middle. */
+.view {
+	--dock-rule: var(--sep, var(--line));
+	--talk: 720px;
+	--talk-side: max(24px, calc((100% - var(--talk)) / 2));
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	font-size: 14px;
+	line-height: 1.6;
+}
+.view > .thread {
+	gap: 18px;
+	padding: 32px var(--talk-side) calc(12px + var(--over-foot, 0px));
+}
+.view .messages {
+	gap: 18px;
+}
+.view .message[data-role="user"] {
+	max-width: 80%;
+	padding: 10px 14px;
+	border-radius: var(--r-xl);
+	background: var(--fill-1);
+}
+.view .message:where([data-role="user"]) > p {
+	font-size: 14px;
+}
+.view > .composer {
+	padding: 8px var(--talk-side) max(20px, env(safe-area-inset-bottom));
+}
+/* the history hangs from the view's toolbar, over the conversation */
+.view > header {
+	position: relative;
+	z-index: 3;
+}
+/* nothing goes on under it here */
+.view > .info {
+	flex: none;
+	margin: 12px var(--talk-side) 0;
+	background: var(--fill-1);
+}
+.page > .intro {
+	padding: 0 24px 24px;
+}
+.view[data-started="false"] > .composer {
+	margin-bottom: auto;
+	padding-bottom: 8vh;
+}
+.viewHeading {
+	margin: auto 24px 0;
+	padding-bottom: 20px;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: var(--track-section, -0.018em);
+	text-align: center;
+	text-wrap: balance;
+}
+
+/* the gaps around the prompt are the conversation's */
+:is(.dock, .view[data-started="true"]) > .composer {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+:is(.dock, .view[data-started="true"]) > .composer > * {
+	pointer-events: auto;
+}
+/* the conversation's words are gone under the prompt (.under, Glass.module.css): no pointer reaches what it cannot see */
+:is(.dock, .view[data-started="true"]) > .composer::after {
+	position: absolute;
+	inset: auto 0 0;
+	height: max(10px, env(safe-area-inset-bottom));
+	pointer-events: auto;
+	content: "";
+}
+:global(:root[data-build-banner="shown"]) .composer {
+	padding-bottom: 112px;
+}
+
+/* the locked notice in the middle of 영상 분석: it fills the view and has no edge of its own */
+.page {
+	flex: 1;
+	width: 100%;
+	border-inline-start: 0;
+	background: transparent;
+}
+
+/* one row, however many popups are drawn in the dialog: an open list used to take half the drawer's height */
+dialog.drawerDialog[open] {
+	grid-template-rows: 100%;
+	place-items: stretch end;
+	padding: 0;
+	background: var(
+		--dialog-scrim,
+		color-mix(in srgb, var(--player-bg) 52%, transparent)
+	);
+}
+.drawer {
+	width: min(92vw, 400px);
+	height: 100%;
+	border-inline-start: 0;
+	border-radius: var(--r-card, var(--r-lg)) 0 0 var(--r-card, var(--r-lg));
+}
+.drawer .headGlass {
+	border-top-left-radius: var(--r-card, var(--r-lg));
+}
+@media (max-width: 600px) {
+	.info {
+		max-height: 25dvh;
+	}
+}
+@media (max-width: 760px), (pointer: coarse) {
+	.drawer {
+		width: min(96vw, 480px);
+		height: min(100%, var(--visible-height, 100dvh));
+		margin-top: var(--visible-top, 0px);
+		overflow-y: auto;
+	}
+	/* the glass of the head goes on under the status bar */
+	.drawer .head {
+		padding-top: calc(6px + env(safe-area-inset-top));
+	}
+	/* 16px keeps iOS from zooming into the field */
+	.prompt {
+		font-size: 16px;
+	}
+	.head :global(.chrome-button),
+	.approval button {
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.scope > select.project {
+		min-height: 44px;
+	}
+	.composerTools {
+		--send: 40px;
+	}
+	.attach {
+		width: 40px;
+		height: 40px;
+	}
+	.starter {
+		min-height: 38px;
+		padding-inline: 14px;
+		font-size: 13px;
+	}
+	.drawer .composer {
+		padding-bottom: max(10px, env(safe-area-inset-bottom));
+	}
+}

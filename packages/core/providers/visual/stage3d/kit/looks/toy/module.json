@@ -1,0 +1,12 @@
+{
+  "id": "toy",
+  "kind": "look",
+  "name": {
+    "ko": "장난감",
+    "en": "Toy"
+  },
+  "description": {
+    "ko": "채도 높은 광택 플라스틱. 모서리를 깎고 색을 진하게 올린다",
+    "en": "Saturated glossy plastic: chamfered edges and strong colours"
+  }
+}
