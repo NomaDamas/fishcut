@@ -1,0 +1,18 @@
+{
+	"schema": 1,
+	"as_of": "2026-11-14",
+	"steps": [
+		{
+			"step": "sample-1",
+			"stage": "import",
+			"action": "open the sample screen (checker sample, no real screen)",
+			"capcut_ref": "reference.png",
+			"fishcut_ref": "fishcut.png",
+			"verdict": "open",
+			"reason": "sample: the two plain pictures differ on purpose so the exception path is checked",
+			"doc": "scripts/proof/README.md",
+			"doc_anchor": "AC-14 시료 예외",
+			"note": "committed checker sample; the real file is research/2026-11-14-capcut-flow/external/verdicts.json"
+		}
+	]
+}

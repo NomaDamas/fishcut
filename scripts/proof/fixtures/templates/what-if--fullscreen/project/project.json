@@ -1,0 +1,31 @@
+{
+	"schema": "shorts-project/1",
+	"template": "what-if",
+	"frame": "fullscreen",
+	"engine": "hyperframes",
+	"renderer": "hf",
+	"lang": "ko",
+	"voice": {
+		"provider": "local",
+		"speaker": "sohee",
+		"rate": 8.5
+	},
+	"render": {
+		"args": [
+			"-q",
+			"delivery",
+			"-f",
+			"30",
+			"--strict"
+		]
+	},
+	"output": "out/final.mp4",
+	"aspect": "9:16",
+	"voice_fx": {
+		"preset": "megaphone+room"
+	},
+	"music": {
+		"bgm": "bgm_009",
+		"start": 0
+	}
+}

@@ -1,0 +1,83 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "top-list",
+	"label": "목록 쇼츠",
+	"summary": "도구, 앱, 팁 N개를 \"쓰임 + 이름\" 한 줄씩 소개하고 댓글 키워드로 설치 명령을 받게 하는 목록 쇼츠",
+	"card_summary": "도구와 앱 N개를 한 줄씩 소개",
+	"source": "기존 템플릿 기준 문서: templates/styles/top-list/STYLE.md 고정값(길이, 목소리, 음악), 원고 구조, 검수",
+	"frame": "list-card",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1",
+		"by_language": {
+			"en": { "preset": "en-ryan-narrator" }
+		}
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook", "promise"],
+			"label": "도입 1줄",
+			"rule": "무엇의 몇 개인지와 고른 기준을 한 번에 말한다. 예 \"Claude Code 쓴다면 꼭 써야 할 무료 오픈소스 10개, 직접 써 본 것만 골랐어요.\""
+		},
+		{
+			"id": "list",
+			"role": "payload",
+			"label": "항목 N줄(3~10)",
+			"rule": "한 줄에 한 항목, 한국어는 \"쓰임 + 이름\". 쓰임은 3~6어절의 구체적인 동작으로 쓰고 수식어로 늘리지 않는다. 마지막 항목은 \"그리고\"로 시작해 끝을 알린다"
+		},
+		{
+			"id": "cta",
+			"role": "cta",
+			"label": "CTA 1줄",
+			"rule": "댓글 키워드와 받는 것을 말한다. 예 \"설치 명령은 댓글에 \\\"세팅\\\" 남기면 DM으로 알려드릴게요.\""
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 25000000, "max": 35000000 }
+	},
+	"tone": [
+		"자연스러운 속도로 읽는다. 빠르게 하려고 속도를 올리지 않고, 길이가 넘치면 항목이나 쓰임을 줄인다",
+		"자사 표기와 스타 수는 넣지 않는다",
+		"이름, 쓰임, 라이선스, 무료 여부는 사실 목록(brief.md)의 원문에서만 가져온다. 설치 명령은 화면과 나레이션에 넣지 않는다"
+	],
+	"assets": [
+		{
+			"use": "항목마다 카드 하나",
+			"prefer": "공식 데모와 스크린샷을 카드 비율(세로 3:5, 1010x1680 권장)로 자른 것, 직접 녹화(계정명과 경로를 잘라 낸다), 3D 일러스트. 1.5초 넘게 머무는 항목은 움직이는 에셋"
+		}
+	],
+	"transitions": {
+		"item_card": "wipeleft 0.1초(줄의 첫 단어 시각)",
+		"cta": "검정 엔딩으로 전환 효과 없이 컷"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "이름은 그 줄이 시작될 때 뜨고, 체크는 다음 항목과 함께 나온다. 목록과 카드 항목이 같다",
+			"check": null
+		},
+		{
+			"item": "훅 컷은 컷마다 0.2초 이상이다",
+			"check": null
+		},
+		{
+			"item": "효과음이 있고 영상 전체를 무음으로 두지 않는다",
+			"check": null
+		},
+		{
+			"item": "컴포지션 클립이 영상 처음부터 끝까지 깔린다",
+			"check": "composition"
+		},
+		{
+			"item": "음성(나레이션)이 완성되어 있다",
+			"check": "narration"
+		}
+	]
+}

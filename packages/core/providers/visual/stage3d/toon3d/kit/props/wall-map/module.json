@@ -1,0 +1,236 @@
+{
+  "id": "wall-map",
+  "kind": "prop",
+  "name": {
+    "ko": "벽 지도",
+    "en": "Wall map"
+  },
+  "description": {
+    "ko": "벽에 걸린 종이 지도. 지역 모양과 색은 컷 값이다",
+    "en": "A hanging paper map whose regions and colours are values of the cut"
+  },
+  "size": {
+    "w": 2.5,
+    "d": 0.1,
+    "h": 2.32
+  },
+  "provides": [
+    "map"
+  ],
+  "params": {
+    "regions": {
+      "type": "records",
+      "default": [
+        {
+          "name": "north",
+          "color": "d6c286",
+          "points": [
+            [
+              220,
+              420
+            ],
+            [
+              520,
+              380
+            ],
+            [
+              700,
+              470
+            ],
+            [
+              640,
+              620
+            ],
+            [
+              360,
+              640
+            ],
+            [
+              200,
+              560
+            ]
+          ],
+          "layer": 0,
+          "line": 8
+        },
+        {
+          "name": "east",
+          "color": "cdb77c",
+          "points": [
+            [
+              720,
+              520
+            ],
+            [
+              900,
+              560
+            ],
+            [
+              930,
+              760
+            ],
+            [
+              780,
+              830
+            ],
+            [
+              660,
+              720
+            ]
+          ],
+          "layer": 1,
+          "line": 8
+        },
+        {
+          "name": "south",
+          "color": "dbc58a",
+          "points": [
+            [
+              240,
+              690
+            ],
+            [
+              560,
+              680
+            ],
+            [
+              620,
+              850
+            ],
+            [
+              460,
+              980
+            ],
+            [
+              260,
+              920
+            ]
+          ],
+          "layer": 2,
+          "line": 8
+        }
+      ],
+      "fields": {
+        "name": {
+          "type": "string",
+          "label": {
+            "ko": "이름",
+            "en": "Name"
+          }
+        },
+        "color": {
+          "type": "color",
+          "label": {
+            "ko": "색",
+            "en": "Colour"
+          }
+        },
+        "points": {
+          "type": "points",
+          "label": {
+            "ko": "꼭짓점(종이 픽셀)",
+            "en": "Corners (sheet pixels)"
+          }
+        },
+        "layer": {
+          "type": "integer",
+          "label": {
+            "ko": "그리는 순서",
+            "en": "Drawing order"
+          }
+        },
+        "line": {
+          "type": "number",
+          "label": {
+            "ko": "선 굵기",
+            "en": "Line width"
+          }
+        }
+      },
+      "label": {
+        "ko": "지역",
+        "en": "Regions"
+      }
+    },
+    "sea": {
+      "type": "color",
+      "default": "9fc7c9",
+      "label": {
+        "ko": "바다 색",
+        "en": "Sea colour"
+      }
+    },
+    "rail": {
+      "type": "color",
+      "default": "7a5230",
+      "label": {
+        "ko": "위아래 축 색",
+        "en": "Rail colour"
+      }
+    },
+    "stamp_color": {
+      "type": "color",
+      "default": "d63c30",
+      "label": {
+        "ko": "도장과 물든 색",
+        "en": "Stamp and tint colour"
+      }
+    },
+    "paper": {
+      "type": "image",
+      "default": "",
+      "label": {
+        "ko": "종이 결 그림",
+        "en": "Paper grain image"
+      }
+    },
+    "width": {
+      "type": "number",
+      "default": 2.5,
+      "label": {
+        "ko": "폭(m)",
+        "en": "Width (m)"
+      },
+      "min": 0.5,
+      "max": 8
+    },
+    "at_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_y": {
+      "type": "number",
+      "default": 2.5,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": -1.2,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "cords": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "걸개 끈",
+        "en": "Hanging cords"
+      }
+    }
+  }
+}

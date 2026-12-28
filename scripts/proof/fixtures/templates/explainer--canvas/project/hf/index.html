@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>explainer--canvas</title>
+    <style>
+      /* 에셋 경로는 hf/ 기준이어야 한다. CSS에서 ../로 올라가면 lint 오류다 */
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-Regular.otf") format("opentype"); font-weight: 400; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-SemiBold.otf") format("opentype"); font-weight: 600; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-ExtraBold.otf") format("opentype"); font-weight: 700 800; }
+      /* D2Coding은 설치된 글꼴을 쓴다. 없으면 --mono의 Menlo로 내려간다. HyperFrames 0.9 lint는 선언 없는 글꼴을 오류로 막는다 */
+      @font-face { font-family: "D2Coding"; src: local("D2Coding"); font-weight: 400; }
+      @font-face { font-family: "D2Coding"; src: local("D2Coding Bold"), local("D2CodingBold"); font-weight: 700; }
+    </style>
+    <link rel="stylesheet" href="src/style.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="data/timeline.js"></script>
+  </head>
+  <body>
+    <!-- data-duration은 루트, 무대(#stage), 믹스 audio 모두 resolve_cues.py가 영상 길이로 맞춘다 -->
+    <!-- #stage의 클립 속성은 player와 Studio 미리보기가 렌더와 같은 화면을 보이게 하므로 지우지 않는다. lint 경고 nested_structure_needs_subcomposition 1건은 이 속성 때문이고 그대로 둔다 -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1920">
+      <div id="stage" class="clip" data-start="0" data-duration="32" data-track-index="0">
+        <div id="cap" class="cap"></div>
+        <div id="card" class="card">
+          <div class="card-head"><span class="mark"></span><span>explainer--canvas</span></div>
+          <div class="body">
+            <section class="scene" data-layout-allow-overflow id="s-hook">
+              <div class="row head"><span class="dot"></span><b>영상 길이</b><span class="pill ghost">예시</span></div>
+              <div class="count"><span id="hook-num" class="num">0</span><span class="unit">초</span></div>
+              <div class="bar"><i id="hook-fill"></i></div>
+              <div class="chip" id="hook-chip">충분</div>
+            </section>
+
+            <section class="scene" data-layout-allow-overflow id="s-steps">
+              <div class="step" id="st-script"><span class="n">1</span>대본<small>lines.json</small></div>
+              <div class="step" id="st-sound"><span class="n">2</span>음성<small>mix.wav</small></div>
+              <div class="step" id="st-screen"><span class="n">3</span>자막<small>hf/</small></div>
+              <div class="clockline" id="st-clock"><i></i><span>timeline.json</span></div>
+            </section>
+
+            <section class="scene" data-layout-allow-overflow id="s-cmd">
+              <div class="ilabel">첫 단계</div>
+              <div class="code"><span class="p">$</span><span id="c-cmd"></span><span class="caret" id="c-caret"></span></div>
+            </section>
+
+            <section class="scene" data-layout-allow-overflow id="s-end">
+              <div class="endname" id="e-name">explainer--canvas</div>
+              <div class="endsub" id="e-sub">9:16 설명 쇼츠</div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="32"></audio>
+    </div>
+    <script src="src/core.js"></script>
+    <script src="src/scenes.js"></script>
+    <script src="src/main.js"></script>
+    <script>
+      // GSAP은 시계로만 쓴다. 타임라인이 driver.t를 바꾸면 setter가 render(t)를 부른다.
+      // 등록은 인라인 스크립트에 둔다(lint가 인라인 스크립트에서만 window.__timelines를 찾는다)
+      const driver = { _t: 0 };
+      Object.defineProperty(driver, "t", {
+        get() { return this._t; },
+        set(v) { this._t = v; window.__render(v); },
+      });
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: window.TL.duration, duration: window.TL.duration, ease: "none" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

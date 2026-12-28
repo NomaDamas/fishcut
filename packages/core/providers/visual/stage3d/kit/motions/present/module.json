@@ -1,0 +1,36 @@
+{
+  "id": "present",
+  "kind": "motion",
+  "name": {
+    "ko": "한 개 등장",
+    "en": "Present one"
+  },
+  "description": {
+    "ko": "소품 하나가 스프링으로 튀어나온다. 회전대에 올리면 함께 돈다",
+    "en": "One prop springs up; on a turntable it turns with the disc"
+  },
+  "default_stage": "turntable",
+  "params": {
+    "scale": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "크기",
+        "en": "Size"
+      },
+      "min": 0.2,
+      "max": 3
+    },
+    "hero": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "주인공 색",
+        "en": "Hero colour"
+      }
+    }
+  },
+  "cues": {
+    "pop": 0.1
+  }
+}

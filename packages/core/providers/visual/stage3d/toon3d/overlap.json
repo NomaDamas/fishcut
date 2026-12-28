@@ -1,0 +1,26 @@
+{
+ "_doc": "The overlap check's default rules (./fishcut 3d overlap). An overlap.json next to a cuts file (or --rules) adds to these: its tolerance_m and step replace these, its contacts are added to these, and its joints limits replace these per actor id ('*' is every actor). A contact { a, b, max_m?, why } lets two names touch, either way round; '*' in a name matches any run; without max_m any depth is allowed. Names: '<actor id>:<part>' from the actor's parts(), and the set's userData.collider names.",
+ "tolerance_m": 0.005,
+ "step": 2,
+ "contacts": [
+  {"a": "*:foot_*", "b": "floor", "why": "feet stand on the floor"},
+  {"a": "*:seat", "b": "floor", "why": "a chair stands on the floor"},
+  {"a": "*:feet", "b": "*", "max_m": 0.02, "why": "a block character's legs rest on the surface it stands on"},
+  {"a": "*:hand_*", "b": "keys", "max_m": 0.03, "why": "hands rest on the keys they type on"},
+  {"a": "*:foot_*", "b": "hall_floor", "why": "feet stand on the vox-room's hall floor"},
+  {"a": "*:hand_*", "b": "trackpad", "max_m": 0.03, "why": "fingers rest on the trackpad"},
+  {"a": "*:hand_*", "b": "laptop", "max_m": 0.03, "why": "a hand rests on the laptop's base below the keys"},
+  {"a": "*:hand_*", "b": "laptop_lid", "max_m": 0.04, "why": "a hand on the lid's back edge pulls it shut"},
+  {"a": "*:hand_*", "b": "door_leaf", "max_m": 0.04, "why": "a hand holds the knob"},
+  {"a": "*:hand_*", "b": "desk", "max_m": 0.03, "why": "hands push off the desk's front edge"},
+  {"a": "*:body", "b": "chair", "max_m": 0.03, "why": "seated or getting up, the body presses into the chair it leaves"},
+  {"a": "chair", "b": "floor", "why": "a chair left on its own stands on the floor"},
+  {"a": "door_leaf", "b": "door_frame", "why": "the door sits in its frame"},
+  {"a": "door_leaf", "b": "floor", "why": "the door's bottom edge over the floor"},
+  {"a": "laptop_lid", "b": "laptop", "why": "the lid closes on the base"},
+  {"a": "laptop_lid", "b": "keys", "why": "the shut lid lies on the keys"}
+ ],
+ "joints": {
+  "*": {"elbow_max_deg": 150, "wrist_max_deg": 75, "elbow_forward_max": 0.6, "elbow_jump_m": 0.09}
+ }
+}

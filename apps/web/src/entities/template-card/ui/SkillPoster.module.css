@@ -1,0 +1,19 @@
+.poster {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: var(--skill-poster, 44px);
+	aspect-ratio: 9 / 16;
+	overflow: hidden;
+	border-radius: var(--skill-poster-r, var(--r-md));
+	background: var(--fill-2);
+	box-shadow: 0 0 0 1px var(--line);
+	color: var(--text-2);
+}
+/* the poster's own card look (margin, corners, lift) belongs to the start window's cards */
+.poster :global(.mac-poster) {
+	width: 100%;
+	margin: 0;
+	border-radius: 0;
+	box-shadow: none;
+}

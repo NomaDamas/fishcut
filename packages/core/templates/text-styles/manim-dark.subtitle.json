@@ -1,0 +1,17 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "manim-dark.subtitle",
+	"order": 30,
+	"label": "Manim 도식 자막",
+	"frame": "manim-dark",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 64,
+		"color": "#F2F3F7",
+		"line_height": 1.24,
+		"letter_spacing": -0.02,
+		"max_width": 0.7778,
+		"stroke_width": 0
+	}
+}

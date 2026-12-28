@@ -1,0 +1,44 @@
+{
+	"_about": "Speech numbers, one source for the planner estimate, the tempo fit and the checks. Times in microseconds, levels in dBFS. estimate_rate: syllables per second the planner lays a script out at before there is narration (#1675); it is a planning estimate and is not the rate a narration is made at, which comes from a voice preset (voice-presets.json), a style or the job. Each language counts syllables its own way, so the numbers do not compare across languages. letters: the Unicode scripts a language's text may use (the language check of a language version, #682).",
+	"languages": {
+		"ko": {
+			"estimate_rate": 8.5,
+			"digit_syllables": 1,
+			"letters": ["Hangul", "Latin", "Han"]
+		},
+		"en": {
+			"estimate_rate": 5.5,
+			"digit_syllables": 1.5,
+			"letters": ["Latin"]
+		}
+	},
+	"gap_us": 60000,
+	"lead_trim": {
+		"_about": "#43: a weak first sound must survive. Measure from a lower threshold, ignore a short noise blip at the very start, keep a pre-roll before the onset.",
+		"threshold_db": -50,
+		"ignore_first_us": 40000,
+		"min_silence_us": 20000,
+		"keep_us": 50000
+	},
+	"tail_trim": {
+		"_about": "Final consonants (ㅁ, ㅇ) fade slowly: lower threshold and a longer keep, as in the previous TTS tightening.",
+		"threshold_db": -55,
+		"min_silence_us": 20000,
+		"keep_us": 120000
+	},
+	"tempo": { "min": 0.5, "max": 2 },
+	"onset": {
+		"_about": "#748: silences in the final narration used to move word starts out of leading silence.",
+		"threshold_db": -40,
+		"min_silence_us": 80000
+	},
+	"recorded_onset": {
+		"_about": "#1716 (2026-11-25): word starts of recorded speech (camera or microphone audio, 자동 자막). The alignment provider (whispermlx) starts the first word after a pause later than its sound (median 0.06 s; a spelled-out acronym 0.17 s). Rule (recordedOnsets in align-words.ts): the first word that starts at or after a pause's start moves to the pause's end when its start lies inside the pause, or up to late_us after the pause's end, never by more than max_shift_us. A pause is silencedetect below the file's measured peak minus below_peak_db, at least min_silence_us long: the narration threshold of `onset` (-40 dB) found no pauses between words in camera audio, about -35 dB did on files peaking near 0 dB. Thin basis: n=7 starts a person moved on the waveform, one video, and the threshold was picked on the same 7 points (the rule cut the mean difference from 0.07 s to 0.04 s and the largest from 0.18 s to 0.07 s); the sound onsets it was compared with were measured from the same file's energy, so they are not an independent check.",
+		"below_peak_db": 35,
+		"min_silence_us": 80000,
+		"late_us": 200000,
+		"max_shift_us": 200000
+	},
+	"long_pause_us": 300000,
+	"min_matched_ratio": 0.4
+}

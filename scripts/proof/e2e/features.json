@@ -1,0 +1,533 @@
+{
+	"source": "editor Scope, approved basic edit list: insert assets (video, image, audio); split, trim, move, delete segments; add tracks, layer order; text/subtitles and text style presets; position, scale, rotation, opacity with keyframes; volume, fade; undo/redo (one drag = one entry, one AI turn = one entry); preview playback, seek, mp4 export; AI edits via CLI undoable in the UI",
+	"features": [
+		{ "id": "insert-video", "label": "insert a video asset" },
+		{ "id": "insert-image", "label": "insert an image asset" },
+		{ "id": "insert-audio", "label": "insert an audio asset" },
+		{
+			"id": "media-append-main",
+			"label": "several files go on the main track one after another, one history entry"
+		},
+		{
+			"id": "main-track-magnet",
+			"label": "deleting, moving or trimming on the main track closes the gaps; the magnet turns on and off"
+		},
+		{
+			"id": "overlay-track-auto",
+			"label": "a drop on the room above the tracks makes a new overlay track; an emptied one goes"
+		},
+		{ "id": "segment-split", "label": "split a segment" },
+		{ "id": "segment-trim", "label": "trim a segment" },
+		{ "id": "segment-move", "label": "move a segment" },
+		{ "id": "segment-delete", "label": "delete a segment" },
+		{ "id": "track-add", "label": "add a track" },
+		{ "id": "layer-order", "label": "change the layer order" },
+		{ "id": "text-add", "label": "add text" },
+		{ "id": "subtitle-add", "label": "add a subtitle" },
+		{ "id": "text-style-preset", "label": "apply a text style preset" },
+		{ "id": "transform-position", "label": "set position" },
+		{ "id": "transform-scale", "label": "set scale" },
+		{ "id": "transform-rotation", "label": "set rotation" },
+		{ "id": "transform-opacity", "label": "set opacity" },
+		{ "id": "keyframes", "label": "keyframe a property" },
+		{ "id": "audio-volume", "label": "set a segment's volume" },
+		{ "id": "audio-fade", "label": "fade a segment in or out" },
+		{ "id": "undo-redo", "label": "undo and redo" },
+		{ "id": "undo-drag-one-entry", "label": "one drag is one history entry" },
+		{
+			"id": "undo-ai-turn-one-entry",
+			"label": "one AI turn is one history entry"
+		},
+		{ "id": "preview-playback", "label": "play the preview" },
+		{ "id": "preview-seek", "label": "seek in the preview" },
+		{ "id": "export-mp4", "label": "export an mp4" },
+		{
+			"id": "export-dialog",
+			"label": "the 내보내기 button opens the export dialog (CapCut식): name, folder, resolution, bitrate, codec, file format, frame rate, colour space, a sound file section, length and estimated size; 취소 writes nothing, 내보내기 sends the settings to the same export.render job the CLI runs, and 멈추기 stops a running export (#1145)"
+		},
+		{
+			"id": "export-cover",
+			"label": "the export dialog's 커버 편집 picks a frame (default the playhead) or an image asset as the cover, written next to the video as <name>.cover.jpg; 저장 위치 takes a picked folder (desktop) or says why a browser tab keeps exports/; 8K and HEVC 알파 in the lists (#1164)"
+		},
+		{
+			"id": "ai-edit-undoable-in-ui",
+			"label": "an AI edit made through the CLI is undoable in the UI"
+		},
+		{
+			"id": "review-list",
+			"label": "walk the script lines and their segments with the keyboard, seeking the playhead (#766)"
+		},
+		{
+			"id": "note-add",
+			"label": "leave a note at a time, anchored to a segment or a line (#680)"
+		},
+		{
+			"id": "note-resolve",
+			"label": "resolve a note with the history entry that fixed it (#680)"
+		},
+		{
+			"id": "review-loop",
+			"label": "run the bounded AI review loop from the CLI (#778)"
+		},
+		{
+			"id": "reference-add",
+			"label": "put a video into the project as a reference, kept off the timeline and out of the export (#904)"
+		},
+		{
+			"id": "reference-analyze",
+			"label": "analyse a reference into 편집점 and 전사 notes on its own time, listed and seekable (#904)"
+		},
+		{
+			"id": "reference-rea-video",
+			"label": "analyse a reference with the rea-video model: 편집점 notes, its 분석 묶음 in the project, 곡 인식, 폰트 식별 and 전체 분석 only when chosen (paid calls confirmed), and 판독 of the 분석 묶음 (#1220)"
+		},
+		{
+			"id": "project-bundle",
+			"label": "export a project bundle and open it in another data folder with the same document hash; missing files by sha256 (#673)"
+		},
+		{
+			"id": "reference-download",
+			"label": "download the video behind a pasted link into the project as a reference, keeping its title, length, uploader, channel, upload date, views, link and tool version, under a rights notice, stoppable while it runs (#904)"
+		},
+		{
+			"id": "reference-separate",
+			"label": "separate a reference's sound into 말소리 and 배경음 with a local model, play each part, and mark 효과음 후보 times as notes on the reference (#904)"
+		},
+		{
+			"id": "start-template-card",
+			"label": "the start screen: one template card (frame + script style) with its example poster starts a project in one step that records the style in the document, and a continue row lists the projects opened before (#774), those the person opened in the app first (#2656)"
+		},
+		{
+			"id": "style-poster",
+			"label": "every script style has a small real-render example poster (one frame of its AC-9 fixture through the current pipeline) with a stamp of its inputs; the start screen shows it and the check fails when one is missing or stale (#774)"
+		},
+		{
+			"id": "frame-list-card",
+			"label": "a list-card project (composition frame, #998): frame.apply adds its tracks, style check top-list, composition.build refuses bad requests; on the screen it opens, plays and exports"
+		},
+		{
+			"id": "anchor-bind-moves",
+			"label": "binding a segment to a script word moves it to that word time in the same command, one undo reverts both (#1043)"
+		},
+		{
+			"id": "frame-composition-start",
+			"label": "a new video from a HyperFrames frame (canvas, product-stage) gets the frame's tracks and its starter composition in hf/ (#947 row 13)"
+		},
+		{
+			"id": "frame-fullscreen-styles",
+			"label": "the fullscreen frame takes the what-if and hey-claude script styles (#411 row 15): a new fullscreen video starts with what-if, subtitles take each speaker's colour, a one-line style keeps chunks to one line"
+		},
+		{
+			"id": "reference-span",
+			"label": "add, edit and remove a span note (구간 노트) with a hypothesis on a reference (#904)"
+		},
+		{
+			"id": "reference-span-compare",
+			"label": "compare a reference span with the same length of the timeline, two players in sync with the hypothesis (구간 비교, #904)"
+		},
+		{
+			"id": "cuts-suggest",
+			"label": "list silence, filler words and retakes of a recorded segment as cut suggestions; nothing changes until some are picked (#672)"
+		},
+		{
+			"id": "cuts-apply",
+			"label": "apply the picked cut suggestions as one history entry; one undo restores the document hash (#672)"
+		},
+		{
+			"id": "api-keys-settings",
+			"label": "open the settings dialog over the current screen (gear button, Cmd+,, the desktop app menu) and list the API key names and whether each is present (keychain, else the same-name environment variable); never a value (#304, #947, #1126)"
+		},
+		{
+			"id": "api-key-connect",
+			"label": "register an API key (stored only in the keychain, never shown again; saved from the desktop window or the CLI, a browser tab shows the command), check its connection with a free provider call, remove it; the CLI does the same with keys set / test / remove (#947)"
+		},
+		{
+			"id": "api-model-choice",
+			"label": "choose a paid API model (Typecast, ElevenLabs, OpenRouter) per job; a missing key is refused before any call and the choice stays in the asset's provenance (#304)"
+		},
+		{
+			"id": "publish-connect",
+			"label": "connect a channel to YouTube, Instagram or TikTok through the service's own sign-in; the token goes to the keychain and never to a file, the app and CLI show channels and connection state only (#947)"
+		},
+		{
+			"id": "publish-upload",
+			"label": "review exactly what a publish sends, approve it by its hash, upload once; the same render is never sent twice and an upload that may have gone through is not repeated (#947)"
+		},
+		{
+			"id": "publish-schedule",
+			"label": "review a timed upload, see scheduled work and cancel it before sending. Record a native YouTube publication time (#1598, #1927)"
+		},
+		{
+			"id": "publish-manage",
+			"label": "review a change to a specific published video or comment before sending. Never repeat an unconfirmed change"
+		},
+		{
+			"id": "publish-panel",
+			"label": "in the editor's 게시 panel: connect and pick a channel, edit the upload words (one history step per edit, the document untouched), review exactly what is sent, upload only with that review's approval, see the history of words and publishes (#947)"
+		},
+		{
+			"id": "publish-metrics",
+			"label": "read the numbers of a finished publish from its service (views, likes, comments, shares, saves, reach, retention where the API gives them), kept as snapshots, each missing number named with its reason (#947)"
+		},
+		{
+			"id": "publish-sync",
+			"label": "sync a connected channel's analysis from its service's official API: new videos get rows, each video's numbers become a new observation, followers and YouTube retention are read again, imported rows stay; every connected channel (YouTube, TikTok, Instagram) every 6 hours by the daemon and by a press, Instagram within a request bound; a failed channel keeps its data and shows its reason; from the 지표 page's 동기화 buttons and `publish sync` (#1674, #1750)"
+		},
+		{
+			"id": "publish-drive",
+			"label": "connect Google Drive from Fishcut's own sign-in (scope drive.file, token in the keychain only); an Instagram reel then goes through the Fishcut Drive folder as a shared link (video_url), which has no ~50 s limit and keeps the publish backup; without Drive a reel over the direct limit is flagged by the review and the panel and the CLI show the path, the length and the limit (#1591)"
+		},
+		{
+			"id": "publish-built-in-app",
+			"label": "connect YouTube with Fishcut's built-in app client and no key from the person; your own app client (the advanced setting) wins for new connections and clearing it goes back, while a connection keeps the client that made it (#1120)"
+		},
+		{
+			"id": "publish-auth-relay",
+			"label": "connect Instagram and TikTok with Fishcut's built-in app client through the auth relay: the sign-in comes back to the daemon by itself (no paste), the relay trades the code with the app secret it alone holds, and the token stays in the keychain (#1121)"
+		},
+		{
+			"id": "publish-tiktok-profile",
+			"label": "a TikTok channel connected with the profile permission shows its bio, its 인증 배지 and a profile link that opens tiktok.com in a new tab on its line in the settings, view only; a connection without the permission says that connecting again grants it (#1871)"
+		},
+		{
+			"id": "publish-exposure-check",
+			"label": "an Instagram channel's 노출 점검 in the settings and `publish exposure`: where the account settings are that can keep posts from being found or shared, and the day the person says they looked; it never says a setting is on, and a service without items has none (#2203)"
+		},
+		{
+			"id": "frame-steps",
+			"label": "the 만들기 steps follow the document's frame: no title step without title lines (manim-dark), the Manim diagram drawn after the narration, a composition step on HyperFrames frames, letterbox unchanged (만들기 단계, #947 row 53)"
+		},
+		{
+			"id": "script-reading",
+			"label": "the 대본 step underlines the words the voice reads differently with the spoken form above them (the caption text stays as written); a click sets the reading for this video only (script.set_reading in the document) or adds it to 내 읽기 사전, and the CLI's readings command does the same (#2168)"
+		},
+		{
+			"id": "stage3d-cut-edit",
+			"label": "pick a 3D cut's kit modules (배경 세트, camera, motion, look, prop) and their values from the kit's module data: one history entry per change and no render until 다시 만들기, which renders the cut with the choices and keeps them; the same input is not rendered twice (#837)"
+		},
+		{
+			"id": "media-bin-add",
+			"label": "import files into the media bin (the timeline stays as it is, one history entry), then put a bin card on the timeline with its + button or by dragging it, several picked cards in the order picked as one entry (#1094)"
+		},
+		{
+			"id": "media-bin-delete",
+			"label": "delete an asset nothing uses from the media bin (asset.delete, one entry, undo brings it back; the project file stays); an asset a segment uses is refused (#1094)"
+		},
+		{
+			"id": "project-settings",
+			"label": "see the project's details (name, folder, screen ratio, size, frame rate) when nothing is picked and change the name, screen ratio and frame rate in the project settings window, one history entry (canvas.set, document.set_name); a frame project keeps its frame's size (#1141)"
+		},
+		{
+			"id": "timeline-track-height",
+			"label": "timeline rows by kind (CapCut식: the main track tall, audio medium, every other picture track thin) at a track height step (낮게, 기본, 높게) picked in 트랙 설정 or by dragging a row's bottom edge (snapped to the nearest step); the step is a view setting kept on this device, not a document field, and the track area scrolls vertically from the bottom when the rows do not fit (#947)"
+		},
+		{
+			"id": "track-head-toggles",
+			"label": "icon-first track heads: lock, hide (picture tracks) and mute (tracks with sound) are one track.set entry each, a ... menu holds layer order and the track settings, and the track names can be turned off as a view setting, which narrows the head column to the icons (#947)"
+		},
+		{
+			"id": "text-track",
+			"label": "the 글자 tool (CapCut식 글자 메뉴: 글자 더하기, 자동 자막, 자막 파일): the 기본 글자 card clicked or dragged onto the timeline puts a text on the 글자 track at the playhead or the drop time; a text track shows the TT head and no sound button (#1143)"
+		},
+		{
+			"id": "text-live-typing",
+			"label": "typing in the 글자 box changes the canvas and the segment name at once; leaving the box keeps the typing as one history entry, Escape drops it (#1143)"
+		},
+		{
+			"id": "text-style-fields",
+			"label": "글자 fields: font, font size (slider, number), B I U, letter case, colour (picker: square, hue, Hex, eyedropper, 내 색상, swatches), letter and line spacing, alignment; one text.set_style entry each (#1143)"
+		},
+		{
+			"id": "text-look-preset",
+			"label": "the 글자 서식 프리셋 grid: Aa cells with 없음 first; a cell changes only the look (colour, outline, box), never size or position, and is outlined (#1143)"
+		},
+		{
+			"id": "transform-align",
+			"label": "변형: position in canvas pixels from the centre (Y upward); the 정렬 buttons also line up a text, putting the box the preview drew on a canvas edge or centre line; opacity under 혼합 (#1143)"
+		},
+		{
+			"id": "trim-follow",
+			"label": "while a segment edge is dragged the playhead follows the edge (the last frame inside for an end) beside the drag guide line (#1143)"
+		},
+		{
+			"id": "auto-captions",
+			"label": "자동 자막: the job captions.generate hears the timeline's recorded sound with the local alignment model and puts the words on a 자막 track as subtitle segments, one history entry; 현재 자막 지우기 replaces the old ones (#1143)"
+		},
+		{
+			"id": "subtitle-file",
+			"label": "자막 파일: an .srt or .vtt file's cues become subtitle segments on a 자막 track, one history entry; 현재 자막 지우기 replaces the old ones (#1143)"
+		},
+		{
+			"id": "segment-delete-side",
+			"label": "왼쪽 지우기 (Q) and 오른쪽 지우기 (W): the selected segment loses the part before or after the playhead as one segment.trim entry; on a magnet main track the rest follows with no gap; only with the playhead inside the segment (#1142)"
+		},
+		{
+			"id": "split-select-right",
+			"label": "after a split of the selected segment the right part is selected (#1142)"
+		},
+		{
+			"id": "undo-select-restored",
+			"label": "an undo selects the segment it brought back (#1142)"
+		},
+		{
+			"id": "timeline-timecode",
+			"label": "시간 표시: the playbar time, the timeline's corner time and a clip's length beside its name read hh:mm:ss:ff (#1142)"
+		},
+		{
+			"id": "timeline-hover-scrub",
+			"label": "훑기: a pointer resting over the timeline shows a line there and the preview draws that time; the playhead, the document and the history stay (#1142)"
+		},
+		{
+			"id": "player-level-meter",
+			"label": "음량 막대: the level meter beside the play button shows the sound playing now per channel and falls to zero when playback stops (#1142)"
+		},
+		{
+			"id": "timeline-zoom-playhead",
+			"label": "the zoom buttons and slider zoom about the playhead, which keeps its place on screen (#1142)"
+		},
+		{
+			"id": "timeline-drag-guide",
+			"label": "a guide line stands at the dragged edge, a selected clip has round grips at both ends, and a drag (move or trim) that ends where it began records no history entry (#1142)"
+		},
+		{
+			"id": "overlay-row-frames",
+			"label": "an overlay track holding video or pictures is a taller row that shows its frame previews; the free space above the tracks is the timeline's own background and the strip for a new overlay track shows its label only while something is dragged (#1142)"
+		},
+		{
+			"id": "inspector-tabs",
+			"label": "the inspector's tab row (the kind, 오디오 for a picture with sound, 애니메이션 for a text) and the 기본 sub-tab with 변형 (확대, 균일한 크기 조정, 위치, 회전, 정렬 buttons as one entry) and 혼합 (불투명도); the segment's internal fields are folded (#1142)"
+		},
+		{
+			"id": "audio-library",
+			"label": "the 오디오 tool's 음악, 효과음 and 즐겨찾기 lists from the shared library (GET /api/library/audio): search, a star kept on this device, + puts a sound at the playhead on an audio track as one entry, a sound without its file on this machine has its + off (#1144)"
+		},
+		{
+			"id": "audio-volume-db",
+			"label": "volume reads and takes dB in the inspector (slider, number field, keyframe toggle, a mark at 0 dB) and the volume line on a selected sound clip drags it, one entry each (#1144)"
+		},
+		{
+			"id": "audio-fade-handles",
+			"label": "fades as sliders and number fields up to the clip less the other fade, the fade shapes drawn over the clip's name, and the fade handles at the top of a selected sound clip dragged as one entry (#1144)"
+		},
+		{
+			"id": "segment-speed",
+			"label": "속도: a video or audio segment plays at 0.1x-100x, its length follows (the magnet main track closes up), the sound keeps its pitch unless turned off, one entry (#1160)"
+		},
+		{
+			"id": "segment-speed-curve",
+			"label": "곡선 속도: speed points along a segment, the whole asset range still plays and the length follows the curve's mean speed; split and trim keep the same moments (#1160)"
+		},
+		{
+			"id": "segment-speed-effect",
+			"label": "속도 효과: a speed ramp (the length follows) with a look on its fast part (flash, blur and shake, fade and blur, zoom, rainbow), drawn the same in preview and export; a new speed or curve takes it away (#1160)"
+		},
+		{
+			"id": "segment-blend",
+			"label": "혼합 모드: a visual segment's blend mode with what lies under it, drawn the same in preview and export (#1160)"
+		},
+		{
+			"id": "segment-adjust",
+			"label": "조정: 15 colour adjustments of a picture segment (temperature, tint, saturation; exposure, contrast, highlights, shadows, whites, blacks, brightness; sharpen, clarity, grain, fade, vignette), each keyframeable, drawn the same in preview and export; 자동 조정, 색 보정 and 색상 맞춤 set them from the picture, 전체 적용 copies them (#1160)"
+		},
+		{
+			"id": "keyframe-easing",
+			"label": "키프레임 곡선: a keyframe's curve to the next one (the quick curves, the 14-card 곡선 프리셋 window with the named easing families, a custom bezier) and moving a keyframe in time, one entry each (#1160)"
+		},
+		{
+			"id": "keyframe-value-graph",
+			"label": "값 그래프: a selected clip's keyed value over time inside a taller row (keyframe menu or Alt+K); a bezier handle shapes that prop's curve and a point sets its value, one entry each (#1160)"
+		},
+		{
+			"id": "keyframe-copy-delete",
+			"label": "키프레임 < ◇ >, 사본, 삭제: the previous and next keyframe, a keyframe at the playhead (a value set at another time adds one), a copied keyframe pasted at the playhead with its curve, a keyframe deleted from the menu or with Delete (#1160)"
+		},
+		{
+			"id": "text-alignment",
+			"label": "글자 정렬: left, center, right (and justify from the CLI) across the wrap width, and the block's top, middle or bottom at its position (vertical_align), one text.set_style entry each; on the screen one row of six buttons (#1162)"
+		},
+		{
+			"id": "text-effects",
+			"label": "그림자, 글자 발광 and a rounded box on a text (shadow_*, glow_*, background_radius), drawn by the compositor in preview and export, one text.set_style entry; null takes one off (#1162)"
+		},
+		{
+			"id": "text-combos",
+			"label": "글자 조합: a text combo's texts go on new 글자 tracks at once with text.insert_combo, one history entry, as one placement's 단락 edited in the inspector's 글자 조합 sub-tab; its card previews before + (#1162)"
+		},
+		{
+			"id": "my-presets",
+			"label": "내 프리셋: a text's look saved at one click as a preset in the daemon data folder (/api/text-styles), listed for the screen and the CLI, put on another text with one text.apply_style or added as a new text, removed (#1162)"
+		},
+		{
+			"id": "bilingual-subtitles",
+			"label": "이중 언어 자막: a language list (없음 first); the job captions.translate or the agent's captions.add_translation puts a 자막 track's words in another language on a 자막 <language> track at the same times, one history entry; no translation provider is registered by default (#1162)"
+		},
+		{
+			"id": "segment-animation-presets",
+			"label": "the 애니메이션 tab of a clip, picture or text: 인/아웃/조합 sub-tabs and a grid of Fishcut's own preset cards; a click applies at once as one segment.animate (one entry), 없음 takes it off (#1167)"
+		},
+		{
+			"id": "segment-animation-length",
+			"label": "an animation's 길이: a slider drag is one gesture, a typed length in seconds is one entry, clamped to 0.1 s .. the segment's length (#1167)"
+		},
+		{
+			"id": "segment-animation-combo",
+			"label": "a combo replaces in and out and the other way round; the planner puts the animation on the placement so preview and export draw it, and undo and redo follow (#1167)"
+		},
+		{
+			"id": "timeline-menu",
+			"label": "right-click menus of a video, audio and text segment and of the timeline's empty area in CapCut식 groups and order: separators, submenus kept inside the window, switched-off items with their reason, shortcuts shown, opened by the right button or Shift+F10 and worked by keys; 범위 > 조각으로 범위 정하기 / 범위 지우기 and Shift+X (#1168)"
+		},
+		{
+			"id": "timeline-menu-clipboard",
+			"label": "복사, 잘라내기 and 붙여넣기 of a segment from the menu and Cmd+C / Cmd+X / Cmd+V: the copy at the playhead on its own track, or at the pointer in the empty area, one entry each (#1168)"
+		},
+		{
+			"id": "timeline-menu-attributes",
+			"label": "특성 복사 and 특성 붙여넣기 (Shift+Cmd+C / Shift+Cmd+V): a segment's looks (transform, opacity, volume, keyframes, a text's style) onto another segment, the content kept, one entry (#1168)"
+		},
+		{
+			"id": "timeline-menu-disable",
+			"label": "조각 끄기 / 조각 켜기 (V): a switched-off segment stays on the timeline dimmed and is neither drawn nor heard, one entry (#1168)"
+		},
+		{
+			"id": "timeline-menu-transform",
+			"label": "편집 > 좌우 반전 and 회전 (90° steps) from the menu, one entry each (#1168)"
+		},
+		{
+			"id": "timeline-menu-crop",
+			"label": "편집 > 화면 자르기: four crop edges in a window, shown in the preview at once, one entry on 확인 (#1168)"
+		},
+		{
+			"id": "timeline-menu-freeze",
+			"label": "편집 > 정지 화면: the frame at the playhead as a 3 s picture on the clip's track, the rest pushed, one entry (#1168)"
+		},
+		{
+			"id": "timeline-menu-reverse",
+			"label": "편집 > 거꾸로 재생: the segment plays a reversed file, again goes back to the original, one entry each (#1168)"
+		},
+		{
+			"id": "timeline-menu-split-cuts",
+			"label": "편집점으로 나누기: a clip cut at its cut changes (local ffmpeg scene detection), one entry (#1168)"
+		},
+		{
+			"id": "timeline-menu-extract-audio",
+			"label": "오디오 추출 (Ctrl+Shift+S): the clip's sound as a segment on an audio track at the same time and range, the clip at volume 0, one entry (#1168)"
+		},
+		{
+			"id": "timeline-menu-gaps",
+			"label": "틈 닫기 at the pointer and 모든 틈 닫기 on a track from the empty area's menu, one entry each (#1168)"
+		},
+		{
+			"id": "timeline-menu-trim-replace",
+			"label": "조각 다듬기 (the file range a segment plays) and 조각 교체 (a new file in its place, from its start), one entry each (#1168)"
+		},
+		{
+			"id": "timeline-menu-export-segment",
+			"label": "고른 조각 내보내기: the export window for one segment, rendered alone from 0 (export.render segment_id) (#1168)"
+		},
+		{
+			"id": "timeline-menu-speed-effect",
+			"label": "the clip menu's 속도 효과: a submenu of 없음 and the effects with the current one checked, a pick is one segment.set_speed_effect entry; off on a locked track or a clip with no source range (#1185)"
+		},
+		{
+			"id": "timeline-menu-value-graph",
+			"label": "the clip menu's 값 그래프 보기/숨기기 (⌥K): the same toggle as Alt+K and the keyframe menu, a view with no history entry; off on a clip with no keyframes. A right-click on the clip body opens the clip menu, never the keyframe menu (#1185)"
+		},
+		{
+			"id": "video-sound-band",
+			"label": "a video segment with sound shows its waveform in a dark band under its frame previews (the same peaks and columns as a sound clip); the waveform reads lower as the volume goes down (#1177)"
+		},
+		{
+			"id": "clip-volume-line",
+			"label": "the volume line and the fade handles on a selected video's sound band as on a sound clip: the dB shows beside the line while it is held, one drag is one segment.set_audio entry (#1177)"
+		},
+		{
+			"id": "audio-wave-size",
+			"label": "오디오 파형 크기 30% (default), 60% and 100% in a visual track's ... menu and the toolbar's 트랙 설정: a video clip with sound gives its waveform that share of the clip under its frame previews, at 100% only the waveform; a view setting, no history entry (#1177)"
+		},
+		{
+			"id": "segment-mask",
+			"label": "마스크 on a clip or picture: 분할, 띠, 원, 직사각형, 별, 하트, 글자 with position, size, rotation, feather, round corners and 반전, keyframeable; one entry a pick or drag, drawn by the compositor so preview and export match (#1169)"
+		},
+		{
+			"id": "segment-chroma-key",
+			"label": "크로마 키: a picked colour with 세기 and 가장자리 (keyframeable) keys the picture in the compositor; one entry a pick or drag (#1169)"
+		},
+		{
+			"id": "segment-backdrop",
+			"label": "배경 채우기 behind a smaller picture: 색, 흐림 (the picture itself enlarged and blurred) or 사진; one entry a pick (#1169)"
+		},
+		{
+			"id": "segment-motion-blur",
+			"label": "모션 블러: frames around the playhead blended along the move, strength keyframeable; preview and export draw the same samples (#1169)"
+		},
+		{
+			"id": "video-process",
+			"label": "영상 처리 (손떨림 보정, 노이즈 감소, 깜박임 제거, 광학 흐름 on a slowed clip): an ffmpeg job makes a new asset of the range and swaps it in as one entry, undo brings the old one back (#1169)"
+		},
+		{
+			"id": "video-remove-background",
+			"label": "자동 배경 제거: a background_removal provider (macOS Vision on this Mac) makes a transparent WebM and swaps it in as one entry (#1169)"
+		},
+		{
+			"id": "video-ai-edit",
+			"label": "AI 영상 편집 (품질 보정, AI 삭제/확장/리믹스, 시선 맞춤, 입 모양 일치, 재조명, 자동 리프레임, AI 움직임, 카메라 트래킹, 인물 보정): a video_ai_edit job, refused with no_provider and off in the inspector with the reason while no provider serves it (#1169)"
+		},
+		{
+			"id": "repeated-watermark",
+			"label": "반복 배치: a text or image repeated as a staggered grid with a gap and an angle, one entry a change; the page and the export plan the same tiles (#1226)"
+		},
+		{
+			"id": "online-font",
+			"label": "온라인 글꼴: a 눈누 or Google Fonts font picked in the font list (or fonts import) lands in the project unpacked to TTF/OTF, once per weight, and the text names the served weight; the library's Pretendard is not offered (#1226)"
+		},
+		{
+			"id": "shape-add",
+			"label": "도형: the 도형 tool's card puts a 사각형 at the playhead on the 도형 track (#1226)"
+		},
+		{
+			"id": "shape-watermark",
+			"label": "워터마크: a 글자 or 이미지 watermark put on a selected 도형 as its own segment, drawn only inside the 도형, deleted with it (#1226); moved, trimmed and split with the 도형 in the same entry (#1252)"
+		},
+		{
+			"id": "visual-search",
+			"label": "사진과 영상 검색: the 미디어 tool's 검색 finds photos, illustrations and videos on Openverse images, Wikimedia Commons, NASA, Pexels, Pixabay and Coverr through the daemon, every allowed license by default with each license's condition on the card (Coverr API results marked 비상업, Coverr's clickable logo under them, #1270), and a result's + fetches it with its 출처 기록 and puts it at the playhead (#1260)"
+		},
+		{
+			"id": "online-sound-insert",
+			"label": "온라인 (소리 검색 in the sound panel): Openverse with the notice its terms ask for, Freesound and Coverr music only with their keys (else one short status line each), every allowed license with no license toggle (2026-11-15 둘 다 포함), each row with title, author, length and a license badge that marks a required credit line, a preview through the daemon, + fetches the result with its 출처 기록 (audio_search.fetch) and puts it at the playhead as one entry (#1225)"
+		},
+		{
+			"id": "online-coverr-music",
+			"label": "Coverr 음악 (소리 검색 출처, #1270): off without its key; with the key the 음악 list's Coverr source shows its tracks as 비상업 rows, and Coverr's clickable logo (the official file read by the daemon: white on a dark screen, dark on a light one) sits under the results with the non-commercial line"
+		},
+		{
+			"id": "starter-sounds",
+			"label": "기본 소리 묶음: the pinned CC0 sounds asked for once in the library list (나중에 is kept), taken by library.install_starter into 내 라이브러리 (each only when its sha256 matches) from the question or the empty list, then listed with the shared library; a placed one keeps its 출처 기록 (#1225)"
+		},
+		{
+			"id": "default-sound",
+			"label": "기본 소리 (#2812): a frame's own music under the whole video and the sound of its title card, laid with one press in 만들기 or with the job frame.default_sound; the library sound the frame names when this machine has it, else one pinned CC0 sound fetched once without a key; music shorter than the video repeats, and one press (frame.set_bgm without a sound) makes it end with the video again"
+		},
+		{
+			"id": "project-done",
+			"label": "진행 중 / 완료 (#2083): 모든 영상 has the two tabs; a project with a complete 게시 기록 is 완료 with no step, the card menu's 완료로 옮기기 and 진행 중으로 되돌리기 (and `done set|reopen|clear` of the CLI, the same `POST /api/projects/:id/done`) move it and the daemon keeps the person's value; the sidebar count and 이어서 만들기 are the projects in progress; a search stays in the tab"
+		},
+		{
+			"id": "video-versions",
+			"label": "영상 버전 (#2205): a video is one card on 모든 영상 (#2250: its open drafts and the projects imported from them have none, a video made in CapCut opens its newest version) and with linked CapCut drafts that are there now has a 버전 N button; it unfolds their pictures under the card's row (CapCut's cover, or a drawn frame for a draft with no cover of its own), a click opens that draft in the editor without writing it (#2216, `POST /api/projects/:id/versions/:version/open`), and `versions` of the CLI lists the same drafts (`GET /api/projects/:id/versions`)"
+		},
+		{
+			"id": "capcut-draft-trash",
+			"label": "초안 삭제 (#2084): a finished CapCut draft folder (its draft project or a Fishcut project linked to it has a complete 게시 기록) moved to the Trash by one confirmed action, the card menu's CapCut 초안 삭제… dialog of a 완료 영상 and `capcut trash <draft> --confirm` of the CLI (the same `POST /api/projects/:id/capcut-trash`); refused while CapCut runs, when the draft is open or in CapCut's cloud, when the folder is not a draft directly in com.lveditor.draft, and from anywhere but this computer; root_meta_info.json is never written; the card says CapCut 초안 삭제됨"
+		},
+		{
+			"id": "guide-lines",
+			"label": "안내선 (#2595): lines the person places over the preview, kept in the project: dragged out of a 눈금자 (⇧R), moved by the pointer or the arrows, copied with Option, named, set to a px place, and taken away by Delete or a drag outside the picture, each one history entry; a dragged segment stands on a line its edge or middle comes near (붙기, not with Cmd held); `guides add|set|delete|clear` of the CLI sends the same commands, `guides` reads the lines with the place segment.set_transform takes; the pictures of `frames` have the lines only with --guides"
+		},
+		{
+			"id": "preview-grid",
+			"label": "미리보기 격자 (#2595): one grid in the project, a preset (3등분, 중앙선, 정사각) or the person's own columns, rows, gap and margins, set in the 속성 panel or by the 여백 손잡이 on the picture and by `guides grid` of the CLI (grid.set), one history entry each; segments stand on its lines like on 안내선"
+		}
+	]
+}

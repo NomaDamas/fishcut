@@ -1,0 +1,29 @@
+{
+  "id": "snorricam",
+  "kind": "camera",
+  "name": {
+    "ko": "스노리캠풍",
+    "en": "Snorricam style"
+  },
+  "description": {
+    "ko": "주인공에 잠겨 주인공은 화면에 고정되고 세상이 흔들린다. 주인공 틀을 내주는 모션만 된다",
+    "en": "Locked to the hero so it stays still while the world sways; needs a motion that provides a hero rig"
+  },
+  "params": {
+    "sway": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "흔들림",
+        "en": "Sway"
+      },
+      "min": 0,
+      "max": 3
+    }
+  },
+  "requires": {
+    "motion": [
+      "hero-rig"
+    ]
+  }
+}

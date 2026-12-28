@@ -1,0 +1,137 @@
+/* The full-screen preview's controls (#1639): white words and icons on a black fade over the picture's bottom edge, the
+   same in both themes (the --player-* tokens). The bar hides by [data-shown="0"], which PreviewFullscreen.controls sets
+   after FULLSCREEN_IDLE_MS without activity; hidden it is out of the tab order and takes no pointer. */
+.bar {
+	position: absolute;
+	left: 0;
+	right: 0;
+	/* above the row of apps on a phone (#2283) */
+	bottom: var(--fullscreen-bar-foot, 0px);
+	z-index: 2;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 36px 24px 18px;
+	background: var(--player-scrim);
+	color: var(--player-ink);
+	opacity: 1;
+	transition:
+		opacity var(--motion-duration) var(--motion-ease),
+		visibility 0s;
+}
+
+.bar[data-shown="0"] {
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition:
+		opacity var(--motion-duration) var(--motion-ease),
+		visibility 0s linear var(--motion-duration);
+}
+
+.button {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--player-fill);
+	color: var(--player-ink);
+	cursor: pointer;
+}
+
+.button svg {
+	width: 18px;
+	height: 18px;
+}
+
+.button:hover:not(:disabled) {
+	background: var(--player-fill-hover);
+}
+
+.button:focus-visible {
+	outline: 2px solid var(--player-ink);
+	outline-offset: 2px;
+}
+
+.button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* the time bar: a 4px track filled up to the playhead (--filled), a round knob */
+.seek {
+	flex: 1;
+	min-width: 0;
+	height: 20px;
+	margin: 0;
+	background: none;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+}
+
+.seek::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 2px;
+	background: linear-gradient(
+		to right,
+		var(--player-ink) var(--filled),
+		var(--player-fill) var(--filled)
+	);
+}
+
+.seek::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: 14px;
+	height: 14px;
+	margin-top: -5px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--player-ink);
+	box-shadow: var(--shadow-knob);
+}
+
+.seek:focus-visible {
+	outline: 2px solid var(--player-ink);
+	outline-offset: 4px;
+	border-radius: 2px;
+}
+
+.seek:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.time {
+	flex: none;
+	font-size: 13px;
+	white-space: nowrap;
+	color: var(--player-ink);
+}
+
+.dim {
+	color: var(--player-ink-2);
+}
+
+@media (pointer: coarse) {
+	.bar {
+		gap: 8px;
+		padding: 20px max(10px, env(safe-area-inset-right))
+			max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+	}
+	.button {
+		width: 44px;
+		height: 44px;
+	}
+	.seek {
+		height: 44px;
+	}
+	.time {
+		font-size: 11px;
+	}
+}

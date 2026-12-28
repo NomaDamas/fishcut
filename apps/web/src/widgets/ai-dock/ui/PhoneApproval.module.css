@@ -1,0 +1,30 @@
+/* A paid step on a phone (#2520): the prompt's place and shape, with the edge of a warning. */
+.approval {
+	--glass-ring: 0 0 0 1px color-mix(in srgb, var(--warn) 45%, transparent);
+	padding: 16px;
+	border-radius: 22px;
+	color: var(--text);
+}
+.approval h2 {
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 1.35;
+	letter-spacing: -0.02em;
+	word-break: keep-all;
+}
+.approval p {
+	margin: 4px 0 0;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.approval p.error {
+	color: var(--err);
+}
+.answers {
+	display: grid;
+	grid-template-columns: 1fr 1.7fr;
+	gap: 8px;
+	margin-top: 14px;
+}

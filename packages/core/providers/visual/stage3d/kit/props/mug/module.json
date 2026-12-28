@@ -1,0 +1,35 @@
+{
+  "id": "mug",
+  "kind": "prop",
+  "name": {
+    "ko": "머그컵",
+    "en": "Mug"
+  },
+  "description": {
+    "ko": "김이 오르는 머그컵",
+    "en": "A steaming mug"
+  },
+  "size": {
+    "w": 1.4,
+    "d": 1.17,
+    "h": 1.3
+  },
+  "params": {
+    "steam": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "김",
+        "en": "Steam"
+      }
+    },
+    "band": {
+      "type": "color",
+      "default": "2f6fd0",
+      "label": {
+        "ko": "띠 색",
+        "en": "Band colour"
+      }
+    }
+  }
+}

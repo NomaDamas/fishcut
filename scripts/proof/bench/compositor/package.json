@@ -1,0 +1,10 @@
+{
+	"name": "fishcut-compositor-bench",
+	"private": true,
+	"type": "module",
+	"license": "Apache-2.0",
+	"description": "Compositor prototype bench (F1, #959). Not a workspace member; its native deps stay out of the root lock. Electron comes from apps/desktop/electron.",
+	"devDependencies": {
+		"@napi-rs/canvas": "1.0.11"
+	}
+}

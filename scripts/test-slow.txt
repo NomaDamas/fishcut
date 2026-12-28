@@ -1,0 +1,27 @@
+# Files the commit-time fast lane (`bun run test:fast`) skips: 8 s or more serial in the 2026-12-17 measurement (#2301).
+# `bun run test` still runs them all, so run that before a merge. One path per line, relative to the repo root.
+apps/cli/test/capcut-caption-generate.test.ts
+apps/cli/test/capcut-commands-asset.test.ts
+apps/cli/test/capcut-commands-cover.test.ts
+apps/cli/test/capcut-commands-history.test.ts
+apps/cli/test/capcut-commands-insert.test.ts
+apps/cli/test/capcut-commands-write-grid.test.ts
+apps/cli/test/capcut-commands.test.ts
+apps/cli/test/capcut-in-place-backups.test.ts
+apps/cli/test/capcut-link.test.ts
+apps/cli/test/capcut-one-rule.test.ts
+apps/cli/test/stage3d-look-cache.property.test.ts
+apps/server/test/capcut-draft-cover.test.ts
+apps/server/test/capcut-draft-job-results.test.ts
+apps/server/test/capcut-draft-one-rule.test.ts
+apps/server/test/capcut-draft-project-start.test.ts
+apps/server/test/capcut-draft-project.test.ts
+apps/server/test/capcut-draft-trash.test.ts
+apps/server/test/derived-media.test.ts
+apps/server/test/pi-production-cli.test.ts
+apps/web/test/capcut-image-audio-parity.property.native.test.ts
+packages/core/publishing/test/publishing.test.ts
+packages/core/publishing/test/sync.test.ts
+scripts/proof/tests/e2e-harness.test.ts
+scripts/proof/tests/one-editor-check.test.ts
+scripts/proof/tests/runner.test.ts

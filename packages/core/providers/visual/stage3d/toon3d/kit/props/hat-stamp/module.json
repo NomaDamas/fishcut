@@ -1,0 +1,32 @@
+{
+  "id": "hat-stamp",
+  "kind": "prop",
+  "name": {
+    "ko": "모자 도장",
+    "en": "Hat stamp"
+  },
+  "description": {
+    "ko": "모자 모양의 도장",
+    "en": "A stamp in the shape of a hat"
+  },
+  "size": {
+    "w": 0.6,
+    "d": 0.05,
+    "h": 0.6
+  },
+  "provides": [
+    "card"
+  ],
+  "params": {
+    "res": {
+      "type": "number",
+      "default": 1.2,
+      "label": {
+        "ko": "그림 해상도",
+        "en": "Drawing resolution"
+      },
+      "min": 0.5,
+      "max": 4
+    }
+  }
+}

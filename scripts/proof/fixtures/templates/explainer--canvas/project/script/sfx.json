@@ -1,0 +1,20 @@
+{
+	"sounds": {
+		"click": { "synth": "click" },
+		"tick": { "synth": "tick" },
+		"pop": { "synth": "pop" },
+		"ding": { "synth": "ding" },
+		"whoosh": { "synth": "whoosh" }
+	},
+	"events": [
+		{ "sound": "tick", "mode": "ticks", "from": 0.05, "to": "hook.count_end - 0.08", "count": 12, "db": -32, "note": "카운터 상승" },
+		{ "sound": "ding", "at": "hook.count_end", "db": -18, "note": "50 도달" },
+		{ "sound": "pop", "at": "hook.chip", "db": -20, "note": "충분 칩" },
+		{ "sound": "whoosh", "at": "@steps", "db": -20, "note": "steps 컷" },
+		{ "sound": "click", "at": "steps.sound", "db": -20, "note": "소리 줄" },
+		{ "sound": "click", "at": "steps.screen", "db": -20, "note": "화면 줄" },
+		{ "sound": "ding", "at": "steps.clock + 0.45", "db": -20, "note": "시계 선 완성" },
+		{ "sound": "click", "mode": "ticks", "ease": "linear", "from": "cmd.type_start", "to": "cmd.type_end", "count": 14, "db": -28, "note": "명령 타이핑" },
+		{ "sound": "whoosh", "at": "@end", "db": -19, "note": "락업 컷" }
+	]
+}

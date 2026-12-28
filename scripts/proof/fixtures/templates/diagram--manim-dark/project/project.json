@@ -1,0 +1,24 @@
+{
+	"schema": "shorts-project/1",
+	"template": "diagram",
+	"frame": "manim-dark",
+	"engine": "hyperframes",
+	"renderer": "hf",
+	"lang": "en",
+	"voice": {
+		"provider": "local",
+		"speaker": "ryan",
+		"rate": 7.4,
+		"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace."
+	},
+	"render": {
+		"args": [
+			"-q",
+			"delivery",
+			"-f",
+			"30",
+			"--strict"
+		]
+	},
+	"output": "out/final.mp4"
+}

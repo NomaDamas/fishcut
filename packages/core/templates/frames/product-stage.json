@@ -1,0 +1,75 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "product-stage",
+	"default_style": "motion-graphics",
+	"label": "제품 3D 무대",
+	"summary": "어두운 바탕의 3D 무대에 실제 제품 화면을 놓고 입력, 검색, 근거의 상태 변화를 카메라 이동으로 보이는 세로 제품 영상(60fps). 화면은 HyperFrames 컴포지션(three.js) 하나가 그리고, 음악과 효과음은 문서가 얹는다. 자막 트랙은 없다",
+	"source": "기존 템플릿 기준 문서: templates/frames/product-stage/FRAME.md(1080x1920 60fps, 제목 y 220~480, 시연 y 500~1320, 결과 설명 y 1340~1470), starter/hf",
+	"canvas": {
+		"width": 1080,
+		"height": 1920,
+		"fps": {
+			"num": 60,
+			"den": 1
+		}
+	},
+	"background": "#080C13",
+	"regions": {
+		"screen": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"enlarged": {
+			"x": 0,
+			"y": 0,
+			"w": 1080,
+			"h": 1920
+		},
+		"bottom_free_from_y": 1470
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{
+			"id": "trk_bgm",
+			"role": "bgm",
+			"type": "audio",
+			"name": "배경 음악"
+		},
+		{
+			"id": "trk_sfx",
+			"role": "sfx",
+			"type": "audio",
+			"name": "효과음"
+		}
+	],
+	"title": {
+		"presets": [],
+		"tail_us": 500000
+	},
+	"composition": {
+		"dir": "hf",
+		"entry": "index.html",
+		"starter": "packages/core/templates/compositions/product-stage"
+	},
+	"audio": {
+		"bgm": {
+			"library_id": "bgm_019",
+			"under_db": 0
+		}
+	}
+}

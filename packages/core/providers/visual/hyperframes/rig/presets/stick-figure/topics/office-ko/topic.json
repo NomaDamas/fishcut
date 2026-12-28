@@ -1,0 +1,1 @@
+{ "title": "AutoRAG 막대 캐릭터 쇼츠", "lang": "ko", "env": "office.js", "shared_env": "office.js", "shot_helpers": ["scene.js", "office.js", "office-shots.js"], "logos": { "slack": "slack.svg", "notion": "notion.svg", "kakaotalk": "kakaotalk.svg", "microsoft-excel": "microsoft-excel.svg" } }

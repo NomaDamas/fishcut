@@ -1,0 +1,121 @@
+.trigger {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	min-height: 30px;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text-2);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+.trigger:is(:hover, [aria-expanded="true"]) {
+	color: var(--text);
+	background: var(--fill-2);
+}
+.trigger:focus-visible,
+.footer button:focus-visible {
+	outline: 2px solid var(--focus-ring);
+}
+.positioner {
+	z-index: 120;
+}
+.popup {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: min(324px, var(--available-width));
+	max-height: min(358px, var(--available-height));
+	padding: 6px;
+	gap: 5px;
+	overflow: hidden;
+	border-radius: var(--r-lg);
+	color: var(--text);
+	font-size: 13px;
+	line-height: 1.45;
+}
+.search {
+	box-sizing: border-box;
+	flex: none;
+	width: 100%;
+	min-height: 34px;
+	padding: 5px 9px;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: var(--input);
+	color: var(--text);
+	font: inherit;
+}
+.search::placeholder {
+	color: var(--text-2);
+	opacity: 1;
+}
+.list {
+	min-height: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.option {
+	--skill-poster: 34px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 9px;
+	border-radius: var(--r-ctl);
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+.option:hover {
+	background: var(--fill-2);
+}
+.option[aria-selected="true"] {
+	background: var(--accent-softer);
+}
+.words {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+.words strong {
+	font-weight: 600;
+}
+.words span {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	font-size: 12px;
+	color: var(--text-2);
+}
+.empty {
+	margin: 10px;
+	color: var(--text-2);
+}
+.footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 5px 6px 0 9px;
+	border-block-start: 1px solid var(--line);
+	font-size: 11px;
+	color: var(--text-2);
+}
+.footer button {
+	flex: none;
+	border: 0;
+	border-radius: var(--r-ctl);
+	padding: 5px;
+	background: none;
+	color: var(--text);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.footer button:hover {
+	background: var(--fill-2);
+}

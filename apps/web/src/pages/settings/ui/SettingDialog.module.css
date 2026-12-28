@@ -1,0 +1,36 @@
+/* It sits in `.settings-dialog` (the dimmed screen and its dialog tokens), like the start window's rename dialog. */
+.panel {
+	display: grid;
+	/* a long line (a command, an address) wraps in the panel instead of widening it */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
+	width: min(440px, 100%);
+	max-height: 100%;
+	padding: 20px 22px 18px;
+	overflow: auto;
+	border-radius: var(--dialog-r);
+	background: var(--dialog-panel);
+	box-shadow: var(--dialog-edge);
+	font-size: 13px;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+.panel h2 {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.description {
+	margin: -6px 0 0;
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}

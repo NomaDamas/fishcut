@@ -1,0 +1,17 @@
+{
+	"$comment": "AC-9 reference parity limits (template-check.ts reads this file only). The measurement that justifies them is the table in scripts/proof/README.md, section 'AC-9 템플릿 검사'. The current-vs-current noise keeps the goal current method and the AC-3 floor (MIN_PSNR_FLOOR_DB in lib/export-check.ts), not a value here.",
+	"guard_frames": 3,
+	"min_stable_frames": 3,
+	"reference": {
+		"max_mean_abs": 13,
+		"min_ssim": 0.85
+	},
+	"audio": {
+		"$comment": "lib/audible-span.ts (row 54): a narration speech window (RMS >= speech_floor_db) is heard in the current export when the two waveforms' squared correlation there (after one lag within max_lag_ms) is at least min_r2; a run of speech windows not heard longer than max_quiet_run_s fails the pair. Measured values are in scripts/proof/README.md, section 'AC-9 템플릿 검사'.",
+		"window_s": 0.25,
+		"speech_floor_db": -40,
+		"min_r2": 0.05,
+		"max_quiet_run_s": 2,
+		"max_lag_ms": 100
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "sample.title",
+	"order": 50,
+	"label": "제목",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 96,
+		"color": "#FFFFFF",
+		"stroke_color": "#000000",
+		"stroke_width": 6,
+		"line_height": 1.15
+	}
+}

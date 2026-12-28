@@ -1,0 +1,17 @@
+{
+	"why": "The fullscreen pairs' screen picture (reference hf/assets/video/main.mp4, git-ignored): the reference capture (capture.sh, deleted with reference after row 15 recaptured the three fullscreen pairs) made it before the reference render, and template-check.ts buildPair makes the same file for the current build. The fixed seed keeps the gradient the same on every run, so both renders show the same picture (goal current-finish row 15).",
+	"file": "hf/assets/video/main.mp4",
+	"ffmpeg": [
+		"-f",
+		"lavfi",
+		"-i",
+		"gradients=s=1080x1920:d=90:speed=0.03:rate=30:c0=0x1e3a5f:c1=0xe07a5f:c2=0x3d405b:nb_colors=3:seed=411",
+		"-c:v",
+		"libx264",
+		"-pix_fmt",
+		"yuv420p",
+		"-crf",
+		"20",
+		"-an"
+	]
+}

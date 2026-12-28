@@ -1,0 +1,51 @@
+{
+  "id": "ripple",
+  "kind": "motion",
+  "name": {
+    "ko": "물결",
+    "en": "Ripple"
+  },
+  "description": {
+    "ko": "깔린 것들 위로 파도 두 번이 한 모서리에서 지나간다",
+    "en": "Two waves pass from one corner across instances lying flat"
+  },
+  "default_stage": "desk",
+  "params": {
+    "cols": {
+      "type": "integer",
+      "default": 5,
+      "label": {
+        "ko": "가로 수",
+        "en": "Columns"
+      },
+      "min": 1,
+      "max": 5
+    },
+    "rows": {
+      "type": "integer",
+      "default": 7,
+      "label": {
+        "ko": "세로 수",
+        "en": "Rows"
+      },
+      "min": 1,
+      "max": 7
+    },
+    "amplitude": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "파도 높이",
+        "en": "Wave height"
+      },
+      "min": 0.2,
+      "max": 2.5
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  }
+}

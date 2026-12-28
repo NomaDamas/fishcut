@@ -1,0 +1,724 @@
+{
+	"schema": "fishcut.model-catalog",
+	"version": 1,
+	"models": [
+		{
+			"id": "supertonic-3",
+			"capability": "text_to_speech",
+			"served_by": "supertonic",
+			"label": "Supertonic 3",
+			"description": "이 기기의 CPU에서 기본 목소리로 읽어 줍니다.",
+			"languages": ["ko"],
+			"default_for": ["ko"],
+			"license": "OpenRAIL-M (weights), MIT (code)",
+			"weights": ["Supertone/supertonic-3"],
+			"params": {
+				"repo": "Supertone/supertonic-3",
+				"revision": "3cadd1ee6394adea1bd021217a0e650ede09a323",
+				"voice_mode": "preset",
+				"default_voice": {
+					"ko": "M1"
+				},
+				"steps": 8,
+				"speed": "rate",
+				"seed": 0,
+				"threads": 2
+			},
+			"voices": [
+				{
+					"id": "M1",
+					"label": "M1: 남성 목소리 1 (한국어 기본)",
+					"languages": ["ko"]
+				},
+				{
+					"id": "M2",
+					"label": "M2: 남성 목소리 2",
+					"languages": ["ko"]
+				},
+				{
+					"id": "M3",
+					"label": "M3: 남성 목소리 3",
+					"languages": ["ko"]
+				},
+				{
+					"id": "M4",
+					"label": "M4: 남성 목소리 4",
+					"languages": ["ko"]
+				},
+				{
+					"id": "M5",
+					"label": "M5: 남성 목소리 5",
+					"languages": ["ko"]
+				},
+				{
+					"id": "F1",
+					"label": "F1: 여성 목소리 1",
+					"languages": ["ko"]
+				},
+				{
+					"id": "F2",
+					"label": "F2: 여성 목소리 2",
+					"languages": ["ko"]
+				},
+				{
+					"id": "F3",
+					"label": "F3: 여성 목소리 3",
+					"languages": ["ko"]
+				},
+				{
+					"id": "F4",
+					"label": "F4: 여성 목소리 4",
+					"languages": ["ko"]
+				},
+				{
+					"id": "F5",
+					"label": "F5: 여성 목소리 5",
+					"languages": ["ko"]
+				}
+			]
+		},
+		{
+			"id": "qwen3-tts-customvoice-1.7b",
+			"supports_instruct": true,
+			"capability": "text_to_speech",
+			"served_by": "mlx-qwen3-tts",
+			"label": "Qwen3-TTS 기본 목소리",
+			"description": "이 기기에서 기본 목소리로 읽어 줍니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["en"],
+			"license": "Apache-2.0",
+			"weights": ["mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16"],
+			"params": {
+				"repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16",
+				"voice_mode": "preset",
+				"default_voice": { "ko": "sohee", "en": "ryan" }
+			},
+			"voices": [
+				{
+					"id": "sohee",
+					"label": "sohee: 따뜻하고 표현이 풍부한 여성",
+					"languages": ["ko"]
+				},
+				{
+					"id": "ryan",
+					"label": "ryan: 리듬감이 강한 남성",
+					"languages": ["en"]
+				},
+				{
+					"id": "aiden",
+					"label": "aiden: 밝고 또렷한 남성",
+					"languages": ["en"]
+				},
+				{
+					"id": "vivian",
+					"label": "vivian: 밝고 약간 날카로운 젊은 여성",
+					"languages": ["zh"]
+				},
+				{
+					"id": "serena",
+					"label": "serena: 따뜻하고 부드러운 젊은 여성",
+					"languages": ["zh"]
+				},
+				{
+					"id": "uncle_fu",
+					"label": "uncle_fu: 낮고 부드러운 중후한 남성",
+					"languages": ["zh"]
+				},
+				{
+					"id": "dylan",
+					"label": "dylan: 또렷하고 자연스러운 젊은 남성",
+					"languages": ["zh"]
+				},
+				{
+					"id": "eric",
+					"label": "eric: 약간 허스키하고 밝은 남성",
+					"languages": ["zh"]
+				},
+				{
+					"id": "ono_anna",
+					"label": "ono_anna: 가볍고 경쾌한 여성",
+					"languages": ["ja"]
+				}
+			]
+		},
+		{
+			"id": "qwen3-tts-base-1.7b",
+			"capability": "text_to_speech",
+			"served_by": "mlx-qwen3-tts",
+			"label": "Qwen3-TTS 내 목소리",
+			"description": "이 기기에서 등록해 둔 내 목소리로 읽어 줍니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Apache-2.0",
+			"weights": ["mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16"],
+			"params": {
+				"repo": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16",
+				"voice_mode": "clone"
+			}
+		},
+		{
+			"id": "whisper-large-v3-turbo",
+			"capability": "alignment",
+			"served_by": "whispermlx",
+			"label": "Whisper large-v3-turbo",
+			"description": "이 기기에서 말을 글로 옮기고 단어마다 시각을 맞춥니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "MIT",
+			"weights": [
+				"mlx-community/whisper-large-v3-turbo",
+				"kresnik/wav2vec2-large-xlsr-korean"
+			],
+			"params": {
+				"whisper_model": "large-v3-turbo",
+				"chunk_size": 15,
+				"align_models": { "ko": "kresnik/wav2vec2-large-xlsr-korean" }
+			}
+		},
+		{
+			"id": "blocks-eevee",
+			"capability": "visual_stage3d",
+			"served_by": "blender-eevee",
+			"label": "블록 3D",
+			"description": "Blender EEVEE로 컷마다 투명 배경 영상을 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "MIT",
+			"params": {
+				"stage3d_file": "kit-cuts",
+				"alpha": true,
+				"renderer_version": "1"
+			}
+		},
+		{
+			"id": "blocks-kit",
+			"capability": "visual_stage3d",
+			"served_by": "blender-unity",
+			"label": "블록 3D (Unity)",
+			"description": "Blender로 3D 무대를 짓고 Unity로 컷마다 투명 배경 영상을 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "MIT",
+			"params": { "stage3d_file": "kit-cuts", "alpha": true }
+		},
+		{
+			"id": "cozyclay-previz",
+			"capability": "visual_stage3d",
+			"served_by": "cozyclay",
+			"label": "CozyClay 프리비즈",
+			"description": "분석 기록에서 컷마다 마네킹 프리비즈 영상(9:16, 투명 배경 없음)을 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "AGPL-3.0",
+			"params": { "stage3d_file": "previz-cuts", "alpha": false }
+		},
+		{
+			"id": "skill-renderer",
+			"capability": "visual_stage3d",
+			"served_by": "skill-renderer",
+			"label": "스킬 3D",
+			"description": "설치할 때 허용한 스킬의 렌더러로 이 기기에서 3D 컷을 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Apache-2.0",
+			"params": {
+				"stage3d_file": "skill-renderer",
+				"alpha": true,
+				"renderer_version": "1"
+			}
+		},
+		{
+			"id": "hyperframes",
+			"capability": "visual_composition",
+			"served_by": "hyperframes",
+			"label": "HyperFrames",
+			"description": "HyperFrames 컴포지션을 이 기기에서 한 번에 하나씩 영상으로 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "Apache-2.0",
+			"params": { "browser_gpu": "software", "quality": "delivery" }
+		},
+		{
+			"id": "manimgl",
+			"capability": "visual_manim",
+			"served_by": "manimgl",
+			"label": "Manim 도식",
+			"description": "ManimGL로 Manim 도식을 이 기기에서 영상으로 그립니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "MIT",
+			"params": {}
+		},
+		{
+			"id": "rea-video-analysis",
+			"capability": "reference_analysis",
+			"served_by": "rea-video",
+			"label": "rea-video 컷 분석",
+			"description": "이 기기에 설치된 rea-video로 컷, 소리, 재현을 분석합니다.",
+			"languages": ["auto", "ko", "en"],
+			"default_for": [],
+			"license": "see installed rea-video distribution",
+			"params": {}
+		},
+		{
+			"id": "scene-cuts-whisper",
+			"capability": "reference_analysis",
+			"served_by": "local-reference",
+			"label": "편집점과 전사",
+			"description": "이 기기에서 편집점을 찾고 말한 것을 시각과 함께 글로 옮깁니다.",
+			"languages": ["auto", "ko", "en"],
+			"default_for": ["auto", "ko", "en"],
+			"license": "MIT",
+			"weights": ["mlx-community/whisper-large-v3-turbo"],
+			"params": {}
+		},
+		{
+			"id": "htdemucs",
+			"capability": "reference_separation",
+			"served_by": "demucs",
+			"label": "Demucs 말소리 분리",
+			"description": "이 기기에서 소리를 말소리와 배경음으로 나눕니다.",
+			"languages": ["auto"],
+			"default_for": ["auto"],
+			"license": "MIT (code and weights)",
+			"weights": ["adefossez/HTDemucs"],
+			"params": {
+				"repo": "adefossez/HTDemucs",
+				"revision": "cbc8a9b1a87023b7fd74e7b3412e6321c0eab003",
+				"name": "htdemucs",
+				"rate": 44100,
+				"channels": 2,
+				"device": "cpu",
+				"shifts": 1,
+				"seed": 0
+			}
+		},
+		{
+			"id": "clap-htsat-unfused",
+			"capability": "audio_embedding",
+			"served_by": "clap",
+			"label": "CLAP 소리 묘사",
+			"description": "이 기기에서 소리를 문장과 견줄 수 있게 묘사합니다.",
+			"languages": ["auto"],
+			"default_for": ["auto"],
+			"license": "Apache-2.0 (code and weights)",
+			"weights": ["laion/clap-htsat-unfused"],
+			"params": {
+				"repo": "laion/clap-htsat-unfused",
+				"revision": "8fa0f1c6d0433df6e97c127f64b2a1d6c0dcda8a",
+				"device": "auto"
+			}
+		},
+		{
+			"id": "typecast-ssfm-v31",
+			"capability": "text_to_speech",
+			"served_by": "typecast",
+			"label": "Typecast SSFM 3.1",
+			"description": "Typecast의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "ssfm-v31",
+				"discovery_latest": true,
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			}
+		},
+		{
+			"id": "typecast-ssfm-v21",
+			"capability": "text_to_speech",
+			"served_by": "typecast",
+			"label": "Typecast SSFM 2.1",
+			"description": "Typecast의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "ssfm-v21",
+				"discovery_latest": false,
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			}
+		},
+		{
+			"id": "inworld-tts-2",
+			"capability": "text_to_speech",
+			"served_by": "inworld",
+			"label": "Inworld TTS-2",
+			"description": "Inworld의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "inworld-tts-2",
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			},
+			"price": {
+				"unit": "character",
+				"per": 1000000,
+				"usd": 25,
+				"source_url": "https://inworld.ai/pricing",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "inworld-tts-2-flash",
+			"capability": "text_to_speech",
+			"served_by": "inworld",
+			"label": "Inworld TTS-2 Flash",
+			"description": "Inworld의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "inworld-tts-2-flash",
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			},
+			"price": {
+				"unit": "character",
+				"per": 1000000,
+				"usd": 15,
+				"source_url": "https://inworld.ai/pricing",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "elevenlabs-multilingual-v2",
+			"capability": "text_to_speech",
+			"served_by": "elevenlabs",
+			"label": "ElevenLabs Multilingual v2",
+			"description": "ElevenLabs의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "eleven_multilingual_v2",
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			},
+			"price": {
+				"unit": "character",
+				"per": 1000,
+				"usd": 0.08,
+				"source_url": "https://elevenlabs.io/pricing/api",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "elevenlabs-flash-v2-5",
+			"capability": "text_to_speech",
+			"served_by": "elevenlabs",
+			"label": "ElevenLabs Flash v2.5",
+			"description": "ElevenLabs의 유료 서비스로 읽어 줍니다. 목소리 목록에서 고르거나 목소리 ID를 입력하세요.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": {
+				"api_model": "eleven_flash_v2_5",
+				"voice_mode": "preset",
+				"voice_modes": ["preset"]
+			},
+			"price": {
+				"unit": "character",
+				"per": 1000,
+				"usd": 0.04,
+				"source_url": "https://elevenlabs.io/pricing/api",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "codex-image",
+			"capability": "image_generation",
+			"served_by": "codex",
+			"label": "Codex 이미지",
+			"description": "이 기기에 로그인된 Codex CLI의 이미지 도구로 만듭니다. 별도 키는 필요 없고 생성량은 내 Codex 사용량에 포함됩니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "your Codex (OpenAI) account terms; no weights",
+			"params": {}
+		},
+		{
+			"id": "grok-image",
+			"capability": "image_generation",
+			"served_by": "grok",
+			"label": "Grok 이미지",
+			"description": "이 기기에 로그인된 Grok CLI의 이미지 도구로 만듭니다. 별도 키는 필요 없고 생성량은 내 Grok 사용량에 포함됩니다. 그림 설명은 xAI로 보내집니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "your Grok (xAI) account terms; no weights",
+			"params": {}
+		},
+		{
+			"id": "openrouter-seedream-4-5",
+			"capability": "image_generation",
+			"served_by": "openrouter",
+			"label": "Seedream 4.5",
+			"description": "OpenRouter의 유료 서비스로 이미지를 만듭니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": { "api_model": "bytedance-seed/seedream-4.5" },
+			"price": {
+				"unit": "image",
+				"usd": 0.04,
+				"source_url": "https://openrouter.ai/api/v1/images/models/bytedance-seed/seedream-4.5/endpoints",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "openrouter-gpt-image-2",
+			"capability": "image_generation",
+			"served_by": "openrouter",
+			"label": "GPT Image 2",
+			"description": "OpenRouter의 유료 서비스로 이미지를 만듭니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": { "api_model": "openai/gpt-image-2" }
+		},
+		{
+			"id": "gemini-nano-banana-3",
+			"capability": "image_generation",
+			"served_by": "gemini",
+			"label": "Nano Banana 3",
+			"description": "Google Gemini API의 유료 서비스로 이미지를 만듭니다. 요금제를 켠 프로젝트의 키가 필요하고(무료 등급은 지원하지 않습니다), 그림 설명은 Google로 보내집니다. 요청은 Google에 저장하지 않도록 보냅니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "service terms (paid API, no weights)",
+			"params": { "api_model": "gemini-nano-banana-3" },
+			"price": {
+				"unit": "image",
+				"usd": 0.0336,
+				"source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3#pricing",
+				"checked_on": "2026-12-21"
+			}
+		},
+		{
+			"id": "whatfontis-identify",
+			"capability": "font_recognition",
+			"served_by": "whatfontis",
+			"label": "WhatFontIs 폰트 식별",
+			"description": "WhatFontIs 서비스로 폰트 식별을 합니다. 하루 200건을 넘으면 유료이고, 고른 정지 화면이 그 서비스로 전송됩니다.",
+			"languages": ["auto", "ko", "en"],
+			"default_for": [],
+			"license": "service terms (whatfontis.com)",
+			"params": { "mode": "fast" }
+		},
+		{
+			"id": "shazam-unofficial",
+			"capability": "music_recognition",
+			"served_by": "shazamio",
+			"label": "Shazam 곡 인식",
+			"description": "Shazam에 비공식 방법으로 물어 곡을 알아냅니다. 무료이고 인터넷이 필요합니다.",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "MIT",
+			"params": { "window_us": 12000000 }
+		},
+		{
+			"id": "apple-vision-foreground",
+			"capability": "background_removal",
+			"served_by": "apple-vision",
+			"label": "macOS Vision 전경 분리 (이 기기, macOS 기본)",
+			"languages": ["ko", "en"],
+			"default_for": ["ko", "en"],
+			"license": "Apple macOS system framework (no download)",
+			"params": {}
+		},
+		{
+			"id": "fal-wan-27",
+			"capability": "video_generation",
+			"served_by": "fal-video",
+			"label": "Wan 2.7",
+			"description": "fal 클라우드에서 영상을 만듭니다. 유료라서 키 등록과 생성 확인이 필요합니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"params": {
+				"api_model": "fal-ai/wan/v2.7/text-to-video",
+				"generation_options": {
+					"resolution": ["720p", "1080p"],
+					"aspect_ratio": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+					"duration": [
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"10",
+						"11",
+						"12",
+						"13",
+						"14",
+						"15"
+					]
+				},
+				"generation_defaults": {
+					"resolution": "720p",
+					"aspect_ratio": "9:16",
+					"duration": 5
+				}
+			},
+			"price": {
+				"unit": "second",
+				"option_usd": {
+					"option": "resolution",
+					"values": {
+						"720p": 0.1,
+						"1080p": 0.15
+					}
+				},
+				"source_url": "https://fal.ai/models/fal-ai/wan/v2.7/text-to-video",
+				"checked_on": "2026-11-30"
+			}
+		},
+		{
+			"id": "comfyui-image",
+			"capability": "image_generation",
+			"served_by": "comfyui",
+			"label": "ComfyUI 이미지",
+			"description": "실행 중인 ComfyUI와 워크플로 폴더가 필요합니다. 직접 준비한 믿을 수 있는 워크플로만 연결하세요. 취소해도 ComfyUI의 작업은 계속될 수 있습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"params": {}
+		},
+		{
+			"id": "comfyui-video",
+			"capability": "video_generation",
+			"served_by": "comfyui",
+			"label": "ComfyUI 영상",
+			"description": "실행 중인 ComfyUI와 워크플로 폴더가 필요합니다. 직접 준비한 믿을 수 있는 워크플로만 연결하세요. 취소해도 ComfyUI의 작업은 계속될 수 있습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"params": {}
+		},
+		{
+			"id": "stable-audio-3-medium-music",
+			"capability": "music_generation",
+			"served_by": "stable-audio-3",
+			"label": "Stable Audio 3 Medium 음악",
+			"languages": ["en"],
+			"default_for": [],
+			"license": "Stability AI Community License",
+			"params": {
+				"audio_type": "music"
+			}
+		},
+		{
+			"id": "stable-audio-3-medium-sfx",
+			"capability": "sound_effect_generation",
+			"served_by": "stable-audio-3",
+			"label": "Stable Audio 3 Medium 효과음",
+			"languages": ["en"],
+			"default_for": [],
+			"license": "Stability AI Community License",
+			"params": {
+				"audio_type": "sfx"
+			}
+		},
+		{
+			"id": "openverse-audio",
+			"capability": "audio_search",
+			"served_by": "openverse",
+			"label": "Openverse",
+			"description": "키 없이 쓰는 무료 소리 검색입니다(Freesound, Wikimedia Commons). 허용 라이선스는 CC0, Public Domain Mark, CC BY뿐입니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Openverse terms of service; each item has its own license; only allowed licenses (CC0, Public Domain Mark, CC BY) are searched",
+			"params": {}
+		},
+		{
+			"id": "freesound-audio",
+			"capability": "audio_search",
+			"served_by": "freesound",
+			"label": "Freesound",
+			"description": "내 Freesound 키로 쓰는 무료 소리 검색입니다. 미리듣기 품질 mp3로 받고, 허용 라이선스는 CC0와 CC BY뿐입니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Freesound API terms of use; each sound has its own license; only CC0 and CC BY are searched",
+			"params": {}
+		},
+		{
+			"id": "coverr-audio",
+			"capability": "audio_search",
+			"served_by": "coverr-audio",
+			"label": "Coverr 음악",
+			"description": "내 Coverr 키로 쓰는 음악 검색입니다. API로 받은 음악은 비상업 이용만 가능합니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Coverr API terms (non-commercial use only, show Coverr's clickable logo)",
+			"params": {}
+		},
+		{
+			"id": "openverse-images-visual",
+			"capability": "visual_search",
+			"served_by": "openverse-images",
+			"label": "Openverse 이미지",
+			"description": "키 없이 쓰는 무료 사진, 일러스트 검색입니다(StockSnap, 박물관 공개 소장품). 허용 라이선스는 CC0, Public Domain Mark, CC BY뿐입니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Openverse terms of service; each item has its own license; only allowed licenses are searched",
+			"params": {}
+		},
+		{
+			"id": "wikimedia-commons-visual",
+			"capability": "visual_search",
+			"served_by": "wikimedia-commons",
+			"label": "Wikimedia Commons",
+			"description": "키 없이 쓰는 무료 사진, 영상 검색입니다. 허용 라이선스는 CC0, Public Domain Mark, CC BY뿐이고 CC BY-SA는 보이지 않습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Wikimedia Commons reuse rules; each file has its own license; only allowed licenses are searched",
+			"params": {}
+		},
+		{
+			"id": "pexels-visual",
+			"capability": "visual_search",
+			"served_by": "pexels",
+			"label": "Pexels",
+			"description": "내 Pexels 키로 쓰는 사진, 영상 검색입니다. Pexels 라이선스라 표기 없이 쓰고 고칠 수 있습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Pexels License and Pexels API terms (show a link to Pexels, credit the photographer)",
+			"params": {}
+		},
+		{
+			"id": "pixabay-visual",
+			"capability": "visual_search",
+			"served_by": "pixabay",
+			"label": "Pixabay",
+			"description": "내 Pixabay 키로 쓰는 사진, 일러스트, 영상 검색입니다. Pixabay 라이선스라 표기 없이 쓰고 고칠 수 있습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Pixabay Content License and Pixabay API terms (answers cached 24 hours, files downloaded, source shown)",
+			"params": {}
+		},
+		{
+			"id": "nasa-images-visual",
+			"capability": "visual_search",
+			"served_by": "nasa-images",
+			"label": "NASA 이미지와 영상",
+			"description": "키 없이 쓰는 NASA 사진, 영상 검색입니다. NASA를 출처로 밝히고 NASA가 보증하는 것처럼 쓰지 않습니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "NASA Images and Media Usage Guidelines (credit NASA; logos, identifiable people and marked third-party works need separate permission)",
+			"params": {}
+		},
+		{
+			"id": "coverr-visual",
+			"capability": "visual_search",
+			"served_by": "coverr",
+			"label": "Coverr",
+			"description": "내 Coverr 키로 쓰는 영상 검색입니다. API로 받은 영상은 비상업 이용만 가능합니다.",
+			"languages": ["ko", "en"],
+			"default_for": [],
+			"license": "Coverr API terms (non-commercial use only, show Coverr's clickable logo)",
+			"params": {}
+		}
+	]
+}

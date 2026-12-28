@@ -1,0 +1,367 @@
+{
+	"TYPECAST_API_KEY": {
+		"label": "Typecast",
+		"use": {
+			"ko": "나레이션 만들기(유료)",
+			"en": "Narration (paid)"
+		},
+		"url": "https://typecast.ai/docs/quickstart",
+		"check": {
+			"kind": "http",
+			"url": "https://api.typecast.ai/v3/voices?model=ssfm-v30",
+			"auth": {
+				"in": "header",
+				"name": "X-API-KEY"
+			},
+			"note": {
+				"ko": "목소리 목록을 읽는 호출입니다. 2026-11-15에 실제 키로 3번 불러 구독 사용 크레딧(GET /v1/users/me/subscription의 used_credits)이 그대로임을 확인했습니다. 문서는 크레딧을 음성 합성에만 쓴다고 합니다",
+				"en": "Reads the voice list. On 2026-11-15, three calls with a real key left used_credits (GET /v1/users/me/subscription) unchanged; the docs say credits are used by speech synthesis only"
+			}
+		}
+	},
+	"ELEVENLABS_API_KEY": {
+		"label": "ElevenLabs",
+		"use": {
+			"ko": "나레이션 만들기(유료)",
+			"en": "Narration (paid)"
+		},
+		"url": "https://elevenlabs.io/app/settings/api-keys",
+		"check": {
+			"kind": "http",
+			"url": "https://api.elevenlabs.io/v1/user",
+			"auth": {
+				"in": "header",
+				"name": "xi-api-key"
+			},
+			"note": {
+				"ko": "계정 정보를 읽는 무료 호출입니다. 읽기 권한이 없는 제한된 키는 맞지 않음으로 나올 수 있습니다",
+				"en": "A free account read. A restricted key without read permission can show as rejected"
+			}
+		}
+	},
+	"INWORLD_API_KEY": {
+		"label": "Inworld",
+		"use": {
+			"ko": "나레이션 만들기(유료)",
+			"en": "Narration (paid)"
+		},
+		"url": "https://platform.inworld.ai/",
+		"check": {
+			"kind": "http",
+			"url": "https://api.inworld.ai/voices/v1/voices?pageSize=1",
+			"auth": {
+				"in": "header",
+				"name": "Authorization",
+				"prefix": "Basic "
+			},
+			"note": {
+				"ko": "목소리 목록 1건을 읽는 호출입니다. 문서는 목소리 목록과 미리듣기에 요금이 없다고 합니다(실제 키로는 아직 확인하지 않았습니다)",
+				"en": "Reads one voice from the list. The docs say the list and previews are not billed (not yet checked with a real key)"
+			}
+		}
+	},
+	"OPENROUTER_API_KEY": {
+		"label": "OpenRouter",
+		"use": {
+			"ko": "이미지 만들기(유료)",
+			"en": "Image generation (paid)"
+		},
+		"url": "https://openrouter.ai/settings/keys",
+		"check": {
+			"kind": "http",
+			"url": "https://openrouter.ai/api/v1/key",
+			"auth": {
+				"in": "header",
+				"name": "Authorization",
+				"prefix": "Bearer "
+			},
+			"note": {
+				"ko": "키 정보를 읽는 무료 호출입니다",
+				"en": "A free read of the key's own info"
+			}
+		}
+	},
+	"GEMINI_API_KEY": {
+		"label": "Gemini",
+		"use": {
+			"ko": "이미지 만들기(유료)",
+			"en": "Image generation (paid)"
+		},
+		"url": "https://aistudio.google.com/apikeys",
+		"check": {
+			"kind": "http",
+			"url": "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+			"auth": {
+				"in": "header",
+				"name": "x-goog-api-key"
+			},
+			"rejected": [400, 401, 403],
+			"note": {
+				"ko": "모델 목록 1건을 읽는 호출입니다. 문서에 이 호출의 요금 항목은 없습니다(실제 키로는 아직 확인하지 않았습니다). Google은 틀린 키에 400을 돌려줍니다",
+				"en": "Reads one model from the list. The docs list no charge for this call (not yet checked with a real key). Google answers a wrong key with 400"
+			}
+		}
+	},
+	"GIPHY_API_KEY": {
+		"label": "GIPHY",
+		"use": {
+			"ko": "움짤 검색(무료)",
+			"en": "GIF search (free)"
+		},
+		"url": "https://developers.giphy.com/dashboard/",
+		"check": {
+			"kind": "http",
+			"url": "https://api.giphy.com/v1/gifs/search?limit=1&q=ok",
+			"auth": {
+				"in": "query",
+				"name": "api_key"
+			},
+			"note": {
+				"ko": "검색 1건(무료, 호출 한도에 1회 셈)",
+				"en": "One search (free; counts once against the rate limit)"
+			}
+		}
+	},
+	"FREESOUND_API_KEY": {
+		"label": "Freesound",
+		"use": {
+			"ko": "무료 소리 검색(무료)",
+			"en": "Free sound search (free)"
+		},
+		"url": "https://freesound.org/apiv2/apply/",
+		"check": {
+			"kind": "http",
+			"url": "https://freesound.org/apiv2/search/text/?query=ok&page_size=1",
+			"auth": {
+				"in": "query",
+				"name": "token"
+			},
+			"note": {
+				"ko": "검색 1건(무료, 호출 한도에 1회 셈)",
+				"en": "One search (free; counts once against the rate limit)"
+			}
+		}
+	},
+	"PEXELS_API_KEY": {
+		"label": "Pexels",
+		"use": {
+			"ko": "무료 사진과 영상 검색(무료)",
+			"en": "Free photo and video search (free)"
+		},
+		"url": "https://www.pexels.com/api/",
+		"check": {
+			"kind": "http",
+			"url": "https://api.pexels.com/v1/search?query=ok&per_page=1",
+			"auth": {
+				"in": "header",
+				"name": "Authorization"
+			},
+			"note": {
+				"ko": "검색 1건(무료, 호출 한도에 1회 셈)",
+				"en": "One search (free; counts once against the rate limit)"
+			}
+		}
+	},
+	"PIXABAY_API_KEY": {
+		"label": "Pixabay",
+		"use": {
+			"ko": "무료 사진, 일러스트, 영상 검색(무료)",
+			"en": "Free photo, illustration and video search (free)"
+		},
+		"url": "https://pixabay.com/api/docs/",
+		"check": {
+			"kind": "http",
+			"url": "https://pixabay.com/api/?q=ok&per_page=3",
+			"auth": {
+				"in": "query",
+				"name": "key"
+			},
+			"note": {
+				"ko": "검색 1건(무료, 호출 한도에 1회 셈)",
+				"en": "One search (free; counts once against the rate limit)"
+			}
+		}
+	},
+	"COVERR_API_KEY": {
+		"label": "Coverr",
+		"use": {
+			"ko": "무료 영상과 음악 검색(무료, API로 받은 파일은 비상업 이용만)",
+			"en": "Free video and music search (free; files from the API are for non-commercial use only)"
+		},
+		"url": "https://api.coverr.co/docs/auth/",
+		"check": {
+			"kind": "http",
+			"url": "https://api.coverr.co/videos?page_size=1",
+			"auth": {
+				"in": "header",
+				"name": "x-api-key"
+			},
+			"note": {
+				"ko": "검색 1건(무료, 호출 한도에 1회 셈)",
+				"en": "One search (free; counts once against the rate limit)"
+			}
+		}
+	},
+	"WHATFONTIS_API_KEY": {
+		"label": "WhatFontIs",
+		"use": {
+			"ko": "폰트 식별(하루 200회 무료, 넘으면 유료)",
+			"en": "Font identification (200 a day free, paid beyond)"
+		},
+		"url": "https://www.whatfontis.com/API-identify-fonts-from-image.html",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "WhatFontIs는 식별 호출(POST) 말고 키를 확인하는 무료 주소가 없습니다. 2026-11-15에 GET 호출이 키를 읽지 않고 409를 돌려주는 것을 확인했습니다",
+				"en": "WhatFontIs has no free key-check address besides an identification (POST). On 2026-11-15 a GET returned 409 without reading the key"
+			}
+		}
+	},
+	"YOUTUBE_DATA_API_KEY": {
+		"label": "YouTube Data API",
+		"use": {
+			"ko": "레퍼런스 찾기의 YouTube 검색(무료 한도)",
+			"en": "YouTube search in reference discovery (free quota)"
+		},
+		"url": "https://console.cloud.google.com/apis/credentials",
+		"check": {
+			"kind": "http",
+			"url": "https://www.googleapis.com/youtube/v3/videos?part=id&id=jNQXAC9IVRw",
+			"auth": {
+				"in": "query",
+				"name": "key"
+			},
+			"rejected": [400],
+			"status_notes": {
+				"403": {
+					"ko": "하루 한도를 다 썼거나 이 키의 프로젝트에서 YouTube Data API v3가 꺼져 있음",
+					"en": "Daily quota used up, or YouTube Data API v3 is not enabled in this key's project"
+				}
+			},
+			"note": {
+				"ko": "영상 1건 읽기(하루 한도에서 1단위)",
+				"en": "Reads one video (1 unit of the daily quota)"
+			}
+		}
+	},
+	"FISHCUT_YOUTUBE_CLIENT_SECRET": {
+		"label": "YouTube 앱 비밀",
+		"use": {
+			"ko": "YouTube 내 앱 클라이언트(고급 설정)의 Google OAuth 앱 비밀. Fishcut 내장 앱 클라이언트로 연결하면 필요 없습니다",
+			"en": "Google OAuth client secret of your own YouTube app client (advanced). Not needed with Fishcut's built-in app client"
+		},
+		"url": "https://console.cloud.google.com/apis/credentials",
+		"check": {
+			"kind": "sign_in",
+			"reason": {
+				"ko": "앱 비밀은 로그인 과정 없이는 확인할 수 없습니다. 게시 > 채널 연결에서 확인하세요",
+				"en": "An app secret cannot be verified without the sign-in flow. Check it in 게시 > connect a channel"
+			}
+		}
+	},
+	"FISHCUT_INSTAGRAM_APP_SECRET": {
+		"label": "Instagram 앱 비밀",
+		"use": {
+			"ko": "Instagram 게시 연결(Meta 앱 비밀)",
+			"en": "Instagram publishing sign-in (Meta app secret)"
+		},
+		"url": "https://developers.facebook.com/apps/",
+		"check": {
+			"kind": "sign_in",
+			"reason": {
+				"ko": "앱 비밀은 로그인 과정 없이는 확인할 수 없습니다. 게시 > 채널 연결에서 확인하세요",
+				"en": "An app secret cannot be verified without the sign-in flow. Check it in 게시 > connect a channel"
+			}
+		}
+	},
+	"TIKTOK_DISCOVERY_API_KEY": {
+		"label": "TikTok Discovery",
+		"use": {
+			"ko": "인기 해시태그의 영상 링크를 검색하는 광고주 액세스 토큰",
+			"en": "Advertiser access token for finding videos by trending hashtag"
+		},
+		"url": "https://business-api.tiktok.com/portal/apps",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "데몬에 FISHCUT_TIKTOK_ADVERTISER_ID를 설정하고 TikTok 인기 영상을 검색할 때 접근 권한을 확인합니다.",
+				"en": "Access is checked only on a TikTok trends search with FISHCUT_TIKTOK_ADVERTISER_ID configured on the daemon."
+			}
+		}
+	},
+	"TIKTOK_BUSINESS_API_KEY": {
+		"label": "TikTok Business",
+		"use": {
+			"ko": "선택한 채널의 시청 시간, 완주율, 유입 경로를 읽는 계정 액세스 토큰",
+			"en": "Account access token for watch time, completion and traffic sources on the selected channel"
+		},
+		"url": "https://business-api.tiktok.com/portal/apps",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "데몬에 지정한 채널과 비즈니스 계정 ID로 지표를 동기화할 때 확인합니다.",
+				"en": "Checked during sync with the channel and business account ID configured on the daemon."
+			}
+		}
+	},
+	"FISHCUT_TIKTOK_CLIENT_SECRET": {
+		"label": "TikTok 앱 비밀",
+		"use": {
+			"ko": "TikTok 게시 연결(Login Kit 앱 비밀)",
+			"en": "TikTok publishing sign-in (Login Kit client secret)"
+		},
+		"url": "https://developers.tiktok.com/apps/",
+		"check": {
+			"kind": "sign_in",
+			"reason": {
+				"ko": "앱 비밀은 로그인 과정 없이는 확인할 수 없습니다. 게시 > 채널 연결에서 확인하세요",
+				"en": "An app secret cannot be verified without the sign-in flow. Check it in 게시 > connect a channel"
+			}
+		}
+	},
+	"FAL_KEY": {
+		"label": "fal",
+		"use": {
+			"ko": "유료 영상 생성 API",
+			"en": "Paid video generation API"
+		},
+		"url": "https://fal.ai/dashboard/keys",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "생성 없이 키를 검증하는 연결 확인은 지원하지 않습니다",
+				"en": "A generation-free key check is not implemented"
+			}
+		}
+	},
+	"OPENVERSE_CLIENT_ID": {
+		"label": "Openverse 클라이언트 ID",
+		"use": {
+			"ko": "소리 검색 한도 늘리기(선택, 키 없이도 검색된다)",
+			"en": "Higher sound search limits (optional; search works without it)"
+		},
+		"url": "https://api.openverse.org/v1/#tag/auth/operation/register",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "Openverse는 클라이언트 ID와 비밀 값을 토큰으로 바꿔야 확인되므로 여기서는 확인하지 않습니다. 검색이 되면 맞는 값입니다",
+				"en": "Openverse checks the client ID and secret only through a token exchange, so it is not checked here; a working search means they are right"
+			}
+		}
+	},
+	"OPENVERSE_CLIENT_SECRET": {
+		"label": "Openverse 클라이언트 비밀 값",
+		"use": {
+			"ko": "소리 검색 한도 늘리기(선택, Openverse 클라이언트 ID와 함께)",
+			"en": "Higher sound search limits (optional, with the Openverse client ID)"
+		},
+		"url": "https://api.openverse.org/v1/#tag/auth/operation/register",
+		"check": {
+			"kind": "unsupported",
+			"reason": {
+				"ko": "Openverse는 클라이언트 ID와 비밀 값을 토큰으로 바꿔야 확인되므로 여기서는 확인하지 않습니다. 검색이 되면 맞는 값입니다",
+				"en": "Openverse checks the client ID and secret only through a token exchange, so it is not checked here; a working search means they are right"
+			}
+		}
+	}
+}

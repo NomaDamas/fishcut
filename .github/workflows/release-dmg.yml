@@ -1,0 +1,139 @@
+name: Release DMG
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Git tag to build and attach to a release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+concurrency:
+  group: release-dmg-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: ${{ github.event.repository.visibility == 'public' && !startsWith(github.event.release.tag_name || inputs.tag, 'assets-audio-v') }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve the workflow revision and tag ref
+        id: revisions
+        run: |
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          printf 'workflow_sha=%s\n' "${GITHUB_WORKFLOW_SHA:?missing workflow revision}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the packaging tools that belong to this workflow
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.revisions.outputs.workflow_sha }}
+          path: release-tools
+          persist-credentials: false
+
+      - name: Check out the existing release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          path: release-source
+          persist-credentials: false
+
+      - name: Check the build host and the release tag's toolchain
+        id: toolchain
+        run: |
+          test "$(uname -s)-$(uname -m)" = "Darwin-arm64"
+          manager=$(jq -r '.packageManager // empty' release-source/package.json)
+          if [[ -z "$manager" ]]; then
+            # Source tags without packageManager used the previous release workflow's pin.
+            echo 'legacy-bun=1.4.0' >> "$GITHUB_OUTPUT"
+          elif [[ ! "$manager" =~ ^bun@[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Expected an exact Bun version in packageManager' >&2
+            exit 1
+          fi
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ steps.toolchain.outputs.legacy-bun }}
+          bun-version-file: release-source/package.json
+          no-cache: true
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.12.9"
+          enable-cache: false
+
+      - name: Prepare public build inputs from the release tag
+        run: uv run --no-project --python 3.11 python release-tools/scripts/tools/public_dmg.py prepare --source release-source public-build
+
+      - name: Install build tools
+        run: brew install cmake meson ninja pkg-config
+
+      - name: Install workspace dependencies
+        working-directory: public-build
+        run: bun install --frozen-lockfile
+
+      - name: Install the pinned Electron binary
+        working-directory: public-build/apps/desktop/electron
+        run: |
+          bun install --frozen-lockfile
+          node node_modules/electron/install.js
+
+      - name: Build the pinned ffmpeg and ffprobe
+        working-directory: public-build
+        run: ./fishcut ffmpeg build
+
+      - name: Build the arm64 app and DMG
+        working-directory: public-build/apps/desktop
+        env:
+          FISHCUT_BUILT_IN_YOUTUBE_CLIENT_ID: ${{ secrets.FISHCUT_BUILT_IN_YOUTUBE_CLIENT_ID }}
+          FISHCUT_BUILT_IN_YOUTUBE_CLIENT_SECRET: ${{ secrets.FISHCUT_BUILT_IN_YOUTUBE_CLIENT_SECRET }}
+        run: bun run dist
+
+      - name: Verify the app and prepare release assets
+        working-directory: public-build
+        run: |
+          uv run --no-project --python 3.11 python "$GITHUB_WORKSPACE/release-tools/scripts/tools/public_dmg.py" verify --source "$GITHUB_WORKSPACE/release-source" apps/desktop/dist/mac-arm64/fishcut.app/Contents/Resources/fishcut
+          codesign --verify --deep --strict apps/desktop/dist/mac-arm64/fishcut.app
+          dmg=(apps/desktop/dist/fishcut-*.dmg)
+          if [[ ${#dmg[@]} -ne 1 || ! -f "${dmg[0]}" ]]; then
+            echo "Expected one fishcut DMG in apps/desktop/dist" >&2
+            exit 1
+          fi
+          hdiutil verify "${dmg[0]}"
+          assets="$RUNNER_TEMP/fishcut-release"
+          bash scripts/ffmpeg/release-source.sh "$RELEASE_TAG" --out "$assets"
+          mv "${dmg[0]}" "$assets/"
+          cd "$assets"
+          shasum -a 256 fishcut-* > SHA256SUMS.txt
+          shasum -a 256 --check SHA256SUMS.txt
+
+      - name: Attach assets to the release
+        working-directory: ${{ runner.temp }}/fishcut-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_QUERY: >-
+            query($owner: String!, $repo: String!, $tag: String!) {
+              repository(owner: $owner, name: $repo) { release(tagName: $tag) { id } }
+            }
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            release_id=$(gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" -f repo="${GH_REPO#*/}" -f tag="$RELEASE_TAG" \
+              -f query="$RELEASE_QUERY" --jq '.data.repository.release.id // empty')
+            if [[ -z "$release_id" ]]; then
+              gh release create --verify-tag --title "$RELEASE_TAG" --generate-notes -- "$RELEASE_TAG" ./fishcut-* SHA256SUMS.txt
+              exit 0
+            fi
+          fi
+          gh release upload --clobber -- "$RELEASE_TAG" ./fishcut-* SHA256SUMS.txt

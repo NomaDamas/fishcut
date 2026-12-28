@@ -1,0 +1,8 @@
+{
+	"maxSide": 4096,
+	"maxPixels": 8847360,
+	"maxFps": 60,
+	"maxCuts": 128,
+	"maxFrames": 7200,
+	"maxJobBytes": 25165824
+}

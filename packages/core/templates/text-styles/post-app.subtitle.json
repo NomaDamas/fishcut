@@ -1,0 +1,16 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "post-app.subtitle",
+	"order": 43,
+	"label": "게시글 자막",
+	"frame": "post-app",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 600,
+		"font_size": 66,
+		"color": "#111111",
+		"line_height": 1.3,
+		"max_width": 0.888889,
+		"stroke_width": 0
+	}
+}

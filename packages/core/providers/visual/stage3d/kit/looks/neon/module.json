@@ -1,0 +1,12 @@
+{
+  "id": "neon",
+  "kind": "look",
+  "name": {
+    "ko": "네온",
+    "en": "Neon"
+  },
+  "description": {
+    "ko": "어두운 세계에 빛나는 윤곽선. 소품은 어두운 몸체와 발광 모서리로 바뀐다",
+    "en": "A dark world with glowing outlines: props become dark bodies with emissive edges"
+  }
+}

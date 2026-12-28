@@ -1,0 +1,120 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "letterbox",
+	"default_style": "dev-demo",
+	"label": "레터박스",
+	"summary": "검은 바탕 위 고정 2줄 제목, 가운데 자료 화면(1080x900), 그 아래쪽 한 줄 자막 박스, 첫머리 흰 제목 카드",
+	"source": "기존 템플릿 기준 문서: templates/frames/letterbox/FRAME.md 1절(배치), 2절(소재 자리), 4절(새 프로젝트 기본값: 제목 카드, BGM)",
+	"canvas": { "width": 1080, "height": 1920, "fps": { "num": 30, "den": 1 } },
+	"background": "#000000",
+	"regions": {
+		"title": { "center_y": 384, "pitch": 132, "lines": 2, "max_width": 980 },
+		"screen": { "x": 0, "y": 600, "w": 1080, "h": 900 },
+		"enlarged": { "x": 0, "y": 160, "w": 1080, "h": 1470 },
+		"subtitle": { "center_y": 1335, "max_width": 800 },
+		"bottom_free_from_y": 1500
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "화면"
+		},
+		{
+			"id": "trk_title_1",
+			"role": "title",
+			"type": "visual",
+			"layer": 20,
+			"name": "제목 1줄"
+		},
+		{
+			"id": "trk_title_2",
+			"role": "title",
+			"type": "visual",
+			"layer": 21,
+			"name": "제목 2줄"
+		},
+		{
+			"id": "trk_subtitle",
+			"role": "subtitle",
+			"type": "visual",
+			"layer": 30,
+			"name": "자막"
+		},
+		{
+			"id": "trk_card",
+			"role": "card",
+			"type": "visual",
+			"layer": 40,
+			"name": "제목 카드 판"
+		},
+		{
+			"id": "trk_card_line_top",
+			"role": "card",
+			"type": "visual",
+			"layer": 41,
+			"name": "제목 카드 위 선"
+		},
+		{
+			"id": "trk_card_line_bottom",
+			"role": "card",
+			"type": "visual",
+			"layer": 42,
+			"name": "제목 카드 아래 선"
+		},
+		{
+			"id": "trk_card_title",
+			"role": "card",
+			"type": "visual",
+			"layer": 43,
+			"name": "제목 카드 글자"
+		},
+		{
+			"id": "trk_card_back",
+			"role": "card",
+			"type": "visual",
+			"layer": 39,
+			"name": "제목 카드 뒷판"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{ "id": "trk_bgm", "role": "bgm", "type": "audio", "name": "배경 음악" },
+		{ "id": "trk_sfx", "role": "sfx", "type": "audio", "name": "효과음" }
+	],
+	"title": {
+		"presets": ["letterbox.title.1", "letterbox.title.2"],
+		"tail_us": 900000
+	},
+	"subtitle": { "preset": "letterbox.subtitle" },
+	"card": {
+		"region": "screen",
+		"end_offset_us": 400000,
+		"open_ease": [0.333333, 0, 0.666667, 1],
+		"panel_color": "#FFFFFF",
+		"ink": "#111111",
+		"title_preset": "letterbox.card.title",
+		"enter_us": 250000,
+		"enter_rotation": 18,
+		"enter_scale": 0.35,
+		"fade_in_us": 150000,
+		"pop_us": 600000,
+		"pop_scale": 1.24,
+		"pop_settle_us": 250000,
+		"grow_us": 320000,
+		"line_reveal_us": 300000,
+		"line_thickness": 9,
+		"band_before": [16, 884],
+		"band_after": [130, 750]
+	},
+	"audio": {
+		"bgm": { "library_id": "bgm_009", "under_db": 14 },
+		"card_sfx": { "library_id": "sfx_026", "offset_us": 600000 }
+	}
+}

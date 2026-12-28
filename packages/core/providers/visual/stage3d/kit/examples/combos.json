@@ -1,0 +1,149 @@
+{
+ "w": 1080,
+ "h": 1920,
+ "fps": 30,
+ "defaults": {
+  "params": {
+   "motion": {
+    "tag": "최신"
+   }
+  }
+ },
+ "cuts": [
+  {
+   "id": "X01_mug_domino_neon",
+   "frames": 90,
+   "prop": "mug",
+   "motion": "domino",
+   "camera": "static",
+   "look": "neon"
+  },
+  {
+   "id": "X02_bear_tornado_clay_orbit",
+   "frames": 90,
+   "prop": "bear",
+   "motion": "tornado",
+   "camera": "orbit",
+   "look": "clay"
+  },
+  {
+   "id": "X03_suitcase_explode_paper_bolt",
+   "frames": 90,
+   "prop": "suitcase",
+   "motion": "explode",
+   "camera": "bolt",
+   "look": "paper"
+  },
+  {
+   "id": "X04_airplane_magnet_toy",
+   "frames": 90,
+   "prop": "airplane",
+   "motion": "magnet",
+   "camera": "static",
+   "look": "toy"
+  },
+  {
+   "id": "X05_cube_ripple_voxel",
+   "frames": 90,
+   "prop": "cube-mark",
+   "motion": "ripple",
+   "camera": "static",
+   "look": "voxel"
+  },
+  {
+   "id": "X06_librarian_pop_block_shake",
+   "frames": 90,
+   "prop": "librarian",
+   "motion": "pop",
+   "camera": "shake"
+  },
+  {
+   "id": "X07_file_tornado_neon_snorri",
+   "frames": 90,
+   "prop": "file",
+   "motion": "tornado",
+   "camera": "snorricam",
+   "look": "neon"
+  },
+  {
+   "id": "X08_file_tower_desk_voxel_asobject",
+   "frames": 90,
+   "prop": "file",
+   "motion": "tower-collapse",
+   "camera": "as-object",
+   "look": "voxel",
+   "stage": "desk"
+  },
+  {
+   "id": "X09_mug_tower_toy_swish",
+   "frames": 90,
+   "prop": "mug",
+   "motion": "tower-collapse",
+   "camera": "swish",
+   "look": "toy",
+   "stage": "room"
+  },
+  {
+   "id": "X10_bear_present_desk_neon_pushin",
+   "frames": 90,
+   "prop": "bear",
+   "motion": "present",
+   "camera": "push-in",
+   "look": "neon",
+   "stage": "desk"
+  },
+  {
+   "id": "X11_cube_drop_paper_drone",
+   "frames": 90,
+   "prop": "cube-mark",
+   "motion": "drop",
+   "camera": "drone",
+   "look": "paper"
+  },
+  {
+   "id": "X12_airplane_turntable_voxel",
+   "frames": 90,
+   "prop": "airplane",
+   "motion": "present",
+   "camera": "static",
+   "look": "voxel",
+   "stage": "turntable"
+  },
+  {
+   "id": "X13_file_present_room_clay_pullback",
+   "frames": 90,
+   "prop": "file",
+   "motion": "present",
+   "camera": "pull-back",
+   "look": "clay",
+   "stage": "room"
+  },
+  {
+   "id": "X14_suitcase_domino_toy_jib",
+   "frames": 90,
+   "prop": "suitcase",
+   "motion": "domino",
+   "camera": "jib",
+   "look": "toy"
+  },
+  {
+   "id": "X15_tower_short_clay",
+   "frames": 60,
+   "prop": "file",
+   "motion": "tower-collapse",
+   "look": "clay",
+   "camera": "push-in",
+   "cues": {
+    "fall": 0.4,
+    "rise": 0.6
+   },
+   "seed": 3,
+   "params": {
+    "motion": {
+     "tag": "최신",
+     "count": 11
+    }
+   }
+  }
+ ]
+}

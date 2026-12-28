@@ -1,0 +1,32 @@
+{
+  "id": "flip",
+  "kind": "motion",
+  "name": {
+    "ko": "연쇄 뒤집기",
+    "en": "Chain flip"
+  },
+  "description": {
+    "ko": "색 뒷면이 차례로 돌아 이름을 드러낸다. 앞뒤가 다른 카드형 소품만 된다",
+    "en": "Coloured backs turn in sequence to reveal names; needs a card-like prop with a distinct back"
+  },
+  "default_stage": "desk",
+  "params": {
+    "back": {
+      "type": "color",
+      "default": "3d7dd8",
+      "label": {
+        "ko": "뒷면 색",
+        "en": "Back colour"
+      }
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    },
+    "prop": [
+      "card"
+    ]
+  }
+}

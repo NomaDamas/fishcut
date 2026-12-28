@@ -1,0 +1,148 @@
+/* 모든 영상 (#1733): the sort bar, the card's last-opened line, its 출처, its menu button and the empty state. The poster and the
+   card's name keep the start window's own rules (`.mac-wall-grid`, `.project-item` in styles.css). Colours, control size,
+   radius, ring, motion and easing are tokens from tokens.css; spacing and type sizes are plain px like those rules. */
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 14px;
+}
+
+/* 진행 중 / 완료 (#2083): the segmented tabs, flush left of the bar (their own margin is for the inspector); the sort stays right */
+.tabs [role="tablist"] {
+	margin: 0;
+}
+
+.bar :global(.select-root) {
+	margin-left: auto;
+}
+
+.card {
+	position: relative;
+}
+
+/* the line under a card's name: the 틀 이름, then the last-opened time (#2021, #2047); wraps on a narrow card.
+   A "/" stands in the left margin of every item after the first. The row is pulled 12px left inside a box that clips, so an
+   item that wraps to the start of a line has its "/" cut off and a "/" never ends a line. */
+.meta {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.metaRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 0;
+	margin-left: -12px;
+}
+
+.metaRow > * {
+	position: relative;
+	margin-left: 12px;
+}
+
+/* the empty alt text (`/ ""`) keeps the slash out of the card's accessible name: it is only a mark between two words */
+.metaRow > * + *::before {
+	content: "/" / "";
+	position: absolute;
+	left: -8px;
+	color: var(--text-2);
+}
+
+/* "CapCut 초안 삭제됨" (#2084): said once the draft folder went to the Trash; the same quiet line as the time */
+.trashed {
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+.opened {
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.4;
+}
+
+/* the "..." button sits on the poster's top right corner, shown while the card is pointed at, focused or its menu is open */
+.more {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: grid;
+	place-items: center;
+	width: var(--ctl);
+	height: var(--ctl);
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: var(--panel);
+	color: var(--text);
+	box-shadow: var(--ring);
+	cursor: default;
+	opacity: 0;
+	transition-property: opacity;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+}
+
+.card:hover .more,
+.card:focus-within .more,
+.more[aria-expanded="true"] {
+	opacity: 1;
+}
+
+.more:hover {
+	background: var(--fill-2);
+}
+
+/* the 출처 of the video (#2542): one line under the card's own words, a link beside the card's button */
+.source {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	overflow: hidden;
+	margin-top: 3px;
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.6;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+a.source {
+	color: var(--accent-text);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.empty {
+	display: grid;
+	justify-items: start;
+	gap: 14px;
+}
+
+/* "버전 N" (#2205): unfolds the video's versions under its row */
+.versions {
+	margin-top: 6px;
+	height: var(--ctl);
+	padding: 0 8px;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	font-size: 12px;
+	font-weight: 600;
+	cursor: default;
+}
+
+.versions:hover,
+.versions[aria-expanded="true"] {
+	background: color-mix(in oklab, var(--accent-soft), var(--accent) 12%);
+}
+
+/* the unfolded row stands right after its card in the page; with `dense` the cards that follow fill up the card's own row
+   first, so the versions show under the whole row at any window width */
+.wall {
+	grid-auto-flow: row dense;
+}

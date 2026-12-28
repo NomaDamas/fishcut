@@ -1,0 +1,114 @@
+{
+  "id": "vox-room",
+  "kind": "stage",
+  "name": {
+    "ko": "복셀 방",
+    "en": "Voxel room"
+  },
+  "description": {
+    "ko": "책상, 노트북, 모니터 둘, 창, 왼쪽 벽 책장이 있는 방. 해 질 녘(기본), 낮, 밤을 고르고, 앞벽에 복도로 열리는 문, 트랙패드, 매 프레임 그리는 노트북 화면을 더할 수 있다. 조명 리그 하나로 모든 컷이 같은 빛을 받고, 이름 붙은 자리(desk_spot, keyboard, shelf, seat, 문이 있으면 door, hall_door 등)를 출연진에게 준다",
+    "en": "A study with a desk, a laptop, two monitors, a window and a bookshelf on the left wall, at dusk (default), by day or at night, optionally with a door in the front wall that opens onto a hallway, a trackpad and a laptop screen drawn every frame. One lighting rig lights every cut the same, and the room hands its named places (desk_spot, keyboard, shelf, seat, with a door door, hall_door and more) to the cast"
+  },
+  "area": {
+    "w": 7,
+    "d": 5.5
+  },
+  "provides": [
+    "cast-anchors"
+  ],
+  "requires": {
+    "look": [
+      "vox"
+    ]
+  },
+  "params": {
+    "time": {
+      "type": "enum",
+      "default": "dusk",
+      "enum": [
+        "dusk",
+        "day",
+        "night"
+      ],
+      "label": {
+        "ko": "시간(해 질 녘, 낮, 밤)",
+        "en": "Time of day (dusk, day, night)"
+      }
+    },
+    "screen": {
+      "type": "enum",
+      "default": "lit",
+      "enum": [
+        "lit",
+        "warning",
+        "off",
+        "live"
+      ],
+      "label": {
+        "ko": "노트북 화면(live: 모듈이 매 프레임 그림)",
+        "en": "Laptop screen (live: a module draws it every frame)"
+      }
+    },
+    "screen_image": {
+      "type": "image",
+      "default": "",
+      "label": {
+        "ko": "노트북 화면 그림(있으면 화면 대신)",
+        "en": "Laptop screen image (replaces the screen when given)"
+      }
+    },
+    "monitors": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "뒤쪽 모니터 둘",
+        "en": "The two monitors at the back"
+      }
+    },
+    "window": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "창과 바깥 하늘",
+        "en": "The window and the sky outside"
+      }
+    },
+    "glint": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "노트북 위 빛 반짝임",
+        "en": "The glint on the laptop's top edge"
+      }
+    },
+    "open_back": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "뒤 벽 걷기(창 쪽에서 찍는 컷)",
+        "en": "Take out the back wall (for a camera on the window side)"
+      }
+    },
+    "door": {
+      "type": "enum",
+      "default": "none",
+      "enum": [
+        "none",
+        "closed",
+        "open"
+      ],
+      "label": {
+        "ko": "앞벽 문과 복도(none: 문 없음)",
+        "en": "Door in the front wall onto a hallway (none: no door)"
+      }
+    },
+    "trackpad": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "노트북 트랙패드",
+        "en": "The laptop's trackpad"
+      }
+    }
+  }
+}

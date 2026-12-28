@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=1080, height=1920"><meta name="darkreader-lock"><title>{{TITLE}}</title>
+<style>
+@font-face{font-family:"Pretendard";src:url("assets/fonts/Pretendard-Regular.otf") format("opentype");font-weight:400}
+@font-face{font-family:"Pretendard";src:url("assets/fonts/Pretendard-SemiBold.otf") format("opentype");font-weight:600}
+@font-face{font-family:"Pretendard";src:url("assets/fonts/Pretendard-ExtraBold.otf") format("opentype");font-weight:700 800}
+</style><link rel="stylesheet" href="src/style.css"><script src="assets/vendor/gsap.min.js"></script><script src="assets/vendor/three.min.js"></script><script src="data/content.js"></script></head>
+<body><div id="root" data-composition-id="main" data-fps="60" data-start="0" data-duration="15" data-width="1080" data-height="1920">
+<div id="stage" class="clip" data-start="0" data-duration="15" data-track-index="0" data-layout-allow-overflow>
+<canvas id="world" data-layout-allow-overflow aria-label="제품 화면과 문서의 입체 시연"></canvas>
+<div id="brand-small" data-layout-allow-occlusion>{{TITLE}}<span>PERSONAL LIBRARIAN AGENT</span></div>
+<div id="headline" data-layout-allow-occlusion><div id="hline1"></div><div id="hline2"></div></div>
+<div id="lower" data-layout-allow-occlusion><div id="status-text"></div><div id="demo-label"></div></div>
+<div id="lockup" data-layout-allow-occlusion><div id="end-name"></div><div id="end-tagline"></div><div id="end-repo"></div><div id="end-cta">GitHub에서 만나보세요</div></div>
+</div></div>
+<script src="data/timeline.js"></script><script src="src/product-stage.js"></script><script>
+window.PRODUCT_READY.then(() => {
+ const driver={_t:0};Object.defineProperty(driver,"t",{get(){return this._t},set(v){this._t=v;window.__render(v)}});
+ const tl=gsap.timeline({paused:true});tl.to(driver,{t:window.PRODUCT.duration,duration:window.PRODUCT.duration,ease:"none"},0);
+ window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+});
+</script></body></html>

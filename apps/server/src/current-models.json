@@ -1,0 +1,33 @@
+{
+	"providers": [
+		"anthropic",
+		"github-copilot",
+		"google",
+		"meta",
+		"openai",
+		"openai-api",
+		"openai-codex",
+		"xai"
+	],
+	"special": [
+		"customtools",
+		"cyber",
+		"daybreak",
+		"decision",
+		"decisions",
+		"healthcare",
+		"research",
+		"robotics"
+	],
+	"ended": {
+		"gpt": "5.5",
+		"gpt-codex": "5.3",
+		"gpt-codex-spark": "5.3",
+		"gpt-mini": "5.4",
+		"gpt-nano": "5.4",
+		"gpt-pro": "5.5",
+		"o": "3",
+		"o-mini": "4",
+		"o-pro": "3"
+	}
+}

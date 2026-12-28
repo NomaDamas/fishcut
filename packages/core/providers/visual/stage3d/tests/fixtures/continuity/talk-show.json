@@ -1,0 +1,29 @@
+{
+ "_doc": "A ledger for a two-person HyperFrames or FFmpeg video, with no 3D: cut ids are the project's scene ids. The logic check reads it the same way.",
+ "version": 1,
+ "fps": 30,
+ "cast": {"host": {"src": "script"}, "guest": {"src": "script"}},
+ "places": {"desk": {"src": "script"}, "door": {"src": "script"}},
+ "targets": {"monitor": {"src": "script"}},
+ "initial": {
+  "host.place": {"v": "desk", "src": "script"},
+  "guest.place": {"v": "absent", "src": "script"},
+  "studio.lights": {"v": "on", "src": "script"}
+ },
+ "events": [
+  {"id": "guest_enters", "cut": "seg-2", "frame": 12, "until": 40, "field": "guest.place", "from": "absent", "to": "door", "cause": "The door opens and the guest walks in.", "visible": true, "src": "script"},
+  {"id": "blackout", "cut": "seg-3", "frame": 50, "field": "studio.lights", "from": "on", "to": "off", "cause": "The host trips over the cable; the lamp falls.", "visible": true, "src": "script"}
+ ],
+ "cuts": [
+  {"id": "seg-1", "beat": "The host waits.", "src": "script", "cast": ["host"], "state": {"host": {"place": "desk", "src": "script"}, "guest": {"place": "absent", "src": "script"}},
+   "visible": ["host", "monitor"], "gaze": {"host": {"target": "monitor", "src": "script"}}, "speakers": ["host"]},
+  {"id": "seg-2", "beat": "The guest arrives.", "src": "script", "cast": ["host", "guest"], "state": {"guest": {"place": {"first": "absent", "last": "door"}, "src": "script"}},
+   "visible": ["host", "guest", "door"], "gaze": {"host": {"first": "monitor", "target": "guest", "src": "script"}}, "speakers": []},
+  {"id": "seg-3", "beat": "They talk over each other, then the lights go.", "src": "script", "cast": ["host", "guest"], "offscreen": [],
+   "state": {"studio": {"lights": {"first": "on", "last": "off"}, "src": "script"}},
+   "visible": ["host", "guest"], "gaze": {"host": {"target": "guest", "src": "script"}, "guest": {"target": "host", "src": "script"}}, "speakers": ["host", "guest"],
+   "expression": {"guest": {"v": "grin", "src": "inferred"}}},
+  {"id": "seg-4", "beat": "In the dark, a voice.", "src": "script", "cast": [], "offscreen": ["guest"], "state": {"studio": {"lights": "off", "src": "script"}},
+   "visible": [], "gaze": {}, "speakers": ["guest"]}
+ ]
+}

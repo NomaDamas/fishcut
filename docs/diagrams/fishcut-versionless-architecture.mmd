@@ -1,0 +1,62 @@
+flowchart LR
+  HUMAN[Human or AI agent]
+  UI[Web and Desktop UI<br/>Prompt workspace and editor]
+  CLI[Fishcut CLI]
+  DAEMON[Daemon\none project owner]
+  COMMANDS[Commands and undo history]
+  PI[Pi AgentSession<br/>Project conversation]
+  MODELS[Pi ModelRuntime<br/>Configured models]
+  DOC[Fishcut document\ntracks, assets, timing]
+  JOBS[Provider jobs]
+  HF[HyperFrames\ncomposition clip]
+  MANIM[Manim\ndiagram clip]
+  STAGE[Stage3D\nscene clip]
+  OTHER[Speech, reference\nand media providers]
+  CLIP[Generated media\nasset and segment]
+  PLAN[Planner and compositor]
+  CODEC[CapCut codec\nread and write draft]
+  DRAFT[CapCut draft\neditable timeline]
+  EXPORT[Fishcut export\nMP4, MOV, WAV]
+
+  HUMAN --> UI
+  HUMAN --> CLI
+  UI --> DAEMON
+  CLI --> DAEMON
+  DAEMON --> COMMANDS
+  DAEMON --> PI
+  PI --> MODELS
+  PI -->|Fishcut project tools| COMMANDS
+  COMMANDS --> DOC
+  DAEMON --> JOBS
+  JOBS --> HF
+  JOBS --> MANIM
+  JOBS --> STAGE
+  JOBS --> OTHER
+  HF --> CLIP
+  MANIM --> CLIP
+  STAGE --> CLIP
+  OTHER --> CLIP
+  CLIP --> COMMANDS
+  DOC --> PLAN
+  PLAN --> EXPORT
+  DOC --> CODEC
+  CODEC --> DRAFT
+
+  style HUMAN fill:#E8F1FF,stroke:#3B82F6,color:#0F172A
+  style UI fill:#E8F1FF,stroke:#3B82F6,color:#0F172A
+  style CLI fill:#E8F1FF,stroke:#3B82F6,color:#0F172A
+  style DAEMON fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style PI fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style MODELS fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style COMMANDS fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style DOC fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style PLAN fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style EXPORT fill:#ECFDF5,stroke:#10B981,color:#0F172A
+  style JOBS fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style HF fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style MANIM fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style STAGE fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style OTHER fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style CLIP fill:#FFF7ED,stroke:#F97316,color:#0F172A
+  style CODEC fill:#F5F3FF,stroke:#8B5CF6,color:#0F172A
+  style DRAFT fill:#F5F3FF,stroke:#8B5CF6,color:#0F172A

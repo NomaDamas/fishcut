@@ -1,0 +1,44 @@
+{
+  "id": "vox",
+  "kind": "look",
+  "name": {
+    "ko": "복셀 해 질 녘",
+    "en": "Voxel dusk"
+  },
+  "description": {
+    "ko": "복셀 출연진과 방의 그림체. 잉크선 없이 블룸, 비네팅, 채도 보정만 쓰고 빛은 배경 세트가 단다",
+    "en": "The voxel cast's look: no ink lines, only bloom, a vignette and a saturation grade; the stage brings the light"
+  },
+  "params": {
+    "bloom": {
+      "type": "number",
+      "default": 0.7,
+      "label": {
+        "ko": "블룸 세기",
+        "en": "Bloom"
+      },
+      "min": 0,
+      "max": 3
+    },
+    "vignette": {
+      "type": "number",
+      "default": 0.42,
+      "label": {
+        "ko": "비네팅",
+        "en": "Vignette"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "blur": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "렌즈 흐림(1080x1920 기준 픽셀, 0이면 끔)",
+        "en": "Lens blur (pixels at 1080x1920, 0 is off)"
+      },
+      "min": 0,
+      "max": 40
+    }
+  }
+}

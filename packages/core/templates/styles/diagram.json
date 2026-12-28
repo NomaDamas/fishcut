@@ -1,0 +1,160 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "diagram",
+	"label": "도식 설명",
+	"summary": "반직관 사실 하나를 영어로 세우고, 코드로 계산한 숫자와 3D 도표 하나가 박자마다 바뀌며 왜 그런지 보이는 설명",
+	"card_summary": "숫자와 3D 도표로 풀어 설명",
+	"source": "기존 템플릿 기준 문서: templates/styles/diagram/STYLE.md 고정값, 수치 기준, 말투, 구조, 에셋 고르기, 화면, 오디오, 검수 체크리스트. existing style.json의 voice",
+	"frame": "manim-dark",
+	"language": "en",
+	"voice": {
+		"preset": "en-ryan-narrator"
+	},
+	"structure": [
+		{
+			"id": "hook_preface",
+			"role": "topic",
+			"devices": ["hook", "promise"],
+			"label": "도입 머리말(선택)",
+			"rule": "놀라운 사실을 말하겠다는 예고. 예: \"Here's a surprising fact.\", \"Here's a mind bender for you.\""
+		},
+		{
+			"id": "claim",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "반직관 주장",
+			"rule": "시청자의 물건이나 상황으로 세운다. 예: \"If you take your phone number, it's possible to find ... just ones and zeros.\""
+		},
+		{
+			"id": "reaction",
+			"role": "development",
+			"devices": ["escalation"],
+			"label": "반응이나 한 단계 더 센 주장",
+			"rule": "해설자의 반응을 먼저 말하거나 주장을 한 단계 키운다. 예: \"I know that sounds paradoxical.\""
+		},
+		{
+			"id": "objection",
+			"role": "payload",
+			"devices": ["objection"],
+			"label": "떠오를 반론",
+			"rule": "반론을 인정하고 어디가 다른지 짚는다"
+		},
+		{
+			"id": "diagram",
+			"role": "payload",
+			"label": "도식 하나",
+			"rule": "계산이나 비유를 화면에서 한 단계씩 보인다"
+		},
+		{
+			"id": "meaning",
+			"role": "payload",
+			"label": "도식이 뜻하는 것",
+			"rule": "도식의 값이 무엇을 뜻하는지 말한다"
+		},
+		{
+			"id": "limits",
+			"role": "payload",
+			"devices": ["caveat"],
+			"label": "가정의 한계",
+			"rule": "가정이나 비유를 썼으면 그 한계를 한 줄로 밝힌다. 예: \"This is obviously an oversimplification, but I hope you get the idea.\""
+		},
+		{
+			"id": "consequence",
+			"role": "payload",
+			"devices": ["escalation"],
+			"label": "반복하거나 커지면",
+			"rule": "반복하거나 커지면 생기는 결과를 말한다"
+		},
+		{
+			"id": "closing",
+			"role": "coda",
+			"devices": ["callback"],
+			"label": "닫기",
+			"rule": "처음 주장을 더 정확한 말로 다시 닫거나 이해가 주는 보상으로 닫는다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 35000000, "max": 45000000 },
+		"subtitle": {
+			"max_words": 5,
+			"target_us": 1100000,
+			"avg_us": { "min": 800000, "max": 1600000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"1인칭 해설자다. \"I know that sounds paradoxical\", \"What I like about this is\"처럼 해설자의 반응을 한 번 쓸 수 있다",
+		"시청자를 2인칭으로 부르고 시청자의 물건으로 주장을 세운다(\"your phone number\", \"your ancestors\")",
+		"문장은 길어도 된다. 다만 한 문장에 숫자는 두 개까지 쓴다",
+		"과장 형용사와 낚시 문구를 쓰지 않는다. 놀라움은 사실과 숫자에서 나온다",
+		"숫자의 발화 표기는 영어 읽기로 쓴다(\"36.6%\"는 \"thirty-six point six percent\"). 화면 숫자와 발화 숫자는 같은 계산 결과다"
+	],
+	"assets": [
+		{
+			"use": "반직관 사실 하나(수학, 확률, 과학, AI 도구의 원리)",
+			"prefer": "계산이나 도식으로 증명되는 것"
+		},
+		{
+			"use": "화면과 대본의 숫자",
+			"prefer": "프로젝트의 계산 코드(calc.py)가 Manim 폴더의 numbers.json에 쓴 값. 장면은 data(\"numbers.json\")로 읽고, 사람이 손으로 쓴 숫자를 넣지 않는다"
+		},
+		{
+			"use": "수학 도표",
+			"prefer": "3D 곡면 하나(결과를 높이로, 두 입력을 가로와 깊이로). 평면 그래프는 첫 값이 들어오는 동안만"
+		},
+		{
+			"use": "가정 밖의 현실 주장",
+			"prefer": "공식 원천이 있을 때만"
+		}
+	],
+	"transitions": {
+		"scene_change": "하드 컷 없음. 도식 하나가 남고 값이 바뀐다",
+		"camera": "옆으로 돌리기보다 위에서 내려다보게 기울인다"
+	},
+	"audio": {
+		"bgm": "optional",
+		"mix_profile": "energetic",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "첫 2초에 주장의 대상이 화면에 있고 첫 문장이 시청자의 물건이나 상황이다",
+			"check": null
+		},
+		{
+			"item": "화면과 나레이션의 모든 숫자가 calc.py 출력과 같고 반올림 자리가 같다",
+			"check": null
+		},
+		{
+			"item": "가정이 대본 한 줄과 facts.md에 있고 가정 밖의 현실 주장이 원천 없이 들어가지 않았다",
+			"check": null
+		},
+		{
+			"item": "영어가 원어민에게 자연스럽다(대본을 쓰지 않은 서브에이전트가 원고만 보고 어색한 줄을 고른다)",
+			"check": null
+		},
+		{
+			"item": "도식이 두 박자 넘게 멈춘 구간이 없다(문서가 아니라 프레임에서 본다)",
+			"check": null
+		},
+		{
+			"item": "Manim 렌더의 늦은 큐가 0건이다(manim.render 결과의 late)",
+			"check": null
+		},
+		{ "item": "길이 35~45초", "check": "duration" },
+		{
+			"item": "자막은 한 번에 한 줄, 5어절 이하",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{ "item": "나레이션이 들어 있다", "check": "narration" },
+		{
+			"item": "true peak -1 dBFS 아래 (내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

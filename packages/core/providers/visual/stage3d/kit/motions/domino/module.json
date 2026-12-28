@@ -1,0 +1,31 @@
+{
+  "id": "domino",
+  "kind": "motion",
+  "name": {
+    "ko": "도미노",
+    "en": "Domino"
+  },
+  "description": {
+    "ko": "지그재그 길을 따라 차례로 쓰러지고 끝의 주인공에서 멈춘다",
+    "en": "Instances fall in turn along a zigzag and stop at the hero at the end"
+  },
+  "default_stage": "desk",
+  "params": {
+    "spacing": {
+      "type": "number",
+      "default": 0.47,
+      "label": {
+        "ko": "간격",
+        "en": "Spacing"
+      },
+      "min": 0.3,
+      "max": 1.5
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  }
+}

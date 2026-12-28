@@ -1,0 +1,26 @@
+<!-- CSS -->
+      #bg { inset: 0; background: linear-gradient(160deg, #0f2027, #203a43 55%, #2c5364); }
+      .ln { left: 0; width: {{W}}px; text-align: center; color: #fff; opacity: 0; }
+      #l1 { top: 18%; font-size: 110px; font-weight: 800; text-shadow: 0 8px 0 rgba(0,0,0,.45); }
+      #l2 { top: 34%; font-size: 84px; font-weight: 600; -webkit-text-stroke: 3px #ffd60a; color: transparent; }
+      #l3 { top: 50%; font-size: 72px; font-weight: 400; letter-spacing: 12px; }
+      #l4 { top: 66%; font-size: 96px; font-weight: 800; color: #111; background: #ffd60a; padding: 10px 34px; width: auto; left: 50%; border-radius: 18px; white-space: nowrap; }
+<!-- BODY -->
+        <div id="bg" class="abs"></div>
+        <div id="l1" class="abs ln">Fishcut 시험 영상</div>
+        <div id="l2" class="abs ln">Hello CapCut 123</div>
+        <div id="l3" class="abs ln">가나다라마바사 ABC xyz</div>
+        <div id="l4" class="abs ln">한 줄 자막 상자</div>
+<!-- JS -->
+      // Four lines of fixed text, each fades in and out in its own window (seconds). No random values.
+      const wins = [[0.5, 9.5], [2.0, 9.0], [3.5, 8.5], [5.0, 8.0]];
+      const els = ["l1", "l2", "l3", "l4"].map((id) => document.getElementById(id));
+      const clamp = (x) => Math.max(0, Math.min(1, x));
+      function render(t) {
+        els.forEach((el, k) => {
+          const [a, b] = wins[k];
+          const o = clamp((t - a) / 0.5) * clamp((b - t) / 0.5);
+          el.style.opacity = o.toFixed(3);
+          el.style.transform = (k === 3 ? "translateX(-50%) " : "") + "translateY(" + Math.round((1 - clamp((t - a) / 0.5)) * 40) + "px)";
+        });
+      }

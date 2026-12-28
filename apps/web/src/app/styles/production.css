@@ -1,0 +1,534 @@
+/* --- 만들기 steps (a frame project opens on this tool) --------------------------------------------------- */
+/* the steps scroll; the style check stays at the foot (#1000) */
+.short-steps {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.short-steps-body {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 8px 12px 12px;
+	/* the panel's height decides how much of a step is shown (see the container rules below, #1736) */
+	container: steps / size;
+}
+
+.short-steps h2 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+.badge {
+	display: inline-block;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.step {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 0;
+	border-top: 1px solid var(--line);
+}
+
+.step h3 {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.step-n {
+	display: inline-grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px var(--fill-5);
+	font: 600 10px var(--mono);
+}
+
+.step.is-done .step-n {
+	background: var(--selection);
+	box-shadow: none;
+	color: var(--selection-ink);
+}
+
+/* a step that waits for an earlier one: its number and name are dimmer */
+.step.is-blocked .step-n,
+.step.is-blocked .step-title {
+	color: var(--text-2);
+}
+
+/* the body is a wrapper only: its children lay out as the step's own children; folded, it is hidden but mounted */
+.step-body {
+	display: contents;
+}
+
+.step-body[hidden] {
+	display: none;
+}
+
+.step-hint {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.step-hint.warn {
+	color: var(--warn);
+}
+
+/* the script box takes what the panel leaves after the head and the button, at least four lines */
+.step .insp-textarea {
+	height: max(88px, min(168px, calc(100cqh - 156px)));
+	min-height: 88px;
+}
+
+.step .select-root {
+	width: 100%;
+}
+
+.step-status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+}
+
+.step-status progress {
+	width: 90px;
+	accent-color: var(--selection);
+}
+
+.step-more {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.step-more[open] {
+	gap: 6px;
+}
+
+.step-more summary {
+	min-height: 24px;
+	color: var(--text-2);
+	font-size: 11px;
+	cursor: default;
+}
+
+.check-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 11px;
+}
+
+.check-list .ok {
+	color: var(--text-2);
+}
+
+.check-list .bad {
+	color: var(--err);
+}
+
+.check-list .warn {
+	color: var(--warn);
+}
+
+/* what a failing check measured against the style's limit (#1010) */
+.check-list .check-value {
+	display: block;
+	padding-left: 14px;
+	color: var(--text-2);
+	font-family: var(--font);
+	font-variant-numeric: tabular-nums;
+}
+
+/* a step's main action: the plain button look with bold words, not the deep blue (#1250, user choice B1) */
+.short-steps .step-primary {
+	font-weight: 600;
+}
+
+/* a step's head opens and folds it: a title row, not a button look (#1250, #1736) */
+.short-steps button.step-head {
+	display: inline-flex;
+	flex: 1;
+	min-height: 22px;
+	align-items: center;
+	min-width: 0;
+	justify-content: flex-start;
+	gap: 7px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: none;
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: default;
+}
+
+.short-steps button.step-head:hover .step-title {
+	color: var(--accent-text);
+}
+
+.step.is-folded {
+	padding: 6px 0;
+}
+
+.step-summary {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text-2);
+	font-weight: 400;
+	text-align: right;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.step-summary[data-status="stale"] {
+	color: var(--warn);
+}
+
+/* a short panel (a low window): the current step's input comes first (#1736) */
+@container steps (max-height: 240px) {
+	/* the title row leaves the layout but stays the panel's heading for a screen reader */
+	.short-steps h2 {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.step .step-hint:not(.warn) {
+		display: none;
+	}
+
+	.step {
+		gap: 4px;
+		padding: 4px 0;
+	}
+
+	.step:first-of-type {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.step .insp-textarea {
+		height: 40px;
+		min-height: 40px;
+	}
+
+	/* the title lines side by side, the button under them */
+	.step:has(.step-input) {
+		flex-flow: row wrap;
+	}
+
+	.step:has(.step-input) > h3,
+	.step:has(.step-input) .step-body > * {
+		flex: 1 1 100%;
+	}
+
+	.step:has(.step-input) .step-body > .step-input {
+		flex: 1 1 calc(50% - 2px);
+		min-width: 0;
+	}
+
+	.step .line-list {
+		max-height: max(36px, calc(100cqh - 80px));
+	}
+}
+
+/* screen asset: the script lines in full, the picked one marked */
+.line-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	/* what is left of the panel after the head, the hint and the button (at least two rows) */
+	max-height: max(72px, min(260px, calc(100cqh - 172px)));
+	overflow: auto;
+	padding: 2px;
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-sm);
+}
+
+.line-option {
+	display: grid;
+	grid-template-columns: auto auto 1fr auto;
+	align-items: start;
+	gap: 6px;
+	padding: 5px 6px;
+	border-radius: 4px;
+	font-size: 11px;
+	line-height: 1.45;
+}
+
+.line-option:hover {
+	background: var(--fill-2);
+}
+
+.line-option.is-picked {
+	background: var(--accent-softer);
+}
+
+.line-option .line-radio {
+	margin: 2px 0 0;
+}
+
+.line-n {
+	/* the number sits on a picked row's tint too (4.0:1 for --text-label in dark): only --text-body reads 4.5:1 there */
+	color: var(--text-body);
+	font: 500 10px var(--mono);
+	line-height: 1.6;
+}
+
+.line-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+/* something the person should act on inside a step */
+.step-notice {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 8px 10px;
+	border-radius: var(--r-sm);
+	background: var(--warn-soft);
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.step-notice-text {
+	margin: 0;
+}
+
+.step-sub {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 4px;
+	padding-top: 8px;
+	border-top: 1px dashed var(--line);
+}
+
+.step-sub-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.step-sub-head .dim {
+	font-weight: 400;
+	text-align: right;
+}
+
+.step-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.step-field {
+	display: grid;
+	grid-template-columns: 76px 1fr;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-2);
+}
+
+.step-field .select-root,
+.step-field input {
+	width: 100%;
+}
+
+/* a field with more than its control (a status line, a button) keeps them all under the label column */
+.short-steps .step-field > :not(:first-child) {
+	grid-column: 2;
+}
+
+.step-check {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-height: 45%;
+	overflow: auto;
+	padding: 4px 12px;
+	border-top: 1px solid var(--line);
+	background: var(--sidebar-solid);
+	box-shadow: 0 -6px 12px -10px rgb(0 0 0 / 0.25);
+}
+
+.step-check-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+}
+
+/* the row is one line: name, result count, button. Pressed, it opens the result list (#1736) */
+.step-check-toggle {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: none;
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+	cursor: default;
+}
+
+.step-check-toggle strong {
+	flex: none;
+}
+
+button.step-check-toggle:hover strong {
+	color: var(--accent-text);
+}
+
+.step-check-result {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.step-check-old {
+	flex: none;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.step-check-result.ok {
+	color: var(--ok);
+}
+
+.step-check-result.bad {
+	color: var(--err);
+}
+
+.check-list details summary {
+	cursor: default;
+}
+
+.check-list .check-list {
+	margin-top: 2px;
+	padding-left: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--dur: 0s;
+	}
+}
+
+/* thin rows (overlay, text, a frame's own picture tracks; lib/track-height.ts): clips fill the row */
+.timeline .tl-row.is-thin .tl-seg,
+.timeline .tl-row.is-overlay .tl-seg,
+.timeline .tl-row.is-audio .tl-seg {
+	top: 2px;
+	bottom: 2px;
+}
+
+.timeline .tl-row.is-thin .tl-seg {
+	font-size: 10px;
+}
+
+/* the name starts after the left trim handle (.tl-trim, 8px) and its grip, so neither covers the first letter */
+.tl-row.is-thin .tl-seg-label {
+	padding: 0 6px 0 12px;
+	line-height: 14px;
+}
+
+.tl-row.is-thin .tl-seg-length {
+	font-size: 9px;
+}
+
+.tl-row.is-muted .tl-lane {
+	opacity: 0.6;
+}
+
+/* the main track (#1094, glossary 메인 트랙): the tallest row with its icon; the drop strip for a new overlay track
+   (docs/editor-structure.md 6, 7, 9) */
+.tl-row.is-main .tl-head-name b {
+	font-weight: 600;
+}
+
+.tl-row.is-main .tl-head-name svg {
+	color: var(--accent-text);
+}
+
+.tl-row.is-stand-in .tl-lane {
+	border: 1px dashed var(--line-2);
+	margin: 4px 0;
+}
+
+/* the script's read view: the saved lines with the words that are read differently marked (#2168, entities/reading).
+   It takes the place of the script box (same size, no border on a dark input) until the person edits */
+.reading-lines {
+	height: max(88px, min(168px, calc(100cqh - 156px)));
+	min-height: 88px;
+	padding: 8px;
+	overflow-y: auto;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	cursor: text;
+}
+
+.reading-lines:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+}
+
+.reading-lines ol {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 12px;
+}
+
+.script-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.reading-lines li + li {
+	margin-top: 2px;
+}

@@ -1,0 +1,156 @@
+/* The 데이터셋 tab of 레퍼런스 찾기 (#2215). It reuses the discovery page's cards, controls and detail pane; this file only
+   adds what a dataset row needs: the text card, the numbers, the chips and the beat table. */
+
+/* the panel of the other tabs stays mounted while the dataset tab shows its own, so `display: flex` must not win over `hidden` */
+.discovery-panel[hidden] {
+	display: none;
+}
+
+.dataset-controls .select-root {
+	max-width: 220px;
+}
+
+/* #2196 made the candidate cards picture-first and their detail a sheet over the grid (discovery.css). A dataset row is
+   a text card whose detail sits beside the cards (#2215), so this tab keeps that card and that column. */
+.dataset-layout {
+	display: flex;
+	gap: 20px;
+}
+.dataset-layout > * {
+	grid-area: auto;
+}
+.dataset-card {
+	gap: 5px;
+	padding: 8px;
+	border: 1px solid var(--sep);
+	border-radius: var(--r-ctl);
+	background: var(--fill-1);
+}
+.dataset-card[aria-pressed="true"] {
+	outline: 2px solid var(--accent);
+}
+.discovery .discovery-results .dataset-card span,
+.discovery .discovery-results .dataset-card small {
+	font-size: 11px;
+	color: var(--text-2);
+}
+.dataset-results {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	flex: 1;
+	min-width: 0;
+}
+.dataset-results .discovery-results {
+	width: 100%;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	/* a text card sits next to picture cards (TikTok and Instagram rows get one only once the daemon has it, #2229): each card keeps its own height instead of stretching to the tallest in its row */
+	align-items: start;
+}
+/* a row's picture (a YouTube row's address, or a file the daemon kept for a TikTok or Instagram row) is cropped to 4:3; a row without one is a text card */
+.dataset-card img {
+	aspect-ratio: 4 / 3;
+	max-height: 160px;
+	border-radius: var(--r-ctl);
+}
+.discovery .dataset-card .dataset-platform {
+	color: var(--accent);
+	font-size: 11px;
+	font-weight: 600;
+}
+.dataset-snippet {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	line-clamp: 4;
+	overflow: hidden;
+}
+
+.dataset-detail {
+	position: static;
+	flex: none;
+	width: 400px;
+	max-width: 100%;
+	max-height: none;
+	overflow-y: visible;
+	border-radius: var(--r-ctl);
+	background: none;
+	box-shadow: none;
+}
+.dataset-detail section {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.dataset-detail h3 {
+	margin: 0;
+	font-size: 13px;
+}
+.dataset-detail p {
+	margin: 0;
+}
+.dataset-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	gap: 6px 12px;
+	margin: 0;
+}
+.dataset-metrics > div {
+	display: flex;
+	flex-direction: column;
+}
+.dataset-metrics dt {
+	color: var(--text-2);
+	font-size: 11px;
+}
+.dataset-metrics dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+.dataset-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+}
+.dataset-chip {
+	padding: 1px 8px;
+	border: 1px solid var(--sep);
+	border-radius: 999px;
+	background: var(--fill-2);
+	font-size: 11px;
+	white-space: nowrap;
+}
+.dataset-beat-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+.dataset-beat-table th,
+.dataset-beat-table td {
+	padding: 4px 6px;
+	border-bottom: 1px solid var(--sep);
+	text-align: left;
+	vertical-align: top;
+}
+.dataset-beat-table th {
+	color: var(--text-2);
+	font-weight: 500;
+}
+.dataset-beat-table td:first-child {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.dataset-text {
+	white-space: pre-wrap;
+}
+
+@media (max-width: 1100px) {
+	.dataset-layout {
+		flex-direction: column;
+	}
+	.dataset-detail {
+		width: 100%;
+	}
+}

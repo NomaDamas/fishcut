@@ -1,0 +1,21 @@
+{
+  "id": "clawd",
+  "kind": "prop",
+  "name": {
+    "ko": "클로드(복셀)",
+    "en": "Clawd (voxel)"
+  },
+  "description": {
+    "ko": "주황 블록 생물. 몸 전체로 돌아 대상을 본다",
+    "en": "An orange block creature that turns its whole body to look"
+  },
+  "size": {
+    "w": 0.3,
+    "d": 0.2,
+    "h": 0.3
+  },
+  "provides": [
+    "cast-member"
+  ],
+  "params": {}
+}

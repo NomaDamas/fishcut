@@ -1,0 +1,15 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "sample.highlight",
+	"order": 60,
+	"label": "강조",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 72,
+		"color": "#FFE14D",
+		"stroke_color": "#1A1A1A",
+		"stroke_width": 4,
+		"line_height": 1.2
+	}
+}

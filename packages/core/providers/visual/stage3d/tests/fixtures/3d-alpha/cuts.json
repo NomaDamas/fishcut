@@ -1,0 +1,9 @@
+{
+ "w": 216,
+ "h": 384,
+ "fps": 30,
+ "cuts": [
+  {"id": "a1_mug", "frames": 8, "prop": "mug", "motion": "present", "camera": "static", "look": "block", "stage": "void"},
+  {"id": "a2_bear", "frames": 8, "prop": "bear", "motion": "present", "camera": "static", "look": "toy", "stage": "void"}
+ ]
+}

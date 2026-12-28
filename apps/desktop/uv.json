@@ -1,0 +1,7 @@
+{
+	"$comment": "The uv release fishcut.app carries (#2809, stage.ts). The file is the macOS arm64 wheel: the same programs as the GitHub release, signed by their publisher, with the license texts and the list of linked packages beside them. To move to another version, take url and sha256 from https://pypi.org/pypi/uv/<version>/json, then run ./fishcut licenses and check a packed app.",
+	"version": "0.14.0",
+	"url": "https://files.pythonhosted.org/packages/4f/b6/53273f03693939d28b735d44d37dadd578187efefab8f91e1b3fdfb5dbfe/uv-0.14.0-py3-none-macosx_11_0_arm64.whl",
+	"sha256": "facb765f1064d5831935155ff350e181a691aeb57671edac3df03e4fc19c43ee",
+	"license": "MIT OR Apache-2.0"
+}

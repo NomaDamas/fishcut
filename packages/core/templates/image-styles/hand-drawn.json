@@ -1,0 +1,11 @@
+{
+	"schema": "fishcut.image-style",
+	"id": "hand-drawn",
+	"order": 10,
+	"label": "손그림",
+	"label_en": "Hand-drawn",
+	"preview": "hand-drawn.webp",
+	"swatches": ["#f3ead3", "#3b3a52", "#7fb7be", "#d98a5f"],
+	"prompt": "loose hand-drawn ink pen sketch with watercolor washes on cream paper, visible pencil lines and imperfect strokes.",
+	"avoid": "photorealism, 3D rendering, clean vector fills."
+}

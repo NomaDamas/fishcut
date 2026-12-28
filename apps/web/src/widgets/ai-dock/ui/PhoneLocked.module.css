@@ -1,0 +1,26 @@
+/* The prompt's place and shape, with words in it instead of a field. */
+.locked {
+	margin: 0;
+	padding: 16px 18px;
+	border-radius: 22px;
+	background: var(--fill-1);
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.6;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.locked h2 {
+	margin-bottom: 4px;
+	color: var(--text);
+	font-size: 16px;
+	font-weight: 650;
+	line-height: 1.4;
+	letter-spacing: -0.02em;
+}
+.locked p {
+	margin: 0;
+}
+.locked button {
+	margin-top: 12px;
+}

@@ -1,0 +1,118 @@
+{
+	"tool": "tolerance/1",
+	"ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+	"timestampsSec": [
+		0.1,
+		0.5,
+		0.9
+	],
+	"base": "lossless",
+	"noise": {
+		"minPsnr": 40.15,
+		"minSsim": 0.9967,
+		"maxMeanAbs": 0.704,
+		"maxAbs": 63
+	},
+	"tolerance": {
+		"minPsnr": 38,
+		"minSsim": 0.993,
+		"maxMeanAbs": 0.93
+	},
+	"toleranceSource": "measured",
+	"pairs": [
+		{
+			"name": "lossless#1 vs lossless#2",
+			"role": "same-input-twice",
+			"summary": {
+				"minPsnr": 100,
+				"meanPsnr": 100,
+				"minSsim": 1,
+				"meanSsim": 1,
+				"maxMeanAbs": 0,
+				"maxAbs": 0
+			},
+			"withinTolerance": true
+		},
+		{
+			"name": "h264#1 vs h264#2",
+			"role": "same-input-twice",
+			"summary": {
+				"minPsnr": 100,
+				"meanPsnr": 100,
+				"minSsim": 1,
+				"meanSsim": 1,
+				"maxMeanAbs": 0,
+				"maxAbs": 0
+			},
+			"withinTolerance": true
+		},
+		{
+			"name": "lossless#1 vs h264#1",
+			"role": "equivalent",
+			"summary": {
+				"minPsnr": 40.15,
+				"meanPsnr": 40.85,
+				"minSsim": 0.9967,
+				"meanSsim": 0.9972,
+				"maxMeanAbs": 0.704,
+				"maxAbs": 63
+			},
+			"withinTolerance": true
+		},
+		{
+			"name": "lossless#2 vs h264#2",
+			"role": "equivalent",
+			"summary": {
+				"minPsnr": 40.15,
+				"meanPsnr": 40.85,
+				"minSsim": 0.9967,
+				"meanSsim": 0.9972,
+				"maxMeanAbs": 0.704,
+				"maxAbs": 63
+			},
+			"withinTolerance": true
+		},
+		{
+			"name": "lossless#1 vs shift-time#1",
+			"role": "control",
+			"summary": {
+				"minPsnr": 19.15,
+				"meanPsnr": 19.42,
+				"minSsim": 0.9108,
+				"meanSsim": 0.9122,
+				"maxMeanAbs": 5.004,
+				"maxAbs": 255
+			},
+			"withinTolerance": false
+		},
+		{
+			"name": "lossless#1 vs shift-px#1",
+			"role": "control",
+			"summary": {
+				"minPsnr": 13.84,
+				"meanPsnr": 13.92,
+				"minSsim": 0.7366,
+				"meanSsim": 0.7411,
+				"maxMeanAbs": 13.211,
+				"maxAbs": 255
+			},
+			"withinTolerance": false
+		},
+		{
+			"name": "lossless#1 vs brightness#1",
+			"role": "control",
+			"summary": {
+				"minPsnr": 38.61,
+				"meanPsnr": 39.05,
+				"minSsim": 0.9964,
+				"meanSsim": 0.997,
+				"maxMeanAbs": 1.82,
+				"maxAbs": 61
+			},
+			"withinTolerance": false
+		}
+	],
+	"acceptedControls": [],
+	"rejectedGood": [],
+	"ok": true
+}

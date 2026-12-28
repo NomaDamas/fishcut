@@ -1,0 +1,58 @@
+{
+  "id": "palace-yard",
+  "kind": "stage",
+  "name": {
+    "ko": "궁궐 마당",
+    "en": "Palace yard"
+  },
+  "description": {
+    "ko": "돌 마당, 어도, 멀리 기와 전각, 담장, 품계석, 소나무, 언덕과 구름",
+    "en": "Stone ground, a raised walk, a tiled hall far off, walls, stone markers, pines, hills and clouds"
+  },
+  "area": {
+    "w": 14,
+    "d": 40
+  },
+  "params": {
+    "walkway": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "어도",
+        "en": "Raised walk"
+      }
+    },
+    "markers": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "품계석",
+        "en": "Stone markers"
+      }
+    },
+    "pines": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "소나무",
+        "en": "Pines"
+      }
+    },
+    "hills": {
+      "type": "color",
+      "default": "6fae9c",
+      "label": {
+        "ko": "먼 언덕 색",
+        "en": "Far hills colour"
+      }
+    },
+    "clouds": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "구름",
+        "en": "Clouds"
+      }
+    }
+  }
+}

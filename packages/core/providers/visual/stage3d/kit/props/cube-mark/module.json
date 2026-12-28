@@ -1,0 +1,99 @@
+{
+  "id": "cube-mark",
+  "kind": "prop",
+  "name": {
+    "ko": "큐브 격자",
+    "en": "Cube grid"
+  },
+  "description": {
+    "ko": "정사각형 좌표로 그린 큐브 격자가 날아와 조립된다. 모양은 값으로 넣는다",
+    "en": "A grid of cubes from square coordinates flies in and assembles; the shape is a param"
+  },
+  "size": {
+    "w": 1.85,
+    "d": 0.9,
+    "h": 1.95
+  },
+  "params": {
+    "cells": {
+      "type": "cells",
+      "default": [
+        [
+          70,
+          72,
+          100
+        ],
+        [
+          180,
+          72,
+          50
+        ],
+        [
+          240,
+          72,
+          50
+        ],
+        [
+          180,
+          132,
+          110
+        ],
+        [
+          70,
+          182,
+          50
+        ],
+        [
+          130,
+          182,
+          40
+        ],
+        [
+          70,
+          242,
+          50
+        ]
+      ],
+      "label": {
+        "ko": "정사각형 좌표 [x, y, 크기]",
+        "en": "Squares [x, y, size]"
+      }
+    },
+    "color": {
+      "type": "color",
+      "default": "2f6fd0",
+      "label": {
+        "ko": "큐브 색",
+        "en": "Cube colour"
+      }
+    },
+    "unit": {
+      "type": "number",
+      "default": 0.008086253369272238,
+      "min": 0.001,
+      "max": 0.1,
+      "label": {
+        "ko": "좌표 한 칸의 크기",
+        "en": "Size of one coordinate unit"
+      }
+    },
+    "base": {
+      "type": "number",
+      "default": 0.058,
+      "min": 0,
+      "max": 2,
+      "label": {
+        "ko": "바닥에서 띄우는 높이",
+        "en": "Height above the surface"
+      }
+    },
+    "assemble": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "날아와 조립",
+        "en": "Fly in and assemble"
+      }
+    }
+  }
+}

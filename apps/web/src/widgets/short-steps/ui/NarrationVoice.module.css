@@ -1,0 +1,93 @@
+/* The narration step's voices (#1623, #2290): the 올릴 채널 and the voice to make it with, the voice of the one that is
+   there, the voices made before it, 시험 듣기, and the paid confirmation. Every color is a token from shared/ui/tokens.css. */
+.field {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+	font-size: 12px;
+}
+
+.field > span:first-child {
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.pick {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+/* why this voice reads, and the one thing to do about it in the same text */
+.why {
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.why p {
+	display: inline;
+}
+
+.why button {
+	min-height: 18px;
+	padding: 0 5px;
+	color: var(--accent-text);
+	font-size: inherit;
+	font-weight: 600;
+}
+
+.made {
+	margin: 0;
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.made > span {
+	margin-left: 6px;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding: 3px 4px 3px 8px;
+	border-radius: 6px;
+	background: var(--fill-2);
+	font-size: 11px;
+	color: var(--text-body);
+}
+
+.name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sample {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	font-size: 11px;
+}
+
+.paid {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-2);
+}

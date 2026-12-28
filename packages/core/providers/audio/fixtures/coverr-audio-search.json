@@ -1,0 +1,76 @@
+{
+	"page": 0,
+	"pages": 2,
+	"page_size": 20,
+	"total": 25,
+	"hits": [
+		{
+			"id": "gpIAc9b7pk",
+			"slug": "zero-gravity",
+			"filename": "song-9-zero-gravity-ambient-3-mix-1-B3Nrxj.wav",
+			"name": "Zero Gravity",
+			"title": "Zero Gravity",
+			"description": "",
+			"status": "published",
+			"genres": ["Ambient", "Fantasy", "World"],
+			"moods": ["Dreamy", "Floating", "Relaxing"],
+			"duration": 85.26,
+			"downloads": 290,
+			"listens": 2978,
+			"tempo": "Low",
+			"isPremium": false,
+			"baseFilename": "coverr-song-9-zero-gravity-ambient-3-mix-1-B3Nrxj",
+			"urls": {
+				"preview": "https://storage.coverr.co/audios/gpIAc9b7pk/preview.mp3?token=test-token",
+				"previewDownload": "https://storage.coverr.co/audios/gpIAc9b7pk/preview-download.mp3?token=test-token",
+				"masterDownload": "https://storage.coverr.co/audios/gpIAc9b7pk/master.wav?token=test-token"
+			}
+		},
+		{
+			"id": "Qm3xT8vLd2",
+			"slug": "city-pulse",
+			"filename": "city-pulse-electronic-mix-2-Hq4Zpw.mp3",
+			"name": "City Pulse",
+			"title": "City Pulse",
+			"description": "",
+			"status": "published",
+			"genres": ["Electronic"],
+			"moods": ["Energetic"],
+			"duration": 120,
+			"downloads": 12,
+			"listens": 400,
+			"tempo": "High",
+			"isPremium": false,
+			"baseFilename": "coverr-city-pulse-electronic-mix-2-Hq4Zpw",
+			"urls": {
+				"preview": "https://storage.coverr.co/audios/Qm3xT8vLd2/preview.mp3?token=test-token",
+				"previewDownload": "https://storage.coverr.co/audios/Qm3xT8vLd2/preview-download.mp3?token=test-token",
+				"masterDownload": ""
+			}
+		},
+		{
+			"id": "Pr3m1umTrk",
+			"slug": "gold-tier",
+			"filename": "gold-tier.wav",
+			"name": "Gold Tier",
+			"title": "Gold Tier",
+			"description": "",
+			"status": "published",
+			"genres": ["Cinematic"],
+			"duration": 60,
+			"isPremium": true,
+			"urls": {
+				"preview": "https://storage.coverr.co/audios/Pr3m1umTrk/preview.mp3?token=test-token",
+				"previewDownload": "",
+				"masterDownload": ""
+			}
+		},
+		{
+			"id": "N0Urlsxxxx",
+			"title": "No Files",
+			"duration": 30,
+			"isPremium": false,
+			"urls": { "preview": "", "previewDownload": "", "masterDownload": "" }
+		}
+	]
+}

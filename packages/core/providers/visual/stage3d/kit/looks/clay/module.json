@@ -1,0 +1,12 @@
+{
+  "id": "clay",
+  "kind": "look",
+  "name": {
+    "ko": "점토",
+    "en": "Clay"
+  },
+  "description": {
+    "ko": "둥근 모서리의 무광 파스텔. 글자 대신 눌러 찍은 줄이 들어간다",
+    "en": "Matte pastel with rounded edges; pressed lines replace text"
+  }
+}

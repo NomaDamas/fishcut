@@ -1,0 +1,16 @@
+{
+  "id": "desk",
+  "kind": "stage",
+  "name": {
+    "ko": "큰 책상",
+    "en": "Big desk"
+  },
+  "description": {
+    "ko": "펠트 상판의 큰 책상. 3/4 시점으로 잠겨 있고 자막 띠 아래는 서랍이 채운다",
+    "en": "A big felt-topped desk seen from a locked 3/4 view; drawers fill the frame below the caption band"
+  },
+  "area": {
+    "w": 5.35,
+    "d": 7.25
+  }
+}

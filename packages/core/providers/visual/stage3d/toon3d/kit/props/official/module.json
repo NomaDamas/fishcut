@@ -1,0 +1,168 @@
+{
+  "id": "official",
+  "kind": "prop",
+  "name": {
+    "ko": "2D 인물",
+    "en": "2D figure"
+  },
+  "description": {
+    "ko": "카메라를 보는 판에 그린 콩머리 인물. 옷 색, 모자, 머리, 가슴 배지를 고른다",
+    "en": "A bean-headed figure on a camera-facing card, with its robe colours, hat, hair and chest badge as values"
+  },
+  "size": {
+    "w": 1.0,
+    "d": 0.2,
+    "h": 2.16
+  },
+  "provides": [
+    "figure"
+  ],
+  "params": {
+    "color": {
+      "type": "color",
+      "default": "5f6b82",
+      "label": {
+        "ko": "옷 색",
+        "en": "Robe colour"
+      }
+    },
+    "belt": {
+      "type": "color",
+      "default": "3a3f52",
+      "label": {
+        "ko": "띠 색",
+        "en": "Belt colour"
+      }
+    },
+    "collar": {
+      "type": "color",
+      "default": "",
+      "label": {
+        "ko": "깃 색(비우면 흰색)",
+        "en": "Collar colour (empty: white)"
+      },
+      "optional": true
+    },
+    "moustache": {
+      "type": "color",
+      "default": "",
+      "label": {
+        "ko": "콧수염 색(비우면 없음)",
+        "en": "Moustache colour (empty: none)"
+      },
+      "optional": true
+    },
+    "beard": {
+      "type": "color",
+      "default": "",
+      "label": {
+        "ko": "턱수염 색(비우면 없음)",
+        "en": "Beard colour (empty: none)"
+      },
+      "optional": true
+    },
+    "hair": {
+      "type": "color",
+      "default": "",
+      "label": {
+        "ko": "머리 색(비우면 없음)",
+        "en": "Hair colour (empty: none)"
+      },
+      "optional": true
+    },
+    "hat": {
+      "type": "enum",
+      "default": "none",
+      "enum": [
+        "none",
+        "gat"
+      ],
+      "label": {
+        "ko": "모자",
+        "en": "Hat"
+      }
+    },
+    "skin": {
+      "type": "color",
+      "default": "ffe6cc",
+      "label": {
+        "ko": "피부 색",
+        "en": "Skin colour"
+      }
+    },
+    "shoes": {
+      "type": "color",
+      "default": "1d1a24",
+      "label": {
+        "ko": "신발 색",
+        "en": "Shoe colour"
+      }
+    },
+    "pants": {
+      "type": "color",
+      "default": "34384c",
+      "label": {
+        "ko": "바지 색",
+        "en": "Trouser colour"
+      }
+    },
+    "head_size": {
+      "type": "number",
+      "default": 128,
+      "label": {
+        "ko": "머리 크기",
+        "en": "Head size"
+      },
+      "min": 60,
+      "max": 220
+    },
+    "seed": {
+      "type": "integer",
+      "default": 1,
+      "label": {
+        "ko": "머리 모양 시드",
+        "en": "Head shape seed"
+      },
+      "min": 0,
+      "max": 1000
+    },
+    "res": {
+      "type": "number",
+      "default": 1.9,
+      "label": {
+        "ko": "그림 해상도",
+        "en": "Drawing resolution"
+      },
+      "min": 0.5,
+      "max": 4
+    },
+    "badge": {
+      "type": "image",
+      "default": "",
+      "label": {
+        "ko": "가슴 배지 그림",
+        "en": "Chest badge image"
+      }
+    },
+    "arm_width": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 20,
+      "label": {
+        "ko": "팔 굵기(머리 폭의 1/100 단위, 0이면 5.2)",
+        "en": "Arm width (hundredths of the head width, 0: 5.2)"
+      }
+    },
+    "tilt": {
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "label": {
+        "ko": "카메라 높이만큼 판을 뒤로 눕히는 비율",
+        "en": "Share of the camera's elevation the card leans back"
+      }
+    }
+  }
+}

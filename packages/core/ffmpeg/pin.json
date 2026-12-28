@@ -1,0 +1,172 @@
+{
+	"$comment": "The pinned ffmpeg/ffprobe build fishcut.app carries and development uses (#1114, docs/decisions.md 2026-11-13). The one place for the version, source URL, sha256 and configure flags of FFmpeg and every library it links. scripts/ffmpeg/build.sh builds from these; packages/core/ffmpeg/README.md says how to change them (only after the Proof passes). `verified` records how each hash was checked against the official source when it was pinned.",
+	"target": {
+		"os": "macos",
+		"arch": "arm64",
+		"macos_min": "12.0"
+	},
+	"programs": ["ffmpeg", "ffprobe"],
+	"ffmpeg": {
+		"name": "FFmpeg",
+		"version": "9.0.2",
+		"license": "GPL-2.0-or-later",
+		"homepage": "https://ffmpeg.org",
+		"url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+		"sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+		"verified": "GPG signature ffmpeg-9.0.2.tar.xz.asc by the FFmpeg release signing key FCF986EA15E6E293A5644F10B4322F04D67658D8; same sha256 as the Homebrew formula",
+		"license_files": [
+			"COPYING.GPLv2",
+			"COPYING.LGPLv2.1",
+			"LICENSE.md",
+			"CREDITS"
+		],
+		"configure": [
+			"--extra-version=fishcut",
+			"--enable-gpl",
+			"--disable-autodetect",
+			"--enable-static",
+			"--disable-shared",
+			"--disable-ffplay",
+			"--disable-doc",
+			"--disable-debug",
+			"--enable-pthreads",
+			"--enable-videotoolbox",
+			"--enable-audiotoolbox",
+			"--enable-securetransport",
+			"--enable-zlib",
+			"--enable-bzlib",
+			"--enable-iconv",
+			"--extra-libs=-liconv",
+			"--enable-libx264",
+			"--enable-libx265",
+			"--enable-libvpx",
+			"--enable-libopus",
+			"--enable-libdav1d",
+			"--enable-libmp3lame"
+		]
+	},
+	"libraries": [
+		{
+			"name": "x264",
+			"version": "0.165 stable b35605ac",
+			"commit": "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+			"license": "GPL-2.0-or-later",
+			"homepage": "https://www.videolan.org/developers/x264.html",
+			"url": "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+			"sha256": "6eeb82934e69fd51e043bd8c5b0d152839638d1ce7aa4eea65a3fedcf83ff224",
+			"verified": "x264 has no release tarballs since 2019; this archive of the stable branch head equals `git archive` of commit b35605ace3ddf7c1a5d67a2eb553f034aef41d55 fetched from code.videolan.org (the Homebrew formula's revision)",
+			"why": "H.264 encoding (export codec h264, every provider that writes mp4)",
+			"build": "x264",
+			"license_files": ["COPYING", "AUTHORS"],
+			"configure": [
+				"--enable-static",
+				"--disable-cli",
+				"--enable-pic",
+				"--disable-lavf",
+				"--disable-swscale",
+				"--disable-ffms",
+				"--disable-gpac",
+				"--disable-lsmash"
+			]
+		},
+		{
+			"name": "x265",
+			"version": "4.3",
+			"license": "GPL-2.0-or-later",
+			"homepage": "https://www.x265.org",
+			"url": "https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz",
+			"sha256": "83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121",
+			"verified": "release asset of the upstream GitHub release 4.3; same sha256 as the Homebrew formula",
+			"why": "HEVC encoding (export codec hevc), 8-bit only",
+			"build": "cmake",
+			"source_dir": "source",
+			"license_files": ["COPYING"],
+			"configure": [
+				"-DENABLE_SHARED=OFF",
+				"-DENABLE_CLI=OFF",
+				"-DCMAKE_BUILD_TYPE=Release",
+				"-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+			]
+		},
+		{
+			"name": "libvpx",
+			"version": "1.17.0",
+			"license": "BSD-3-Clause",
+			"homepage": "https://www.webmproject.org/code/",
+			"url": "https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+			"sha256": "1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+			"verified": "archive of the upstream tag v1.17.0; same sha256 as the Homebrew formula",
+			"why": "VP9 with alpha (3D cut WebM, background removal, the alpha decoder ffmpeg's native vp9 lacks)",
+			"build": "libvpx",
+			"license_files": ["LICENSE", "PATENTS", "AUTHORS"],
+			"configure": [
+				"--target=arm64-darwin20-gcc",
+				"--enable-static",
+				"--disable-shared",
+				"--disable-examples",
+				"--disable-tools",
+				"--disable-docs",
+				"--disable-unit-tests",
+				"--enable-vp9-highbitdepth",
+				"--enable-pic"
+			]
+		},
+		{
+			"name": "opus",
+			"version": "1.6.1",
+			"license": "BSD-3-Clause",
+			"homepage": "https://opus-codec.org",
+			"url": "https://downloads.videolan.org/contrib/opus/opus-1.6.1.tar.gz",
+			"sha256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+			"verified": "listed in https://downloads.xiph.org/releases/opus/SHA256SUMS.txt; same sha256 as the Homebrew formula. Fetched from VideoLAN's mirror: xiph.org sends downloads to ftp.osuosl.org, whose certificate authority the curl of macOS 27.2.1 does not know (2026-12-25, #2917)",
+			"why": "Opus audio in WebM (background removal output)",
+			"build": "autotools",
+			"license_files": ["COPYING", "AUTHORS"],
+			"configure": [
+				"--enable-static",
+				"--disable-shared",
+				"--disable-doc",
+				"--disable-extra-programs"
+			]
+		},
+		{
+			"name": "dav1d",
+			"version": "1.5.4",
+			"license": "BSD-2-Clause",
+			"homepage": "https://code.videolan.org/videolan/dav1d",
+			"url": "https://downloads.videolan.org/pub/videolan/dav1d/1.5.4/dav1d-1.5.4.tar.xz",
+			"sha256": "686616b7c69eb88d44459391ab25cac13b6647a3b288835c5784e71c1514a5c5",
+			"verified": "matches the published dav1d-1.5.4.tar.xz.sha256 next to the tarball",
+			"why": "AV1 decoding (downloaded references and imported clips; Apple Silicon before M3 has no AV1 decoder)",
+			"build": "meson",
+			"license_files": ["COPYING", "doc/PATENTS"],
+			"configure": [
+				"--default-library=static",
+				"--buildtype=release",
+				"-Denable_tools=false",
+				"-Denable_tests=false",
+				"-Denable_examples=false",
+				"-Denable_docs=false"
+			]
+		},
+		{
+			"name": "lame",
+			"version": "4.0",
+			"license": "LGPL-2.0-or-later",
+			"homepage": "https://lame.sourceforge.io",
+			"url": "https://downloads.sourceforge.net/project/lame/lame/4.0/lame-4.0.tar.gz",
+			"sha256": "3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb",
+			"verified": "same sha256 as the Homebrew formula",
+			"why": "MP3 encoding (an audio file written next to an export, library tools)",
+			"build": "autotools",
+			"license_files": ["COPYING", "LICENSE"],
+			"configure": [
+				"--enable-static",
+				"--disable-shared",
+				"--disable-frontend",
+				"--disable-decoder",
+				"--enable-nasm=no"
+			]
+		}
+	]
+}

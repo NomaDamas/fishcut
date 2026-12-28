@@ -1,0 +1,95 @@
+{
+	"schema": "fishcut-ui-system-ax/1",
+	"viewport": { "width": 1280, "height": 800 },
+	"states": [
+		{
+			"id": "editor-default",
+			"description": "The editor opens with the media tool selected.",
+			"action": "open fixture project",
+			"focus": "editor",
+			"liveIncludes": "재생 헤드",
+			"requiredRoles": ["banner", "main", "tablist", "tabpanel", "region"],
+			"requiredNodes": [
+				{ "role": "button", "name": "속성 패널", "expanded": true },
+				{ "role": "main", "name": "편집기 작업 공간" },
+				{ "role": "tablist", "name": "도구" },
+				{ "role": "tab", "name": "미디어", "selected": true },
+				{ "role": "tabpanel", "name": "미디어" },
+				{ "role": "region", "name": "미리보기" },
+				{ "role": "region", "name": "속성" }
+			]
+		},
+		{
+			"id": "tool-tabs",
+			"description": "The tool tablist is active and exposes its linked panel.",
+			"action": "focus rail-media and press ArrowRight",
+			"focus": "rail-audio",
+			"requiredRoles": ["tablist", "tab", "tabpanel"],
+			"requiredNodes": [
+				{ "role": "tablist", "name": "도구" },
+				{ "role": "tab", "name": "오디오", "selected": true },
+				{ "role": "tabpanel", "name": "오디오" },
+				{ "role": "tab", "name": "음악", "selected": true }
+			]
+		},
+		{
+			"id": "collection",
+			"description": "The media collection exposes a selectable list of assets.",
+			"action": "select the media tool",
+			"focus": "bin-list",
+			"requiredRoles": ["listbox", "option"],
+			"requiredNodes": [
+				{ "role": "listbox", "name": "미디어 항목" },
+				{ "role": "option", "nameIncludes": "clip-a.mp4" },
+				{ "role": "tab", "name": "미디어", "selected": true }
+			]
+		},
+		{
+			"id": "timeline-grid",
+			"description": "The timeline exposes tracks, clip cells and its playhead control.",
+			"action": "focus the timeline",
+			"focus": "timeline",
+			"liveIncludes": "재생 헤드",
+			"requiredRoles": ["grid", "row", "gridcell", "slider"],
+			"requiredNodes": [
+				{ "role": "grid", "name": "타임라인" },
+				{ "role": "row", "name": "자막 트랙" },
+				{ "role": "gridcell", "nameIncludes": "미리보기 재생" },
+				{ "role": "slider", "name": "재생 헤드", "value": "0" }
+			]
+		},
+		{
+			"id": "inspector-selection",
+			"description": "Selecting a clip exposes the inspector and its selected state.",
+			"action": "select the caption clip",
+			"focus": "inspector",
+			"requiredRoles": ["region", "group", "textbox"],
+			"requiredNodes": [
+				{ "role": "region", "name": "속성" },
+				{ "role": "tablist", "name": "속성 탭" },
+				{
+					"role": "textbox",
+					"name": "글자 내용",
+					"value": "미리보기 재생과 탐색 시험"
+				},
+				{
+					"role": "gridcell",
+					"nameIncludes": "미리보기 재생",
+					"selected": true
+				}
+			]
+		},
+		{
+			"id": "dialog",
+			"description": "The project settings dialog has an accessible name and focus scope.",
+			"action": "open project settings",
+			"focus": "project-settings-name",
+			"requiredRoles": ["dialog", "button"],
+			"requiredNodes": [
+				{ "role": "dialog", "name": "프로젝트 설정" },
+				{ "role": "textbox", "name": "이름", "value": "web e2e fixture" },
+				{ "role": "button", "name": "저장" }
+			]
+		}
+	]
+}

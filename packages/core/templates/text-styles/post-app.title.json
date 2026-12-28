@@ -1,0 +1,17 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "post-app.title",
+	"order": 42,
+	"label": "게시글 제목",
+	"frame": "post-app",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 800,
+		"font_size": 62,
+		"color": "#111111",
+		"align": "left",
+		"line_height": 1,
+		"max_width": 0.925926,
+		"stroke_width": 0
+	}
+}

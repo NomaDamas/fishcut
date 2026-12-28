@@ -1,0 +1,1388 @@
+/* --- the window shell and the settings screen (#2110) ---------------------------------------- */
+/* The settings screen covers the window; the work page stays mounted and hidden under it. */
+.workspace-shell {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	overflow: hidden;
+}
+
+.workspace-work-pane,
+.workspace-settings-pane {
+	flex: 1;
+	min-height: 0;
+	min-width: 0;
+}
+
+.workspace-work-pane[hidden] {
+	display: none;
+}
+
+/* A sidebar (돌아가기, 설정 찾기, the sections in groups) and one centred column (#2589). There is no bar over the column:
+   the section's title is the head of the page itself. */
+.settings-view {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-columns: var(--dialog-nav-w) minmax(0, 1fr);
+	grid-template-areas:
+		"top content"
+		"side content";
+	height: 100%;
+	/* opaque: a desktop window's ground is transparent (vibrancy), and the screen must hide the page under it */
+	background: var(--dialog-panel);
+	color: var(--text);
+	/* quiet text on the sidebar's ground and on the find field's fill, both darker than the page's (4.5:1) */
+	--side-ink: color-mix(in oklab, var(--text-2), var(--text) 25%);
+}
+
+/* The sidebar's head: 돌아가기, after the window buttons on a Mac (the page draws the title bar, #634), and a drag region
+   like the start window's sidebar head. */
+.settings-topbar {
+	grid-area: top;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 10px;
+	border-right: 1px solid var(--dialog-line);
+	background: var(--dialog-nav);
+	user-select: none;
+	-webkit-app-region: drag;
+}
+
+html[data-desktop="mac"] .settings-topbar {
+	height: var(--win-head-h);
+	padding-left: var(--win-lead);
+}
+
+.settings-topbar :is(button, a, input, select) {
+	-webkit-app-region: no-drag;
+}
+
+.settings-topbar button {
+	padding: 0 10px 0 8px;
+	color: var(--side-ink);
+	font-size: 13px;
+}
+
+.dialog {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 24px;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	overflow: hidden;
+	-webkit-app-region: no-drag;
+}
+
+.dialog[open] {
+	display: grid;
+	place-items: center;
+}
+
+.dialog::backdrop {
+	background: transparent;
+}
+
+.settings-dialog {
+	background: var(--dialog-scrim);
+	animation: dialog-fade var(--dur) var(--ease);
+}
+
+@keyframes dialog-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.settings-dialog {
+		animation: none;
+	}
+}
+
+.settings-side {
+	grid-area: side;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: 2px 10px 0;
+	border-right: 1px solid var(--dialog-line);
+	background: var(--dialog-nav);
+}
+
+.settings-find {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 8px;
+	height: 30px;
+	padding: 0 9px;
+	border-radius: var(--r-md);
+	background: var(--fill-3);
+	color: var(--side-ink);
+}
+
+.settings-find:focus-within {
+	outline: 2px solid var(--focus-ring);
+}
+
+.settings-find input {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--text);
+	font-size: 12.5px;
+}
+
+.settings-find input::placeholder {
+	color: var(--side-ink);
+}
+
+/* the list scrolls in a short window; its rows keep their focus ring clear of the scroller's edge */
+.settings-nav {
+	flex: 1;
+	min-height: 0;
+	margin: 0 -10px;
+	padding: 4px 10px 12px;
+	overflow: auto;
+}
+
+.settings-nav-group {
+	display: flex;
+	align-items: center;
+	height: 24px;
+	margin-top: 10px;
+	padding: 0 8px;
+	color: var(--side-ink);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.settings-nav ul {
+	display: grid;
+	gap: 1px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* the start window's sidebar rows (start-window.css): 28px, a neutral fill for the section on screen and its glyph in
+   the accent */
+.settings-nav button {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	width: 100%;
+	height: var(--ctl);
+	padding: 0 8px;
+	border: 0;
+	border-radius: var(--r-ctl);
+	background: none;
+	color: var(--text);
+	font-size: 13px;
+	font-weight: 450;
+	text-align: left;
+	cursor: default;
+	transition-property: background-color, color;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+}
+
+.settings-nav button svg {
+	color: var(--text-2);
+}
+
+.settings-nav button:hover:not([aria-current="true"]) {
+	background: var(--fill-2);
+}
+
+.settings-nav button[aria-current="true"] {
+	background: color-mix(in oklab, var(--dialog-nav), var(--text) 9%);
+	font-weight: 600;
+}
+
+.settings-nav button[aria-current="true"] svg {
+	color: var(--accent);
+}
+
+.settings-nav-empty {
+	margin: 14px 8px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+/* the narrow window's way between the sections, beside 돌아가기 */
+.settings-mobile-nav {
+	display: none;
+}
+
+.settings-content {
+	grid-area: content;
+	min-width: 0;
+	overflow: auto;
+	scrollbar-gutter: stable;
+}
+
+/* the desktop window is moved by its top edge here too; the rows scroll under it */
+.settings-drag {
+	display: none;
+}
+
+html[data-desktop="mac"] .settings-drag {
+	position: sticky;
+	z-index: 1;
+	top: 0;
+	display: block;
+	height: 28px;
+	margin-bottom: -28px;
+	background: var(--dialog-panel);
+	-webkit-app-region: drag;
+}
+
+.settings-column {
+	max-width: calc(var(--dialog-column) + 56px);
+	margin: 0 auto;
+	padding: 40px 28px 56px;
+}
+
+.settings-head {
+	margin-bottom: 20px;
+}
+
+.settings-head h2 {
+	font-size: 21px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+
+.settings-head p {
+	margin: 5px 0 0;
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.settings-content kbd {
+	display: inline-block;
+	min-width: 22px;
+	padding: 1px 6px;
+	border: 1px solid var(--dialog-line);
+	border-radius: 5px;
+	background: var(--fill-1);
+	color: var(--text);
+	font: 500 11.5px / 1.4 var(--font);
+	text-align: center;
+}
+
+.settings-view code {
+	font: 11.5px var(--mono);
+}
+
+.setting-note {
+	margin: 10px 0 0;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.setting-card + .setting-card,
+/* a dialog open over the cards stands between them in the page */
+	.setting-card
+	+ dialog
+	+ .setting-card,
+.setting-card + .setting-note,
+.setting-note + .setting-card {
+	margin-top: 28px;
+}
+
+.setting-card-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 10px;
+}
+
+.setting-card-head h3 {
+	font-size: 13.5px;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+.setting-card-head p {
+	margin: 2px 0 0;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.setting-rows {
+	border: 1px solid var(--dialog-line, var(--line));
+	border-radius: var(--r-xl);
+	background: var(--dialog-card, var(--panel));
+}
+
+.setting-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 46px;
+	padding: 8px 14px;
+}
+
+.setting-rows > * + *,
+.setting-row + .setting-row {
+	border-top: 1px solid var(--dialog-line, var(--line));
+}
+
+.setting-row-stacked {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+}
+
+.setting-text {
+	flex: 1;
+	min-width: 0;
+}
+
+.setting-name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+	font-size: 13px;
+	color: var(--text);
+}
+
+.setting-desc {
+	margin-top: 1px;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.phone-workspace-link {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.setting-control {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.setting-row-stacked > .setting-control {
+	display: block;
+}
+
+/* the logo of what a row is about: one quiet ground for every mark, drawn in the text's colour */
+.setting-tile {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+	background: var(--fill-2);
+	color: var(--text);
+}
+
+/* the button that takes something away, in a dialog that asks first */
+.btn.setting-danger {
+	color: var(--err);
+}
+
+/* the card's last line: + and what it adds, from a menu (AddRow) */
+.setting-add {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 42px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 0 0 calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px);
+	background: none;
+	color: var(--accent-text);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: left;
+	cursor: default;
+}
+
+.setting-rows > * + .setting-add {
+	border-top: 1px solid var(--dialog-line);
+}
+
+.setting-add:first-child {
+	border-radius: calc(var(--r-xl) - 1px);
+}
+
+.setting-add:disabled {
+	color: var(--text-3);
+}
+
+.setting-add:hover:not(:disabled),
+.setting-add[aria-expanded="true"] {
+	background: var(--fill-1);
+}
+
+.setting-add:focus-visible {
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+/* the settings' menus: the shared menu at this window's own size (28px controls), wide enough for a name and what it is
+   for. A menu with no checked item gives up the column of the check marks. */
+.settings-view .ctx-menu {
+	width: max-content;
+	min-width: 200px;
+	max-width: min(360px, calc(100vw - 16px));
+	max-height: min(600px, calc(100vh - 16px));
+	padding: 5px;
+	border-radius: var(--r-xl);
+	background: var(--dialog-card);
+}
+
+.settings-view .ctx-menu-item {
+	grid-template-columns: 20px minmax(0, 1fr) auto auto;
+	gap: 8px;
+	min-height: 30px;
+	padding: 4px 9px;
+	font-size: 13px;
+}
+
+/* the row under the pointer is a neutral step, as in the section list */
+.settings-view .ctx-menu-item:is(.is-active, :focus-visible):not(.is-disabled) {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.settings-view .ctx-menu-item.is-danger:not(.is-disabled) {
+	color: var(--err);
+}
+
+/* red on the neutral step is 3.55:1 in the dark theme: this row's step is a red one, under a slightly lighter ink */
+.settings-view
+.ctx-menu-item.is-danger:is(.is-active, :focus-visible):not(.is-disabled) {
+	background: var(--err-soft);
+	color: color-mix(in oklab, var(--err), var(--text) 15%);
+}
+
+.settings-view .ctx-menu-item .ctx-menu-hint {
+	margin-left: 8px;
+	color: var(--text-2);
+}
+
+.settings-view
+	.ctx-menu:not(:has([aria-checked], .ctx-menu-icon))
+	.ctx-menu-item {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.settings-view
+	.ctx-menu:not(:has([aria-checked], .ctx-menu-icon))
+	.ctx-menu-check {
+	display: none;
+}
+
+@media (max-width: 600px) {
+	.settings-dialog {
+		padding: 16px;
+	}
+
+	/* one bar with 돌아가기 and the section picker, the sidebar's work in a narrow window */
+	.settings-view {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"top"
+			"content";
+	}
+
+	.settings-topbar {
+		justify-content: space-between;
+		border-right: 0;
+		border-bottom: 1px solid var(--dialog-line);
+	}
+
+	.settings-side {
+		display: none;
+	}
+
+	/* as tall as 돌아가기 beside it: at a finger's 44px it would fill the bar from edge to edge */
+	.settings-topbar .settings-mobile-nav {
+		display: flex;
+		flex: 0 1 190px;
+		min-width: 0;
+		min-height: 0;
+	}
+
+	.settings-content {
+		scrollbar-gutter: auto;
+	}
+
+	/* the bar is as wide as the window, and moves it */
+	html[data-desktop="mac"] .settings-drag {
+		display: none;
+	}
+
+	.settings-column {
+		padding: 20px 16px 32px;
+	}
+
+	.settings-content :is(input, .select-root, textarea) {
+		max-width: 100%;
+	}
+
+	.settings-content code {
+		overflow-wrap: anywhere;
+	}
+
+	.settings-content :is(button, a) {
+		max-width: 100%;
+		white-space: normal;
+	}
+
+	.setting-control {
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		min-width: 0;
+		max-width: 50%;
+	}
+
+	.setting-row-stacked > .setting-control {
+		max-width: 100%;
+	}
+
+	.setting-control > * {
+		max-width: 100%;
+	}
+}
+
+/* the terms line under the row it is about (게시's YouTube, the YouTube Data API key) */
+.setting-rows .youtube-terms {
+	margin: -4px 0 0;
+	padding: 0 14px 10px;
+}
+
+.setting-line {
+	margin: 0;
+	padding: 11px 14px;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.setting-line.warn {
+	color: var(--warn);
+}
+
+.setting-error {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+/* over the cards; in a dialog the panel's own gap does it */
+.settings-column .setting-error:not(dialog *) {
+	margin-bottom: 14px;
+}
+
+/* a QR code and what to do with it, side by side */
+.setting-qr {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	padding: 12px 14px;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.setting-qr svg {
+	flex: none;
+	border-radius: var(--r-md);
+}
+
+.setting-qr > :not(svg) {
+	flex: 1 1 220px;
+	min-width: 0;
+	margin: 0;
+}
+
+.setting-qr p {
+	margin: 0 0 6px;
+}
+
+.policy a {
+	color: var(--accent-text);
+}
+
+.policy {
+	display: grid;
+	gap: 6px;
+	padding: 12px 14px 14px;
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.policy h4 {
+	margin: 10px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.policy h4:first-child {
+	margin-top: 0;
+}
+
+.policy p,
+.policy ul {
+	margin: 0;
+}
+
+.policy ul {
+	padding-left: 18px;
+}
+
+.policy li + li {
+	margin-top: 4px;
+}
+
+.setting-card + .setting-advanced {
+	margin-top: 28px;
+}
+
+.setting-advanced > summary {
+	width: fit-content;
+	color: var(--text-2);
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.setting-advanced[open] > summary {
+	margin-bottom: 8px;
+}
+
+.setting-advanced code {
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+.key-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+/* a command to run in a terminal, and its copy button */
+.key-command {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.key-command p {
+	flex-basis: 100%;
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.key-command code {
+	flex: 1 1 200px;
+	min-width: 0;
+	padding: 6px 9px;
+	border-radius: var(--r-sm);
+	background: var(--input);
+	font: 12px var(--mono);
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+/* a key's state and its menu at the end of the row of what needs it */
+.key-control {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* where a key comes from and what is known about it, under the field that takes it */
+.key-about {
+	display: grid;
+	gap: 6px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.key-about a {
+	justify-self: start;
+	color: var(--accent-text);
+}
+
+.key-about summary {
+	width: fit-content;
+	cursor: pointer;
+}
+
+.key-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--fill-3);
+	/* the word reads --text-body on every state's soft fill: a status color as text falls under 4.5:1 there (#1688).
+	   The state is told by the word, the fill and the dot. */
+	color: var(--text-body);
+	font-size: 11px;
+}
+
+.key-badge::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--text-3);
+}
+
+.key-failure {
+	display: block;
+}
+
+.key-badge[data-state="connected"] {
+	background: var(--ok-soft);
+}
+
+.key-badge[data-state="connected"]::before {
+	background: var(--ok);
+}
+
+.key-badge[data-state="failed"] {
+	background: var(--err-soft);
+}
+
+.key-badge[data-state="failed"]::before {
+	background: var(--err);
+}
+
+.key-badge[data-state="registered"] {
+	background: var(--warn-soft);
+}
+
+.key-badge[data-state="registered"]::before {
+	background: var(--warn);
+}
+
+.channel-line-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.key-more {
+	display: grid;
+	gap: 4px;
+	margin: 6px 0 0;
+	padding: 10px 12px;
+	border-radius: var(--r-sm);
+	background: var(--fill-1);
+	font-size: 12px;
+}
+
+.key-more > div {
+	display: grid;
+	grid-template-columns: 72px 1fr;
+	gap: 8px;
+}
+
+.key-more dt {
+	/* the key details only open in the settings dialog, where --text-2 on the stacked fill is 4.01:1 in dark (#1688) */
+	color: var(--text-body);
+}
+
+.key-more dd {
+	margin: 0;
+	color: var(--text-body);
+	overflow-wrap: anywhere;
+}
+
+.key-caps {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.key-or {
+	margin: 0 6px;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+/* a service of 게시: its line (tile, name, 연결), then what belongs to it, in line with the name */
+.platform-row {
+	padding-bottom: 2px;
+}
+
+.platform-row > :not(.setting-row) {
+	margin: 0 14px 8px 54px;
+}
+
+.platform-row > .youtube-terms {
+	margin-top: -4px;
+	padding: 0;
+}
+
+.platform-tile {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+	color: var(--tile-ink);
+	background: var(--tile-other);
+}
+
+.platform-tile[data-small] {
+	width: 20px;
+	height: 20px;
+	border-radius: 5px;
+}
+
+.platform-tile[data-platform="youtube"] {
+	background: var(--tile-youtube);
+}
+
+.platform-tile[data-platform="instagram"] {
+	background: var(--tile-instagram);
+}
+
+.platform-tile[data-platform="tiktok"] {
+	background: var(--tile-tiktok);
+}
+
+.channel-lines {
+	display: grid;
+	gap: 2px;
+	padding: 0;
+	list-style: none;
+}
+
+.channel-line {
+	display: grid;
+	gap: 6px;
+	padding: 6px 0;
+	border-top: 1px solid var(--dialog-line, var(--line));
+}
+
+.channel-who {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-size: 13px;
+}
+
+.channel-name {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+/* a TikTok channel's own words: the bio and the profile link, view only (#1871) */
+.channel-profile {
+	display: grid;
+	gap: 4px;
+	font-size: 12px;
+}
+
+.channel-profile p {
+	margin: 0;
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
+
+.channel-bio {
+	color: var(--text-body);
+	white-space: pre-wrap;
+}
+
+/* the exposure check of a channel: closed until the person opens it (#2203) */
+.channel-exposure {
+	font-size: 12px;
+}
+
+.channel-exposure > summary {
+	width: fit-content;
+	cursor: pointer;
+}
+
+.exposure-note {
+	margin: 6px 0;
+	line-height: 1.45;
+}
+
+.exposure-items {
+	display: grid;
+	gap: 8px;
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.exposure-item {
+	display: grid;
+	gap: 2px;
+	overflow-wrap: anywhere;
+}
+
+.platform-status {
+	font-size: 12px;
+}
+
+.setting-more {
+	min-height: 0;
+	padding: 4px 8px;
+	justify-content: center;
+}
+
+/* the 받는 곳 list in the settings: one line each, the name and its condition, in the card's own rows */
+.settings-view .source-list {
+	gap: 0;
+	padding: 0;
+}
+
+.settings-view .source-row {
+	display: grid;
+	grid-template-columns: 140px minmax(0, 1fr);
+	align-items: baseline;
+	gap: 12px;
+	min-height: 38px;
+	padding: 10px 14px 8px;
+	border-radius: 0;
+	background: none;
+}
+
+.settings-view .source-row + .source-row {
+	border-top: 1px solid var(--dialog-line);
+}
+
+@media (max-width: 600px) {
+	.settings-view .source-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2px;
+	}
+}
+
+.settings-view .source-row small {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.settings-view .source-link {
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.settings-view .setting-control .source-link {
+	font-size: 12px;
+}
+
+/* 단축키: an action and its keys, a line of a table */
+.shortcut-rows .setting-row {
+	min-height: 34px;
+	padding: 5px 14px;
+}
+
+.mac-start {
+	max-width: 1240px;
+	margin: 0 auto;
+	padding: 22px 36px 48px;
+}
+
+.mac-start-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	min-height: 28px;
+	padding: 0 6px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--accent-text);
+	font-size: 13px;
+	font-weight: 560;
+	cursor: default;
+}
+
+.mac-start-link:hover {
+	background: var(--accent-softer);
+}
+
+.mac-start-link svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* the home's start (#2091): a centred question and the prompt under it, as chat products open */
+.mac-start-hero {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: clamp(42px, 8vh, 82px) 0 clamp(30px, 5vh, 48px);
+}
+
+.mac-start-heading {
+	margin: 0;
+	font: var(--type-display);
+	letter-spacing: var(--track-display);
+	text-align: center;
+	text-wrap: balance;
+}
+
+.mac-start-subtitle {
+	margin: 0 0 10px;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+	text-align: center;
+}
+
+/* Once the first words exist, the landing headline gives way to the conversation. The prompt stays in the same place
+   so the home does not jump horizontally, while the thread gets the visual focus. */
+.mac-start-hero:has([data-ai-hero][data-started="true"]) {
+	gap: 0;
+	align-items: stretch;
+	padding-top: 24px;
+	padding-bottom: 28px;
+}
+
+.mac-start-hero:has([data-ai-hero][data-started="true"]) .mac-start-heading,
+.mac-start-hero:has([data-ai-hero][data-started="true"]) .mac-start-subtitle {
+	display: none;
+}
+
+.mac-start-blank {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.mac-start-hint {
+	max-width: 34em;
+	margin: 0 0 10px;
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.55;
+}
+
+.mac-shelf-title {
+	margin: 0 0 12px 2px;
+	font: var(--type-section);
+	letter-spacing: var(--track-section);
+}
+
+.mac-shelf-title small {
+	margin-left: 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.mac-start-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: 20px 16px;
+}
+
+.mac-poster {
+	margin-bottom: 6px;
+	transition-property: transform, box-shadow;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+	position: relative;
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 9 / 16;
+	border-radius: var(--r-xl);
+	background: var(--poster-bg);
+	box-shadow: var(--lift);
+	container-type: size;
+}
+
+.mac-start-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	text-align: left;
+	cursor: default;
+}
+
+.mac-start-card .mac-start-name {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.mac-start-summary {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 11.5px;
+	line-height: 1.4;
+}
+
+.mac-start-form {
+	max-width: 760px;
+	margin-top: 20px;
+	padding: 18px 20px;
+	border-radius: var(--r-xl);
+	background: var(--panel);
+	box-shadow: var(--ring);
+}
+
+.mac-start-more {
+	margin-top: 32px;
+}
+
+.mac-shelf {
+	margin-top: 28px;
+}
+
+.mac-continue-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(120px, 140px));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* every card keeps the room of a 틀 이름 line (`.frame-name` and the gap over it), so the row is as tall without one as
+   with one, and the skeleton that holds its place while the list is read is as tall as both (#2726) */
+.mac-continue-row > :not(:has(.frame-name)) {
+	padding-bottom: calc(11px * 1.4 + 3px);
+}
+
+/* the skeleton's card: the poster's room under it and a name of one line, as `.project-item` has them */
+.mac-continue-wait .project-item > :first-child {
+	margin-bottom: 6px;
+}
+
+.mac-continue-wait strong {
+	display: flex;
+	align-items: center;
+	height: 1lh;
+}
+
+.mac-start-card:disabled {
+	opacity: 0.6;
+}
+
+.mac-start-row {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 10px;
+}
+
+.mac-start-row .field-input {
+	flex: 1;
+	height: 32px;
+}
+
+.mac-start-row .btn {
+	min-height: 32px;
+	padding: 0 18px;
+}
+
+.frame-poster > span {
+	position: absolute;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	white-space: nowrap;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.frame-poster .frame-poster-screen {
+	transform: none;
+	display: grid;
+	place-items: center;
+	border: 1px dashed rgb(255 255 255 / 0.28);
+	background: rgb(255 255 255 / 0.06);
+	color: rgb(255 255 255 / 0.55);
+	font-size: 4cqh;
+	font-weight: 600;
+}
+
+.frame-poster .frame-poster-banner {
+	transform: none;
+}
+
+.frame-poster .frame-poster-subtitle {
+	padding: 0.15em 0.4em;
+	font-weight: 600;
+}
+
+.frame-poster > .poster-badge,
+.style-poster > .poster-badge {
+	position: absolute;
+	top: 6px;
+	left: 6px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	/* white words go on the fill made for them (tokens.css), not on --accent: the dark sky blue is 2.75:1 under white */
+	background: var(--btn-bg);
+	color: var(--btn-fg);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	transform: none;
+}
+
+/* a project card's 틀 이름 (#2021, #2047): quiet text in the line under the poster, in the secondary ink and the last-opened
+   time's size, so the picture is the card's loudest thing. A long name ("전체 화면 + 위 고정 글") wraps on a narrow card
+   rather than being cut. The "/" before the time that follows it is drawn by the 모든 영상 line (VideoWall.module.css). */
+.frame-name {
+	max-width: 100%;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.blueprint-poster {
+	background: linear-gradient(
+		165deg,
+		var(--blueprint-a),
+		var(--blueprint-b) 75%
+	);
+}
+
+.blueprint-frame {
+	position: absolute;
+	inset: 31% 0 22%;
+	border-block: 1px dashed var(--blueprint-line);
+}
+
+.blueprint-name {
+	position: absolute;
+	inset: 12% 10% auto;
+	color: var(--blueprint-text);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.35;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.mac-wall {
+	padding: 22px 28px 48px;
+}
+
+.mac-wall-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 22px 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.project-item {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	text-align: left;
+	cursor: default;
+}
+
+.project-item .mac-poster {
+	margin-bottom: 6px;
+	transition-property: transform, box-shadow;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+}
+
+:is(.mac-start-card, .project-item):hover .mac-poster {
+	transform: translateY(-2px);
+	box-shadow: var(--lift-hover);
+}
+
+.mac-start-card[aria-pressed="true"] .mac-poster {
+	box-shadow:
+		0 0 0 2px var(--bg),
+		0 0 0 4px var(--accent);
+}
+
+.project-item strong {
+	font-size: 13px;
+}
+
+/* a path that gives way at its start and keeps the last folder name in view (#1012) */
+.path-text {
+	display: flex;
+	min-width: 0;
+	max-width: 100%;
+	white-space: nowrap;
+}
+
+.path-head {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.path-tail {
+	flex-shrink: 0;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.project-item .path-text {
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.mac-empty {
+	max-width: 32em;
+	color: var(--text-2);
+	line-height: 1.6;
+}

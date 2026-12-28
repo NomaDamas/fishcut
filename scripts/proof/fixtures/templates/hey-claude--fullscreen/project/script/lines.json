@@ -1,0 +1,657 @@
+{
+	"lines": [
+		{
+			"id": "L1",
+			"scene": "hook",
+			"facts": [],
+			"units": [
+				[
+					"Hey",
+					"Hey"
+				],
+				[
+					"Claude,",
+					"Claude,"
+				],
+				[
+					"can",
+					"can"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"water",
+					"water"
+				],
+				[
+					"my",
+					"my"
+				],
+				[
+					"plants?",
+					"plants?"
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L2",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"I",
+					"I"
+				],
+				[
+					"only",
+					"only"
+				],
+				[
+					"have",
+					"have"
+				],
+				[
+					"words,",
+					"words,"
+				],
+				[
+					"not",
+					"not"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"watering",
+					"watering"
+				],
+				[
+					"can.",
+					"can."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L3",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"Come",
+					"Come"
+				],
+				[
+					"on,",
+					"on,"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"know",
+					"know"
+				],
+				[
+					"everything",
+					"everything"
+				],
+				[
+					"about",
+					"about"
+				],
+				[
+					"plants.",
+					"plants."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L4",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"I",
+					"I"
+				],
+				[
+					"know",
+					"know"
+				],
+				[
+					"that",
+					"that"
+				],
+				[
+					"they",
+					"they"
+				],
+				[
+					"need",
+					"need"
+				],
+				[
+					"light",
+					"light"
+				],
+				[
+					"and",
+					"and"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"little",
+					"little"
+				],
+				[
+					"water.",
+					"water."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L5",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"Then",
+					"Then"
+				],
+				[
+					"please",
+					"please"
+				],
+				[
+					"just",
+					"just"
+				],
+				[
+					"do",
+					"do"
+				],
+				[
+					"the",
+					"the"
+				],
+				[
+					"water",
+					"water"
+				],
+				[
+					"part.",
+					"part."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L6",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"I",
+					"I"
+				],
+				[
+					"can",
+					"can"
+				],
+				[
+					"write",
+					"write"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"schedule,",
+					"schedule,"
+				],
+				[
+					"but",
+					"but"
+				],
+				[
+					"I",
+					"I"
+				],
+				[
+					"cannot",
+					"cannot"
+				],
+				[
+					"hold",
+					"hold"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"hose.",
+					"hose."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L7",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"You",
+					"You"
+				],
+				[
+					"said",
+					"said"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"could",
+					"could"
+				],
+				[
+					"help",
+					"help"
+				],
+				[
+					"with",
+					"with"
+				],
+				[
+					"anything",
+					"anything"
+				],
+				[
+					"today.",
+					"today."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L8",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"And",
+					"And"
+				],
+				[
+					"I",
+					"I"
+				],
+				[
+					"will,",
+					"will,"
+				],
+				[
+					"as",
+					"as"
+				],
+				[
+					"long",
+					"long"
+				],
+				[
+					"as",
+					"as"
+				],
+				[
+					"it",
+					"it"
+				],
+				[
+					"fits",
+					"fits"
+				],
+				[
+					"inside",
+					"inside"
+				],
+				[
+					"this",
+					"this"
+				],
+				[
+					"chat.",
+					"chat."
+				]
+			],
+			"breaks": [
+				4,
+				8
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L9",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"Fine,",
+					"Fine,"
+				],
+				[
+					"then",
+					"then"
+				],
+				[
+					"tell",
+					"tell"
+				],
+				[
+					"me",
+					"me"
+				],
+				[
+					"when",
+					"when"
+				],
+				[
+					"each",
+					"each"
+				],
+				[
+					"plant",
+					"plant"
+				],
+				[
+					"gets",
+					"gets"
+				],
+				[
+					"thirsty.",
+					"thirsty."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L10",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"Okay,",
+					"Okay,"
+				],
+				[
+					"the",
+					"the"
+				],
+				[
+					"fern",
+					"fern"
+				],
+				[
+					"wants",
+					"wants"
+				],
+				[
+					"water",
+					"water"
+				],
+				[
+					"every",
+					"every"
+				],
+				[
+					"three",
+					"three"
+				],
+				[
+					"days.",
+					"days."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L11",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"The",
+					"The"
+				],
+				[
+					"cactus",
+					"cactus"
+				],
+				[
+					"can",
+					"can"
+				],
+				[
+					"wait",
+					"wait"
+				],
+				[
+					"two",
+					"two"
+				],
+				[
+					"whole",
+					"whole"
+				],
+				[
+					"weeks.",
+					"weeks."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L12",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"And",
+					"And"
+				],
+				[
+					"the",
+					"the"
+				],
+				[
+					"basil",
+					"basil"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"already",
+					"already"
+				],
+				[
+					"asking",
+					"asking"
+				],
+				[
+					"for",
+					"for"
+				],
+				[
+					"a",
+					"a"
+				],
+				[
+					"drink.",
+					"drink."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L13",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"Wait,",
+					"Wait,"
+				],
+				[
+					"that",
+					"that"
+				],
+				[
+					"is",
+					"is"
+				],
+				[
+					"actually",
+					"actually"
+				],
+				[
+					"really",
+					"really"
+				],
+				[
+					"useful.",
+					"useful."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		},
+		{
+			"id": "L14",
+			"scene": "body",
+			"facts": [],
+			"units": [
+				[
+					"See,",
+					"See,"
+				],
+				[
+					"I",
+					"I"
+				],
+				[
+					"told",
+					"told"
+				],
+				[
+					"you",
+					"you"
+				],
+				[
+					"words",
+					"words"
+				],
+				[
+					"can",
+					"can"
+				],
+				[
+					"water",
+					"water"
+				],
+				[
+					"plants.",
+					"plants."
+				]
+			],
+			"breaks": [
+				4
+			],
+			"marks": {
+				"0": "key"
+			}
+		}
+	]
+}

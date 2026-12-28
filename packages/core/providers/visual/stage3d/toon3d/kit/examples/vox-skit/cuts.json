@@ -1,0 +1,206 @@
+{
+ "w": 1080,
+ "h": 1920,
+ "fps": 30,
+ "cuts": [
+  {
+   "id": "s1",
+   "frames": 45,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "camera": {
+     "fov": 44,
+     "x": 1.35,
+     "y": 1.6,
+     "z": 1.45,
+     "look_x": 0.15,
+     "look_y": 0.95,
+     "look_z": -0.4,
+     "focus_x": 0.2,
+     "focus_y": 0.95,
+     "focus_z": -0.4
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "seat",
+       "look": "laptop_screen",
+       "expr": "smile",
+       "seed": 3
+      }
+     }
+    },
+    {
+     "id": "codey",
+     "prop": "codey",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "look": "aiden",
+       "talk": [
+        [
+         0.2,
+         1.3
+        ]
+       ],
+       "seed": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "frames": 60,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "cues": {
+    "power": 1.0
+   },
+   "params": {
+    "camera": {
+     "fov": 44,
+     "x": 0.82,
+     "y": 1.56,
+     "z": 0.75,
+     "look_x": 0.56,
+     "look_y": 0.88,
+     "look_z": -0.55,
+     "focus_x": 0.62,
+     "focus_y": 0.9,
+     "focus_z": -0.55
+    }
+   },
+   "actors": [
+    {
+     "id": "codey",
+     "prop": "codey",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "look": "seat",
+       "talk": [
+        [
+         0.15,
+         1.0
+        ]
+       ],
+       "power": 1,
+       "power_end": 0,
+       "seed": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "frames": 45,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "camera": {
+     "fov": 44,
+     "x": 1.3,
+     "y": 1.3,
+     "z": -0.95,
+     "look_x": -0.2,
+     "look_y": 1.12,
+     "look_z": -0.1,
+     "focus_x": -0.2,
+     "focus_y": 1.15,
+     "focus_z": -0.1
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "seat",
+       "look": "desk_spot",
+       "expr": "panic",
+       "hands": "free",
+       "seed": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "frames": 45,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "camera": {
+     "fov": 40,
+     "x": 0.45,
+     "y": 1.45,
+     "z": 2.0,
+     "look_x": 0.27,
+     "look_y": 0.9,
+     "look_z": -0.5,
+     "focus_x": 0.27,
+     "focus_y": 0.9,
+     "focus_z": -0.5
+    }
+   },
+   "actors": [
+    {
+     "id": "clawd",
+     "prop": "clawd",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_front",
+       "look": "camera",
+       "talk": [
+        [
+         0.4,
+         0.9
+        ]
+       ],
+       "seed": 5
+      }
+     }
+    },
+    {
+     "id": "codey",
+     "prop": "codey",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "look": "camera",
+       "talk": [
+        [
+         0.4,
+         0.9
+        ]
+       ],
+       "late": 1,
+       "power": 0,
+       "power_end": 0,
+       "seed": 4
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,489 @@
+{
+ "bpm": 120,
+ "beat": 0.5,
+ "fps": 30,
+ "tempo": 1.73,
+ "duration": 27.5,
+ "narration_end": 25.79,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 4.0
+  },
+  {
+   "id": "list",
+   "start": 4.0,
+   "end": 23.0
+  },
+  {
+   "id": "cta",
+   "start": 23.0,
+   "end": 26.0
+  },
+  {
+   "id": "end",
+   "start": 26.0,
+   "end": 27.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "L1",
+   "scene": "hook",
+   "file_start": 0.24,
+   "speech_start": 0.25,
+   "speech_end": 3.51,
+   "file_dur": 3.4536,
+   "units": [
+    [
+     "터미널",
+     "터미널"
+    ],
+    [
+     "쓴다면",
+     "쓴다면"
+    ],
+    [
+     "꼭",
+     "꼭"
+    ],
+    [
+     "깔아야",
+     "깔아야"
+    ],
+    [
+     "할",
+     "할"
+    ],
+    [
+     "무료",
+     "무료"
+    ],
+    [
+     "도구",
+     "도구"
+    ],
+    [
+     "10개,",
+     "열 개,"
+    ],
+    [
+     "직접",
+     "직접"
+    ],
+    [
+     "써",
+     "써"
+    ],
+    [
+     "본",
+     "본"
+    ],
+    [
+     "것만",
+     "것만"
+    ],
+    [
+     "골랐어요.",
+     "골랐어요."
+    ]
+   ],
+   "breaks": [
+    4,
+    8
+   ],
+   "facts": [],
+   "file": "build/chunks/L1.wav"
+  },
+  {
+   "id": "L2",
+   "scene": "list",
+   "file_start": 3.98,
+   "speech_start": 4.0,
+   "speech_end": 6.0,
+   "file_dur": 2.2138,
+   "units": [
+    [
+     "파일",
+     "파일"
+    ],
+    [
+     "내용을",
+     "내용을"
+    ],
+    [
+     "아주",
+     "아주"
+    ],
+    [
+     "빠르게",
+     "빠르게"
+    ],
+    [
+     "찾는",
+     "찾는"
+    ],
+    [
+     "ripgrep,",
+     "립그렙,"
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "file": "build/chunks/L2.wav"
+  },
+  {
+   "id": "L3",
+   "scene": "list",
+   "file_start": 6.25,
+   "speech_start": 6.25,
+   "speech_end": 7.92,
+   "file_dur": 1.8929,
+   "units": [
+    [
+     "목록에서",
+     "목록에서"
+    ],
+    [
+     "무엇이든",
+     "무엇이든"
+    ],
+    [
+     "골라",
+     "골라"
+    ],
+    [
+     "주는",
+     "주는"
+    ],
+    [
+     "fzf,",
+     "에프지에프,"
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L3.wav"
+  },
+  {
+   "id": "L4",
+   "scene": "list",
+   "file_start": 8.24,
+   "speech_start": 8.25,
+   "speech_end": 9.95,
+   "file_dur": 1.8876,
+   "units": [
+    [
+     "JSON을",
+     "제이슨을"
+    ],
+    [
+     "보기",
+     "보기"
+    ],
+    [
+     "좋게",
+     "좋게"
+    ],
+    [
+     "다듬는",
+     "다듬는"
+    ],
+    [
+     "jq,",
+     "제이큐,"
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L4.wav"
+  },
+  {
+   "id": "L5",
+   "scene": "list",
+   "file_start": 10.24,
+   "speech_start": 10.25,
+   "speech_end": 11.39,
+   "file_dur": 1.3315,
+   "units": [
+    [
+     "코드에",
+     "코드에"
+    ],
+    [
+     "색을",
+     "색을"
+    ],
+    [
+     "입혀",
+     "입혀"
+    ],
+    [
+     "보여",
+     "보여"
+    ],
+    [
+     "주는",
+     "주는"
+    ],
+    [
+     "bat,",
+     "뱃,"
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "file": "build/chunks/L5.wav"
+  },
+  {
+   "id": "L6",
+   "scene": "list",
+   "file_start": 11.74,
+   "speech_start": 11.75,
+   "speech_end": 13.62,
+   "file_dur": 2.0692,
+   "units": [
+    [
+     "파일",
+     "파일"
+    ],
+    [
+     "이름을",
+     "이름을"
+    ],
+    [
+     "바로",
+     "바로"
+    ],
+    [
+     "찾아",
+     "찾아"
+    ],
+    [
+     "주는",
+     "주는"
+    ],
+    [
+     "fd,",
+     "에프디,"
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "file": "build/chunks/L6.wav"
+  },
+  {
+   "id": "L7",
+   "scene": "list",
+   "file_start": 13.98,
+   "speech_start": 14.0,
+   "speech_end": 15.67,
+   "file_dur": 1.8875,
+   "units": [
+    [
+     "바뀐",
+     "바뀐"
+    ],
+    [
+     "코드를",
+     "코드를"
+    ],
+    [
+     "한눈에",
+     "한눈에"
+    ],
+    [
+     "보여",
+     "보여"
+    ],
+    [
+     "주는",
+     "주는"
+    ],
+    [
+     "delta,",
+     "델타,"
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "file": "build/chunks/L7.wav"
+  },
+  {
+   "id": "L8",
+   "scene": "list",
+   "file_start": 15.99,
+   "speech_start": 16.0,
+   "speech_end": 17.7,
+   "file_dur": 1.9299,
+   "units": [
+    [
+     "마크다운을",
+     "마크다운을"
+    ],
+    [
+     "터미널에서",
+     "터미널에서"
+    ],
+    [
+     "읽는",
+     "읽는"
+    ],
+    [
+     "glow,",
+     "글로우,"
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L8.wav"
+  },
+  {
+   "id": "L9",
+   "scene": "list",
+   "file_start": 17.99,
+   "speech_start": 18.0,
+   "speech_end": 19.0,
+   "file_dur": 1.1812,
+   "units": [
+    [
+     "터미널에서",
+     "터미널에서"
+    ],
+    [
+     "깃을",
+     "깃을"
+    ],
+    [
+     "쓰는",
+     "쓰는"
+    ],
+    [
+     "lazygit,",
+     "레이지깃,"
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L9.wav"
+  },
+  {
+   "id": "L10",
+   "scene": "list",
+   "file_start": 19.24,
+   "speech_start": 19.25,
+   "speech_end": 20.41,
+   "file_dur": 1.3805,
+   "units": [
+    [
+     "명령",
+     "명령"
+    ],
+    [
+     "설명을",
+     "설명을"
+    ],
+    [
+     "짧게",
+     "짧게"
+    ],
+    [
+     "주는",
+     "주는"
+    ],
+    [
+     "tldr,",
+     "티엘디알,"
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L10.wav"
+  },
+  {
+   "id": "L11",
+   "scene": "list",
+   "file_start": 20.74,
+   "speech_start": 20.75,
+   "speech_end": 22.29,
+   "file_dur": 1.7491,
+   "units": [
+    [
+     "그리고",
+     "그리고"
+    ],
+    [
+     "터미널",
+     "터미널"
+    ],
+    [
+     "프롬프트를",
+     "프롬프트를"
+    ],
+    [
+     "꾸미는",
+     "꾸미는"
+    ],
+    [
+     "starship.",
+     "스타쉽."
+    ]
+   ],
+   "breaks": [],
+   "facts": [],
+   "file": "build/chunks/L11.wav"
+  },
+  {
+   "id": "L12",
+   "scene": "cta",
+   "file_start": 22.99,
+   "speech_start": 23.0,
+   "speech_end": 25.79,
+   "file_dur": 3.0051,
+   "units": [
+    [
+     "설치",
+     "설치"
+    ],
+    [
+     "명령은",
+     "명령은"
+    ],
+    [
+     "댓글에",
+     "댓글에"
+    ],
+    [
+     "\"세팅\"",
+     "\"세팅\""
+    ],
+    [
+     "남기면",
+     "남기면"
+    ],
+    [
+     "DM으로",
+     "디엠으로"
+    ],
+    [
+     "알려드릴게요.",
+     "알려드릴게요."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "file": "build/chunks/L12.wav"
+  }
+ ]
+}

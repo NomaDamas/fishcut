@@ -1,0 +1,25 @@
+/* 배치 숫자는 FRAME.md: 머리줄 y 260~380, 도식 y 400~1240(Manim), 자막 y 1270~1450. 안전 영역은 engines/common/scripts/safe-zones.json.
+   도식은 영상(.vmanim)이고, 이 파일은 그 아래 바탕과 자막만 정한다.
+   글자 크기: 1080 폭 캔버스가 폰에서 약 0.36배로 줄어든다. 읽혀야 하는 글자는 34px 이상.
+   자막 강조색(--acc-ink)은 Manim의 BLUE(#58C4DD)와 같은 색이다. 바탕 대비 4.5:1 이상 */
+
+:root {
+  --bg: #000000; --txt: #f2f3f7; --mut: #9a9fb0; --acc-ink: #58c4dd; --warn: #fc6255;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: "Pretendard", sans-serif; color: var(--txt); }
+/* Manim 영상은 화면 전체다. #stage는 투명하고 그 위에 자막만 있다 */
+.vmanim { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; background: var(--bg); }
+#stage { position: absolute; inset: 0; overflow: hidden; background: transparent; }
+
+/* 자막: 도식 아래 y 1270~1450 */
+.cap { position: absolute; left: 120px; right: 120px; top: 1270px; height: 180px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cap .cg { display: none; font-weight: 800; font-size: 64px; line-height: 1.24; letter-spacing: -0.02em; color: var(--txt); word-break: keep-all; text-wrap: balance; }
+.cap .w { display: inline-block; margin: 0 0.12em; transform-origin: 50% 85%; }
+.cap .w.on { color: var(--acc-ink); }
+.cap .w.m-key { color: var(--acc-ink); }
+.cap .w.m-warn { color: var(--warn); }
+
+/* 장면 section은 비어 있다(도식과 락업은 Manim) */
+.scene { position: absolute; inset: 0; visibility: hidden; }

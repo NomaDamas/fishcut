@@ -1,0 +1,637 @@
+/* Design tokens of the current screen: the one copy inside apps/web. Every other stylesheet reads these names.
+   The editor palette (#634 #724) and the start window's dashboard layer (design current "native pro" #770,
+   Aside window #804), decision #878 carried by #989.
+   - Layers: the editor palette on :root (CapCut식 surfaces and density with Fishcut's colours, #1678 L1, #1727),
+     the editor tokens the start window and the settings dialog hold at their own values, and the dashboard values
+     that only the start screen window (.mac-window) uses, by selector.
+   - The theme is the data-theme attribute on <html>, which shared/lib/theme sets from the person's
+     choice or the system setting (and follows a system change), so each palette is written once.
+   - The accent is the prism-fin logo blue (#724): the deep blue #1958c7 in light, sky blues in dark.
+     Fills that carry white words (--btn-bg, --selection) stay a deep blue in both themes. */
+
+/* The screen's font: the installed Pretendard faces, by weight (see --font). Without Pretendard the
+   system font in --font takes over. */
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 100;
+	src: local("Pretendard-Thin"), local("Pretendard Thin");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 200;
+	src: local("Pretendard-ExtraLight"), local("Pretendard ExtraLight");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 300;
+	src: local("Pretendard-Light"), local("Pretendard Light");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 400;
+	src: local("Pretendard-Regular"), local("Pretendard Regular");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 500;
+	src: local("Pretendard-Medium"), local("Pretendard Medium");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 600;
+	src: local("Pretendard-SemiBold"), local("Pretendard SemiBold");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 700;
+	src: local("Pretendard-Bold"), local("Pretendard Bold");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 800;
+	src: local("Pretendard-ExtraBold"), local("Pretendard ExtraBold");
+}
+
+@font-face {
+	font-family: "Fishcut UI";
+	font-weight: 900;
+	src: local("Pretendard-Black"), local("Pretendard Black");
+}
+
+:root {
+	color-scheme: light;
+	/* "Fishcut UI" is the installed Pretendard under a name of the screen's own (below), not "Pretendard"
+	   itself: the preview loads the document's text fonts as page FontFaces under their family names, and a
+	   bold-only "Pretendard" face would otherwise turn every label of the screen bold (#1001). */
+	--font:
+		"Fishcut UI", -apple-system, BlinkMacSystemFont, "SF Pro Text",
+		"Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR",
+		system-ui, sans-serif;
+	--mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+	--font-size: 13px;
+
+	/* the head of a workspace panel (left tool tabs, 미리보기, 세부 정보, AI 작업실, #2092): one height, one title size
+	   and weight, one side padding, so the four heads share a top line and a baseline */
+	--panel-head-h: 42px;
+	--panel-head-px: 14px;
+	--panel-head-fs: 13px;
+	--panel-head-fw: 600;
+
+	/* surfaces: desk behind panes, window content, sidebar asset, chrome bars */
+	--bg: #e2e2e5;
+	--panel: #ffffff;
+	--raise: #ffffff;
+	--subtle: #ffffff;
+	--bar: #f3f3f5;
+	--input: #f1f1f3;
+	--sidebar: rgb(255 255 255 / 0.92);
+	--sidebar-solid: #ffffff;
+	--toolbar: #e2e2e5;
+	--nav-selected: #e4e9f4;
+	--row-alt: #f4f5f5;
+	--text: #1d1d1f;
+	--text-body: #2c2c2e;
+	--text-2: #48484c;
+	/* placeholders, disabled ink and decoration only; text that must be read is --text-2 */
+	--text-3: #6e6e73;
+	/* disabled words (menu items that cannot run): kept well apart from enabled ones, exempt from 4.5:1 */
+	--text-disabled: #a6a6aa;
+	--text-label: #48484c;
+	--fill-1: rgb(29 29 31 / 0.03);
+	--fill-2: rgb(29 29 31 / 0.055);
+	--fill-3: rgb(29 29 31 / 0.08);
+	--fill-4: rgb(29 29 31 / 0.11);
+	--fill-5: rgb(29 29 31 / 0.16);
+	/* hover edges and the rings of radios, switches and style swatches; in light also the resting field edge */
+	--field-edge: #86868b;
+	--line: #e6e6e9;
+	--line-2: #d6d6da;
+	--line-3: #c6c6cb;
+	/* the fin's deep blue: rings, icons, indicators */
+	--accent: #1958c7;
+	--accent-strong: #1450b8;
+	--accent-ink: #ffffff;
+	--accent-soft: rgb(25 88 199 / 0.12);
+	--accent-softer: rgb(25 88 199 / 0.08);
+	--accent-line: rgb(25 88 199 / 0.38);
+	--accent-text: #1450b8;
+	--selection: #1958c7;
+	--selection-ink: #ffffff;
+	--selection-muted: #d9d9dc;
+	--btn-bg: #1958c7;
+	--btn-fg: #ffffff;
+	--btn-hover: color-mix(in oklab, var(--btn-bg) 90%, black);
+	--btn-active: color-mix(in oklab, var(--btn-bg) 80%, black);
+	--control: #f1f1f3;
+	/* a picker's face (select, the ratio button): CapCut식 pickers stand up from the panel and typed entry is recessed.
+	   In light both are the recessed face; dark lifts pickers to --control (#1728) */
+	--picker: var(--input);
+	/* light controls keep a hairline: a light fill alone does not part them from a white panel */
+	--control-line: #d6d6da;
+	/* an input field's edge: 3.6:1 on the white panel, at least 3:1 (#1727) */
+	--field-line: var(--field-edge);
+	/* a switch's knob: white with a small drop shadow in both themes */
+	--knob: #ffffff;
+	--shadow-knob: 0 1px 2px rgb(0 0 0 / 0.3);
+	/* a slider (CapCut식, #1731): a 2px line, the filled part and the thumb in the text's own ink, the rest a quiet
+	   line, no accent. High contrast takes the field edge for the rest. */
+	--slider-fill: var(--text);
+	--slider-rest: var(--line-3);
+	--ok: #15803d;
+	/* Readable on the tinted light warning band as well as the plain panel (#1994). */
+	--warn: #ad4f09;
+	--err: #b91c1c;
+	--ok-soft: rgb(34 197 94 / 0.14);
+	--warn-soft: rgb(245 158 11 / 0.14);
+	--err-soft: rgb(239 68 68 / 0.12);
+	--shadow-raised: 0 4px 16px rgb(20 20 40 / 0.08);
+	--shadow-window: 0 10px 35px rgb(0 0 0 / 0.2);
+	--preview-ground: #ffffff;
+
+	/* semantic ownership: screens consume these names, while light/dark values above remain the palette source. */
+	--surface-canvas: var(--preview-ground);
+	--surface-panel: var(--panel);
+	--surface-raised: var(--raise);
+	--surface-sidebar: var(--sidebar-solid);
+	--content-primary: var(--text);
+	--content-secondary: var(--text-2);
+	--content-muted: var(--text-3);
+	--accent-action: var(--accent);
+	--accent-focus: var(--accent);
+	--focus-ring: var(--accent);
+	--focus-band: #ffffff;
+	--selection-fill: var(--selection);
+	--selection-content: var(--selection-ink);
+	--status-success: var(--ok);
+	--status-warning: var(--warn);
+	--status-error: var(--err);
+	--clip-kind-video: var(--clip-video);
+	--clip-kind-text: var(--clip-text);
+	--clip-kind-audio: var(--clip-audio);
+	--clip-kind-shape: var(--clip-shape);
+	--motion-duration: var(--dur);
+	--motion-ease: var(--ease);
+
+	/* posters and thumbnails are dark media surfaces in both themes */
+	--poster-bg: #14110f;
+	--poster-ink: #f8f4f0;
+	--poster-scrim: #100d0c;
+	--thumb-bg: #120f0e;
+
+	/* the full-screen preview (#1639) is a black media surface with white controls in both themes */
+	--player-bg: #000000;
+	--player-ink: #ffffff;
+	--player-ink-2: rgb(255 255 255 / 0.75);
+	--player-fill: rgb(255 255 255 / 0.18);
+	--player-fill-hover: rgb(255 255 255 / 0.3);
+	--player-scrim: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0));
+
+	/* timeline clips: fixed media colours in both themes, the playhead's coral */
+	--clip-video: #30475c;
+	--clip-video-edge: #63829c;
+	--clip-text: #665338;
+	--clip-text-edge: #9b8058;
+	--clip-audio: #315b4a;
+	--clip-audio-edge: #4e8c72;
+	/* waveform on sound clips (#1005): the audio edge, lighter, so it reads on the clip and over frame previews */
+	--clip-wave: rgb(159 216 191 / 0.72);
+	--clip-shape: #544664;
+	--clip-shape-edge: #8a71a4;
+	--clip-ink: #f4f5f7;
+	/* the two backdrops of a text look's swatch (#1738): black or white, each swatch takes the one that contrasts more
+	   with its outer colour (`lookBackdrop`, entities/text-style). The same in both themes: a swatch shows a look, not
+	   the theme */
+	--swatch-dark: #000000;
+	--swatch-light: #ffffff;
+	/* a service's tile (ServiceTile): a plain glyph on the service's colour, the same in both themes */
+	--tile-ink: #ffffff;
+	--tile-other: #6b6b70;
+	--tile-youtube: #e5322d;
+	--tile-instagram: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+	--tile-tiktok: #111114;
+	/* the coral, deepened in light to pass 3:1 on the white panel (dark keeps #f37882). In light a white ring
+	   carries it over the dark fixed-colour clips, where no one line colour reaches 3:1 on both */
+	--playhead: #d93d52;
+	--playhead-ring: #ffffff;
+	/* the 훑기 line and the drag guide over the lanes (CapCut식 yellow), the same in both themes. The yellow alone is
+	   1.45:1 on the light lane, so a 1px dark ring (#1739) carries it where it fails: either the yellow or the ring
+	   is 3:1 or more on a ground of any lightness (the yellow up to a ground of relative luminance 0.16, the ring from 0.14),
+	   so the line holds on the lanes and over any clip in both themes */
+	--timeline-guide: #f5c518;
+	--timeline-guide-ring: #1c1c1e;
+	/* the preview's 안내선 and its 격자's cells (#2595), the same in both themes: they lie on the picture, which has none.
+	   A dark ring beside each line carries it over a picture of its own colour. The label's ink is 6:1 on the line's pink */
+	--guide: #ff3d71;
+	--guide-ink: #1c0008;
+	--grid-line: #3db4ff;
+	/* track lanes, the lane of the row that holds the picked clip, and the picked clip's edge */
+	--lane: #f1f1f3;
+	--lane-selected: #e9e9ec;
+	--clip-selected: #1958c7;
+
+	/* CapCut식 density (#1727): 24px controls, 4px parts, 8px panels */
+	--r-sm: 4px;
+	--r-md: 6px;
+	--r-lg: 8px;
+	--r-xl: 10px;
+	--r-ctl: 4px;
+	--ctl: 24px;
+	/* --win-head-h and --win-lead (the window head's height and where its content starts after the macOS window buttons,
+	   #2166) are not here: apps/web/build.ts writes them from packages/core/window-chrome.json, the file main.cjs reads for
+	   the buttons' own place, so the head and the buttons cannot drift. */
+	/* the editor's panels are islands on the ground (CapCut식, #1728): the gap between them and the margin round them */
+	--pane-gap: 6px;
+	--pane-margin: 8px;
+	/* an island's own edge: none (the ground parts them); high contrast draws the stronger line round each one */
+	--pane-edge: transparent;
+	--dur: 160ms;
+	--ease: cubic-bezier(0.2, 0, 0, 1);
+	/* a turn of the loading icon and a breath of the skeleton (#2619); the reduced rules below stop both */
+	--spin-dur: 0.8s;
+	--pulse-dur: 0.9s;
+	/* a side panel opening or closing (#2116, Aside's numbers): the column's width settles in --panel-dur, its content
+	   slides --panel-slide toward the edge and fades in --panel-content-dur, the toggle's glyph cross-fades. The
+	   reduced rules below take all of them to 0s */
+	--panel-dur: 100ms;
+	--panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--panel-content-dur: 75ms;
+	--panel-slide: 8px;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	/* CapCut식 surface steps (#1727): the ground, the panels on it, raised parts one step up, recessed fields */
+	--bg: #1c1c1c;
+	--panel: #262626;
+	--raise: #303030;
+	--subtle: #262626;
+	--bar: #303030;
+	--input: #1c1c1c;
+	--sidebar: rgb(38 38 38 / 0.92);
+	--sidebar-solid: #262626;
+	--toolbar: #1c1c1c;
+	--nav-selected: #474747;
+	--row-alt: rgb(255 255 255 / 0.04);
+	--text: #e0e0e0;
+	--text-body: #e0e0e0;
+	--text-2: #cccccc;
+	--text-3: #999999;
+	--text-disabled: #5c5c5c;
+	--text-label: #cccccc;
+	--fill-1: rgb(255 255 255 / 0.04);
+	--fill-2: rgb(255 255 255 / 0.085);
+	--fill-3: rgb(255 255 255 / 0.1);
+	--fill-4: rgb(255 255 255 / 0.14);
+	--fill-5: rgb(255 255 255 / 0.2);
+	--field-edge: #7a7a7a;
+	--line: #363636;
+	--line-2: #404040;
+	--line-3: #4f4f4f;
+	--accent: #58a1e4;
+	--accent-strong: #8ec5f3;
+	/* a sky-blue fill takes dark ink; white words go on --selection / --btn-bg */
+	--accent-ink: #0a1d3d;
+	--accent-soft: rgb(88 161 228 / 0.2);
+	--accent-softer: rgb(88 161 228 / 0.12);
+	--accent-line: rgb(88 161 228 / 0.5);
+	--accent-text: #8ec5f3;
+	--selection: #2263d2;
+	--btn-bg: #2263d2;
+	--selection-ink: #ffffff;
+	--selection-muted: #48484a;
+	--control: #3b3b3b;
+	--picker: var(--control);
+	/* dark fields and controls have no edge: the recessed or raised fill and the place mark them (#1678 L2).
+	   Do not bring a border back through --field-edge. */
+	--control-line: transparent;
+	--field-line: transparent;
+	--slider-fill: #fafafa;
+	--slider-rest: var(--line-2);
+	--ok: #32d74b;
+	--warn: #ffb340;
+	--err: #ff6961;
+	--shadow-raised: 0 4px 16px rgb(0 0 0 / 0.35);
+	--shadow-window: 0 10px 35px rgb(0 0 0 / 0.55);
+	--preview-ground: #262626;
+	--playhead: #f37882;
+	--playhead-ring: transparent;
+	--lane: #292929;
+	--lane-selected: #2f2f2f;
+	/* the sky blue: the deep blue #2263d2 is 2.6:1 on the lane */
+	--clip-selected: #58a1e4;
+}
+
+/* --- the start window and the settings dialog keep their look (#1727) ------------------------------ */
+/* The editor took CapCut식 values (#1678 L1); these two windows did not. The editor tokens they read without a
+   value of their own are held here at the values they were designed with; the settings dialog's text and fill
+   values are in its own section below. Their fields keep their control line as the field edge. */
+.mac-window,
+.settings-view,
+.settings-dialog {
+	--input: #f0f0f4;
+	--control: #ffffff;
+	--control-line: #d9dadd;
+	--field-line: var(--control-line);
+	--line: #e7e7ea;
+	--r-sm: 6px;
+	--r-ctl: 7px;
+	--r-md: 8px;
+	--r-xl: 12px;
+	--ctl: 28px;
+}
+
+:root[data-theme="dark"] :is(.mac-window, .settings-view, .settings-dialog) {
+	--panel: #1e1e20;
+	--input: #3a3a3c;
+	--control: #3a3a3c;
+	--control-line: #48484a;
+	--line: #38383a;
+}
+
+/* the build banner floats over the start window as well: it keeps its raised tone; so does a phone's window (#2520) */
+:root[data-theme="dark"] :is(.build-banner, .phone-window) {
+	--raise: #2c2c2e;
+}
+
+/* high contrast; the windows above hold their own --line, so they take the stronger line again */
+@media (prefers-contrast: more) {
+	:root {
+		--slider-rest: var(--field-edge);
+		--focus-ring: #003b8f;
+		--selection-fill: #003b8f;
+		--content-secondary: var(--text);
+		--line: #6b6b70;
+		--pane-edge: var(--line);
+	}
+
+	:root[data-theme="dark"] {
+		--slider-rest: var(--field-edge);
+		--focus-ring: #b9dcff;
+		--selection-fill: #6fb3ff;
+		--content-secondary: var(--text);
+		--line: #8e8e93;
+	}
+
+	:is(.mac-window, .settings-view, .settings-dialog) {
+		--line: #6b6b70;
+	}
+
+	:root[data-theme="dark"] :is(.mac-window, .settings-view, .settings-dialog) {
+		--line: #8e8e93;
+	}
+}
+
+:root[data-contrast="high"] {
+	--slider-rest: var(--field-edge);
+	--focus-ring: #003b8f;
+	--selection-fill: #003b8f;
+	--content-secondary: var(--text);
+	--line: #6b6b70;
+	--pane-edge: var(--line);
+}
+
+:root[data-theme="dark"][data-contrast="high"] {
+	--slider-rest: var(--field-edge);
+	--focus-ring: #b9dcff;
+	--selection-fill: #6fb3ff;
+	--content-secondary: var(--text);
+	--line: #8e8e93;
+}
+
+:root[data-contrast="high"] :is(.mac-window, .settings-view, .settings-dialog) {
+	--line: #6b6b70;
+}
+
+:root[data-theme="dark"][data-contrast="high"]
+	:is(.mac-window, .settings-view, .settings-dialog) {
+	--line: #8e8e93;
+}
+
+:root[data-motion="reduced"] {
+	--dur: 0s;
+	--panel-dur: 0s;
+	--panel-content-dur: 0s;
+	--spin-dur: 0s;
+	--pulse-dur: 0s;
+}
+
+/* the system's own setting (#2116): nothing here moves when the person asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--panel-dur: 0s;
+		--panel-content-dur: 0s;
+		--spin-dur: 0s;
+		--pulse-dur: 0s;
+	}
+}
+
+/* --- 유리 (the glass of the chats) ------------------------------------------------------------------ */
+/* The surface of what floats over something that scrolls (shared/ui/Glass.module.css): the page's raised tone, let
+   through, and what is behind it blurred, richer in colour and pulled to the page's own side in brightness. Over a
+   picture that is black or white all through, the first ink keeps 4.5:1 on it, and every ink does on the thick one. The
+   second ink would not on the plain one: it stands there only where the list under it has faded, in a prompt and in the
+   head of the AI 작업실. It is solid for a person who asked for less transparency or more contrast, and in a browser that
+   cannot blur what is behind. */
+:root {
+	--glass-tint: 68%;
+	/* thick: where small words are read, as in a sheet, a list of choices or a notice */
+	--glass-tint-thick: 80%;
+	--glass-filter: blur(18px) saturate(1.5) brightness(1.06);
+	--glass-filter-thick: var(--glass-filter);
+	/* the editor's second ink: the start window's own is weaker, and too weak on a chosen row over a picture */
+	--glass-text-2: var(--text-2);
+	/* over a black picture the page's red is 4.0:1, and its blue 4.1:1 on a chosen row */
+	--glass-err: #a81818;
+	--glass-accent-text: #12469f;
+	--glass-rim:
+		inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 0.5px rgb(0 0 0 / 0.17);
+	--glass-lift:
+		0 10px 28px -10px rgb(16 24 40 / 0.26), 0 1px 3px rgb(16 24 40 / 0.07);
+	/* a small part: a chip, a button */
+	--glass-lift-small: 0 3px 10px -3px rgb(16 24 40 / 0.2);
+	/* what is dimmed behind a glass sheet: less than behind a solid one, or the glass turns grey */
+	--glass-scrim: rgb(20 20 28 / 0.2);
+}
+:root[data-theme="dark"] {
+	--glass-tint: 60%;
+	--glass-filter: blur(18px) saturate(1.5) brightness(0.66);
+	--glass-filter-thick: blur(18px) saturate(1.5) brightness(0.42);
+	/* the page's red does not reach 4.5:1 over a white picture */
+	--glass-err: #ff968f;
+	--glass-accent-text: var(--accent-text);
+	--glass-rim:
+		inset 0 1px 0 rgb(255 255 255 / 0.17),
+		inset 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.45);
+	--glass-lift: 0 12px 30px -10px rgb(0 0 0 / 0.65);
+	--glass-lift-small: 0 4px 12px -4px rgb(0 0 0 / 0.5);
+	--glass-scrim: rgb(0 0 0 / 0.42);
+}
+@supports not (backdrop-filter: blur(1px)) {
+	:root,
+	:root[data-theme="dark"] {
+		--glass-tint: 100%;
+		--glass-tint-thick: 100%;
+	}
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	:root,
+	:root[data-theme="dark"] {
+		--glass-tint: 100%;
+		--glass-tint-thick: 100%;
+		--glass-filter: none;
+		--glass-filter-thick: none;
+		/* a menu stands over a head of its own tone, where the page's thin line does not show */
+		--glass-rim: 0 0 0 1px var(--line-3);
+	}
+}
+/* more contrast raises the thin line past the others */
+@media (prefers-contrast: more) {
+	:root,
+	:root[data-theme="dark"] {
+		--glass-rim: 0 0 0 1px var(--line);
+	}
+}
+:root[data-contrast="high"],
+:root[data-theme="dark"][data-contrast="high"] {
+	--glass-tint: 100%;
+	--glass-tint-thick: 100%;
+	--glass-filter: none;
+	--glass-filter-thick: none;
+	--glass-rim: 0 0 0 1px var(--line);
+}
+
+/* --- the start screen window (dashboard layer, #770 #804) ----------------------------------------- */
+.mac-window {
+	--bg: #fbfbfc;
+	--toolbar: #f2f2f4;
+	--text-2: #55555c;
+	--text-3: #66666d;
+	--fill-1: rgb(0 0 0 / 0.045);
+	--fill-2: rgb(0 0 0 / 0.07);
+	--fill-3: rgb(0 0 0 / 0.1);
+	--fill-4: rgb(0 0 0 / 0.12);
+	--sep: rgb(0 0 0 / 0.08);
+	--ring:
+		0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06),
+		0 2px 4px rgb(0 0 0 / 0.04);
+	--lift:
+		0 0 0 0.5px rgb(0 0 0 / 0.1), 0 1px 2px rgb(16 24 40 / 0.08),
+		0 4px 12px -2px rgb(16 24 40 / 0.1);
+	--lift-hover:
+		0 0 0 0.5px rgb(0 0 0 / 0.12), 0 2px 4px rgb(16 24 40 / 0.08),
+		0 16px 32px -10px rgb(16 24 40 / 0.28);
+	--accent-fill: #1958c7;
+	--accent-soft: rgb(25 88 199 / 0.13);
+	--accent-softer: rgb(25 88 199 / 0.08);
+	--blueprint-a: #e3ebf6;
+	--blueprint-b: #f2f5fa;
+	--blueprint-line: rgb(25 88 199 / 0.2);
+	--blueprint-text: #1b2c47;
+	--ground: #eceef1;
+	--r-card: 10px;
+	/* the dimmed page behind the AI dock's drawer (#1956); the settings dialog has the same two values below */
+	--dialog-scrim: rgb(20 20 28 / 0.32);
+	--card-shadow:
+		0 0 0 0.5px rgb(0 0 0 / 0.1), -1px 0 2px rgb(16 24 40 / 0.05),
+		-6px 0 16px -8px rgb(16 24 40 / 0.16);
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--type-display: 700 30px / 1.2 var(--font);
+	--track-display: -0.02em;
+	--type-section: 650 17px / 1.3 var(--font);
+	--track-section: -0.018em;
+}
+
+:root[data-theme="dark"] .mac-window {
+	--bg: #161618;
+	--toolbar: #1b1b1e;
+	--text: rgb(255 255 255 / 0.93);
+	--text-2: #a3a3ab;
+	--text-3: #8a8a93;
+	--fill-1: rgb(255 255 255 / 0.06);
+	--fill-2: rgb(255 255 255 / 0.1);
+	--fill-3: rgb(255 255 255 / 0.14);
+	--fill-4: rgb(255 255 255 / 0.16);
+	--sep: rgb(255 255 255 / 0.08);
+	--ring: 0 0 0 1px rgb(255 255 255 / 0.08);
+	--lift: 0 0 0 1px rgb(255 255 255 / 0.09);
+	--lift-hover:
+		0 0 0 1px rgb(255 255 255 / 0.18), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+	--accent-strong: #73baf3;
+	--accent-fill: #2a6fd1;
+	--accent-soft: rgb(88 161 228 / 0.2);
+	--accent-softer: rgb(88 161 228 / 0.12);
+	--accent-text: #73baf3;
+	--blueprint-a: #1d2b40;
+	--blueprint-b: #121a26;
+	--blueprint-line: rgb(140 190 240 / 0.22);
+	--blueprint-text: rgb(225 236 250 / 0.9);
+	--btn-bg: var(--accent-fill);
+	--ground: #222226;
+	--dialog-scrim: rgb(0 0 0 / 0.55);
+	--card-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.08), -8px 0 24px -12px rgb(0 0 0 / 0.5);
+}
+
+/* --- app settings and dialogs that use the same palette ----------------------------------------- */
+/* The same values for settings and the remaining project dialogs. */
+.settings-view,
+.settings-dialog {
+	--dialog-scrim: rgb(20 20 28 / 0.32);
+	--dialog-panel: #fbfbfc;
+	--dialog-nav: #f1f1f4;
+	--dialog-card: #ffffff;
+	--dialog-line: rgb(0 0 0 / 0.08);
+	--dialog-edge:
+		0 0 0 0.5px rgb(0 0 0 / 0.14), 0 24px 64px -12px rgb(16 24 40 / 0.32),
+		0 8px 20px -8px rgb(16 24 40 / 0.18);
+	--dialog-nav-w: 220px;
+	/* the settings' one column of rows, centred in what the sidebar leaves (#2589) */
+	--dialog-column: 680px;
+	--dialog-r: 14px;
+	/* the editor's text and fill tokens at the values this dialog was designed with (#1727) */
+	--text-body: #3a3a3c;
+	--text-2: #6e6e73;
+	--text-3: #8e8e93;
+	--fill-1: rgb(29 29 31 / 0.04);
+	--fill-2: rgb(29 29 31 / 0.05);
+	--fill-3: rgb(29 29 31 / 0.06);
+}
+
+:root[data-theme="dark"] :is(.settings-view, .settings-dialog) {
+	--dialog-scrim: rgb(0 0 0 / 0.55);
+	--dialog-panel: #1e1e21;
+	--dialog-nav: #252528;
+	--dialog-card: #2c2c2f;
+	--dialog-line: rgb(255 255 255 / 0.08);
+	--dialog-edge:
+		0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 64px -12px rgb(0 0 0 / 0.7);
+	--text: #f5f5f7;
+	--text-body: #d1d1d6;
+	--text-2: #98989d;
+	--text-3: #7c7c80;
+	--fill-1: rgb(255 255 255 / 0.06);
+	--fill-2: rgb(255 255 255 / 0.08);
+	--fill-3: rgb(255 255 255 / 0.1);
+}
+
+/* high contrast: the soft line and the small print of these windows get stronger too (#2589) */
+@media (prefers-contrast: more) {
+	.settings-view,
+	.settings-dialog,
+	:root[data-theme="dark"] :is(.settings-view, .settings-dialog) {
+		--dialog-line: var(--line);
+		--text-2: var(--text-body);
+	}
+}
+
+:root[data-contrast="high"] :is(.settings-view, .settings-dialog) {
+	--dialog-line: var(--line);
+	--text-2: var(--text-body);
+}

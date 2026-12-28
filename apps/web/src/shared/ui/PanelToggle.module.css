@@ -1,0 +1,43 @@
+/* The side panels' toggle (#2116, shared/ui PanelToggle). It is a .chrome-button (size, hover, focus ring), made a ghost
+   tool: the open state is the filled glyph, so the pressed background of an open .chrome-button is taken off.
+   Motion and timing are tokens from tokens.css (--panel-content-dur is 0s under reduced motion). */
+.toggle {
+	flex: none;
+}
+
+:global(.chrome-button).toggle[aria-expanded="true"]:not(:hover, :active) {
+	background: none;
+	color: var(--text-2);
+}
+
+.glyphs {
+	display: grid;
+	width: 18px;
+	height: 18px;
+}
+
+/* both glyphs in the one cell, so they cross-fade in place */
+.glyphs > * {
+	grid-area: 1 / 1;
+	display: grid;
+	place-items: center;
+	transition: opacity var(--panel-content-dur) ease-out;
+}
+
+.shut {
+	opacity: 1;
+}
+
+.open,
+.toggle[aria-expanded="true"] .shut {
+	opacity: 0;
+}
+
+.toggle[aria-expanded="true"] .open {
+	opacity: 1;
+}
+
+/* the filled glyphs are shapes, not strokes (the .chrome-button rule gives an outline its 1.8 stroke) */
+.open svg {
+	stroke-width: 0;
+}

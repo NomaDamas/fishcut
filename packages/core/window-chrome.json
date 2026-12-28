@@ -1,0 +1,6 @@
+{
+	"note": "The window head of the desktop windows (#2166): one set of numbers for the macOS window buttons (apps/desktop/main.cjs reads it for trafficLightPosition) and for the page (apps/web/build.ts writes them as the CSS variables --win-head-h and --win-lead). Measured on macOS 26 and later: the three buttons are 14px wide with 9px between them, so they span x 20..80; they sit at y 19 so their middle is the middle of the 52px head. The page's first content starts 12px after the buttons.",
+	"head_height": 52,
+	"lights": { "x": 20, "y": 19, "size": 14, "width": 60 },
+	"lead": 92
+}

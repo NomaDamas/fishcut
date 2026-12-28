@@ -1,0 +1,14 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.soft-shadow",
+	"group": "effect",
+	"order": 200,
+	"label": "부드러운 그림자",
+	"props": {
+		"color": "#FFFFFF",
+		"shadow_color": "#000000B3",
+		"shadow_blur": 10,
+		"shadow_distance": 6,
+		"shadow_angle": -45
+	}
+}

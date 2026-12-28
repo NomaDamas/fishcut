@@ -1,0 +1,216 @@
+/* Discovery shares the settings card surfaces and the editor's controls. */
+.provider-browser {
+	min-width: 0;
+	font-size: 12px;
+}
+.provider-filters {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+.provider-option,
+.provider-path {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+.provider-filters input:only-child {
+	grid-column: 1 / -1;
+}
+/* the search is as tall as the picker beside it, which grows for a finger (Select.module.css) */
+@media (pointer: coarse) {
+	.provider-filters input {
+		min-height: 44px;
+	}
+}
+.provider-filters input,
+.provider-filters .select-root,
+.provider-option input,
+.provider-option .select-root,
+.provider-path input {
+	width: 100%;
+	min-width: 0;
+	padding: 6px 8px;
+	/* typed entry is recessed, with no edge in dark */
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	color: var(--text);
+}
+
+/* the editor's pickers are raised (#1728) */
+:where(.studio-app) :is(.provider-filters, .provider-option) .select-root {
+	background: var(--picker);
+}
+
+.provider-card,
+.provider-selection {
+	padding: 12px;
+	margin-bottom: 12px;
+	border: 1px solid var(--dialog-line, var(--line));
+	border-radius: var(--r-md);
+	background: var(--dialog-card, var(--panel));
+}
+.provider-browser .provider-card p {
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.provider-model {
+	border-top: 1px solid var(--dialog-line, var(--line));
+	padding: 8px 0;
+}
+.provider-browser button.provider-model-choice {
+	justify-content: stretch;
+	align-items: start;
+	display: grid;
+	gap: 4px;
+	text-align: left;
+	width: 100%;
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--text);
+	padding: 6px;
+	border-radius: var(--r-sm);
+	overflow-wrap: anywhere;
+}
+.provider-browser .provider-model-choice span {
+	color: var(--text-2);
+	font-size: 11px;
+}
+.provider-model-choice[aria-pressed="true"] {
+	border-color: var(--accent);
+}
+.provider-path {
+	margin-top: 8px;
+}
+.provider-selection {
+	display: grid;
+	gap: 10px;
+}
+.provider-card {
+	padding: 0 12px;
+	margin-bottom: 6px;
+}
+/* one line: the name, its state, and the arrow */
+.provider-browser button.provider-open {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+	width: 100%;
+	min-height: 38px;
+	padding: 6px 0;
+	background: transparent;
+	border: 0;
+	text-align: left;
+	color: var(--text);
+}
+.provider-open > strong {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.provider-browser :is(.provider-open, .provider-group-open) > span {
+	font-size: 11px;
+	color: var(--text-2);
+}
+.provider-chevron {
+	display: grid;
+	flex: none;
+	place-items: center;
+}
+.provider-expanded {
+	padding-bottom: 10px;
+}
+.provider-expanded[hidden] {
+	display: none;
+}
+/* what a provider is, and what can be done with its list */
+.provider-about {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+.provider-about > p {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+.provider-about > .btn {
+	flex: none;
+}
+.provider-group-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 14px 0 7px;
+}
+.provider-group {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* in the settings the list is the rows of one card: a search, then a line for each group that unfolds its providers */
+.setting-rows .provider-browser {
+	font-size: 12.5px;
+}
+.setting-rows .provider-filters {
+	margin: 0;
+	padding: 8px 14px;
+}
+.setting-rows .provider-filters > :is(input, .select-root) {
+	height: var(--ctl);
+	padding-block: 0;
+	font-size: 12px;
+}
+.setting-rows .provider-browser > :not(.provider-filters) {
+	margin: 0;
+	border-top: 1px solid var(--dialog-line);
+}
+.setting-rows .provider-browser > :is(p, [data-testid="providers-empty"]) {
+	padding: 11px 14px;
+}
+.setting-rows .provider-group-head {
+	min-height: 44px;
+	padding: 0 14px 0 0;
+}
+.provider-browser button.provider-group-open {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+	min-width: 0;
+	min-height: 44px;
+	padding: 6px 0 6px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	font-size: 13px;
+	text-align: left;
+}
+.provider-group-open > strong {
+	flex: none;
+	font-weight: 500;
+}
+.setting-rows .provider-card {
+	padding: 0 14px 0 34px;
+	border-width: 1px 0 0;
+	border-radius: 0;
+	background: none;
+}
+.setting-rows .provider-open > strong {
+	font-weight: 500;
+}
+.setting-rows .provider-selection {
+	padding: 12px 14px;
+	border-width: 1px 0 0;
+	border-radius: 0;
+	background: none;
+}

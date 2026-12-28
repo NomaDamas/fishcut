@@ -1,0 +1,56 @@
+{
+  "id": "tornado",
+  "kind": "motion",
+  "name": {
+    "ko": "토네이도",
+    "en": "Tornado"
+  },
+  "description": {
+    "ko": "주인공 둘레를 점점 빨라지며 돈다. 앞쪽은 주인공 아래로, 뒤쪽은 뒤로 지나 라벨을 가리지 않는다",
+    "en": "Instances spin faster around the hero, passing low in front and behind it, so its label stays clear"
+  },
+  "default_stage": "desk",
+  "params": {
+    "count": {
+      "type": "integer",
+      "default": 18,
+      "label": {
+        "ko": "도는 수",
+        "en": "Spinning count"
+      },
+      "min": 1,
+      "max": 18
+    },
+    "tag": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "주인공 위 표 글자(비우면 없음)",
+        "en": "Tag above the hero (empty for none)"
+      }
+    },
+    "halo": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "후광",
+        "en": "Halo"
+      }
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  },
+  "provides": [
+    "hero-rig"
+  ],
+  "textures": [
+    {
+      "style": "tag",
+      "text": "$tag"
+    }
+  ]
+}

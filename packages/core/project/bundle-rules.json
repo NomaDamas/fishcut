@@ -1,0 +1,56 @@
+{
+	"_about": "What a project bundle (glossary 프로젝트 묶음, #673) holds and leaves out: the one source the daemon's export and import read (packages/core/project/README.md). include and exclude ids appear in the bundle manifest and in the answers.",
+	"schema": "fishcut.project-bundle",
+	"version": 1,
+	"extension": ".fishcut-bundle",
+	"include": [
+		{
+			"id": "document",
+			"what": "document.json exactly as the daemon saved it, so the imported project has the same document hash"
+		},
+		{
+			"id": "project-assets",
+			"what": "every file an asset points at under the project root, once per sha256 (files/<sha256>)",
+			"root": "project"
+		},
+		{
+			"id": "reference-stems",
+			"what": "separated audio files named by a reference, except paths excluded by a project asset; sha256 is measured at export and files are shared by content"
+		},
+		{
+			"id": "generated",
+			"what": "provider results (narration, 3D cuts, probed media) are project assets too; their provenance stays in the document"
+		}
+	],
+	"exclude": [
+		{
+			"id": "library-audio",
+			"what": "licensed sounds of the shared audio library imported into the project; the daemon names them <library id>-<file>",
+			"asset_name": "^(?:bgm|sfx)_[0-9]{3}-",
+			"relink": "library"
+		},
+		{
+			"id": "capcut-cache",
+			"what": "files a CapCut import read from that Mac's CapCut cache (music, a still sticker image; provenance capcut.cache): the project links them where they are, and CapCut's resources are not redistributed",
+			"provenance_provider": "capcut.cache",
+			"relink_hint": "a file of CapCut's cache on the machine that made the bundle"
+		},
+		{
+			"id": "other-roots",
+			"what": "assets under another locator root than project: they point outside the project folder",
+			"root_not": "project"
+		},
+		{
+			"id": "clone-voices",
+			"what": "registered clone voices: the speech provider keeps them outside the project; only the narration they made travels"
+		},
+		{
+			"id": "keys",
+			"what": "API keys and OAuth tokens: in the keychain and the environment, never in a project folder"
+		},
+		{
+			"id": "history",
+			"what": "the undo history (memory only), .fishcut/ (daemon lock, export records) and exports/"
+		}
+	]
+}

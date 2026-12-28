@@ -1,0 +1,60 @@
+.card {
+	position: relative;
+	min-width: 0;
+}
+.start {
+	width: 100%;
+}
+
+.styles {
+	border: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.legend {
+	color: var(--text-2);
+	font-size: 10px;
+}
+
+.style {
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--panel);
+	color: var(--text-2);
+	font-size: 11px;
+	box-shadow: var(--ring);
+	cursor: pointer;
+}
+
+.style[aria-pressed="true"] {
+	background: var(--accent);
+	color: var(--on-accent, #fff);
+}
+
+.style:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+
+.card .source {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: var(--ctl);
+	height: var(--ctl);
+	border-radius: var(--r-ctl);
+	background: var(--panel);
+	color: var(--text);
+	box-shadow: var(--ring);
+	transition: opacity var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+	.card:not(:hover, :focus-within) .source {
+		opacity: 0;
+	}
+}

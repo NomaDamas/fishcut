@@ -1,0 +1,72 @@
+{
+  "id": "tug-sway",
+  "kind": "motion",
+  "name": {
+    "ko": "옷 실랑이",
+    "en": "Cloth struggle"
+  },
+  "description": {
+    "ko": "옷이 떨리며 한쪽으로 밀리고 충격 큐에 낚아채인다. 잡는 인물은 이 배우 다음에 적는다",
+    "en": "A cloth shudders, drifts and is snatched on the impact cue. List the figures gripping it after this actor"
+  },
+  "cues": {
+    "impact": 2.0
+  },
+  "requires": {
+    "prop": [
+      "taut-cloth"
+    ]
+  },
+  "params": {
+    "at_x": {
+      "type": "number",
+      "default": 0.4,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": -0.3,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "scale": {
+      "type": "number",
+      "default": 1.1,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      },
+      "min": 0.2,
+      "max": 5
+    },
+    "drift": {
+      "type": "number",
+      "default": 0.5,
+      "label": {
+        "ko": "밀리는 거리 배수",
+        "en": "Drift multiplier"
+      },
+      "min": 0,
+      "max": 5
+    },
+    "lift": {
+      "type": "number",
+      "default": -0.68,
+      "label": {
+        "ko": "바닥 기준 높이(m)",
+        "en": "Height from the floor (m)"
+      },
+      "min": -3,
+      "max": 5
+    }
+  }
+}

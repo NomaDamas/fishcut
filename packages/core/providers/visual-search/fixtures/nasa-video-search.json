@@ -1,0 +1,118 @@
+{
+	"collection": {
+		"version": "1.1",
+		"href": "http://images-api.nasa.gov/search?q=earth&media_type=video&page=1&page_size=2",
+		"items": [
+			{
+				"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/collection.json",
+				"data": [
+					{
+						"album": ["Earth"],
+						"center": "GSFC",
+						"date_created": "2014-04-21T00:00:00Z",
+						"description": "A highlight reel of some of the best images and data visualizations of the planet in 2013 from NASA and partner agency satellites.",
+						"keywords": ["Earth", "Earth Day", "Earth Observing Fleet"],
+						"location": "Goddard Space Flight Center",
+						"media_type": "video",
+						"nasa_id": "GSFC_20140421_EarthOrbit_m11525",
+						"secondary_creator": "NASA/GSFC",
+						"title": "Earth from Orbit 2013"
+					}
+				],
+				"links": [
+					{
+						"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~large.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 800,
+						"size": 8800,
+						"height": 450
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~medium.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 400,
+						"size": 3400,
+						"height": 225
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~small.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 200,
+						"size": 1225,
+						"height": 112
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525~thumb.jpg",
+						"rel": "preview",
+						"render": "image",
+						"width": 300,
+						"size": 2200,
+						"height": 168
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/GSFC_20140421_EarthOrbit_m11525/GSFC_20140421_EarthOrbit_m11525.vtt",
+						"rel": "captions"
+					}
+				]
+			},
+			{
+				"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/collection.json",
+				"data": [
+					{
+						"center": "HQ",
+						"date_created": "2025-04-22T00:00:00Z",
+						"description": "NASA missions have shared unique views of our home planet for more than 60 years. In that time, science and technology in air and space revolutionized our understanding of the Earth system. We continu",
+						"keywords": ["NASA", "Earth", "Earth Day", "Home Planet"],
+						"media_type": "video",
+						"nasa_id": "Seeing Earth as Only NASA Can",
+						"title": "Seeing Earth as Only NASA Can"
+					}
+				],
+				"links": [
+					{
+						"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/Seeing Earth as Only NASA Can~large.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 800,
+						"size": 9941,
+						"height": 450
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/Seeing Earth as Only NASA Can~medium.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 400,
+						"size": 3799,
+						"height": 225
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/Seeing Earth as Only NASA Can~small.jpg",
+						"rel": "alternate",
+						"render": "image",
+						"width": 200,
+						"size": 1961,
+						"height": 112
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/Seeing Earth as Only NASA Can~thumb.jpg",
+						"rel": "preview",
+						"render": "image",
+						"width": 300,
+						"size": 3351,
+						"height": 168
+					},
+					{
+						"href": "https://images-assets.nasa.gov/video/Seeing Earth as Only NASA Can/Seeing Earth as Only NASA Can.srt",
+						"rel": "captions"
+					}
+				]
+			}
+		],
+		"metadata": {
+			"total_hits": 2651
+		}
+	}
+}

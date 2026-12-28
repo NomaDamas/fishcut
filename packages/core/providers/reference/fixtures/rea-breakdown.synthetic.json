@@ -1,0 +1,456 @@
+{
+	"schema": "rea_video.breakdown.v1",
+	"tool": {
+		"name": "rea-video",
+		"version": "0.1.0"
+	},
+	"source": {
+		"width": 576,
+		"height": 1024,
+		"fps": 30.0,
+		"duration": 10.0
+	},
+	"summary": {
+		"duration": 10.0,
+		"shots": 3
+	},
+	"audio": {
+		"duration": 10.0,
+		"music": {
+			"present": true,
+			"ratio": 0.9,
+			"segments": [[0.0, 6.0], [7.0, 10.0]],
+			"tempo_bpm": 120.0,
+			"tempo_alternatives": [60.0, 240.0],
+			"beat_strength": 0.3,
+			"beats": [0.5, 1.0, 1.5, 2.0, 2.5],
+			"key": {
+				"tonic": "A",
+				"mode": "minor",
+				"confidence": 0.7
+			},
+			"section_changes": [3.0, 6.5],
+			"start": 0.0,
+			"end": 10.0
+		},
+		"sfx": {
+			"events": [
+				{
+					"t": 0.25,
+					"dur": 0.2,
+					"level_db": -30.5,
+					"type": "whoosh",
+					"bed_db": -45.0,
+					"source": "effects_stem",
+					"confidence": "high",
+					"centroid_hz": 3200,
+					"hf_ratio": 0.4
+				},
+				{
+					"t": 4.0,
+					"dur": 0.1,
+					"level_db": -35.0,
+					"type": "pop",
+					"bed_db": -50.0,
+					"source": "effects_stem",
+					"confidence": "medium",
+					"on": {
+						"type": "subtitle_in",
+						"what": "subtitle \"Third text\" appears",
+						"dt": -0.05,
+						"ref": "text_003"
+					}
+				}
+			],
+			"source": "effects_stem"
+		},
+		"energy_curve": [-80.0, -20.5, -18.0, -22.0, -19.5, -30.0]
+	},
+	"shots": [
+		{
+			"id": "shot_001",
+			"index": 1,
+			"start": 0.0,
+			"end": 3.0,
+			"features": {
+				"camera": "static",
+				"zoom_per_s": 0.0,
+				"pan_px_per_s": 1.5,
+				"pan_dir_deg": 10.0,
+				"rot_deg_per_s": 0.0,
+				"face_area": 0.2
+			},
+			"aspects": {
+				"framing": {
+					"measured": {
+						"subject": "face",
+						"center_x": 0.5,
+						"center_y": 0.3,
+						"face_h": 0.3,
+						"shot_size": "close-up",
+						"position": "centred"
+					},
+					"result": {
+						"shot_size": "close-up",
+						"camera_angle": "eye level",
+						"position": "centred",
+						"subject": "face"
+					}
+				},
+				"camera": {
+					"measured": {
+						"support": "fixed",
+						"motion": "static",
+						"move": null,
+						"shake": 0.2
+					},
+					"result": {
+						"support": "fixed",
+						"move": null
+					}
+				}
+			},
+			"text": {
+				"items": [
+					{
+						"t": 1.0,
+						"text": "Sample line one",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					},
+					{
+						"t": 1.5,
+						"text": "Sample line one",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					},
+					{
+						"t": 2.0,
+						"text": "Sample line one",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					},
+					{
+						"t": 2.5,
+						"text": "Sample line one",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					},
+					{
+						"t": 2.5,
+						"text": "other title",
+						"conf": 0.99,
+						"bbox": [0.1, 0.1, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ff0000",
+							"fill_name": "white",
+							"weight": 0.06,
+							"stroke": "#000000",
+							"stroke_name": "black",
+							"stroke_ratio": 0.03
+						},
+						"band": "middle"
+					}
+				]
+			},
+			"base": {
+				"label": "live_action",
+				"confidence": 0.9,
+				"decided_by": "deterministic"
+			},
+			"material": {
+				"origin": "real"
+			},
+			"narrative": {
+				"role": "hook"
+			}
+		},
+		{
+			"id": "shot_002",
+			"index": 2,
+			"start": 3.0,
+			"end": 6.0,
+			"features": {
+				"camera": "zoom_in",
+				"zoom_per_s": 0.12,
+				"pan_px_per_s": 1.5,
+				"pan_dir_deg": 10.0,
+				"rot_deg_per_s": 0.0,
+				"face_area": 0.2
+			},
+			"aspects": {
+				"framing": {
+					"measured": {
+						"subject": "face",
+						"center_x": 0.5,
+						"center_y": 0.3,
+						"face_h": 0.3,
+						"shot_size": "wide",
+						"position": "centred"
+					},
+					"result": {
+						"shot_size": "wide",
+						"camera_angle": "eye level",
+						"position": "centred",
+						"subject": "face"
+					}
+				},
+				"camera": {
+					"measured": {
+						"support": "fixed",
+						"motion": "zoom_in",
+						"move": null,
+						"shake": 0.2
+					},
+					"result": {
+						"support": "fixed",
+						"move": null
+					}
+				}
+			},
+			"text": {
+				"items": [
+					{
+						"t": 4.0,
+						"text": "Sample line one",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					},
+					{
+						"t": 5.0,
+						"text": "Third text",
+						"conf": 0.99,
+						"bbox": [0.2, 0.5, 0.4, 0.05],
+						"angle": 0.0,
+						"style": {
+							"fill": "#ffffff",
+							"fill_name": "white",
+							"weight": 0.06
+						},
+						"band": "middle"
+					}
+				]
+			},
+			"base": {
+				"label": "cg_3d",
+				"confidence": 0.9,
+				"decided_by": "deterministic"
+			},
+			"material": {
+				"origin": "generated"
+			},
+			"narrative": {
+				"role": "mood"
+			}
+		},
+		{
+			"id": "shot_003",
+			"index": 3,
+			"start": 6.0,
+			"end": 10.0,
+			"features": {
+				"camera": "pan",
+				"zoom_per_s": 0.0,
+				"pan_px_per_s": 1.5,
+				"pan_dir_deg": 10.0,
+				"rot_deg_per_s": 0.0,
+				"face_area": 0.2
+			},
+			"aspects": {
+				"framing": {
+					"measured": {
+						"subject": "face",
+						"center_x": 0.5,
+						"center_y": 0.3,
+						"face_h": 0.3,
+						"shot_size": "medium",
+						"position": "centred"
+					},
+					"result": {
+						"shot_size": "medium",
+						"camera_angle": "eye level",
+						"position": "centred",
+						"subject": "face"
+					}
+				},
+				"camera": {
+					"measured": {
+						"support": "fixed",
+						"motion": "pan",
+						"move": null,
+						"shake": 0.2
+					},
+					"result": {
+						"support": "fixed",
+						"move": null
+					}
+				}
+			},
+			"text": {
+				"items": []
+			},
+			"base": {
+				"label": "ai_video",
+				"confidence": 0.9,
+				"decided_by": "deterministic"
+			},
+			"material": {
+				"origin": "generated"
+			},
+			"narrative": {
+				"role": "mood"
+			}
+		}
+	],
+	"speech": {
+		"ok": true,
+		"engine": "synthetic",
+		"lines": [
+			{
+				"start": 0.5,
+				"end": 2.0,
+				"text": "Made up words.",
+				"timing": "estimated",
+				"emotion": "happy",
+				"lang": "en"
+			},
+			{
+				"start": 4.5,
+				"end": 4.5,
+				"text": "zero length",
+				"lang": "en"
+			}
+		]
+	},
+	"packaging": {
+		"ocr": {
+			"step_s": 0.5
+		},
+		"text_cues": [
+			{
+				"id": "text_001",
+				"t0": 1.0,
+				"t1": 3.0,
+				"text": "Sample line/one",
+				"conf": 0.99,
+				"bbox": [0.2, 0.5, 0.4, 0.08],
+				"angle": -1.5,
+				"line_h": 0.03,
+				"kind": "subtitle",
+				"band": "middle",
+				"shot": 1,
+				"anim_in": {
+					"kind": "reveal",
+					"kind_zh": "type-on"
+				},
+				"anim_out": {
+					"kind": "fade_out",
+					"kind_zh": "fade out"
+				},
+				"style": {
+					"fill": "#f6f0f0",
+					"fill_name": "grey",
+					"multicolor": true,
+					"highlight_name": "white",
+					"weight": 0.07,
+					"box_color": "#221316"
+				}
+			},
+			{
+				"id": "text_002",
+				"t0": 2.5,
+				"t1": 3.0,
+				"text": "Stroke title",
+				"conf": 0.9,
+				"bbox": [0.1, 0.1, 0.5, 0.05],
+				"kind": "label",
+				"shot": 1,
+				"anim_in": {
+					"kind": "slide",
+					"kind_zh": "slide in"
+				},
+				"style": {
+					"fill": "#ff0000",
+					"stroke": "#000000",
+					"stroke_name": "black",
+					"stroke_ratio": 0.03,
+					"weight": 0.09
+				}
+			},
+			{
+				"id": "text_003",
+				"t0": 5.0,
+				"t1": 5.0,
+				"text": "zero length dropped",
+				"bbox": [0, 0, 0.1, 0.1]
+			}
+		],
+		"sfx_anchored": [
+			{
+				"t": 0.28,
+				"type": "whoosh",
+				"dur": 0.3,
+				"strength": 2.0,
+				"source": "deterministic_anchored",
+				"confidence": "medium",
+				"anchor": "cut to shot 1"
+			},
+			{
+				"t": 2.5,
+				"type": "ding",
+				"dur": 0.5,
+				"strength": 1.8,
+				"source": "deterministic_anchored",
+				"confidence": "medium",
+				"anchor": "text label \"Stroke title\" appears",
+				"centroid_hz": 1700,
+				"hf_ratio": 0.09
+			}
+		]
+	},
+	"sound_sources": {
+		"music": {
+			"probs": {
+				"ai_generated": 0.2,
+				"popular_song": 0.6,
+				"existing_library": 0.2
+			}
+		}
+	}
+}

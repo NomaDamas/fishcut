@@ -1,0 +1,161 @@
+{
+  "id": "stamp-sweep",
+  "kind": "motion",
+  "name": {
+    "ko": "도장 찍기",
+    "en": "Stamp sweep"
+  },
+  "description": {
+    "ko": "단계마다 지역이 물들고 도장이 찍히며 이름표가 바뀐다. 마지막에 큰 도장이 지도 전체에 찍힌다",
+    "en": "Step by step, regions tint, stamps land and the label changes; finally one huge stamp slams onto the whole map"
+  },
+  "requires": {
+    "prop": [
+      "map"
+    ]
+  },
+  "params": {
+    "steps": {
+      "type": "records",
+      "default": [
+        {
+          "at": 0.5,
+          "regions": [
+            "north"
+          ],
+          "stamps": [
+            [
+              400,
+              520
+            ],
+            [
+              560,
+              480
+            ]
+          ],
+          "label": "1"
+        },
+        {
+          "at": 1.2,
+          "regions": [
+            "east"
+          ],
+          "stamps": [
+            [
+              800,
+              680
+            ]
+          ],
+          "label": "2"
+        },
+        {
+          "at": 1.8,
+          "regions": [
+            "south"
+          ],
+          "stamps": [
+            [
+              420,
+              800
+            ],
+            [
+              520,
+              880
+            ]
+          ],
+          "label": "3"
+        }
+      ],
+      "fields": {
+        "at": {
+          "type": "number",
+          "label": {
+            "ko": "시각(초)",
+            "en": "Time (s)"
+          }
+        },
+        "regions": {
+          "type": "strings",
+          "label": {
+            "ko": "물드는 지역 이름",
+            "en": "Regions to tint"
+          }
+        },
+        "stamps": {
+          "type": "points",
+          "label": {
+            "ko": "도장 위치(종이 픽셀)",
+            "en": "Stamp positions (sheet pixels)"
+          }
+        },
+        "label": {
+          "type": "string",
+          "label": {
+            "ko": "이름표",
+            "en": "Label"
+          }
+        }
+      },
+      "label": {
+        "ko": "단계",
+        "en": "Steps"
+      }
+    },
+    "final_at": {
+      "type": "number",
+      "default": 2.4,
+      "label": {
+        "ko": "큰 도장 시각(초)",
+        "en": "Huge stamp time (s)"
+      },
+      "min": 0,
+      "max": 120
+    },
+    "final_label": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "큰 도장 뒤 이름표",
+        "en": "Label after the huge stamp"
+      }
+    },
+    "home_stamps": {
+      "type": "points",
+      "default": [],
+      "label": {
+        "ko": "처음부터 있는 도장",
+        "en": "Stamps there from the start"
+      }
+    },
+    "home_scale": {
+      "type": "number",
+      "default": 0.7,
+      "label": {
+        "ko": "처음 도장 크기",
+        "en": "Starting stamp size"
+      },
+      "min": 0.1,
+      "max": 3
+    },
+    "stamp_scale": {
+      "type": "number",
+      "default": 0.85,
+      "label": {
+        "ko": "도장 크기",
+        "en": "Stamp size"
+      },
+      "min": 0.1,
+      "max": 3
+    },
+    "stagger": {
+      "type": "number",
+      "default": 0.08,
+      "label": {
+        "ko": "도장 간격(초)",
+        "en": "Seconds between stamps"
+      },
+      "min": 0,
+      "max": 1
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+	"schema": 1,
+	"why": "AC-13 of goal reference-remake (#1386, started 2026-11-18): the issues in external_issues need a person or an outside party, or belong to other work, so the check leaves them open and untouched. external_prs are the PRs other sessions opened, other_goal_branches the branches of other goals. The check reads this copy because the goal's own notes are not shipped. How the list changed is in #947, #1118, #1294 and #1386.",
+	"repo": "NomaDamas/fishcut-dev",
+	"goal_start": "2026-11-18",
+	"tracking_issue": 1386,
+	"goal_branch": "goal/reference-remake",
+	"external_issues": [
+		156, 209, 247, 374, 393, 395, 409, 636, 646, 881, 902, 1128, 1234, 1270, 1283, 1294, 1301, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1324, 1368, 1390, 1391, 1392, 1393, 1394, 1395, 1396, 1397, 1398, 1399, 1400, 1401, 1402, 1414, 1416, 1417, 1418, 1419, 1424, 1431
+	],
+	"closing_comment_window": { "before_min": 10, "after_min": 1440 },
+	"goal_branch_prefix": "goal/",
+	"external_prs": [1415, 1420, 1430],
+	"other_goal_branches": ["goal/capcut-render"]
+}

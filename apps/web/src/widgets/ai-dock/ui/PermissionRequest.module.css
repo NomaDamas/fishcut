@@ -1,0 +1,110 @@
+/* The place of a waiting request, and the cards of a permission request (#2572) and of the approval of the script or the
+   draft (#2791). An empty place takes no gap in the conversation's column. */
+.place {
+	position: relative;
+	border-radius: var(--r-xl);
+}
+.place[data-empty] {
+	position: absolute;
+}
+.place:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+.request {
+	display: grid;
+	gap: 10px;
+	padding: 12px;
+	border-radius: var(--r-xl);
+	background: var(--fill-1);
+	box-shadow: inset 0 0 0 1px var(--dock-rule, var(--line));
+	font-size: 13px;
+	line-height: 1.5;
+}
+.request h3,
+.request p {
+	margin: 0;
+}
+.request h3 {
+	font-size: 13px;
+	font-weight: 650;
+}
+.part {
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+}
+.label,
+.note {
+	color: var(--text-2);
+	font-size: 12px;
+}
+/* the words of the model or of a file: every space and line as written, in the order written (no right-to-left turns) */
+.text,
+.plain {
+	min-width: 0;
+	direction: ltr;
+	unicode-bidi: isolate-override;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	tab-size: 4;
+	user-select: text;
+}
+.text {
+	padding: 8px 10px;
+	border-radius: var(--r-md);
+	background: var(--input);
+	font-family: ui-monospace, Menlo, monospace;
+	font-size: 12px;
+	line-height: 1.6;
+}
+.scroll {
+	max-height: 220px;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.scroll:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 1px;
+}
+/* the script is read, not checked letter by letter: the conversation's own face, and room for more lines */
+.script {
+	max-height: min(50vh, 360px);
+	font-family: inherit;
+	font-size: 13px;
+}
+.script ol {
+	margin: 0;
+	padding-inline-start: 2.4em;
+}
+.script li + li {
+	margin-top: 4px;
+}
+.script li::marker {
+	color: var(--text-2);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.answers a {
+	text-decoration: none;
+}
+.answers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.error {
+	color: var(--err);
+	overflow-wrap: anywhere;
+}
+@media (max-width: 760px), (pointer: coarse) {
+	.answers :is(button, a) {
+		min-height: 44px;
+	}
+}
+@media (forced-colors: active) {
+	.request,
+	.text {
+		border: 1px solid CanvasText;
+	}
+}

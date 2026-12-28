@@ -1,0 +1,24 @@
+{
+  "id": "jib",
+  "kind": "camera",
+  "name": {
+    "ko": "지미집",
+    "en": "Jib"
+  },
+  "description": {
+    "ko": "고정 축의 암이 호를 그리며 낮은 곳에서 높은 곳으로 오른다",
+    "en": "An arm of fixed length arcs up from low to high"
+  },
+  "params": {
+    "arm": {
+      "type": "number",
+      "default": 3.4,
+      "label": {
+        "ko": "암 길이",
+        "en": "Arm length"
+      },
+      "min": 1,
+      "max": 8
+    }
+  }
+}

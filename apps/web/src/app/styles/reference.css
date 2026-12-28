@@ -1,0 +1,385 @@
+/* --- references (레퍼런스 panel: videos kept for analysis, their player, 분석 and notes on their time, #904) ---- */
+.reference-panel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: auto;
+}
+
+.reference-add {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0 8px 8px;
+}
+
+/* the look of the panel's actions; a picker (OptionPicker) keeps its own */
+.reference-add button,
+.reference-analysis button:where(:not([role="combobox"])) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text);
+	font-size: 12px;
+}
+
+.reference-analysis button:where(:not([role="combobox"])) {
+	border: 0;
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.reference-analysis button:disabled,
+.reference-download-row button:disabled {
+	opacity: 0.5;
+}
+
+.reference-download {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 0 8px 8px;
+	font-size: 12px;
+}
+
+.reference-download-row {
+	display: flex;
+	gap: 4px;
+}
+
+.reference-download-row input {
+	flex: 1;
+	min-width: 0;
+	min-height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	color: var(--text);
+	font: inherit;
+}
+
+.reference-download-row button {
+	min-height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.reference-source {
+	margin: 0;
+	padding: 0 8px 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	font-size: 12px;
+}
+
+.reference-source-row {
+	display: flex;
+	gap: 8px;
+}
+
+.reference-source-label {
+	flex: none;
+	width: 5.5em;
+	color: var(--text-2);
+}
+
+.reference-source-value {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.reference-error {
+	color: var(--err);
+	overflow-wrap: anywhere;
+}
+
+.app-error {
+	display: grid;
+	place-content: center;
+	gap: 12px;
+	min-height: 100vh;
+	padding: 32px;
+	color: var(--text-body);
+	text-align: center;
+}
+
+.app-error-text {
+	margin: 0;
+	color: var(--text-2);
+}
+
+.reference-list {
+	margin: 0;
+	padding: 0 8px 8px;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.reference-list button {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text);
+	font-size: 12px;
+	text-align: left;
+}
+
+.reference-list button span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.reference-list button[aria-pressed="true"] {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+
+.reference-video {
+	display: block;
+	width: calc(100% - 16px);
+	max-height: 320px;
+	margin: 0 8px 8px;
+	border-radius: var(--r-sm);
+	background: #000;
+}
+
+.reference-video-status {
+	display: block;
+	margin: -4px 8px 8px;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.reference-analysis {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 0 8px 8px;
+	border-bottom: 1px solid var(--line);
+	font-size: 12px;
+}
+
+.reference-analysis label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.reference-analysis label.reference-check {
+	justify-content: flex-start;
+}
+
+.reference-analysis .select-root {
+	min-width: 0;
+	max-width: 70%;
+	font: inherit;
+}
+
+/* 구간 노트 tools and 구간 비교 (#904) */
+.span-compare-ranges input {
+	width: 64px;
+	padding: 2px 4px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--input);
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+}
+
+.reference-note-tools button,
+.span-compare-close {
+	min-height: 22px;
+	padding: 0 8px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text);
+	font-size: 11px;
+}
+
+.reference-note-tools {
+	display: flex;
+	gap: 4px;
+	margin-top: 2px;
+}
+
+.reference-note-tools button[aria-pressed="true"] {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+
+.review-note.is-span .review-note-time {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+
+.span-compare {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 8px 8px;
+	padding: 0 0 8px;
+	border: 1px solid var(--accent);
+	border-radius: var(--r-sm);
+	font-size: 12px;
+}
+
+.span-compare > :not(header) {
+	margin: 0 8px;
+}
+
+.span-compare-hypothesis {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.span-compare-ranges {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 4px 8px;
+	align-items: center;
+}
+
+.span-compare-label {
+	color: var(--text-2);
+}
+
+.span-compare-field {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+
+.span-compare-play {
+	min-height: 28px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: var(--accent);
+	color: var(--accent-ink);
+	font-size: 12px;
+}
+
+.span-compare-play:disabled {
+	opacity: 0.5;
+}
+
+.reference-stems {
+	padding-top: 8px;
+}
+
+.reference-stem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.reference-stem-label {
+	flex: none;
+	width: 3.5em;
+	color: var(--text-2);
+}
+
+.reference-stem audio {
+	flex: 1;
+	min-width: 0;
+	height: 28px;
+}
+
+.cuts-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 0 8px 8px;
+}
+
+.cuts-actions button {
+	min-height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text);
+	font-size: 12px;
+}
+
+.cuts-actions button.cuts-apply {
+	border: 0;
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.cuts-actions button:disabled {
+	opacity: 0.5;
+}
+
+.cuts-list {
+	margin: 0;
+	padding: 0 8px 8px;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.cut-row {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 4px 8px;
+	border-radius: var(--r-sm);
+	background: var(--control);
+	font-size: 12px;
+}
+
+.cut-row label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cut-row.is-shown {
+	opacity: 0.7;
+}
+
+.cut-kind {
+	font-weight: 600;
+}
+
+.cut-words {
+	overflow-wrap: anywhere;
+}
+
+.style-poster img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}

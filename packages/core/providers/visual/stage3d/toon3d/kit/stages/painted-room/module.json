@@ -1,0 +1,130 @@
+{
+  "id": "painted-room",
+  "kind": "stage",
+  "name": {
+    "ko": "칠한 방",
+    "en": "Painted room"
+  },
+  "description": {
+    "ko": "칠한 나무 바닥과 회벽의 방. 지도, 표지판, 로고를 걸 수 있고 뒷벽 가운데를 기둥으로 두를 수 있다",
+    "en": "A room with planked floor and limewashed walls for a map, a sign or a logo, with optional posts framing the back wall"
+  },
+  "area": {
+    "w": 9,
+    "d": 14
+  },
+  "params": {
+    "width": {
+      "type": "number",
+      "default": 9,
+      "label": {
+        "ko": "폭(m)",
+        "en": "Width (m)"
+      },
+      "min": 4,
+      "max": 30
+    },
+    "depth": {
+      "type": "number",
+      "default": 14,
+      "label": {
+        "ko": "깊이(m)",
+        "en": "Depth (m)"
+      },
+      "min": 4,
+      "max": 40
+    },
+    "back": {
+      "type": "number",
+      "default": -2.2,
+      "label": {
+        "ko": "뒷벽 위치(m)",
+        "en": "Back wall position (m)"
+      },
+      "min": -30,
+      "max": 0
+    },
+    "shelves": {
+      "type": "enum",
+      "default": "none",
+      "enum": [
+        "none",
+        "back",
+        "both"
+      ],
+      "label": {
+        "ko": "책장",
+        "en": "Shelves"
+      }
+    },
+    "windows": {
+      "type": "enum",
+      "default": "none",
+      "enum": [
+        "none",
+        "right",
+        "both"
+      ],
+      "label": {
+        "ko": "창",
+        "en": "Windows"
+      }
+    },
+    "beams": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "보와 등",
+        "en": "Beams and lanterns"
+      }
+    },
+    "floor": {
+      "type": "color",
+      "default": "a78350",
+      "label": {
+        "ko": "바닥 색",
+        "en": "Floor colour"
+      }
+    },
+    "wall": {
+      "type": "color",
+      "default": "e3d3ae",
+      "label": {
+        "ko": "벽 색",
+        "en": "Wall colour"
+      }
+    },
+    "ceiling": {
+      "type": "color",
+      "default": "6a4528",
+      "label": {
+        "ko": "천장과 보 색",
+        "en": "Ceiling and beam colour"
+      }
+    },
+    "alcove": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "뒷벽 가운데 기둥과 가로대",
+        "en": "Posts and a rail around the middle of the back wall"
+      }
+    },
+    "post": {
+      "type": "color",
+      "default": "9c2f26",
+      "label": {
+        "ko": "기둥 색",
+        "en": "Post colour"
+      }
+    },
+    "wainscot": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "뒷벽 아래 어두운 판",
+        "en": "Dark board along the foot of the back wall"
+      }
+    }
+  }
+}

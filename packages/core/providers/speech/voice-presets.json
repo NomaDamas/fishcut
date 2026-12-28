@@ -1,0 +1,26 @@
+{
+	"schema": "fishcut.voice-presets",
+	"version": 1,
+	"_about": "목소리 프리셋 (glossary, #1675): the shared voice presets of the repository, the one source of a narration voice's language, model, voice, speed and speaking instruction. A script style names a preset by id (`voice.preset`, `by_language.<lang>.preset`, speakers) instead of repeating these fields, and a style may still give `rate` itself. A model without a preset here is made at the language's planning estimate (rules.json `estimate_rate`). Rules: one preset per (model, language), because a model changed by params looks its rate up by that pair (narrationRate); no registered clone voice (a person's own voice lives in the device presets, 내 목소리 프리셋, and reads where a channel's 기본 목소리 or a video names it); `source` cites where the decision is written. Checked by voice-presets.test.ts.",
+	"presets": [
+		{
+			"id": "ko-supertonic-m1",
+			"label": "한국어 기본: Supertonic 3 M1",
+			"language": "ko",
+			"model": "supertonic-3",
+			"voice": "M1",
+			"rate": 8.5,
+			"source": "docs/decisions.md 2026-10-01 「TTS」(새 한국어 템플릿의 기본은 무료 Supertonic 3 M1, 속도 8.5), 2026-11-09 「레퍼런스 말 속도는 같은 방식으로 재서 비교한다」(줄 속도 8.5를 다시 확인)"
+		},
+		{
+			"id": "en-ryan-narrator",
+			"label": "영어 기본: Qwen3-TTS ryan, 교육 나레이터",
+			"language": "en",
+			"model": "qwen3-tts-customvoice-1.7b",
+			"voice": "ryan",
+			"rate": 5.5,
+			"instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+			"source": "속도 5.5: docs/decisions.md 2026-11-25 「영어 나레이션 속도를 6.0에서 5.5로 낮춘다」(6.0은 빠르게 들렸고 5.5로 다시 만들어 확인했다). 앞선 값은 2026-11-24 「목소리 프리셋과 영어 나레이션 속도 6.0」(7.4에서 6.0). 모델과 목소리와 발화 지시: docs/decisions.md 2026-10-01 「TTS」(영어 기본은 로컬 ryan과 스타일의 발화 지시). 승인한 발화 지시 문장의 날짜는 voice-and-timing.md 1절이 2026-10-19 사용자 결정으로 적는다(decisions.md에는 그 날짜의 항목이 없다)"
+		}
+	]
+}

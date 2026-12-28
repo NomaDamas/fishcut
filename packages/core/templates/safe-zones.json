@@ -1,0 +1,178 @@
+{
+	"$comment": "The platform safe zones of a 1080x1920 frame, the only place these numbers are written. Loaded by packages/core/providers/visual/hyperframes/python/safe_area.py (review tools), packages/core/providers/visual/hyperframes-command.ts (the caption band of `fishcut hf check`), packages/core/templates/subtitle-safe-zone.ts (the style check of subtitle boxes) and packages/core/templates/safe-zones.ts (the 플랫폼 화면 on a phone and in the Mac editor's preview). canvas.aspectTolerance: how far (relative) a picture may be from 9:16 and still have a zone. A platform's `label` is the name shown in messages. community: margins adapted from MaestroCut Video Report 2026, version 2026-10 (CC BY 4.0), the publisher's editing recommendations, not measured app coordinates. profiles: official guidance, checked 2026-10-21. Source evidence: research/2026-10-21-mobile-safe-zones/.",
+	"canvas": { "width": 1080, "height": 1920, "aspectTolerance": 0.01 },
+	"community": {
+		"label": "일반 영상 / 실무 참고 2026.10",
+		"kind": "community-guide",
+		"checkedAt": "2026-10-22",
+		"publishedAt": "2026-10-10",
+		"sourceTitle": "MaestroCut Video Report 2026",
+		"licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+		"notice": "제작 도구의 권장 여백을 가이드로 옮겼습니다. 앱 UI는 참고 재현입니다.",
+		"platforms": {
+			"youtube": {
+				"label": "YouTube",
+				"id": "youtube-community-2026",
+				"sourceUrl": "https://maestrocut.com/platform/youtube-shorts-video-size",
+				"margins": { "top": 240, "bottom": 420, "left": 60, "right": 160 }
+			},
+			"instagram": {
+				"label": "Instagram",
+				"id": "instagram-community-2026",
+				"sourceUrl": "https://maestrocut.com/platform/instagram-reels-video-size",
+				"margins": { "top": 285, "bottom": 380, "left": 60, "right": 120 }
+			},
+			"tiktok": {
+				"label": "TikTok",
+				"id": "tiktok-community-2026",
+				"sourceUrl": "https://maestrocut.com/platform/tiktok-video-size",
+				"margins": { "top": 160, "bottom": 480, "left": 60, "right": 160 }
+			}
+		}
+	},
+	"profiles": [
+		{
+			"id": "youtube-organic-guide",
+			"platform": "youtube",
+			"label": "일반 쇼츠 제작 가이드",
+			"kind": "organic-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://support.google.com/youtube/answer/16215842?hl=en",
+			"notice": "기기별 실제 시청 화면은 다를 수 있습니다.",
+			"exclusions": [
+				[0, 0, 1080, 288],
+				[0, 1382.4, 1080, 537.6],
+				[0, 0, 64.8, 1920],
+				[1015.2, 0, 64.8, 1920],
+				[847.8, 710.4, 232.2, 1209.6]
+			]
+		},
+		{
+			"id": "youtube-ads-universal",
+			"platform": "youtube",
+			"label": "광고 공통 PNG",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://support.google.com/google-ads/answer/13547298?hl=en",
+			"notice": "기기별 실제 시청 화면은 다를 수 있습니다.",
+			"exclusions": [
+				[0, 0, 1080, 288],
+				[0, 1248, 1080, 672],
+				[0, 0, 48, 1920],
+				[888, 0, 192, 1920]
+			]
+		},
+		{
+			"id": "instagram-reels-ad",
+			"platform": "instagram",
+			"label": "릴스 광고",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://www.facebook.com/business/ads-guide/update/video/instagram-reels/outcome-engagement",
+			"notice": "기기별 실제 시청 화면은 다를 수 있습니다.",
+			"exclusions": [
+				[0, 0, 1080, 268.8],
+				[0, 1248, 1080, 672],
+				[0, 0, 64.8, 1920],
+				[1015.2, 0, 64.8, 1920],
+				[853.2, 1152, 226.8, 768]
+			]
+		},
+		{
+			"id": "instagram-reels-ad-disclaimer",
+			"platform": "instagram",
+			"label": "고지 사항 광고",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://www.facebook.com/business/help/980593475366490",
+			"notice": "기기별 실제 시청 화면은 다를 수 있습니다.",
+			"exclusions": [
+				[0, 0, 1080, 268.8],
+				[0, 1152, 1080, 768],
+				[0, 0, 64.8, 1920],
+				[1015.2, 0, 64.8, 1920],
+				[853.2, 1152, 226.8, 768]
+			]
+		},
+		{
+			"id": "tiktok-infeed-standard",
+			"platform": "tiktok",
+			"label": "광고: 기본 LTR",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?lang=en",
+			"notice": "기기별 실제 시청 화면은 다를 수 있습니다.",
+			"exclusions": [
+				[0, 0, 1080, 240],
+				[0, 1260, 1080, 660],
+				[0, 0, 120, 1920],
+				[960, 0, 120, 1920],
+				[780, 840, 300, 1080]
+			]
+		},
+		{
+			"id": "tiktok-anchor-1",
+			"platform": "tiktok",
+			"label": "광고: 링크 + 설명 1줄",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?lang=en",
+			"notice": "2021년 공식 예시이며 현재 앱 화면을 측정한 값은 아닙니다.",
+			"exclusions": [
+				[0, 0, 1080, 252],
+				[0, 1108, 1080, 812],
+				[0, 0, 120, 1920],
+				[960, 0, 120, 1920],
+				[840, 360, 240, 1560]
+			]
+		},
+		{
+			"id": "tiktok-anchor-2",
+			"platform": "tiktok",
+			"label": "광고: 링크 + 설명 2줄",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?lang=en",
+			"notice": "2021년 공식 예시이며 현재 앱 화면을 측정한 값은 아닙니다.",
+			"exclusions": [
+				[0, 0, 1080, 252],
+				[0, 1042, 1080, 878],
+				[0, 0, 120, 1920],
+				[960, 0, 120, 1920],
+				[840, 360, 240, 1560]
+			]
+		},
+		{
+			"id": "tiktok-anchor-3",
+			"platform": "tiktok",
+			"label": "광고: 링크 + 설명 3줄",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?lang=en",
+			"notice": "2021년 공식 예시이며 현재 앱 화면을 측정한 값은 아닙니다.",
+			"exclusions": [
+				[0, 0, 1080, 252],
+				[0, 974, 1080, 946],
+				[0, 0, 120, 1920],
+				[960, 0, 120, 1920],
+				[840, 360, 240, 1560]
+			]
+		},
+		{
+			"id": "tiktok-anchor-4",
+			"platform": "tiktok",
+			"label": "광고: 링크 + 설명 4줄",
+			"kind": "ad-guide",
+			"checkedAt": "2026-10-21",
+			"sourceUrl": "https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads?lang=en",
+			"notice": "2021년 공식 예시이며 현재 앱 화면을 측정한 값은 아닙니다.",
+			"exclusions": [
+				[0, 0, 1080, 252],
+				[0, 906, 1080, 1014],
+				[0, 0, 120, 1920],
+				[960, 0, 120, 1920],
+				[840, 360, 240, 1560]
+			]
+		}
+	]
+}

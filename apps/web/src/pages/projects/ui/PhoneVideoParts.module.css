@@ -1,0 +1,81 @@
+.poster {
+	display: block;
+	flex: none;
+}
+.poster > :global(.mac-poster) {
+	margin: 0;
+	border-radius: 6px;
+	box-shadow: 0 0 0 0.5px var(--sep);
+}
+.poster[data-size="row"] {
+	width: 36px;
+}
+.poster[data-size="chip"] {
+	width: 14px;
+}
+.poster[data-size="chip"] > :global(.mac-poster) {
+	border-radius: 3px;
+}
+/* a line of a sheet that chooses a video */
+.poster[data-size="pick"] {
+	width: 27px;
+}
+.poster[data-size="pick"] > :global(.mac-poster) {
+	border-radius: 5px;
+}
+.poster[data-size="card"] > :global(.mac-poster) {
+	border-radius: 10px;
+}
+.poster[data-size="cell"] > :global(.mac-poster) {
+	border-radius: 9px;
+}
+/* the cover of a video without a picture has its name in it: the name stands beside or under a small one */
+.poster :global(.blueprint-name) {
+	display: none;
+}
+.status {
+	display: block;
+	overflow: hidden;
+	color: var(--text-2);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.status[data-kind="ask"] {
+	color: var(--warn);
+}
+.status[data-kind="work"] {
+	color: var(--accent-text);
+}
+.live {
+	background:
+		linear-gradient(
+			90deg,
+			var(--accent-text) 35%,
+			color-mix(in srgb, var(--accent-text) 38%, transparent) 50%,
+			var(--accent-text) 65%
+		)
+		0 0 / 220% 100%;
+	background-clip: text;
+	color: transparent;
+	animation: breathe 1.9s linear infinite;
+}
+@keyframes breathe {
+	from {
+		background-position: 130% 0;
+	}
+	to {
+		background-position: -90% 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.live {
+		background: none;
+		color: inherit;
+		animation: none;
+	}
+}
+:global(:root[data-motion="reduced"]) .live {
+	background: none;
+	color: inherit;
+	animation: none;
+}

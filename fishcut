@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# ./fishcut: the fishcut command line. It is the Fishcut CLI (apps/cli, which talks to the per-device daemon); the commands
+# that are repository tools and not daemon commands (library pack|usage, ffmpeg, compare, continuity, pii, motion,
+# licenses, check, export-public) run scripts/tools/fishcut_tools.py. `library install|link|check`, `hf` and `3d` are the
+# CLI's own, the same as in fishcut.app (apps/cli/src/library.ts, apps/cli/src/hf.ts, apps/cli/src/three-d.ts).
+# `./fishcut --help` lists both.
+set -euo pipefail
+
+# SSH and launchd often have a minimal PATH. Preserve its tool priority when adding Bun for child processes.
+bun_path=$(type -P bun || true)
+if [[ ! -f "$bun_path" || ! -x "$bun_path" ]]; then
+    bun_path=""
+    for candidate in "${BUN_INSTALL:+$BUN_INSTALL/bin/bun}" "${HOME:+$HOME/.bun/bin/bun}" /opt/homebrew/bin/bun /usr/local/bin/bun; do
+        if [[ -f "$candidate" && -x "$candidate" ]]; then
+            bun_dir=$(cd -- "${candidate%/*}" && pwd)
+            bun_path="$bun_dir/bun"
+            export PATH="${PATH:+$PATH:}$bun_dir"
+            break
+        fi
+    done
+fi
+
+require_bun() {
+    if [[ -z "$bun_path" ]]; then
+        echo "fishcut: Bun was not found. Install Bun (https://bun.sh) or add its bin directory to PATH." >&2
+        exit 127
+    fi
+}
+
+# A file's path with every link on the way followed (its own links, then its folder's).
+real() {
+    local p=$1 link
+    while [ -L "$p" ]; do
+        link=$(readlink "$p")
+        case "$link" in /*) p=$link ;; *) p=$(dirname "$p")/$link ;; esac
+    done
+    echo "$(cd "$(dirname "$p")" && pwd -P)/$(basename "$p")"
+}
+
+self=$0
+while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+root=$(cd "$(dirname "$self")" && pwd)
+
+tools() {
+    # the repository tools and what they start run the pinned ffmpeg (packages/core/ffmpeg/README.md)
+    if [ -z "${FISHCUT_FFMPEG:-}" ] || [ -z "${FISHCUT_FFPROBE:-}" ]; then
+        require_bun
+    fi
+    . "$root/scripts/ffmpeg/env.sh"
+    exec "$root/scripts/tools/fishcut_tools.py" "$@"
+}
+
+case "${1:-}" in
+    ffmpeg)
+        exec "$root/scripts/tools/fishcut_tools.py" "$@"
+        ;;
+    library)
+        case "${2:-}" in
+            install | link | check) ;;
+            *) tools "$@" ;;
+        esac
+        ;;
+    compare | continuity | pii | motion | licenses | check | export-public)
+        tools "$@"
+        ;;
+esac
+require_bun
+# The name the CLI's help and next-command hints show (#2248, apps/cli/README.md): `fishcut` when that name on PATH is
+# this file, else what this was run by (./fishcut, a path).
+cli_name=$0
+if on_path=$(command -v fishcut 2>/dev/null) && [ "$(real "$on_path")" = "$(real "$0")" ]; then
+    cli_name=fishcut
+fi
+export FISHCUT_CLI_NAME="$cli_name"
+exec "$bun_path" "$root/apps/cli/main.ts" "$@"

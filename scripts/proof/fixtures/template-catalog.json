@@ -1,0 +1,26 @@
+{
+	"schema": 1,
+	"why": "AC-9 of goal current-finish (#947): the frames and script styles that must be in the current catalog: the reference ones (templates/frames/*, templates/styles/* on 2026-11-09) plus list-card and top-list from PR #1006 (#998). The check reads the catalog through the current CLI (`templates list`), not file paths, so a rename of the folders does not break it. This file is the only copy of the two lists.",
+	"frames": [
+		"canvas",
+		"fullscreen",
+		"letterbox",
+		"list-card",
+		"manim-dark",
+		"post-app",
+		"product-stage"
+	],
+	"styles": [
+		"dev-demo",
+		"diagram",
+		"explainer",
+		"fact-narration",
+		"hey-claude",
+		"motion-graphics",
+		"post-story",
+		"tips",
+		"top-list",
+		"twist-tale",
+		"what-if"
+	]
+}

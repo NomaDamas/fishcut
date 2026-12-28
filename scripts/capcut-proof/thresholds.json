@@ -1,0 +1,18 @@
+{
+  "schema": "fishcut.capcut-thresholds",
+  "version": 1,
+  "status": "provisional until goldens",
+  "note": "The one canonical place for the AC-2 limits (docs/capcut/thresholds.md has the measurements behind each number). per_draft replaces a limit for one test draft; a draft is judged against the merge.",
+  "video": {
+    "ssim_mean_min": 0.999,
+    "ssim_p5_min": 0.995,
+    "ssim_min_min": 0.99,
+    "duration_diff_s_max": 0.034
+  },
+  "audio": {
+    "correlation_min": 0.99,
+    "spectral_lsd_db_max": 1.0,
+    "loudness_diff_lu_max": 0.1
+  },
+  "per_draft": {}
+}

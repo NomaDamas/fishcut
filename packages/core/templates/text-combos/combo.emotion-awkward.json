@@ -1,0 +1,23 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.emotion-awkward",
+	"order": 50,
+	"label": "민망할 때",
+	"duration_us": 2000000,
+	"layers": [
+		{
+			"text": "동공지진",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"font_size": 120,
+				"color": "#FFFFFF",
+				"stroke_color": "#111111",
+				"stroke_width": 6
+			},
+			"segment": {
+				"animation_combo": "sway"
+			}
+		}
+	]
+}

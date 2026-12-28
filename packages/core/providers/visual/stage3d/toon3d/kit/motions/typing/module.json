@@ -1,0 +1,83 @@
+{
+  "id": "typing",
+  "kind": "motion",
+  "name": {
+    "ko": "글자 입력",
+    "en": "Typing"
+  },
+  "description": {
+    "ko": "입력 칸이 나타나고 글자가 하나씩 들어간다. 간격이 0이면 처음부터 전부 보인다",
+    "en": "A field appears and fills one character at a time; an interval of 0 shows all of it from the start"
+  },
+  "cues": {
+    "appear": 0,
+    "type": 0.4
+  },
+  "requires": {
+    "prop": [
+      "text-field"
+    ]
+  },
+  "params": {
+    "at_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_y": {
+      "type": "number",
+      "default": 1.4,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": -1.2,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "scale": {
+      "type": "number",
+      "default": 0.93,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      },
+      "min": 0.05,
+      "max": 10
+    },
+    "interval": {
+      "type": "number",
+      "default": 0.09,
+      "label": {
+        "ko": "글자 간격(초)",
+        "en": "Seconds per character"
+      },
+      "min": 0,
+      "max": 2
+    },
+    "appear_seconds": {
+      "type": "number",
+      "default": 0.35,
+      "label": {
+        "ko": "나타나는 시간(초)",
+        "en": "Appear time (s)"
+      },
+      "min": 0.01,
+      "max": 5
+    }
+  }
+}

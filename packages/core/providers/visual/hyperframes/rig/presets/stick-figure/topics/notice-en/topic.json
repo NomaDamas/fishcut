@@ -1,0 +1,1 @@
+{"title": "Where did the professor post that", "lang": "en", "env": "room.js", "shared_env": "room.js", "shot_helpers": ["scene.js", "notice.js", "notice-shots.js"], "logos": {"kakaotalk": "kakaotalk.svg", "gmail": "gmail.svg", "microsoft-word": "microsoft-word.svg", "nomadamas": "nomadamas-mark.png"}, "sized_logos": ["microsoft-word.svg"]}

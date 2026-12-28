@@ -1,0 +1,16 @@
+{
+	"schema": "fishcut.hyperframes-runtime",
+	"version": 1,
+	"about": "How every Fishcut caller runs the pinned HyperFrames CLI: `fishcut hf` (apps/cli/src/hf.ts, in fishcut.app and a checkout) and the v2 HyperFrames provider (packages/core/providers/visual/hyperframes.ts). bin is relative to this folder and installed from bun.lock. env is added and drop_env removed from the caller's environment. snapshot_args keep snapshot from sending frames to Gemini. final_render is the final-render capture policy (#868): one screenshot worker without fast capture.",
+	"bin": "node_modules/.bin/hyperframes",
+	"env": {
+		"HYPERFRAMES_NO_TELEMETRY": "1",
+		"HYPERFRAMES_SKIP_SKILLS": "1"
+	},
+	"drop_env": ["GEMINI_API_KEY"],
+	"snapshot_args": ["--describe", "false"],
+	"final_render": {
+		"workers": "1",
+		"capture": ["--no-experimental-fast-capture"]
+	}
+}

@@ -1,0 +1,154 @@
+{
+	"checked": "2026-11-15",
+	"sources": [
+		{
+			"id": "youtube-audio-library",
+			"name": "YouTube 오디오 보관함",
+			"url": "https://www.youtube.com/audiolibrary",
+			"kind": "manual",
+			"media": ["audio"],
+			"condition": "표기가 필요한 곡은 영상 설명에 작가 표기, YouTube 밖 사용은 사이트에서 확인"
+		},
+		{
+			"id": "mixkit",
+			"name": "Mixkit",
+			"url": "https://mixkit.co/free-stock-music/",
+			"kind": "manual",
+			"media": ["audio"],
+			"condition": "출처 표기 불필요, 그 밖의 조건은 사이트에서 확인"
+		},
+		{
+			"id": "pixabay-music",
+			"name": "Pixabay 음악",
+			"url": "https://pixabay.com/music/",
+			"kind": "manual",
+			"media": ["audio"],
+			"condition": "출처 표기 불필요, 소리만 그대로 재배포 금지, 일부 곡 Content ID 클레임 가능"
+		},
+		{
+			"id": "incompetech",
+			"name": "Incompetech",
+			"url": "https://incompetech.com/music/royalty-free/music.html",
+			"kind": "manual",
+			"media": ["audio"],
+			"condition": "작가 표기 필수(CC BY 4.0), 영상에 보이게 표기"
+		},
+		{
+			"id": "openverse",
+			"name": "Openverse",
+			"url": "https://openverse.org/",
+			"kind": "api",
+			"media": ["audio"],
+			"condition": "곡마다 CC 라이선스가 달라 곡에서 확인",
+			"provider": "openverse",
+			"key_required": false,
+			"key_signup_url": "https://api.openverse.org/v1/#tag/auth/operation/register"
+		},
+		{
+			"id": "freesound",
+			"name": "Freesound",
+			"url": "https://freesound.org/",
+			"kind": "api",
+			"media": ["audio"],
+			"condition": "곡마다 CC 라이선스가 달라 곡에서 확인, 상업용 API 이용은 협의",
+			"provider": "freesound",
+			"key_required": true,
+			"key_signup_url": "https://freesound.org/apiv2/apply/",
+			"key_name": "FREESOUND_API_KEY"
+		},
+		{
+			"id": "mixkit-video",
+			"name": "Mixkit 영상",
+			"url": "https://mixkit.co/free-stock-video/",
+			"kind": "manual",
+			"media": ["video"],
+			"condition": "조건은 사이트에서 확인"
+		},
+		{
+			"id": "coverr-site",
+			"name": "Coverr 사이트",
+			"url": "https://coverr.co/",
+			"kind": "manual",
+			"media": ["video"],
+			"condition": "사이트에서 받은 영상은 상업 이용 가능, API로 받은 영상과 조건이 다름"
+		},
+		{
+			"id": "openverse-images",
+			"name": "Openverse 이미지",
+			"url": "https://openverse.org/",
+			"kind": "api",
+			"media": ["image"],
+			"condition": "사진마다 CC 라이선스가 달라 사진에서 확인",
+			"provider": "openverse-images",
+			"key_required": false
+		},
+		{
+			"id": "wikimedia-commons",
+			"name": "Wikimedia Commons",
+			"url": "https://commons.wikimedia.org/",
+			"kind": "api",
+			"media": ["image", "video"],
+			"condition": "파일마다 라이선스가 달라 파일에서 확인",
+			"provider": "wikimedia-commons",
+			"key_required": false
+		},
+		{
+			"id": "pexels",
+			"name": "Pexels",
+			"url": "https://www.pexels.com/",
+			"kind": "api",
+			"media": ["image", "video"],
+			"condition": "출처 표기 불필요, 다른 스톡 사이트나 배경화면 앱에 재배포 금지",
+			"provider": "pexels",
+			"key_required": true,
+			"key_signup_url": "https://www.pexels.com/api/",
+			"key_name": "PEXELS_API_KEY"
+		},
+		{
+			"id": "pixabay",
+			"name": "Pixabay",
+			"url": "https://pixabay.com/",
+			"kind": "api",
+			"media": ["image", "video"],
+			"condition": "출처 표기 불필요, 받은 그대로 단독 배포 금지",
+			"provider": "pixabay",
+			"key_required": true,
+			"key_signup_url": "https://pixabay.com/api/docs/",
+			"key_name": "PIXABAY_API_KEY"
+		},
+		{
+			"id": "nasa-images",
+			"name": "NASA 이미지와 영상",
+			"url": "https://images.nasa.gov/",
+			"kind": "api",
+			"media": ["image", "video"],
+			"condition": "NASA 출처 표기, NASA가 보증하는 것처럼 쓰지 않음, NASA 로고와 표시된 제3자 저작물은 따로 허락",
+			"provider": "nasa-images",
+			"key_required": false
+		},
+		{
+			"id": "coverr",
+			"name": "Coverr",
+			"url": "https://coverr.co/",
+			"kind": "api",
+			"media": ["video"],
+			"condition": "API로 받은 영상은 비상업 이용만, 사이트에서 받은 영상은 상업 이용 가능",
+			"provider": "coverr",
+			"key_required": true,
+			"key_signup_url": "https://api.coverr.co/docs/auth/",
+			"key_name": "COVERR_API_KEY"
+		},
+		{
+			"id": "coverr-audio",
+			"name": "Coverr 음악",
+			"url": "https://coverr.co/",
+			"kind": "api",
+			"media": ["audio"],
+			"condition": "API로 받은 음악은 비상업 이용만",
+			"provider": "coverr-audio",
+			"key_required": true,
+			"key_signup_url": "https://api.coverr.co/docs/auth/",
+			"key_name": "COVERR_API_KEY"
+		}
+	]
+}

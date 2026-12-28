@@ -1,0 +1,31 @@
+<!-- CSS -->
+      #bg { inset: 0; background: #101820; }
+      .sh { will-change: transform; }
+<!-- BODY -->
+        <div id="bg" class="abs"></div>
+<!-- JS -->
+      const palette = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93", "#ff924c"];
+      const shapes = [];
+      const base = Math.min(W, H);
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement("div");
+        el.className = "abs sh";
+        const s = Math.round(base * (0.16 + 0.03 * i));
+        el.style.width = s + "px"; el.style.height = s + "px";
+        el.style.background = palette[i];
+        el.style.borderRadius = i % 2 ? "50%" : "14%";
+        document.getElementById("stage").appendChild(el);
+        shapes.push({ el, s, i });
+      }
+      // Deterministic motion: each shape orbits on its own ellipse and spins; no text anywhere.
+      function render(t) {
+        const bgEl = document.getElementById("bg");
+        bgEl.style.background = "radial-gradient(circle at " + Math.round(50 + 30 * Math.sin(t * 0.7)) + "% " + Math.round(50 + 30 * Math.cos(t * 0.5)) + "%, #26364a, #0b1118)";
+        for (const { el, s, i } of shapes) {
+          const ph = (i / 6) * Math.PI * 2;
+          const x = W / 2 + Math.cos(t * (0.6 + 0.12 * i) + ph) * (W * 0.34) - s / 2;
+          const y = H / 2 + Math.sin(t * (0.5 + 0.1 * i) + ph) * (H * 0.30) - s / 2;
+          el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
+          el.style.transform = "rotate(" + Math.round(t * (40 + 25 * i)) + "deg) scale(" + (0.85 + 0.15 * Math.sin(t * 2 + ph)).toFixed(3) + ")";
+        }
+      }

@@ -1,0 +1,99 @@
+/* 모든 영상 on a phone (#2520). */
+.find {
+	display: flex;
+	flex: none;
+	align-items: center;
+	margin: 0 16px 6px;
+	border-radius: 14px;
+	background: var(--fill-1);
+	color: var(--text-2);
+}
+.find label {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	min-height: 46px;
+	padding: 0 14px;
+}
+.find button {
+	color: var(--text-2);
+}
+.find:focus-within {
+	box-shadow: 0 0 0 1.5px var(--accent-line);
+}
+.find input {
+	flex: 1;
+	min-width: 0;
+	height: 46px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	/* a field under 16px makes an iPhone zoom into it */
+	font-size: 16px;
+	appearance: none;
+}
+.find input::-webkit-search-cancel-button {
+	display: none;
+}
+.find input:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+.find input::placeholder {
+	color: var(--text-2);
+	opacity: 1;
+}
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 14px 0 calc(28px + env(safe-area-inset-bottom));
+}
+/* the wall on its way, in the wall's own room */
+.waiting {
+	padding: 0 12px;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px 8px;
+	margin: 0;
+	padding: 0 12px;
+	list-style: none;
+}
+.grid button {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: 9px;
+	background: none;
+	color: var(--text);
+	font-size: 12px;
+	line-height: 1.4;
+	text-align: start;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.grid button:active {
+	opacity: 0.7;
+}
+.grid strong {
+	display: block;
+	overflow: hidden;
+	margin-top: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+@media (min-width: 560px) {
+	.grid {
+		grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+	}
+}

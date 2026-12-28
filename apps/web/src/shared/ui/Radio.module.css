@@ -1,0 +1,74 @@
+/* The radio looks (#1234): every value is a token from tokens.css. Base UI marks the picked radio [data-checked]. */
+
+/* every group: Base UI scrolls the picked radio into view by summing offsetTop up to the group, so the group has to
+   be the radios' offsetParent, or a group that scrolls (이중 언어 자막's list) jumps on open */
+.group {
+	position: relative;
+}
+
+/* dot: the browser radio's size and place (13px, the margin it had), so a row of them keeps its line-up with the
+   native checkboxes beside it */
+.dot {
+	flex: none;
+	box-sizing: border-box;
+	display: inline-grid;
+	place-items: center;
+	width: 13px;
+	height: 13px;
+	margin: 3px 3px 0 5px;
+	border: 1px solid var(--field-edge);
+	border-radius: 50%;
+	background: var(--control);
+	vertical-align: middle;
+	cursor: default;
+}
+
+.dot[data-checked] {
+	border-color: var(--selection);
+	background: var(--selection-ink);
+}
+
+.dot:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.dot[data-disabled],
+.chip:is(:disabled, [data-disabled]) {
+	opacity: 0.45;
+}
+
+.indicator {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--selection);
+}
+
+.indicator[data-unchecked] {
+	display: none;
+}
+
+/* chip: a rounded button that names the choice; the picked one has a ring in the accent color */
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.chip {
+	min-height: 24px;
+	padding: 4px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--fill-2);
+	color: var(--text-2);
+	font: 12px var(--font);
+	cursor: default;
+}
+
+.chip[data-checked] {
+	background: var(--control);
+	color: var(--text);
+	box-shadow: 0 0 0 1px var(--accent);
+}

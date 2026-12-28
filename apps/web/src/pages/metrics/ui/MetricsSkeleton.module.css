@@ -1,0 +1,143 @@
+/* The shapes of the waiting screen; the frames round them are the parts' own classes. Heights are those of the loaded
+   parts. */
+
+/* the frames bring their own room */
+.waiting > [aria-hidden] {
+	gap: 0;
+}
+
+.pills > span {
+	border-radius: 999px;
+}
+
+.hero {
+	display: flex;
+	height: 90px;
+	flex-direction: column;
+}
+
+.hero > :nth-child(1) {
+	margin-top: 4px;
+}
+
+.hero > :nth-child(2) {
+	margin: 14px 0 12px;
+}
+
+.fact {
+	height: 63px;
+}
+
+/* a phone's text is a little taller */
+[data-phone] .hero {
+	height: 94px;
+}
+
+[data-phone] .fact {
+	height: 64px;
+}
+
+.fact > :nth-child(1) {
+	margin-top: 3px;
+}
+
+.fact > :nth-child(2) {
+	margin: 9px 0;
+}
+
+/* a day of the graph: its bar at the 평소 line and its picture at the foot */
+.day {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 4.6%;
+}
+
+.bar {
+	position: absolute;
+	left: 50%;
+	width: calc(100% - 2px);
+	max-width: 18px;
+	transform: translateX(-50%);
+}
+
+.strip {
+	position: absolute;
+	bottom: 28px;
+	left: 50%;
+	width: min(36px, calc(100% - 4px));
+	transform: translateX(-50%);
+}
+
+@container (max-width: 700px) {
+	.strip {
+		display: none;
+	}
+}
+
+.caption {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 8px;
+	padding: 3px 0 4px;
+}
+
+.thead {
+	display: block;
+	height: 46px;
+	background: var(--toolbar);
+}
+
+.row,
+.line {
+	display: flex;
+	align-items: center;
+}
+
+.row {
+	border-top: 1px solid var(--line);
+}
+
+.pin {
+	box-sizing: border-box;
+	width: var(--pin);
+	flex: none;
+	padding: 0 12px;
+}
+
+.cell {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	justify-content: flex-end;
+	padding: 0 12px;
+}
+
+.lines {
+	display: block;
+	margin-top: 8px;
+}
+
+.line {
+	gap: 11px;
+	padding: 8px 4px 8px 8px;
+	border-bottom: 1px solid var(--line);
+}
+
+.line > span:first-child {
+	width: 36px;
+	flex: none;
+}
+
+.words {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.more {
+	padding: 18px 0 8px;
+}

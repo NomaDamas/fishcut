@@ -1,0 +1,613 @@
+/* 키프레임 다이아몬드 on a selected clip (#1160): one per keyframe time, its shape telling the curve. The row sits in
+   the lane over the clip's foot, above the playhead's grab strip (z 8), so a keyframe at the playhead takes a press */
+.tl-kf-lane {
+	position: absolute;
+	bottom: 8px;
+	z-index: 9;
+	height: 12px;
+	pointer-events: none;
+}
+
+.timeline .tl-row:is(.is-thin, .is-overlay, .is-audio) .tl-kf-lane {
+	bottom: 4px;
+}
+
+.tl-kf-row {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.tl-kf {
+	position: absolute;
+	top: 1px;
+	width: 10px;
+	height: 10px;
+	margin-left: -5px;
+	box-sizing: border-box;
+	border: 1.5px solid #111;
+	background: #fff;
+	transform: rotate(45deg);
+	/* picked up and carried in time; a first keyframe sits on the clip's left trim edge, which is the ew-resize one */
+	cursor: grab;
+	pointer-events: auto;
+	touch-action: none;
+	transition: transform var(--dur, 0.12s);
+}
+
+.tl-kf:hover,
+.tl-kf.is-open {
+	background: var(--selection);
+	border-color: #fff;
+	transform: rotate(45deg) scale(1.25);
+}
+
+/* on a locked track a press still seeks to the keyframe, but it cannot be carried */
+.tl-kf.is-locked {
+	cursor: default;
+}
+
+.tl-kf.is-hold {
+	transform: none;
+}
+
+.tl-kf.is-hold:hover,
+.tl-kf.is-hold.is-open {
+	transform: scale(1.25);
+}
+
+.tl-kf:not(.is-linear):not(.is-hold):not(.is-mixed) {
+	border-radius: 3px;
+}
+
+/* 곡선 프리셋 window: 14 curve cards, a click applies at once */
+.kf-presets {
+	position: fixed;
+	z-index: 31;
+	width: 330px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: var(--panel);
+	box-shadow: var(--shadow-raised);
+}
+
+.kf-presets-head {
+	position: relative;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--line);
+	text-align: center;
+	font-size: 12px;
+}
+
+/* the close button: an icon with its tooltip, a 24px target (#1700) */
+.kf-presets-close {
+	position: absolute;
+	top: 50%;
+	left: 6px;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	margin-top: -12px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	cursor: default;
+}
+
+.kf-presets-close:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.kf-presets-grid {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 8px;
+	padding: 10px;
+}
+
+.kf-preset {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font: 10px var(--font);
+	cursor: default;
+}
+
+.kf-preset-glyph {
+	width: 52px;
+	height: 52px;
+	border: 1.5px solid transparent;
+	border-radius: var(--r-sm);
+	background: var(--control);
+	fill: none;
+	stroke: var(--text);
+	stroke-width: 2;
+	overflow: visible;
+}
+
+.kf-preset-rule {
+	stroke: var(--line);
+	stroke-width: 1;
+	stroke-dasharray: 2 2;
+}
+
+.kf-preset:hover .kf-preset-glyph,
+.kf-preset.is-on .kf-preset-glyph {
+	border-color: var(--accent);
+}
+
+.kf-preset.is-on {
+	color: var(--accent);
+}
+
+/* 값 그래프 on top of a selected clip (Alt+K): the row grows by its height (`--graph-h`, ValueGraph.tsx GRAPH_HEIGHT);
+   the head's name and buttons stay level with the clips under it (#1700) */
+.timeline .tl-row .tl-lane.has-graph .tl-seg {
+	top: calc(var(--graph-h) + 5px);
+}
+
+.timeline .tl-row:has(> .tl-lane.has-graph) > .tl-head {
+	padding-top: var(--graph-h);
+}
+
+.tl-graph {
+	position: absolute;
+	top: 3px;
+	z-index: 5;
+	box-sizing: border-box;
+	border: 1px solid var(--selection);
+	border-bottom: 0;
+	border-radius: var(--r-sm) var(--r-sm) 0 0;
+	background: color-mix(in srgb, var(--panel) 92%, #000);
+	overflow: hidden;
+}
+
+.tl-graph-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 6px;
+	border-bottom: 1px solid var(--line);
+	font-size: 11px;
+}
+
+.tl-graph-prop {
+	max-width: 110px;
+	height: 18px;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: 11px var(--font);
+}
+
+.tl-graph-curves,
+.tl-graph-nav {
+	display: flex;
+	gap: 6px;
+}
+
+.tl-graph-nav {
+	margin-left: auto;
+}
+
+.tl-graph-curve,
+.tl-graph-nav button {
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	color: var(--text-2);
+	font-size: 13px;
+	cursor: default;
+}
+
+.tl-graph .tl-graph-head .tl-graph-curve svg {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	overflow: visible;
+}
+
+.tl-graph-curve.is-on,
+.tl-graph-nav .kf-toggle.is-on {
+	color: var(--accent);
+}
+
+.tl-graph-curve:disabled,
+.tl-graph-nav button:disabled {
+	opacity: 0.35;
+}
+
+.tl-graph-plot {
+	display: block;
+	touch-action: none;
+}
+
+.tl-graph-rule {
+	stroke: var(--line);
+	stroke-dasharray: 3 3;
+}
+
+.tl-graph-label {
+	/* the axis numbers are read: --text-3 is 3.26:1 on white (#1688) */
+	fill: var(--text-label);
+	font: 9px var(--mono);
+}
+
+.tl-graph-line {
+	fill: none;
+	stroke: #f2c94c;
+	stroke-width: 1.5;
+}
+
+.tl-graph-arm {
+	stroke: var(--text-3);
+	stroke-width: 1;
+}
+
+.tl-graph-handle {
+	fill: var(--panel);
+	stroke: var(--selection);
+	stroke-width: 1.5;
+	cursor: grab;
+}
+
+.tl-graph-point {
+	fill: var(--selection);
+	stroke: #fff;
+	stroke-width: 1;
+	cursor: ns-resize;
+}
+
+/* a locked clip's points and handles are only dragged, which is refused */
+.tl-graph.is-locked :is(.tl-graph-point, .tl-graph-handle) {
+	cursor: not-allowed;
+}
+
+/* 속도 tab (#1160) */
+.insp-speed-body {
+	padding: 10px 14px;
+}
+
+.speed-presets {
+	grid-column: 1 / -1;
+	display: grid;
+	padding: 0;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+}
+
+.insp-speed-head {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.insp-row.insp-speed-head dd {
+	display: flex;
+	gap: 2px;
+	margin: 0;
+	min-height: 0;
+	padding: 0;
+	background: none;
+	overflow: visible;
+}
+
+.insp-length-row {
+	grid-column: 1 / -1;
+}
+
+.insp-length-cell {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+/* beside its label (#1729) the new length's field gives way in an inspector dragged to its narrowest */
+.insp-length-cell .insp-number {
+	flex-shrink: 1;
+	min-width: 56px;
+}
+
+.speed-curve-playhead {
+	stroke: var(--playhead);
+	stroke-width: 1;
+}
+
+.speed-preset-none {
+	width: 22px;
+	height: 22px;
+	margin: 3px 0;
+	border: 1.5px solid var(--text-3);
+	border-radius: 50%;
+	background: linear-gradient(
+		45deg,
+		transparent 46%,
+		var(--text-3) 46%,
+		var(--text-3) 54%,
+		transparent 54%
+	);
+}
+
+.speed-effect-glyph {
+	width: 100%;
+	height: 28px;
+	border-radius: 3px;
+}
+
+.speed-effect-glyph.is-flash {
+	background: radial-gradient(circle, #fff 0 30%, #8a8a8f 70%);
+}
+
+.speed-effect-glyph.is-blur_shake {
+	background: linear-gradient(90deg, #6b7280, #cbd5e1, #6b7280);
+	filter: blur(1.5px);
+}
+
+.speed-effect-glyph.is-fade_blur {
+	background: linear-gradient(90deg, #4b5563, transparent);
+	filter: blur(1px);
+}
+
+.speed-effect-glyph.is-retro_zoom {
+	background: radial-gradient(
+		circle,
+		#f59e0b 0 20%,
+		#b45309 21% 40%,
+		#78350f 41%
+	);
+}
+
+.speed-effect-glyph.is-rainbow {
+	background: linear-gradient(
+		90deg,
+		#ef4444,
+		#f59e0b,
+		#22c55e,
+		#3b82f6,
+		#a855f7
+	);
+}
+
+.speed-preset {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 4px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text-2);
+	font: 11px var(--font);
+	word-break: keep-all;
+	text-align: center;
+	cursor: default;
+}
+
+.speed-preset:hover:not(:disabled, .is-on) {
+	border-color: var(--field-edge);
+}
+
+.speed-preset.is-on {
+	border-color: var(--accent);
+	color: var(--text);
+	box-shadow: 0 0 0 1px var(--accent);
+}
+
+.speed-preset-glyph {
+	width: 100%;
+	height: 26px;
+}
+
+.speed-preset-glyph polyline {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 6;
+}
+
+.speed-curve {
+	grid-column: 1 / -1;
+	padding: 4px 0;
+}
+
+.speed-curve-svg {
+	width: 100%;
+	border-radius: var(--r-sm);
+	background: var(--fill-2);
+	touch-action: none;
+}
+
+.speed-curve-base {
+	stroke: var(--line-2);
+	stroke-dasharray: 3 3;
+}
+
+.speed-curve-tick {
+	/* the axis names are read: --text-3 is 2.96:1 here and 8px is the app's smallest text (#1688) */
+	fill: var(--text-label);
+	font: 11px var(--font);
+	text-anchor: end;
+}
+
+.speed-curve-line {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 2;
+}
+
+.speed-curve-point {
+	fill: #fff;
+	stroke: var(--accent);
+	stroke-width: 2;
+	cursor: grab;
+}
+
+.speed-curve-point:hover {
+	fill: var(--accent);
+}
+
+/* CapCut식 < ◇ > beside a field or a section header, and a section's 초기화 */
+.kf-nav {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+}
+
+.kf-step {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	font-size: 14px;
+	cursor: default;
+}
+
+.kf-step:hover:not(:disabled),
+.insp-section-reset:hover:not(:disabled) {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.kf-step:disabled,
+.insp-section-reset:disabled {
+	opacity: 0.3;
+}
+
+/* a section header's tools sit before its <details> and over the header's right end (Section.tsx): a <summary>
+   holds no buttons. The header keeps the height the tools gave it and leaves them room. */
+.insp-section-wrap {
+	position: relative;
+}
+
+.insp-section-wrap > .insp-section > summary {
+	min-height: 48px;
+	padding-right: 120px;
+}
+
+.insp-section-tools {
+	position: absolute;
+	top: 12px;
+	right: 14px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: 400;
+}
+
+.insp-section-reset {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	font-size: 14px;
+	cursor: default;
+}
+
+/* 조정 tab: the automatic ones as one-press rows, the sliders in groups, 전체 적용 at the foot */
+.insp-action-row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.insp-action-row .select-root {
+	flex: 1;
+	min-width: 0;
+}
+
+.insp-watermark-list {
+	margin: 8px 0 0;
+	padding: 0;
+	color: var(--text-2);
+	font-size: 11px;
+	list-style: none;
+}
+
+.insp-watermark-list li + li {
+	margin-top: 4px;
+}
+
+.insp-hint {
+	margin: 8px 0 0;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.insp-adjust-group + .insp-adjust-group {
+	margin-top: 10px;
+}
+
+.insp-group-title {
+	margin: 0 0 6px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.insp-tab-foot {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	justify-content: flex-end;
+	padding: 10px 14px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+}
+
+/* AI 화풍 tab: the controls stay off while no provider is connected */
+.insp-restyle {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 14px;
+}
+
+.insp-restyle-none {
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: var(--r-sm);
+	background: var(--fill-2);
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.insp-restyle.is-off .insp-group {
+	opacity: 0.5;
+}
+
+.insp-restyle .insp-group .insp-text {
+	grid-column: 1 / -1;
+}
+
+.insp-readout {
+	grid-column: 1 / -1;
+	color: var(--text-2);
+	font-size: 12px;
+}

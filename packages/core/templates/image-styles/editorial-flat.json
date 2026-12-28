@@ -1,0 +1,12 @@
+{
+	"schema": "fishcut.image-style",
+	"id": "editorial-flat",
+	"order": 40,
+	"label": "에디토리얼 플랫",
+	"label_en": "Editorial flat",
+	"preview": "editorial-flat.webp",
+	"swatches": ["#1b2a49", "#f2842c", "#f6ead7"],
+	"prompt": "flat editorial illustration with a soft paper texture and a limited palette.",
+	"palette": "deep navy, warm orange and cream",
+	"avoid": "photorealism, 3D rendering, heavy outlines."
+}

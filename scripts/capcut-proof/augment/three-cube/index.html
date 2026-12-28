@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=640, height=360">
+<style>html,body{margin:0;background:transparent}#root{position:relative;width:640px;height:360px;overflow:hidden;background:transparent}
+canvas{position:absolute;left:0;top:0;width:640px;height:360px}</style>
+<script src="assets/three.min.js"></script></head>
+<body><div id="root" data-composition-id="cube" data-fps="30" data-start="0" data-duration="2" data-width="640" data-height="360">
+<div id="stage" class="clip" data-start="0" data-duration="2" data-track-index="0"><canvas id="c" width="640" height="360"></canvas></div></div>
+<script>
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById("c"),alpha:true,antialias:true,preserveDrawingBuffer:true});
+renderer.setClearColor(0x000000,0);renderer.setSize(640,360,false);
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(45,640/360,0.1,100);camera.position.set(0,0,3);
+const cube=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.MeshBasicMaterial({color:0x34c759}));scene.add(cube);
+function set(t){cube.rotation.x=t*1.5;cube.rotation.y=t*2.1;cube.position.x=(t-1)*0.9;renderer.render(scene,camera)}
+const tl={_t:0,paused:true,duration(){return 2},time(v){if(v===undefined)return this._t;this._t=v;set(v);return this},seek(v){return this.time(v)},totalTime(v){return this.time(v)},pause(){return this},play(){return this},progress(){return this._t/2},totalDuration(){return 2},getChildren(){return []},eventCallback(){return this}};
+window.__timelines=window.__timelines||{};window.__timelines["cube"]=tl;set(0);
+</script></body></html>

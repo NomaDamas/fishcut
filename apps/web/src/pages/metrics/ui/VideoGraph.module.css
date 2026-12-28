@@ -1,0 +1,247 @@
+.graph {
+	position: relative;
+	height: 302px;
+	min-width: 0;
+	margin: 8px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.line {
+	position: absolute;
+	right: 0;
+	left: 50px;
+	border-top: 1px solid var(--line);
+}
+
+.line[data-base] {
+	border-color: var(--text-3);
+}
+
+.line span {
+	position: absolute;
+	top: 0;
+	left: -50px;
+	transform: translateY(-50%);
+	color: var(--text-2);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+/* 평소 is the line everything is read against */
+.line[data-base] span {
+	color: var(--text);
+}
+
+.plot {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 24px;
+	left: 50px;
+}
+
+.rule {
+	position: absolute;
+	top: 26px;
+	bottom: 0;
+	border-left: 1px solid var(--line);
+}
+
+.day {
+	position: absolute;
+	bottom: -22px;
+	transform: translateX(-50%);
+	color: var(--text-2);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.bar {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+}
+
+.bar:hover {
+	background: var(--fill-1);
+}
+
+.bar[aria-pressed="true"] {
+	background: var(--fill-4);
+}
+
+.bar:focus-visible {
+	z-index: 1;
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+.fill {
+	position: absolute;
+	left: 50%;
+	/* a long period leaves less than 2px a place; the bar still shows (#2655) */
+	width: max(1px, calc(100% - 2px));
+	max-width: 18px;
+	border-radius: 4px 4px 0 0;
+	transform: translateX(-50%);
+}
+
+.fill[data-under] {
+	border-radius: 0 0 4px 4px;
+}
+
+.bar[data-tone="low"] .fill {
+	background: var(--tone-low);
+}
+.bar[data-tone="middle"] .fill {
+	background: var(--tone-middle);
+}
+.bar[data-tone="high"] .fill {
+	background: var(--tone-high);
+}
+/* under 24 hours old: an outline, no colour */
+.bar[data-tone="new"] .fill {
+	border: 1.5px solid var(--text-2);
+}
+
+/* on a phone each bar takes half of the empty room between two days too, so a finger between them picks one */
+[data-phone] .bar::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: calc(var(--after) * -100%);
+	bottom: 0;
+	left: calc(var(--before) * -100%);
+}
+
+.mark {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	color: var(--text);
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.under {
+	position: absolute;
+	bottom: 4px;
+	left: 50%;
+	overflow: hidden;
+	width: min(36px, calc(100% - 4px));
+	aspect-ratio: 9 / 16;
+	border-radius: 5px;
+	background: var(--fill-2);
+	transform: translateX(-50%);
+}
+
+.bar[data-faded] > * {
+	opacity: 0.22;
+}
+
+.best {
+	position: absolute;
+	width: 40px;
+	height: 71px;
+	overflow: hidden;
+	margin-left: -20px;
+	border-radius: 6px;
+	background: var(--fill-2);
+	pointer-events: none;
+}
+
+.best[data-faded] {
+	opacity: 0.22;
+}
+
+.bestPicture {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.best > span:last-child {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background: rgb(0 0 0 / 0.78);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 17px;
+	text-align: center;
+}
+
+.under img,
+.bestPicture img,
+.tipPicture img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.tip {
+	position: absolute;
+	top: 8px;
+	z-index: 2;
+	display: flex;
+	width: 256px;
+	gap: 10px;
+	padding: 9px;
+	border-radius: 10px;
+	background: var(--raise);
+	box-shadow: var(--shadow-window);
+	pointer-events: none;
+}
+
+.tip > div {
+	min-width: 0;
+}
+
+.tip strong {
+	font-size: 15px;
+}
+
+.tipPicture {
+	flex-shrink: 0;
+	overflow: hidden;
+	width: 44px;
+	height: 78px;
+	border-radius: 6px;
+	background: var(--fill-2);
+}
+
+.tipName {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tip small {
+	color: var(--text-2);
+}
+
+@container (max-width: 700px) {
+	.day[data-wide] {
+		display: none;
+	}
+}
+
+@container (max-width: 700px) {
+	.under,
+	.mark,
+	.best {
+		display: none;
+	}
+	.graph[data-few] {
+		height: 236px;
+	}
+}

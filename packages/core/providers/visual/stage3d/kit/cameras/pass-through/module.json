@@ -1,0 +1,17 @@
+{
+  "id": "pass-through",
+  "kind": "camera",
+  "name": {
+    "ko": "패스스루",
+    "en": "Pass through"
+  },
+  "description": {
+    "ko": "문밖에서 출발해 문틀을 통과해 들어간다. 문이 있는 배경 세트만 된다",
+    "en": "Starts outside and flies through a door frame; needs a stage with a door"
+  },
+  "requires": {
+    "stage": [
+      "door"
+    ]
+  }
+}

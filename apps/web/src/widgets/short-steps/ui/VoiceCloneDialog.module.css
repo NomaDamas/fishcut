@@ -1,0 +1,121 @@
+/* The <dialog> is the shared Dialog's layer over the whole window (shared/ui Dialog, .dialog in app/styles.css); the
+   window is this panel inside it. It has the editor's window face, as the export window has it: panel level, a hairline
+   edge and the window shadow (#1728). The --dialog-* tokens belong to the settings dialog and are not set over the
+   editor. */
+.panel {
+	display: grid;
+	gap: 20px;
+	width: min(560px, 100%);
+	padding: 24px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-xl);
+	background: var(--panel);
+	color: var(--content-primary);
+	box-shadow: var(--shadow-window);
+}
+
+.head {
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.head h2 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.close {
+	border: 0;
+	background: transparent;
+	color: var(--content-secondary);
+	cursor: pointer;
+	font-size: 20px;
+}
+
+/* the D2 card (#1731, as the project settings window's): the --input fill one step under the panel and no line of
+   its own; high contrast draws the edge every island has (--pane-edge) */
+.guide {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 12px;
+	border-radius: var(--r-md);
+	background: var(--input);
+	outline: 1px solid var(--pane-edge);
+	outline-offset: -1px;
+	line-height: 1.55;
+}
+
+.guide strong {
+	font-size: 12px;
+	color: var(--content-secondary);
+}
+
+.guide q {
+	font-size: 16px;
+	quotes: "“" "”";
+}
+
+.fields {
+	display: grid;
+	gap: 12px;
+}
+
+.field {
+	display: grid;
+	gap: 6px;
+}
+
+.field span {
+	font-size: 12px;
+	color: var(--content-secondary);
+}
+
+/* typed entries are recessed (--input) at the control height, the editor's other fields' look: no line in the dark
+   theme (--field-line is clear there), the light theme keeps its edge (#1731) */
+.field input,
+.field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-ctl);
+	background: var(--input);
+	color: var(--content-primary);
+	font: inherit;
+	font-size: 12px;
+}
+
+.field input {
+	height: var(--ctl);
+	padding: 0 8px;
+}
+
+.field textarea {
+	min-height: 80px;
+	padding: 6px 8px;
+	resize: vertical;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.status {
+	color: var(--content-secondary);
+	font-size: 12px;
+}
+
+.error {
+	color: var(--status-error);
+	font-size: 12px;
+}
+
+.recording {
+	color: var(--status-error);
+	font-weight: 600;
+}

@@ -1,0 +1,170 @@
+/* --- 타임라인 메뉴 (CapCut식 right-click menu, #1168) ------------------------------------------------------ */
+.ctx-menu-root {
+	position: fixed;
+	inset: 0 auto auto 0;
+	z-index: 60;
+}
+
+.ctx-menu {
+	position: fixed;
+	min-width: 220px;
+	max-height: calc(100vh - 16px);
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	padding: 4px;
+	/* one level up from what it opens over (CapCut식, #1728) */
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md);
+	background: var(--raise);
+	box-shadow: var(--shadow-window);
+	outline: none;
+}
+
+.ctx-menu-item {
+	display: grid;
+	grid-template-columns: 14px minmax(0, 1fr) auto 10px;
+	align-items: center;
+	gap: 6px;
+	min-height: 26px;
+	padding: 3px 8px 3px 6px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text);
+	font-size: 12.5px;
+	text-align: left;
+	white-space: nowrap;
+	cursor: default;
+	outline: none;
+	box-shadow: none;
+}
+
+.ctx-menu-item.is-active:not(.is-disabled),
+.ctx-menu-item:focus-visible:not(.is-disabled) {
+	background: var(--accent);
+	color: var(--accent-ink);
+}
+
+.ctx-menu-item.is-disabled {
+	color: var(--text-disabled);
+}
+
+.ctx-menu-item.is-danger:not(.is-active, :focus-visible, .is-disabled) {
+	color: var(--err);
+}
+
+/* names the items under it (the settings' menus, #2589) */
+.ctx-menu-group {
+	display: flex;
+	flex-direction: column;
+}
+
+.ctx-menu-heading {
+	padding: 7px 9px 3px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.ctx-menu-icon {
+	display: grid;
+	place-items: center;
+}
+
+.ctx-menu-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ctx-menu-hint {
+	max-width: 190px;
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 11.5px;
+	text-overflow: ellipsis;
+}
+
+.ctx-menu-item.is-active:not(.is-disabled) .ctx-menu-hint,
+.ctx-menu-item:focus-visible:not(.is-disabled) .ctx-menu-hint {
+	color: inherit;
+}
+
+.ctx-menu-check {
+	font-size: 11px;
+	text-align: center;
+}
+
+.ctx-menu-key {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	opacity: 0.7;
+	font-family: inherit;
+	font-size: 12px;
+	letter-spacing: 0.08em;
+}
+
+/* on the picked item the accent fill is the ground: 70% of --accent-ink on it is 4.00:1 light, 3.56:1 dark (#1688) */
+.ctx-menu-item.is-active:not(.is-disabled) .ctx-menu-key,
+.ctx-menu-item:focus-visible:not(.is-disabled) .ctx-menu-key {
+	opacity: 1;
+}
+
+.ctx-menu-more {
+	font-size: 13px;
+	line-height: 1;
+	text-align: right;
+}
+
+.ctx-menu-sep {
+	width: calc(100% - 12px);
+	height: 1px;
+	margin: 4px 6px;
+	border: 0;
+	background: var(--line);
+}
+
+/* 조각 끄기: the segment stays, dimmed (CapCut식) */
+.tl-seg.is-disabled {
+	opacity: 0.42;
+	filter: grayscale(0.6);
+}
+
+/* 범위 on the ruler */
+.tl-range {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-inline: 2px solid var(--accent);
+	background: var(--accent-soft);
+	pointer-events: none;
+}
+
+/* 조각 다듬기 and 화면 자르기 windows */
+.segment-dialog-note {
+	margin: 0;
+	color: var(--text-2);
+	line-height: 1.5;
+}
+
+.segment-dialog-range {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 44px;
+	align-items: center;
+	gap: 8px;
+}
+
+.segment-dialog-range output {
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.segment-dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding-top: 4px;
+}

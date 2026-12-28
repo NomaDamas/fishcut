@@ -1,0 +1,141 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "post-story",
+	"label": "게시글 사연",
+	"summary": "허락받은 게시글이나 댓글 타래 캡처를 쓴 사람 말투 그대로 읽고, 캐릭터 반응 몇 마디로 끝내는 사연 낭독",
+	"card_summary": "게시글 캡처를 읽어 주는 사연 낭독",
+	"source": "기존 템플릿 기준 문서: templates/styles/post-story/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 6절(에셋), 7절(오디오), 9절(검수), style.json(voice); 자막 수치는 templates/frames/letterbox/FRAME.md 1절(5어절, 800px)",
+	"frame": "letterbox",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1"
+	},
+	"structure": [
+		{
+			"id": "hook",
+			"role": "topic",
+			"devices": ["hook"],
+			"label": "도입(0~2초)",
+			"rule": "제목을 읽는다. 사연의 결론, 누구나 들어 본 말, 사건 한 줄, 글 제목 그대로 중 하나다. letterbox에서는 제목을 읽는 동안 흰 제목 카드를 띄우므로 첫 문장을 짧게 쓴다"
+		},
+		{
+			"id": "post",
+			"role": "context",
+			"label": "글(2초~)",
+			"rule": "원글을 줄 단위로 그대로 읽고 읽는 동안 해설을 넣지 않는다. 글 안에 반전 재료(질문, 숫자, 공식 주장)가 있다"
+		},
+		{
+			"id": "thread",
+			"role": "development",
+			"devices": ["escalation"],
+			"label": "댓글 타래면 댓글과 답글",
+			"rule": "순서대로 읽는다. 두세 번 엇나가는 댓글과 글쓴이 답글이 대화가 된다"
+		},
+		{
+			"id": "reaction",
+			"role": "outcome",
+			"label": "반응",
+			"rule": "글이 뒤집히는 지점 바로 뒤에 캐릭터나 화자가 짧게 받아친다. 반응은 영상의 55% 이하"
+		},
+		{
+			"id": "end",
+			"role": "outcome",
+			"label": "끝",
+			"rule": "반응 한마디나 캐릭터 대사로 끝낸다. CTA는 없다"
+		}
+	],
+	"numeric": {
+		"duration_us": { "min": 20000000, "max": 40000000 },
+		"screen_state_max_us": 3000000,
+		"first_change_max_us": 2500000,
+		"subtitle": {
+			"max_words": 5,
+			"target_us": 1500000,
+			"avg_us": { "min": 1000000, "max": 2500000 },
+			"one_line": true
+		}
+	},
+	"tone": [
+		"글은 쓴 사람의 말투 그대로 읽는다: 존댓말 글은 존댓말, 반말 댓글은 반말",
+		"반응은 짧게 받아친다(\"예?\", \"똑같다고요?\", \"난리 났다\")",
+		"글을 고쳐 읽지 않는다. 줄이거나 뺀 곳은 기록한다"
+	],
+	"assets": [
+		{
+			"use": "글",
+			"prefer": "직접 쓴 글, 허락받은 글, 공개 오픈소스 이슈 캡처(라이트 모드). 남의 커뮤니티 글은 쓰지 않는다"
+		},
+		{
+			"use": "읽는 줄 드러내기",
+			"prefer": "아직 읽지 않은 줄을 패널 바탕색 상자로 가린 캡처를 줄마다 한 장씩, 전환은 cut"
+		},
+		{ "use": "반전 문장", "prefer": "그 줄에 빨간 강조 박스" },
+		{
+			"use": "반응 구간",
+			"prefer": "반응하는 캐릭터의 만화풍 생성 그림(캐릭터 시트 먼저) 위에 자막. 말하는 캐릭터가 바뀌면 그림도 바꾼다"
+		},
+		{
+			"use": "로그인해야 보이는 글",
+			"prefer": "캡처하지 않고 허락받은 글만 흰 판 위에 글자로 다시 쓴다"
+		}
+	],
+	"transitions": {
+		"next_line": "cut",
+		"reaction": "cut + 효과음"
+	},
+	"audio": {
+		"bgm": "always",
+		"mix_profile": "spoken",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "제목 = 화면 제목 = 제목 카드 = 첫마디",
+			"check": "title_first"
+		},
+		{
+			"item": "제목이 사연의 결론, 누구나 들어 본 말, 사건 한 줄, 글 제목 그대로 중 하나다",
+			"check": null
+		},
+		{
+			"item": "글을 쓴 사람의 말투 그대로 읽고, 글을 읽는 동안 해설이 없다",
+			"check": null
+		},
+		{
+			"item": "글 안의 반전 재료 바로 뒤에 반응이 오고, 반응이 짧다(영상의 55% 이하)",
+			"check": null
+		},
+		{
+			"item": "끝이 반응 한마디나 캐릭터 대사다. CTA가 없다",
+			"check": null
+		},
+		{ "item": "길이 20~40초", "check": "duration" },
+		{
+			"item": "첫 그림 변화 2.5초 이내, 한 그림 유지 3초 이하(줄이 하나 늘어나는 것도 변화로 센다)",
+			"check": "first_change, screen_state"
+		},
+		{
+			"item": "자막은 한 번에 한 줄, 5어절 이하",
+			"check": "subtitle_words, subtitle_one_line, subtitle_avg"
+		},
+		{
+			"item": "흰 제목 카드로 시작하고 카드 구간에 자막이 없다",
+			"check": "card, card_no_subtitle"
+		},
+		{
+			"item": "모든 글이 쓸 수 있는 에셋이고 허락과 출처 기록이 있다. 허락받지 않은 아이디, 이름, 프로필 사진이 없다",
+			"check": null
+		},
+		{ "item": "말하는 캐릭터가 바뀌면 그림이 바뀐다", "check": null },
+		{ "item": "BGM이 깔리고 마지막 0.5초에도 남아 있다", "check": "bgm" },
+		{
+			"item": "나레이션이 스타일 프로필의 목표 음량에 맞춰져 있다(음량 맞춤)",
+			"check": "narration_loudness"
+		},
+		{
+			"item": "단어 시각이 실제 나레이션에 맞춰져 있다(정렬 후 measured)",
+			"check": "timing_measured"
+		}
+	]
+}

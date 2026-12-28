@@ -1,0 +1,587 @@
+{
+  "assets": [
+    {
+      "id": "asset_b1e932f2c8e1",
+      "kind": "audio",
+      "name": "Narration",
+      "props": {
+        "channels": 1,
+        "duration_us": 12631292,
+        "sample_rate": 48000
+      },
+      "provenance": {
+        "job_id": "job_946c1f5ad1e1",
+        "params": {
+          "language": "en",
+          "line_ids": [
+            "l1",
+            "l2",
+            "l3",
+            "l4",
+            "l5"
+          ],
+          "line_spans": [
+            {
+              "cached": false,
+              "end_us": 1820650,
+              "line_id": "l1",
+              "model": "qwen3-tts-customvoice-1.7b",
+              "onset_us": 30297,
+              "start_us": 0,
+              "voice": {
+                "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+                "mode": "preset",
+                "name": "ryan"
+              }
+            },
+            {
+              "cached": true,
+              "end_us": 3823032,
+              "line_id": "l2",
+              "model": "qwen3-tts-customvoice-1.7b",
+              "onset_us": 1887304,
+              "start_us": 1857007,
+              "voice": {
+                "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+                "mode": "preset",
+                "name": "ryan"
+              }
+            },
+            {
+              "cached": false,
+              "end_us": 6843444,
+              "line_id": "l3",
+              "model": "qwen3-tts-customvoice-1.7b",
+              "onset_us": 3889685,
+              "start_us": 3859388,
+              "voice": {
+                "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+                "mode": "preset",
+                "name": "ryan"
+              }
+            },
+            {
+              "cached": false,
+              "end_us": 9906828,
+              "line_id": "l4",
+              "model": "qwen3-tts-customvoice-1.7b",
+              "onset_us": 6910098,
+              "start_us": 6879801,
+              "voice": {
+                "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+                "mode": "preset",
+                "name": "ryan"
+              }
+            },
+            {
+              "cached": true,
+              "end_us": 12636364,
+              "line_id": "l5",
+              "model": "qwen3-tts-customvoice-1.7b",
+              "onset_us": 9973481,
+              "start_us": 9943184,
+              "voice": {
+                "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+                "mode": "preset",
+                "name": "ryan"
+              }
+            }
+          ],
+          "line_texts": [
+            "This spacecraft is now one light-day from Earth.",
+            "Say hello today, and it hears you tomorrow.",
+            "Voyager 1 left in 1977, and showed us Jupiter up close.",
+            "In 1990, it turned around and photographed home.",
+            "Forty-nine years later, it is still calling."
+          ],
+          "measured_rate": 5.5,
+          "model": "qwen3-tts-customvoice-1.7b",
+          "rate": 5.5,
+          "tempo": 1.65,
+          "voice": {
+            "instruct": "Read as a professional educational narrator in a normal, clearly projected speaking voice, with consistent energy, crisp diction, and a conversational medium pace.",
+            "mode": "preset",
+            "name": "ryan"
+          }
+        },
+        "provider": "mlx-qwen3-tts",
+        "recipe_hash": "1b6df0693ea295db625fbbf5979ec993e05f329595324ccc10d9b234fcabaf88"
+      },
+      "source": {
+        "bytes": 410281,
+        "path": "media/speech/narration.flac",
+        "root": "project",
+        "sha256": "804f0c9a1c29358ee31ca8ee80251ef3f4b5666f4f6a94e355355da7a64890bf"
+      }
+    },
+    {
+      "id": "asset_418aa2ba7d3d",
+      "kind": "image",
+      "name": "Voyager model",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 205401,
+        "path": "media/imported/voyager-model.jpg",
+        "root": "project",
+        "sha256": "32d0e85933c81b5cd808ba8b1f303f7ea1216dc68585529238d91fc19e2a79bc"
+      }
+    },
+    {
+      "id": "asset_210604a88b69",
+      "kind": "image",
+      "name": "Deep space antenna",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 570622,
+        "path": "media/imported/deep-space-antenna.jpg",
+        "root": "project",
+        "sha256": "6385ad92396a5fcda6d9a37c1a01d42439d0e179dfae877c10f655ad75065206"
+      }
+    },
+    {
+      "id": "asset_23bf2dc4b2d6",
+      "kind": "image",
+      "name": "Voyager 1 launch",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 270153,
+        "path": "media/imported/voyager-1-launch-1977.jpg",
+        "root": "project",
+        "sha256": "010b0cff6b565bbc56401eaa95e144eeb5b1efda0573cce8e87bb312e44d673a"
+      }
+    },
+    {
+      "id": "asset_25798195c49b",
+      "kind": "image",
+      "name": "Jupiter Great Red Spot",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 500832,
+        "path": "media/imported/jupiter-great-red-spot.jpg",
+        "root": "project",
+        "sha256": "d6eda5723a24ef7f2f902c930f477d11b208628749c88dd58c3cc803e616a53c"
+      }
+    },
+    {
+      "id": "asset_f7e2f678919a",
+      "kind": "image",
+      "name": "Pale Blue Dot 1990",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 112868,
+        "path": "media/imported/pale-blue-dot-1990.jpg",
+        "root": "project",
+        "sha256": "5ccd02d965395909f5256515144c84338f0704f74d22e29564edc973b8961272"
+      }
+    },
+    {
+      "id": "asset_0cbf870f4b1a",
+      "kind": "image",
+      "name": "Voyager interstellar",
+      "props": {
+        "has_alpha": false,
+        "height": 1920,
+        "width": 1080
+      },
+      "source": {
+        "bytes": 189076,
+        "path": "media/imported/voyager-interstellar.jpg",
+        "root": "project",
+        "sha256": "39a8a1a4aab85157a75ba5f3a5a6ef72838dafc72b67951df4a200071247fe49"
+      }
+    }
+  ],
+  "canvas": {
+    "fps": {
+      "den": 1,
+      "num": 30
+    },
+    "height": 1920,
+    "width": 1080
+  },
+  "frame": "fullscreen",
+  "id": "fbee6864-e6fc-47c2-becf-2523744046c2",
+  "name": "one light-day",
+  "schema": "fishcut.video-document",
+  "script": {
+    "lines": [
+      {
+        "id": "l1",
+        "text": "This spacecraft is now one light-day from Earth.",
+        "words": [
+          {
+            "end_us": 192000,
+            "id": "l1.w1",
+            "start_us": 71000,
+            "text": "This"
+          },
+          {
+            "end_us": 613000,
+            "id": "l1.w2",
+            "start_us": 212000,
+            "text": "spacecraft"
+          },
+          {
+            "end_us": 753000,
+            "id": "l1.w3",
+            "start_us": 673000,
+            "text": "is"
+          },
+          {
+            "end_us": 894000,
+            "id": "l1.w4",
+            "start_us": 794000,
+            "text": "now"
+          },
+          {
+            "end_us": 1135000,
+            "id": "l1.w5",
+            "start_us": 1034000,
+            "text": "one"
+          },
+          {
+            "end_us": 1536000,
+            "id": "l1.w6",
+            "start_us": 1195000,
+            "text": "light-day"
+          },
+          {
+            "end_us": 1676000,
+            "id": "l1.w7",
+            "start_us": 1556000,
+            "text": "from"
+          },
+          {
+            "end_us": 1877000,
+            "id": "l1.w8",
+            "start_us": 1717000,
+            "text": "Earth."
+          }
+        ]
+      },
+      {
+        "id": "l2",
+        "text": "Say hello today, and it hears you tomorrow.",
+        "words": [
+          {
+            "end_us": 2078000,
+            "id": "l2.w1",
+            "start_us": 1937000,
+            "text": "Say"
+          },
+          {
+            "end_us": 2319000,
+            "id": "l2.w2",
+            "start_us": 2098000,
+            "text": "hello"
+          },
+          {
+            "end_us": 2640000,
+            "id": "l2.w3",
+            "start_us": 2359000,
+            "text": "today,"
+          },
+          {
+            "end_us": 2941000,
+            "id": "l2.w4",
+            "start_us": 2840000,
+            "text": "and"
+          },
+          {
+            "end_us": 3001000,
+            "id": "l2.w5",
+            "start_us": 2961000,
+            "text": "it"
+          },
+          {
+            "end_us": 3222000,
+            "id": "l2.w6",
+            "start_us": 3041000,
+            "text": "hears"
+          },
+          {
+            "end_us": 3362000,
+            "id": "l2.w7",
+            "start_us": 3262000,
+            "text": "you"
+          },
+          {
+            "end_us": 3804000,
+            "id": "l2.w8",
+            "start_us": 3402000,
+            "text": "tomorrow."
+          }
+        ]
+      },
+      {
+        "id": "l3",
+        "text": "Voyager 1 left in 1977, and showed us Jupiter up close.",
+        "words": [
+          {
+            "end_us": 4265000,
+            "id": "l3.w1",
+            "start_us": 3944000,
+            "text": "Voyager"
+          },
+          {
+            "end_us": 4466000,
+            "id": "l3.w2",
+            "start_us": 4345000,
+            "text": "1"
+          },
+          {
+            "end_us": 4626000,
+            "id": "l3.w3",
+            "start_us": 4486000,
+            "text": "left"
+          },
+          {
+            "end_us": 4707000,
+            "id": "l3.w4",
+            "start_us": 4646000,
+            "text": "in"
+          },
+          {
+            "end_us": 5509000,
+            "id": "l3.w5",
+            "start_us": 4787000,
+            "text": "1977,"
+          },
+          {
+            "end_us": 5670000,
+            "id": "l3.w6",
+            "start_us": 5589000,
+            "text": "and"
+          },
+          {
+            "end_us": 5890000,
+            "id": "l3.w7",
+            "start_us": 5710000,
+            "text": "showed"
+          },
+          {
+            "end_us": 5991000,
+            "id": "l3.w8",
+            "start_us": 5931000,
+            "text": "us"
+          },
+          {
+            "end_us": 6312000,
+            "id": "l3.w9",
+            "start_us": 6031000,
+            "text": "Jupiter"
+          },
+          {
+            "end_us": 6472000,
+            "id": "l3.w10",
+            "start_us": 6392000,
+            "text": "up"
+          },
+          {
+            "end_us": 6794000,
+            "id": "l3.w11",
+            "start_us": 6493000,
+            "text": "close."
+          }
+        ]
+      },
+      {
+        "id": "l4",
+        "text": "In 1990, it turned around and photographed home.",
+        "words": [
+          {
+            "end_us": 7034000,
+            "id": "l4.w1",
+            "start_us": 6954000,
+            "text": "In"
+          },
+          {
+            "end_us": 8078000,
+            "id": "l4.w2",
+            "start_us": 7837000,
+            "text": "1990,"
+          },
+          {
+            "end_us": 8359000,
+            "id": "l4.w3",
+            "start_us": 8299000,
+            "text": "it"
+          },
+          {
+            "end_us": 8559000,
+            "id": "l4.w4",
+            "start_us": 8379000,
+            "text": "turned"
+          },
+          {
+            "end_us": 8880000,
+            "id": "l4.w5",
+            "start_us": 8600000,
+            "text": "around"
+          },
+          {
+            "end_us": 9041000,
+            "id": "l4.w6",
+            "start_us": 8961000,
+            "text": "and"
+          },
+          {
+            "end_us": 9563000,
+            "id": "l4.w7",
+            "start_us": 9101000,
+            "text": "photographed"
+          },
+          {
+            "end_us": 10285000,
+            "id": "l4.w8",
+            "start_us": 9583000,
+            "text": "home."
+          }
+        ]
+      },
+      {
+        "id": "l5",
+        "text": "Forty-nine years later, it is still calling.",
+        "words": [
+          {
+            "end_us": 10646000,
+            "id": "l5.w1",
+            "start_us": 10285000,
+            "text": "Forty-nine"
+          },
+          {
+            "end_us": 10927000,
+            "id": "l5.w2",
+            "start_us": 10646000,
+            "text": "years"
+          },
+          {
+            "end_us": 11228000,
+            "id": "l5.w3",
+            "start_us": 10967000,
+            "text": "later,"
+          },
+          {
+            "end_us": 11569000,
+            "id": "l5.w4",
+            "start_us": 11509000,
+            "text": "it"
+          },
+          {
+            "end_us": 11911000,
+            "id": "l5.w5",
+            "start_us": 11810000,
+            "text": "is"
+          },
+          {
+            "end_us": 12292000,
+            "id": "l5.w6",
+            "start_us": 11991000,
+            "text": "still"
+          },
+          {
+            "end_us": 12631292,
+            "id": "l5.w7",
+            "start_us": 12352000,
+            "text": "calling."
+          }
+        ]
+      }
+    ]
+  },
+  "slots": [],
+  "style": "explainer",
+  "tracks": [
+    {
+      "hidden": false,
+      "id": "trk_screen",
+      "layer": 10,
+      "locked": false,
+      "main": {
+        "magnet": true
+      },
+      "muted": false,
+      "name": "화면",
+      "segments": [],
+      "type": "visual"
+    },
+    {
+      "hidden": false,
+      "id": "trk_subtitle",
+      "layer": 30,
+      "locked": false,
+      "muted": false,
+      "name": "자막",
+      "segments": [],
+      "type": "visual"
+    },
+    {
+      "hidden": false,
+      "id": "trk_narration",
+      "locked": false,
+      "muted": false,
+      "name": "나레이션",
+      "segments": [
+        {
+          "asset_id": "asset_b1e932f2c8e1",
+          "at_us": 0,
+          "duration_us": 12631292,
+          "id": "seg_072b6623ba96",
+          "kind": "audio",
+          "props": {
+            "fade_in_us": 0,
+            "fade_out_us": 0,
+            "loudness_source_lufs": -24.32425681755423,
+            "loudness_target_lufs": -14,
+            "volume": 1
+          },
+          "source": {
+            "in_us": 0,
+            "out_us": 12631292
+          },
+          "timing": "measured"
+        }
+      ],
+      "type": "audio"
+    },
+    {
+      "hidden": false,
+      "id": "trk_bgm",
+      "locked": false,
+      "muted": false,
+      "name": "배경 음악",
+      "segments": [],
+      "type": "audio"
+    },
+    {
+      "hidden": false,
+      "id": "trk_sfx",
+      "locked": false,
+      "muted": false,
+      "name": "효과음",
+      "segments": [],
+      "type": "audio"
+    }
+  ],
+  "version": 18
+}

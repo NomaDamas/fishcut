@@ -1,0 +1,14 @@
+/* An icon inside a line of text (a check result) sits on the text's baseline instead of the line box's bottom. */
+.inline {
+	vertical-align: -0.15em;
+}
+
+.spinning {
+	animation: icon-spin var(--spin-dur) linear infinite;
+}
+
+@keyframes icon-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

@@ -1,0 +1,46 @@
+/* list-card: 밝은 회색 줄 노트, 왼쪽 번호 목록, 오른쪽 세로 카드(영상에 구워짐), 카드 아래 한 줄 자막, 검정 엔딩과 댓글 CTA.
+   인스타 안전 영역(위 285, 아래 380, 왼쪽 60, 오른쪽 120) 안에 글자를 둔다. 콘텐츠 축은 60~960이다.
+   자리 숫자(var(--...))는 scenes.js가 hf/data/list.js의 layout(정본: engines/hyperframes/scripts/list_card.py의 LAYOUT)에서 넣는다.
+   괄호 안 값은 list.js가 없을 때의 같은 값이다. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f1f1f0; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Pretendard", sans-serif; color: #111; }
+#vmain { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; z-index: 0; }
+#stage { position: absolute; inset: 0; overflow: hidden; z-index: 1; background: transparent; }
+.scene { position: absolute; inset: 0; pointer-events: none; }
+
+/* 배경 줄 노트. 가로줄은 목록 행 간격으로 행에 맞추고 움직이지 않는다. 카드 자리는 clip-path로 뚫어 카드 위로 지나가지 않는다.
+   위아래 빈 곳(0~220, 1600~)은 또렷하게(불투명도 0.65), 제목부터 자막까지의 가운데 띠(340~1470)는 세로 마스크로 16%만 남겨
+   뿌옇게 한다. 경계는 120~130px에 걸쳐 부드럽게 넘어간다. 코랄 여백선도 같은 마스크를 받는다 */
+#light { position: absolute; inset: 0; }
+.rule-clip { position: absolute; inset: 0; }
+#rules { position: absolute; inset: 0; background-image: linear-gradient(transparent 78px, #8d8d8d 78px, #8d8d8d 79px, transparent 79px); background-size: 100% var(--row, 80px); background-position: 0 var(--rule-y, 56px); opacity: 0.65;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 220px, rgba(0,0,0,0.16) 340px, rgba(0,0,0,0.16) 1470px, #000 1600px, #000 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 220px, rgba(0,0,0,0.16) 340px, rgba(0,0,0,0.16) 1470px, #000 1600px, #000 100%); }
+/* 왼쪽 코랄 여백선(x 38, 글자 안전 영역 60 밖의 장식). 부모 불투명도와 마스크가 곱해진다 */
+#rules::after { content: ""; position: absolute; left: 38px; top: 0; bottom: 0; width: 3px; background: #d9663f; opacity: 0.6; }
+
+/* 제목: 한두 줄과 흐린 둘째 줄. *로 감싼 강조 단어는 세리프 이탤릭 코랄, 숫자 {n}은 세리프 */
+#title { position: absolute; left: 60px; right: 120px; top: var(--title-top, 290px); text-align: center; font-size: 74px; line-height: 1.12; letter-spacing: -0.01em; font-weight: 800; }
+#title .ln { display: block; }
+#title em { font-family: "List Serif", "List Serif KO", serif; font-style: italic; font-weight: 400; color: #d9663f; letter-spacing: -0.02em; font-size: 82px; }
+#title small { display: block; font-size: 44px; font-weight: 400; margin-top: 6px; letter-spacing: -0.01em; color: #6b6b6b; }
+#title .num { font-family: "List Serif", serif; font-variant-numeric: lining-nums; letter-spacing: 0; }
+
+#list { position: absolute; left: var(--list-left, 60px); top: var(--list-top, 610px); width: var(--list-width, 385px); list-style: none; }
+#list li { display: flex; align-items: center; height: var(--row, 80px); font-size: 31px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+#list .n { width: 58px; flex: none; font-family: "List Serif", serif; font-variant-numeric: lining-nums; font-weight: 400; letter-spacing: 0; }
+#list .name { position: relative; display: inline-block; opacity: 0; }
+/* 끝난 표시: 다음 항목이 시작되면 이름 바로 뒤에 작은 코랄 체크. 긴 이름은 scenes.js가 글자를 줄여 체크가 카드(x 455)에 닿지 않게 한다 */
+#list .ck { position: absolute; left: calc(100% + 4px); top: 50%; width: 13px; height: 7px; margin-top: -7px; border-left: 3.5px solid #d9663f; border-bottom: 3.5px solid #d9663f; transform-origin: 50% 50%; opacity: 0; }
+#list li.now .name { color: #c9542a; }
+
+.cap { position: absolute; left: 60px; right: 120px; top: var(--cap-top, 1450px); height: 84px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cap .cg { display: none; font-weight: 600; font-size: 50px; line-height: 1.1; letter-spacing: -0.01em; color: #111; white-space: nowrap; }
+.cap .w { display: inline-block; margin: 0 0.1em; transform-origin: 50% 85%; }
+.cap .w.on { color: #c9542a; }
+
+/* 엔딩: 영상의 미니 카드 위아래 줄 사이 띠에 CTA를 한 단어씩 쌓는다 */
+#cta { position: absolute; left: 60px; right: 120px; top: var(--cta-top, 620px); height: var(--cta-h, 595px); display: none; flex-direction: column; justify-content: center; text-align: center; color: #fff; font-weight: 600; font-size: 84px; line-height: 1.22; letter-spacing: -0.01em; }
+#cta .cw { display: inline-block; opacity: 0; }
+#cta .key { font-family: "List Serif", "List Serif KO", serif; font-style: italic; font-weight: 400; letter-spacing: 0; color: #e88a62; }

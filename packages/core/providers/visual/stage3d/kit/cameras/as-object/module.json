@@ -1,0 +1,17 @@
+{
+  "id": "as-object",
+  "kind": "camera",
+  "name": {
+    "ko": "물체 시점",
+    "en": "As object"
+  },
+  "description": {
+    "ko": "떨어지는 물체에 고정되어 함께 구른다. 탈 것을 내주는 모션만 된다",
+    "en": "Rigidly mounted on a falling object; needs a motion that provides a rider"
+  },
+  "requires": {
+    "motion": [
+      "rider"
+    ]
+  }
+}

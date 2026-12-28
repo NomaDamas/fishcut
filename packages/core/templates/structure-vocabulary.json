@@ -1,0 +1,31 @@
+{
+	"schema": "fishcut.structure-vocabulary",
+	"version": 1,
+	"roles": [
+		{ "id": "topic", "term": "주제 제시" },
+		{ "id": "context", "term": "맥락" },
+		{ "id": "problem", "term": "문제" },
+		{ "id": "development", "term": "전개" },
+		{ "id": "payload", "term": "전달" },
+		{ "id": "demo", "term": "시연" },
+		{ "id": "comparison", "term": "비교" },
+		{ "id": "outcome", "term": "결과" },
+		{ "id": "cta", "term": "CTA" },
+		{ "id": "brand", "term": "이름 보이기" },
+		{ "id": "coda", "term": "닫기" },
+		{ "id": "filler", "term": "채움" }
+	],
+	"devices": [
+		{ "id": "hook", "term": "훅" },
+		{ "id": "promise", "term": "예고" },
+		{ "id": "rehook", "term": "다시 걸기" },
+		{ "id": "twist", "term": "반전" },
+		{ "id": "escalation", "term": "고조" },
+		{ "id": "callback", "term": "콜백" },
+		{ "id": "payoff", "term": "페이오프" },
+		{ "id": "objection", "term": "반론" },
+		{ "id": "caveat", "term": "단서" },
+		{ "id": "interrupt", "term": "패턴 인터럽트" },
+		{ "id": "loop", "term": "루프" }
+	]
+}

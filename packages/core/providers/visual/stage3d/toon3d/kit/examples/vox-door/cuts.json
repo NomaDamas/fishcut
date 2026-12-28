@@ -1,0 +1,403 @@
+{
+ "w": 1080,
+ "h": 1920,
+ "fps": 30,
+ "cuts": [
+  {
+   "id": "w1",
+   "frames": 44,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "stage": {
+     "time": "day",
+     "door": "closed",
+     "trackpad": true
+    },
+    "camera": {
+     "fov": 60,
+     "x": 0.9,
+     "y": 1.85,
+     "z": -1.5,
+     "look_x": -0.35,
+     "look_y": 1.15,
+     "look_z": -0.05,
+     "focus_x": -0.1,
+     "focus_y": 1.0,
+     "focus_z": -0.4
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "seat",
+       "seed": 3,
+       "look": "laptop_screen",
+       "expr": "flat",
+       "hands": "desk"
+      },
+      "prop": {
+       "pad": true,
+       "swipes": [
+        {
+         "t": 0.1
+        }
+       ],
+       "lid_at": 0.557,
+       "look_at": 1.657,
+       "hands_back_at": 1.907,
+       "push_at": 2.157,
+       "push_m": 0.3,
+       "turn_at": 2.257,
+       "turn_to": -0.5169,
+       "rise_at": 3.857,
+       "path": [
+        {
+         "t": 4.357,
+         "x": -0.3982,
+         "z": 0.5293,
+         "back": 0
+        },
+        {
+         "t": 5.52,
+         "x": -0.95,
+         "z": 1.5,
+         "back": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "clawd",
+     "prop": "clawd",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "seed": 5,
+       "look": "aiden"
+      }
+     }
+    },
+    {
+     "id": "badge",
+     "prop": "badge",
+     "motion": "wear",
+     "params": {
+      "prop": {
+       "text": "STAFF"
+      },
+      "motion": {
+       "on": "clawd",
+       "worn": true,
+       "height": 0.82,
+       "scale": 1.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "w2",
+   "frames": 100,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "stage": {
+     "time": "day",
+     "door": "closed",
+     "trackpad": true
+    },
+    "camera": {
+     "fov": 54,
+     "x": -1.35,
+     "y": 1.65,
+     "z": 3.2,
+     "look_x": -0.4,
+     "look_y": 1.05,
+     "look_z": 0.2,
+     "focus_x": -0.3,
+     "focus_y": 1.1,
+     "focus_z": 0.2
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "seat",
+       "seed": 3,
+       "look": "laptop_screen",
+       "expr": "flat",
+       "hands": "desk"
+      },
+      "prop": {
+       "pad": true,
+       "swipes": [],
+       "lid_at": -0.91,
+       "look_at": 0.19,
+       "hands_back_at": 0.44,
+       "push_at": 0.69,
+       "push_m": 0.3,
+       "turn_at": 0.79,
+       "turn_to": -0.5169,
+       "rise_at": 2.39,
+       "path": [
+        {
+         "t": 2.89,
+         "x": -0.3982,
+         "z": 0.5293,
+         "back": 0
+        },
+        {
+         "t": 4.053,
+         "x": -0.95,
+         "z": 1.5,
+         "back": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "clawd",
+     "prop": "clawd",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "seed": 5,
+       "look": "aiden"
+      }
+     }
+    },
+    {
+     "id": "badge",
+     "prop": "badge",
+     "motion": "wear",
+     "params": {
+      "prop": {
+       "text": "STAFF"
+      },
+      "motion": {
+       "on": "clawd",
+       "worn": true,
+       "height": 0.82,
+       "scale": 1.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "w3",
+   "frames": 97,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "stage": {
+     "time": "day",
+     "door": "closed"
+    },
+    "camera": {
+     "fov": 52,
+     "x": 0.1,
+     "y": 1.45,
+     "z": 0.9,
+     "look_x": -1.3,
+     "look_y": 1.1,
+     "look_z": 3.1,
+     "focus_x": -1.2,
+     "focus_y": 1.1,
+     "focus_z": 2.9
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "door",
+       "seed": 3,
+       "look": "door",
+       "expr": "flat",
+       "hands": "desk",
+       "cheat": 0
+      },
+      "prop": {
+       "stand": true,
+       "door_open_at": 0.45,
+       "door_close_at": 2.612,
+       "path": [
+        {
+         "t": 0.0,
+         "x": -1.47,
+         "z": 2.3,
+         "back": 0
+        },
+        {
+         "t": 0.4,
+         "x": -1.525,
+         "z": 2.68,
+         "back": 0
+        },
+        {
+         "t": 0.57,
+         "x": -1.525,
+         "z": 2.68,
+         "back": 0
+        },
+        {
+         "t": 1.945,
+         "x": -1.525,
+         "z": 4.0,
+         "back": 0
+        },
+        {
+         "t": 3.145,
+         "x": -0.4,
+         "z": 4.25,
+         "back": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "chair",
+     "prop": "chair",
+     "motion": "fixed",
+     "params": {
+      "motion": {
+       "at_x": -0.1116,
+       "at_z": 0.0251,
+       "yaw": -29.616
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "w4",
+   "frames": 54,
+   "look": "vox",
+   "stage": "vox-room",
+   "camera": "hold",
+   "params": {
+    "stage": {
+     "time": "night",
+     "door": "closed"
+    },
+    "camera": {
+     "fov": 42,
+     "x": -1.6,
+     "y": 1.6,
+     "z": 4.9,
+     "look_x": -1.14,
+     "look_y": 1.0,
+     "look_z": 3.3,
+     "focus_x": -1.15,
+     "focus_y": 1.0,
+     "focus_z": 3.55
+    }
+   },
+   "actors": [
+    {
+     "id": "aiden",
+     "prop": "aiden",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "hall_door",
+       "seed": 3,
+       "look": "doorway",
+       "expr": "flat",
+       "hands": "desk",
+       "cheat": 0
+      },
+      "prop": {
+       "stand": true,
+       "knob_side": "hall",
+       "knob_hand": "R",
+       "door_open_at": 0.6,
+       "door_open_s": 1.4,
+       "path": [
+        {
+         "t": 0.0,
+         "x": -0.9,
+         "z": 4.16,
+         "back": 0
+        },
+        {
+         "t": 0.65,
+         "x": -0.9,
+         "z": 4.16,
+         "back": 0
+        },
+        {
+         "t": 1.405,
+         "x": -0.67,
+         "z": 4.55,
+         "back": 1
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "clawd",
+     "prop": "clawd",
+     "motion": "perform",
+     "params": {
+      "motion": {
+       "place": "desk_spot",
+       "seed": 5,
+       "look": "laptop_screen"
+      }
+     }
+    },
+    {
+     "id": "badge",
+     "prop": "badge",
+     "motion": "wear",
+     "params": {
+      "prop": {
+       "text": "STAFF"
+      },
+      "motion": {
+       "on": "clawd",
+       "worn": true,
+       "height": 0.82,
+       "scale": 1.3
+      }
+     }
+    },
+    {
+     "id": "chair",
+     "prop": "chair",
+     "motion": "fixed",
+     "params": {
+      "motion": {
+       "at_x": -0.1116,
+       "at_z": 0.0251,
+       "yaw": -29.616
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

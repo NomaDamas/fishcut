@@ -1,0 +1,59 @@
+{
+	"schema_version": 1,
+	"task": {
+		"domain_goal": "채널별 게시 성과를 비교하고 상세 분석으로 들어간다",
+		"primary_user_task": "전체 채널 요약을 읽고 비교할 채널을 고른다",
+		"entities_and_terms": ["채널", "게시", "관측", "조회", "반응", "연결 상태"],
+		"target_platform": "desktop web and Electron"
+	},
+	"references": [
+		{
+			"source": "apps/web/src/shared/ui/tokens.css and existing metrics page",
+			"evidence": "observed",
+			"adaptation": "기존 토큰과 publishing metrics 계약을 유지하고 비교 흐름, segmented controls, 표 계층을 제품 화면으로 정리"
+		},
+		{
+			"source": "apps/web/src/app/styles.css metrics and channels styles",
+			"evidence": "observed",
+			"adaptation": "공용 Tabs와 metrics-table 스타일을 쓰고 아웃라이어의 기준선, 상태, 순위 계층을 강화"
+		}
+	],
+	"library_decision": [
+		{
+			"name": "@base-ui/react",
+			"version": "1.9.0",
+			"release_channel": "stable",
+			"source": "bun.lock",
+			"supported_stack": "React 19 and the existing web app",
+			"accessibility_evidence": ["existing shared UI contracts and role-based e2e locators"],
+			"license": "MIT",
+			"maintenance": {"last_verified": "2026-11-20", "release_health": "observed"},
+			"performance_evidence": ["no new dependency or chart runtime added"],
+			"decision": "keep",
+			"reason": "이번 변경은 기존 primitive를 교체하지 않고 정보 계층과 비교 흐름만 바꾼다",
+			"review_after": "2027-02-20",
+			"exit_criteria": ["새 primitive가 필요해질 때 공식 접근성 동작과 번들 비용을 다시 비교"]
+		}
+	],
+	"renderer": {
+		"runtime": "Bun 1.4.5, Chromium through the existing e2e harness",
+		"viewport": "1280x900 metrics e2e; 1000px, 761px and 390px comparison checks",
+		"theme": "light and dark tokens through the existing app"
+	},
+	"axes": {
+			"ax": {"status": "pass", "evidence": ["role-based metrics e2e locators, channel and period controls remain named", "Electron AX tree exposes the outlier heading, four filters, table caption and expand control"], "unknowns": ["manual VoiceOver pass not run"]},
+		"ux": {"status": "pass", "evidence": ["comparison-first overview, channel drill-down, empty and withheld states in metrics e2e"], "unknowns": []},
+		"domain": {"status": "pass", "evidence": ["publishing metrics API and existing visibility/counting assertions"], "unknowns": []}
+	},
+	"benchmark": {
+		"profile": "standard",
+		"status": "pass",
+		"baseline_ref": "main before #1602",
+		"candidate_ref": "fix/1822-metrics-period",
+		"same_conditions": ["same seeded channels and observations", "same 1280x900 browser viewport", "same metrics e2e daemon"],
+			"metrics": ["3 metrics e2e tests", "69 assertions", "0 console errors", "comparison counts read at 1280px, 1000px and 390px"],
+		"thresholds": ["all metrics e2e tests pass"],
+		"evidence": ["bun test apps/web/test/metrics.e2e.test.ts", "bun run build in apps/web"]
+	},
+	"unknowns": ["manual VoiceOver pass not run"]
+}

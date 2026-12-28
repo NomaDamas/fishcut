@@ -1,0 +1,33 @@
+{
+	"name": "fishcut",
+	"private": true,
+	"packageManager": "bun@1.4.5",
+	"license": "Apache-2.0",
+	"description": "Fishcut workspace (apps/* and packages/*). packages/core/providers/visual/hyperframes keeps its own package.json and bun.lock (the pinned HyperFrames CLI) and is not a member.",
+	"workspaces": ["apps/*", "packages/*"],
+	"scripts": {
+		"check": "bash scripts/check.sh",
+		"deps:bench": "bash scripts/proof/bench/install.sh",
+		"pretest": "bun run deps:bench",
+		"test": "bun test --parallel=${FISHCUT_TEST_WORKERS:-6} --timeout=20000 --timings=.cache/test-timings.json --path-ignore-patterns '**/*.e2e.test.*' --path-ignore-patterns '**/dist/**' ./packages ./apps ./scripts/proof ./scripts/tools",
+		"pretest:fast": "bun run deps:bench",
+		"test:fast": "bash scripts/test-fast.sh",
+		"test:e2e": "bun test --isolate ./apps/*/test/*.e2e.test.* ./scripts/proof/tests/*.e2e.test.*",
+		"test:portable": "bash scripts/test-portable.sh",
+		"test:categories": "bash scripts/test-categories.sh",
+		"pretest:proof": "bun run deps:bench",
+		"test:proof": "bun test scripts/proof",
+		"test:apps": "bun test apps",
+		"proof": "bash scripts/proof.sh"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.14",
+		"@types/bun": "1.4.2",
+		"@types/pngjs": "6.0.4",
+		"gsap": "3.15.0",
+		"playwright": "1.64.1",
+		"pngjs": "7.0.0",
+		"resolve.exports": "2.0.3",
+		"typescript": "7.0.2"
+	}
+}

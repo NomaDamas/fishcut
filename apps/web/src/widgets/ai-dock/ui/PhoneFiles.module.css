@@ -1,0 +1,91 @@
+/* The photos and videos of a phone's prompt (#2718). */
+.files,
+.said {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.files img,
+.files i,
+.said i {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 9px;
+	background: var(--fill-2);
+	color: var(--text-2);
+	object-fit: cover;
+}
+/* over the words, on a line of its own in every look of the prompt; more than fit are scrolled to, so that the words and
+   the buttons stay in sight over the keyboard */
+.files {
+	grid-column: 1 / -1;
+	max-height: min(156px, 24dvh);
+	padding: 8px 6px 0 14px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.files li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+}
+.files span {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--text);
+	font-size: 14px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.files button {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+/* in the conversation, on the side of what the person said */
+.said {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 6px;
+	max-width: 84%;
+	margin: 0 0 6px auto;
+}
+.said img {
+	display: block;
+	max-width: 100%;
+	height: 108px;
+	border-radius: 14px;
+	background: var(--fill-2);
+	object-fit: cover;
+}
+.said li:has(i) {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	max-width: 100%;
+	padding: 6px 14px 6px 6px;
+	border-radius: 14px;
+	background: var(--fill-1);
+	color: var(--text);
+	font-size: 14px;
+}
+.said li:has(i) span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

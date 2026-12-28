@@ -1,0 +1,46 @@
+# Fishcut auth relay (#1121, #1128): a Cloudflare Worker at the address of packages/core/publishing/oauth.json
+# `authRelayUrl` (the one source; the route below must name its host, test/wrangler-config.test.ts checks it).
+# Deploy steps, the secret names and the DNS record are in README.md. Secrets are put with
+# `bunx wrangler@4.156.0 secret put <NAME>` and never written here.
+name = "fishcut-auth-relay"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+
+# No logs: a request line can hold a sign-in code (README "기록하지 않는 것")
+[observability]
+enabled = false
+
+[vars]
+# Kill switch (README "남용 대응"): "all" or a comma-separated list of instagram, tiktok, tiktok-business; empty = on
+RELAY_PAUSED = ""
+
+# Per Cloudflare location, per client address (packages/auth-relay/src/relay.ts `addressLimited`; FALLBACK_LIMITS.address is the same number)
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "11210"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+# Per account: one Meta user or TikTok open_id (packages/auth-relay/src/relay.ts `accountLimit`; FALLBACK_LIMITS.account; README "남용 대응")
+[[ratelimits]]
+name = "ACCOUNT_LIMITER"
+namespace_id = "11211"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Request counts without personal data: route, platform, result, account and device tags (README "기록하는 것").
+# The weekly summary (scripts/usage.ts) reads this dataset.
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "fishcut_auth_relay"
+
+# The custom domain: Cloudflare makes the DNS record in its zone on deploy (README "배포")
+[[routes]]
+pattern = "auth.fishcut.aidenahn.com"
+custom_domain = true

@@ -1,0 +1,64 @@
+{
+  "id": "library",
+  "kind": "stage",
+  "name": {
+    "ko": "서재",
+    "en": "Library"
+  },
+  "description": {
+    "ko": "칠한 책등이 줄지어 선 긴 방. 오른쪽 창에서 빛이 든다",
+    "en": "A long room lined with painted book spines, lit from windows on the right"
+  },
+  "area": {
+    "w": 9,
+    "d": 15
+  },
+  "params": {
+    "depth": {
+      "type": "number",
+      "default": 15,
+      "label": {
+        "ko": "깊이(m)",
+        "en": "Depth (m)"
+      },
+      "min": 6,
+      "max": 40
+    },
+    "back": {
+      "type": "number",
+      "default": -4,
+      "label": {
+        "ko": "뒷벽 위치(m)",
+        "en": "Back wall position (m)"
+      },
+      "min": -30,
+      "max": 0
+    },
+    "shelves": {
+      "type": "enum",
+      "default": "back",
+      "enum": [
+        "none",
+        "back",
+        "both"
+      ],
+      "label": {
+        "ko": "책장",
+        "en": "Shelves"
+      }
+    },
+    "windows": {
+      "type": "enum",
+      "default": "right",
+      "enum": [
+        "none",
+        "right",
+        "both"
+      ],
+      "label": {
+        "ko": "창",
+        "en": "Windows"
+      }
+    }
+  }
+}

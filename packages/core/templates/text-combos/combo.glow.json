@@ -1,0 +1,36 @@
+{
+	"schema": "fishcut.text-combo",
+	"id": "combo.glow",
+	"order": 30,
+	"label": "빛나는 강조",
+	"duration_us": 3000000,
+	"layers": [
+		{
+			"text": "지금 바로",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 600,
+				"font_size": 56,
+				"color": "#FFFFFF",
+				"glow_color": "#4DD9FF",
+				"glow_size": 18
+			},
+			"dy": -0.15
+		},
+		{
+			"text": "확인하세요",
+			"props": {
+				"font_family": "Pretendard",
+				"font_weight": 900,
+				"font_size": 120,
+				"color": "#FFFFFF",
+				"stroke_color": "#4DD9FF",
+				"stroke_width": 3,
+				"glow_color": "#4DD9FF",
+				"glow_size": 28
+			},
+			"start_us": 100000,
+			"segment": { "text_in": "fade", "text_in_duration_us": 300000 }
+		}
+	]
+}

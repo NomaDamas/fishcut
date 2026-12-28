@@ -1,0 +1,6 @@
+{
+	"name": "fishcut-stage3d-tools",
+	"private": true,
+	"description": "The 3D tools run their JavaScript (toon3d scene runner, overlap and continuity checks) as CommonJS in Node; packages/core is an ES module package, so this folder says so for itself. Not a workspace member, no dependencies.",
+	"type": "commonjs"
+}

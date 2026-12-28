@@ -1,0 +1,5 @@
+{
+  "name": "{{ID}}",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,11 @@
+{
+	"schema": "fishcut.image-style",
+	"id": "cartoon",
+	"order": 20,
+	"label": "카툰",
+	"label_en": "Cartoon",
+	"preview": "cartoon.webp",
+	"swatches": ["#ffd23f", "#ee4266", "#3bceac", "#1a1a1a"],
+	"prompt": "bold-outline Saturday-morning cartoon, thick black outlines, bright flat saturated colors, exaggerated expressions and motion lines.",
+	"avoid": "photorealism, painterly textures, soft gradients."
+}

@@ -1,0 +1,127 @@
+/* What a select draws. The box is the field: base.css gives `.select-root` the look every field has, and a caller sizes or hides
+   the box. The face in it draws the value and the arrow. The real select lies unseen over the box, for the keyboard, forms
+   and automation, so a rule for `select` changes nothing a person sees (#2951). */
+.root {
+	position: relative;
+	display: inline-flex;
+	max-width: 100%;
+}
+
+.face {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-width: 0;
+}
+
+.faceValue {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* the box is as wide as its longest option, as a bare select is: choosing another one moves nothing beside it */
+.faceValue::after {
+	display: block;
+	height: 0;
+	content: attr(data-options);
+	white-space: pre;
+	visibility: hidden;
+}
+
+/* over the box's edge too: all of what is drawn takes the press, 44px of it for a finger */
+:global(select.select-control.select-overlay).nativeOverlay {
+	position: absolute;
+	inset: -1px;
+	z-index: 2;
+	width: calc(100% + 2px);
+	height: calc(100% + 2px);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+:global(select.select-control.select-overlay).nativeOverlay:disabled {
+	cursor: not-allowed;
+}
+
+.positioner {
+	z-index: 120;
+}
+
+.popup {
+	box-sizing: border-box;
+	width: min(var(--available-width), max(180px, var(--anchor-width)));
+	max-height: min(336px, var(--available-height));
+	overflow: hidden;
+	padding: 5px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-raised);
+	background: var(--raise);
+	color: var(--text);
+	font-size: 13px;
+}
+
+.list {
+	max-height: min(326px, var(--available-height));
+	overflow: auto;
+	overscroll-behavior: contain;
+	outline: none;
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 30px;
+	padding: 4px 8px;
+	border-radius: var(--r-ctl);
+	cursor: pointer;
+}
+
+.option:hover,
+.option[data-active="true"] {
+	background: var(--accent-softer);
+}
+
+.option[aria-selected="true"] {
+	color: var(--accent-text);
+}
+
+.option.disabled {
+	color: var(--text-3);
+	cursor: not-allowed;
+	opacity: 0.7;
+}
+
+.groupLabel {
+	padding: 7px 8px 3px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 650;
+}
+
+.optionText {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.option svg {
+	flex: none;
+}
+
+@media (pointer: coarse) {
+	.root,
+	.option {
+		min-height: 44px;
+	}
+}

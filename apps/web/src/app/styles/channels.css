@@ -1,0 +1,172 @@
+/* The 지표 page's table and calendar (#816, #2197). Colors come from theme-tokens.css through catalog.css. Text wears
+   text tokens; a mark beside a number is a symbol and a word, never a hue alone. */
+.metrics-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: 12px;
+}
+
+.metrics-table thead th {
+	padding: 11px 14px;
+	border-bottom: 1px solid var(--line-2);
+	background: var(--fill-1);
+	color: var(--text-2);
+	font-size: 10px;
+	font-weight: 650;
+	letter-spacing: 0.04em;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.metrics-table thead th:first-child {
+	padding-left: 16px;
+}
+
+.metrics-table thead th:last-child {
+	padding-right: 16px;
+}
+
+.metrics-table tbody td {
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--line);
+	color: var(--text-2);
+	vertical-align: middle;
+}
+
+.metrics-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.metrics-table tbody tr:hover td {
+	background: var(--fill-1);
+	color: var(--text);
+}
+
+.metrics-table .metrics-number {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.channels-calendar {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+.channels-calendar-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.channels-calendar-head h4 {
+	margin: 0;
+	font-size: 14px;
+	min-width: 100px;
+	text-align: center;
+}
+.channels-weekdays,
+.channels-grid {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 2px;
+}
+.channels-weekdays span {
+	font-size: 11px;
+	color: var(--text-2);
+	padding: 2px 4px;
+}
+.channels-day {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	min-height: 84px;
+	min-width: 0;
+	padding: 4px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+}
+.channels-day.is-blank {
+	border-color: transparent;
+}
+.channels-day-number {
+	font-size: 11px;
+	color: var(--text-2);
+	font-variant-numeric: tabular-nums;
+}
+/* a day's posts as picture tiles (glossary 게시물 그림, #2340): three side by side when the day is wide enough, two or
+   one per row when it is not (a tile is never narrower than its views); the day grows to fit them */
+.channels-posts {
+	display: grid;
+	grid-template-columns: repeat(
+			auto-fill,
+			minmax(max(32px, calc((100% - 6px) / 3)), 1fr)
+		);
+	gap: 3px;
+	min-width: 0;
+}
+.channels-posts[hidden] {
+	display: none;
+}
+.channels-post {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding: 2px;
+	border-radius: var(--r-sm);
+	color: var(--text);
+	text-decoration: none;
+}
+.channels-post .metrics-picture {
+	width: 100%;
+}
+.channels-post small {
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 10px;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.channels-post:hover {
+	background: var(--accent-soft);
+}
+.channels-post:focus-visible,
+.channels-more:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+.channels-more {
+	justify-content: flex-start;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font: inherit;
+	font-size: 11px;
+	text-align: left;
+	cursor: pointer;
+}
+@media (max-width: 640px) {
+	/* a week of seven columns has no room on a phone: the days that have something become a list */
+	.channels-weekdays {
+		display: none;
+	}
+	.channels-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.channels-day.is-blank,
+	.channels-day.is-empty {
+		display: none;
+	}
+	.channels-day {
+		min-height: 0;
+	}
+	/* a day as wide as the phone keeps its tiles small: a row of them, not three thirds of the screen */
+	.channels-posts {
+		grid-template-columns: repeat(auto-fill, minmax(56px, 72px));
+	}
+}

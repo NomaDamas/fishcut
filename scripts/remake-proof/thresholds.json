@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "calibrated_at": "2026-11-18T14:57:20.491Z",
+  "reference": "R2",
+  "remake": "command",
+  "thresholds": {
+    "bgm_corr_min": 0.6,
+    "bgm_lag_ms_max": 50,
+    "bgm_search_ms": 250,
+    "sfx_tol_ms": 50,
+    "render_corr_min": 0.8,
+    "render_bgm_band_min": 0.53,
+    "text_frames": 1,
+    "text_position": 0.02,
+    "text_colour": 6
+  },
+  "floor": {
+    "bgm_corr": [
+      0.9397,
+      0.9419
+    ],
+    "bgm_lag_ms": [
+      1,
+      1
+    ],
+    "sfx_max_error_ms": [
+      0,
+      0
+    ],
+    "text_max_dstart_us": [
+      0,
+      0
+    ],
+    "text_max_dend_us": [
+      0,
+      0
+    ],
+    "text_max_position_err": [
+      0,
+      0
+    ],
+    "text_max_colour_err": [
+      0,
+      0
+    ],
+    "render_corr": [
+      {
+        "corr": 0.998,
+        "bgm_band": 0.9999
+      },
+      {
+        "corr": 0.998,
+        "bgm_band": 1
+      }
+    ]
+  },
+  "bgm_reference_points": {
+    "effects_stem": 0.0984,
+    "vocals_stem": 0.0094,
+    "original_mix": 0.9582,
+    "bgm_offset_2s": 0.2549
+  },
+  "render": {
+    "R1": {
+      "floor": [
+        {
+          "corr": 0.8307,
+          "bgm_band": 0.9544
+        },
+        {
+          "corr": 0.8082,
+          "bgm_band": 0.9337
+        }
+      ],
+      "broken": [
+        {
+          "corr": 0.708,
+          "bgm_band": 0.0402,
+          "name": "BGM offset by 2 s"
+        }
+      ]
+    },
+    "R2": {
+      "floor": [
+        {
+          "corr": 0.998,
+          "bgm_band": 0.9999
+        },
+        {
+          "corr": 0.998,
+          "bgm_band": 1
+        }
+      ],
+      "broken": [
+        {
+          "corr": 0.7995,
+          "bgm_band": 0.1272,
+          "name": "BGM offset by 2 s"
+        }
+      ]
+    }
+  },
+  "controls": [
+    {
+      "name": "one SFX shifted by 200 ms",
+      "item": "AC-2 SFX",
+      "measured": "missing=1/43 extra=1",
+      "fails": true
+    },
+    {
+      "name": "BGM offset by 2 s",
+      "item": "AC-2 BGM",
+      "measured": "corr=0.2549 lag_ms=143",
+      "fails": true
+    },
+    {
+      "name": "one text 조각 dropped",
+      "item": "AC-3 text",
+      "measured": "matched=268/269",
+      "fails": true
+    },
+    {
+      "name": "one text 조각 moved to the edge",
+      "item": "AC-3 text",
+      "measured": "position_ok=268/269 max_pos_err=1.1778",
+      "fails": true
+    },
+    {
+      "name": "BGM offset by 2 s (rendered)",
+      "item": "AC-2 render",
+      "measured": "render_vs_plan_corr=0.7995 bgm_band=0.1272",
+      "fails": true
+    }
+  ],
+  "log": [
+    "noise floor (same input built twice): {\"bgm_corr\":[0.9397,0.9419],\"bgm_lag_ms\":[1,1],\"sfx_max_error_ms\":[0,0],\"text_max_dstart_us\":[0,0],\"text_max_dend_us\":[0,0],\"text_max_position_err\":[0,0],\"text_max_colour_err\":[0,0]}",
+    "render floor (same input built twice, each drawn and compared with its own placement): [{\"corr\":0.998,\"bgm_band\":0.9999},{\"corr\":0.998,\"bgm_band\":1}]",
+    "BGM reference points (correlation with the music stem, window 250 ms): {\"effects_stem\":0.0984,\"vocals_stem\":0.0094,\"original_mix\":0.9582}",
+    "render (whole sound) limit: worst damaged 0.7995, weakest valid 0.8082 -> 0.8",
+    "render (BGM band) limit: worst damaged 0.1272, weakest valid 0.9337 -> 0.53",
+    "control \"one SFX shifted by 200 ms\" (AC-2 SFX): missing=1/43 extra=1 -> FAIL (as it must)",
+    "control \"BGM offset by 2 s\" (AC-2 BGM): corr=0.2549 lag_ms=143 -> FAIL (as it must)",
+    "control \"one text 조각 dropped\" (AC-3 text): matched=268/269 -> FAIL (as it must)",
+    "control \"one text 조각 moved to the edge\" (AC-3 text): position_ok=268/269 max_pos_err=1.1778 -> FAIL (as it must)",
+    "control \"BGM offset by 2 s (rendered)\" (AC-2 render): render_vs_plan_corr=0.7995 bgm_band=0.1272 -> FAIL (as it must)",
+    "BGM limit: worst wrong 0.2549, weakest valid 0.9397 -> 0.6",
+    "floor identical across the two builds: false"
+  ]
+}

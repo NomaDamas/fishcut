@@ -1,0 +1,10 @@
+{
+	"schema": 2,
+	"exclude": ["docs/glossary.md", "research/**"],
+	"scopes": {
+		"문서": { "include": ["*.md", "docs/**/*.md"], "text": "markdown" },
+		"화면 문구": { "include": ["apps/web/**/*.tsx"], "text": "strings" },
+		"CLI 도움말": { "include": ["apps/cli/**/*.ts"], "text": "strings" },
+		"식별자": { "include": ["apps/**/*.{ts,tsx,json}"], "text": "identifiers" }
+	}
+}

@@ -1,0 +1,246 @@
+/* The tab looks (#1234): every value is a token from tokens.css. Base UI marks the selected tab [data-active]. */
+.root {
+	display: contents;
+}
+
+/* every list: Base UI scrolls the selected tab into view by summing offsetLeft/offsetTop up to the list, so the list
+   has to be the tabs' offsetParent, or a list that scrolls (the inspector's tabs) jumps when it mounts, clipping its
+   first tab and firing a scroll that closes an open context menu (#1250) */
+.list {
+	position: relative;
+}
+
+.tab {
+	border: 0;
+	background: none;
+	/* a tab's label sits on tinted surfaces (the side panel, the segmented trough, a hover fill): --text-label is the
+	   token for readable labels there, --text-2 falls under 4.5:1 on them (#1688) */
+	color: var(--text-label);
+	font-family: var(--font);
+	white-space: nowrap;
+	cursor: default;
+}
+
+/* tool tabs (도구 탭, #1146): icon over label, the picked one in the accent color, a sideways scroll. The row is 42px
+   with its line (CapCut's 41.5pt, #1731): 4px of list padding, a tab of 4 + 16 + 2 + 12 + 3 */
+.toolList {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	gap: 2px;
+	padding: 2px 6px;
+	overflow-x: auto;
+	/* a picked tab scrolls into view clear of the edge chevrons laid over the list (ToolTabs.module.css, #1686) */
+	scroll-padding-inline: var(--tool-tabs-chevron);
+	scrollbar-width: none;
+}
+
+.toolList::-webkit-scrollbar {
+	display: none;
+}
+
+.tool {
+	position: relative;
+	flex: none;
+	min-width: 52px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	padding: 4px 6px 3px;
+	border-radius: var(--r-md);
+	font-size: 11px;
+	line-height: 12px;
+}
+
+.tool svg {
+	width: 16px;
+	height: 16px;
+}
+
+.tool:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.tool[data-active] {
+	color: var(--accent-text);
+	font-weight: 600;
+}
+
+/* open notes on the 검토 tab (#680) */
+.badge {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	min-width: 15px;
+	padding: 0 4px;
+	border-radius: 8px;
+	background: var(--accent);
+	color: var(--accent-ink);
+	font-size: 9.5px;
+	line-height: 15px;
+	font-weight: 600;
+}
+
+/* a tool's categories: a vertical list on the left of its panel (#1146), each category on a filled face
+   (CapCut식, #1729) */
+.categoryList {
+	flex: none;
+	width: 104px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 8px;
+	overflow-y: auto;
+	border-right: 1px solid var(--line);
+}
+
+.category {
+	/* a short window scrolls the list (.categoryList) rather than squeezing the rows (#1686) */
+	flex: none;
+	padding: 5px 10px;
+	border-radius: var(--r-sm);
+	background: var(--control);
+	color: var(--text);
+	font-size: 12px;
+	text-align: left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* under the pointer the face darkens as a button's does (Button.module.css), staying under the picked one's step;
+   the tool tabs' --fill-3 over the dark panel would be the face's own grey */
+.category:hover {
+	background: color-mix(in oklab, var(--control), var(--text) 6%);
+}
+
+/* the picked category a step lighter with the accent words; it keeps its face under the pointer */
+.category[data-active] {
+	background: var(--nav-selected);
+	color: var(--accent-text);
+	font-weight: 600;
+}
+
+/* the inspector's tabs: one line under an underline; a narrow panel scrolls it sideways */
+.underlineList {
+	flex: none;
+	display: flex;
+	gap: 0;
+	padding: 0 8px;
+	overflow-x: auto;
+	scrollbar-width: none;
+	/* the inspector's head: a strip one level up (CapCut식, #1728) */
+	border-bottom: 1px solid transparent;
+	background: var(--bar);
+}
+
+.underline {
+	flex: none;
+	/* 3px a side: the video's six tabs at 13px stay in one line in the 268px inspector */
+	padding: 9px 3px 8px;
+	border-bottom: 2px solid transparent;
+	/* CapCut식 tab words at body weight (#1729); line-height normal as the old `font` shorthand set it */
+	font-size: 13px;
+	font-weight: 400;
+	line-height: normal;
+}
+
+.underline[data-active] {
+	border-bottom-color: var(--accent);
+	color: var(--accent);
+}
+
+/* sub-tabs (기본, 배경 제거, ...; 속도 and 애니메이션 kinds): a segmented control */
+.segmentedList {
+	display: flex;
+	gap: 4px;
+	margin: 10px 14px 2px;
+	padding: 3px;
+	border-radius: var(--r-sm);
+	background: var(--fill-2);
+}
+
+.segmented {
+	flex: 1;
+	/* four labels (기본, 배경 제거, 마스크, 인물 보정) stay on one line in the narrow inspector */
+	padding: 5px 4px;
+	border-radius: var(--r-sm);
+	font-size: 12px;
+	line-height: normal;
+}
+
+/* in the editor the track is the field fill with the tabs flush in it (CapCut식, #1729); a tab keeps its 24px height
+   (a pointer target). The start window's metrics page keeps its own look. */
+:global(.studio-app) .segmentedList {
+	gap: 0;
+	padding: 0;
+	background: var(--input);
+}
+
+.segmented[data-active] {
+	background: var(--control);
+	color: var(--text);
+	box-shadow: 0 0 0 1px var(--line);
+}
+
+/* the sound panel's views (라이브러리, AI 음악, 받는 곳): each takes its name's width plus an equal share of the rest,
+   a soft fill on the picked one. A name stays on one line (#1686) */
+.pillList {
+	display: flex;
+	flex: none;
+	gap: 4px;
+	padding: 8px 10px;
+	border-bottom: 1px solid var(--line);
+}
+
+.pill {
+	flex: 1 1 auto;
+	min-width: 0;
+	white-space: nowrap;
+	padding: 6px 8px;
+	border-radius: var(--r-sm);
+	background: transparent;
+	font-size: 11px;
+}
+
+.pill[data-active] {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	font-weight: 600;
+}
+
+/* an animation kind with a value (#1167) */
+.mark {
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	margin-left: 4px;
+	border-radius: 50%;
+	background: var(--accent);
+	vertical-align: middle;
+}
+
+/* a phone's page (#2520): words at reading size over one line in their own ink */
+.pageList {
+	display: flex;
+	flex: none;
+	gap: 18px;
+	padding: 0 20px;
+}
+
+.page {
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0;
+	color: var(--text-2);
+	font-size: 16px;
+	font-weight: 600;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.page[data-active] {
+	color: var(--text);
+	box-shadow: inset 0 -2px 0 var(--text);
+}

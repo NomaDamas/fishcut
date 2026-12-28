@@ -1,0 +1,93 @@
+/* Independent full-bleed video. No card, window chrome, title band or letterbox. */
+:root {
+	--txt: #ffffff;
+	--key: #ffe14d;
+	--stroke: #000000;
+}
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+html,
+body {
+	width: 1080px;
+	height: 1920px;
+	overflow: hidden;
+	background: #000;
+}
+#root {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #000;
+	font-family: "Pretendard", sans-serif;
+}
+#vfullscreen {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	z-index: 0;
+}
+#stage {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	z-index: 1;
+}
+.scene {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+.cap {
+	position: absolute;
+	left: 60px;
+	right: 60px;
+	top: 1250px;
+	height: 220px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+.cap .cg {
+	display: none;
+	font-weight: 800;
+	font-size: 72px;
+	line-height: 1.16;
+	letter-spacing: -0.01em;
+	color: var(--txt);
+	word-break: keep-all;
+	text-wrap: balance;
+	text-shadow:
+		7px 0 0 var(--stroke),
+		6.5px 2.7px 0 var(--stroke),
+		4.9px 4.9px 0 var(--stroke),
+		2.7px 6.5px 0 var(--stroke),
+		0 7px 0 var(--stroke),
+		-2.7px 6.5px 0 var(--stroke),
+		-4.9px 4.9px 0 var(--stroke),
+		-6.5px 2.7px 0 var(--stroke),
+		-7px 0 0 var(--stroke),
+		-6.5px -2.7px 0 var(--stroke),
+		-4.9px -4.9px 0 var(--stroke),
+		-2.7px -6.5px 0 var(--stroke),
+		0 -7px 0 var(--stroke),
+		2.7px -6.5px 0 var(--stroke),
+		4.9px -4.9px 0 var(--stroke),
+		6.5px -2.7px 0 var(--stroke),
+		0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.cap .w {
+	display: inline-block;
+	margin: 0 0.19em;
+	transform-origin: 50% 85%;
+}
+.cap .w.m-key {
+	color: var(--key);
+}

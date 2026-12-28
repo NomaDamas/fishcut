@@ -1,0 +1,8 @@
+{
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "shots": [
+    {"shot": "robe-tug", "frames": 90, "cues": {"yank": 1.45}, "opts": {}}
+  ]
+}

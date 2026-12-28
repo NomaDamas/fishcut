@@ -1,0 +1,32 @@
+/* The start window and editor share tokens and follow <html data-theme> (decisions #878 and #989).
+   The start window uses the sidebar and card layout (#634, #770, #804); the editor has joined panes,
+   a unified toolbar and timeline track colours (#775). Import order preserves their cascade.
+   Component-specific styles live beside the component in CSS Modules. */
+@import "../shared/ui/tokens.css";
+@import "../widgets/reference/ui/analysis.css";
+@import "./styles/base.css";
+@import "./styles/start-window.css";
+@import "./styles/workspace.css";
+@import "./styles/editor-shell.css";
+@import "./styles/preview.css";
+@import "./styles/media.css";
+@import "./styles/inspector.css";
+@import "./styles/timeline.css";
+@import "./styles/production.css";
+@import "./styles/timeline-overlays.css";
+@import "./styles/build-banner.css";
+@import "./styles/reference.css";
+@import "./styles/publish.css";
+@import "./styles/text-controls.css";
+@import "./styles/project-settings.css";
+@import "./styles/keyframes.css";
+@import "./styles/timeline-menu.css";
+@import "./styles/text-presets.css";
+@import "./styles/providers.css";
+@import "./styles/generation.css";
+@import "./styles/metrics.css";
+@import "./styles/channels.css";
+@import "./styles/mobile.css";
+@import "./styles/library-sources.css";
+@import "./styles/discovery.css";
+@import "./styles/reference-datasets.css";

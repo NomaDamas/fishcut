@@ -1,0 +1,53 @@
+/* The old-build banner (#1014, app/BuildBanner.tsx): over the page, bottom centre, so it moves no layout. */
+.build-banner {
+	position: fixed;
+	left: 50%;
+	bottom: 16px;
+	transform: translateX(-50%);
+	z-index: 60;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	/* `left: 50%` leaves half the window to shrink into: on a phone the text and the button broke into columns */
+	width: max-content;
+	max-width: min(720px, calc(100vw - 32px));
+	padding: 8px 8px 8px 14px;
+	border: 1px solid var(--warn);
+	border-radius: 8px;
+	background: var(--raise);
+	color: var(--warn);
+	box-shadow: var(--shadow-raised);
+	font-size: 12px;
+	line-height: 1.45;
+}
+
+/* room for the floating banner (BuildBanner.tsx): the home screen's last controls scroll clear of it */
+:root[data-build-banner="shown"] .mac-start {
+	padding-bottom: 132px;
+}
+
+/* the daemon's program folder is a long path without spaces (#1812): Korean words stay whole, the path may break anywhere */
+.build-banner span {
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+.build-banner button {
+	flex: none;
+}
+
+.build-banner-close {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	border: 0;
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.build-banner-close:hover {
+	background: var(--warn-soft);
+}

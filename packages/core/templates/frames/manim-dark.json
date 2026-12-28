@@ -1,0 +1,45 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "manim-dark",
+	"default_style": "diagram",
+	"label": "Manim 도식",
+	"summary": "검은 바탕 한 장에 ManimGL이 3D 도표와 숫자를 그리고(화면 전체 클립 하나), 그 아래 자막을 얹는다. 제목 줄과 제목 카드는 없다",
+	"source": "기존 템플릿 기준 문서: templates/frames/manim-dark/FRAME.md 고정값(화면, 자막 띠, 바탕), 지킬 것 4(자막 띠에 Manim이 그리지 않음), 렌더(prerender.py가 그리는 Main), starter/hf/src/style.css(.cap)",
+	"canvas": { "width": 1080, "height": 1920, "fps": { "num": 30, "den": 1 } },
+	"background": "#000000",
+	"regions": {
+		"screen": { "x": 0, "y": 0, "w": 1080, "h": 1920 },
+		"enlarged": { "x": 0, "y": 0, "w": 1080, "h": 1920 },
+		"subtitle": { "center_y": 1360, "max_width": 840 },
+		"bottom_free_from_y": 1450
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "도식"
+		},
+		{
+			"id": "trk_subtitle",
+			"role": "subtitle",
+			"type": "visual",
+			"layer": 30,
+			"name": "자막"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{ "id": "trk_bgm", "role": "bgm", "type": "audio", "name": "배경 음악" },
+		{ "id": "trk_sfx", "role": "sfx", "type": "audio", "name": "효과음" }
+	],
+	"title": { "presets": [], "tail_us": 900000 },
+	"subtitle": { "preset": "manim-dark.subtitle" },
+	"manim": { "dir": "manim" },
+	"audio": {}
+}

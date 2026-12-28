@@ -1,0 +1,21 @@
+{
+  "id": "codey",
+  "kind": "prop",
+  "name": {
+    "ko": "코디(복셀)",
+    "en": "Codey (voxel)"
+  },
+  "description": {
+    "ko": "파란 구름 몸에 화면 얼굴. 전원이 꺼지면 글자와 커서가 꺼지고 몸이 어두워진다",
+    "en": "A blue cloud body with a screen face; off, its glyph and cursor go dark and the body dims"
+  },
+  "size": {
+    "w": 0.3,
+    "d": 0.25,
+    "h": 0.35
+  },
+  "provides": [
+    "cast-member"
+  ],
+  "params": {}
+}

@@ -1,0 +1,32 @@
+/* 지표 on a phone (#2520): the Mac's parts at a phone's sizes. The element in a selector lifts it over the page's own rule
+   (app/styles/metrics.css comes after the modules). */
+div.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-bottom: calc(28px + env(safe-area-inset-bottom));
+	font-size: 14px;
+	line-height: 1.45;
+}
+div.locked {
+	padding-inline: 20px;
+	padding-top: 18px;
+}
+.why {
+	margin: 0 0 14px;
+	color: var(--text-2);
+}
+.scroll :global(.metrics-observations) {
+	padding: 4px 0 16px;
+}
+/* a finger's room around a link in a line of text */
+.scroll :global(.metrics-observations-line a) {
+	position: relative;
+}
+.scroll :global(.metrics-observations-line a)::before {
+	content: "";
+	position: absolute;
+	inset: -12px -10px;
+}

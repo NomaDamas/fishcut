@@ -1,0 +1,14 @@
+{
+	"name": "@fishcut/auth-relay-handler",
+	"private": true,
+	"license": "Apache-2.0",
+	"description": "The request handler of the Fishcut auth relay (#1121): trades Instagram and TikTok sign-in codes for tokens and keeps nothing. No dependencies; the deployable Worker around it is apps/auth-relay.",
+	"type": "module",
+	"main": "./src/relay.ts",
+	"exports": {
+		".": "./src/relay.ts"
+	},
+	"scripts": {
+		"test": "bun test"
+	}
+}

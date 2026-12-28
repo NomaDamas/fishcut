@@ -1,0 +1,12 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=640, height=360">
+<style>html,body{margin:0;background:transparent}#root{position:relative;width:640px;height:360px;overflow:hidden;background:transparent}
+#card{position:absolute;left:20px;top:70px;width:300px;height:220px;background:#ff3b30;border-radius:16px}</style></head>
+<body><div id="root" data-composition-id="card" data-fps="30" data-start="0" data-duration="2" data-width="640" data-height="360">
+<div id="card" class="clip" data-start="0" data-duration="2" data-track-index="0"></div></div>
+<script>
+const card=document.getElementById("card");
+function set(t){card.style.left=(20+ t/2*300)+"px"}
+const tl={_t:0,paused:true,duration(){return 2},time(v){if(v===undefined)return this._t;this._t=v;set(v);return this},seek(v){return this.time(v)},totalTime(v){return this.time(v)},pause(){return this},play(){return this},progress(){return this._t/2},totalDuration(){return 2},getChildren(){return []},eventCallback(){return this}};
+window.__timelines=window.__timelines||{};window.__timelines["card"]=tl;set(0);
+</script></body></html>

@@ -1,0 +1,21 @@
+{
+	"sounds": {
+		"riser": {
+			"file": "assets/audio/riser.wav",
+			"library": "sfx_128",
+			"skip": 0.45
+		}
+	},
+	"events": [
+		{
+			"sound": "riser",
+			"mode": "bed",
+			"from": 0,
+			"to": "@body",
+			"stretch": true,
+			"duck": 0.6,
+			"db": -6,
+			"note": "오프닝 라이저(what-if 고정, Mixkit 790): 파일 0.45초 지점의 소리로 0초에 시작해 첫 컷(질문 다음 장면의 시작)에 꼭대기가 오게 음높이를 지키며 늘이고, 질문을 말하는 동안 줄인다. to는 이 편의 첫 컷 장면으로 고친다"
+		}
+	]
+}

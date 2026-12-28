@@ -1,0 +1,78 @@
+{
+	"schema": 1,
+	"rule": "one frame at 40% of the document duration, 270 px wide JPEG (quality 4)",
+	"posters": {
+		"dev-demo": {
+			"pair": "dev-demo--letterbox",
+			"inputs_sha256": "15608d70e83e7e775eb5280451d16d1322a0183f66e3de9755153b41e7cf7ce5",
+			"time_s": 13.833,
+			"bytes": 17173
+		},
+		"diagram": {
+			"pair": "diagram--manim-dark",
+			"inputs_sha256": "9820d3b3af452e3c2f46373a522be0770db6d7d02e0a9488e27ff24b17d4c19c",
+			"time_s": 15.2,
+			"bytes": 13581
+		},
+		"explainer": {
+			"pair": "explainer--canvas",
+			"inputs_sha256": "fb66c2d231fd65a764d9eae976212f355085d10fe5910a7c51bc21a46f007827",
+			"time_s": 12.8,
+			"bytes": 5701
+		},
+		"fact-narration": {
+			"pair": "fact-narration--letterbox",
+			"inputs_sha256": "fe0406cb9e4e2070b7240544bb91144f810a5b0443fcdf583043be5e9e1ff786",
+			"time_s": 17.733,
+			"bytes": 19878
+		},
+		"hey-claude": {
+			"pair": "hey-claude--fullscreen",
+			"inputs_sha256": "ffb6138f3ffedb6cfb34398243bea2811444e115e6d2b417b20e81d53d92acda",
+			"time_s": 14.2,
+			"bytes": 6293
+		},
+		"motion-graphics": {
+			"pair": "motion-graphics--product-stage",
+			"inputs_sha256": "c9a93fae7a25dd15d027812d840481395697e36eda8ebeb143082e47f82e9178",
+			"time_s": 6,
+			"bytes": 13637
+		},
+		"post-story": {
+			"pair": "post-story--letterbox",
+			"inputs_sha256": "1cd5f97de714ddc2cdd8aed0560d27a5b53619d33fd88219125294cc51fe7377",
+			"time_s": 10.933,
+			"bytes": 14124
+		},
+		"tap-skit": {
+			"pair": "tap-skit--fullscreen-top-text",
+			"inputs_sha256": "90617ccd00604fac3ce83f0ba09356fd9225fa0cad21f84b9ff6053eff314eba",
+			"time_s": 3.833,
+			"bytes": 7411
+		},
+		"tips": {
+			"pair": "tips--post-app",
+			"inputs_sha256": "6480b4254c1646073207f54264dae949f61fb1f22280aa31856be4e6d6f07395",
+			"time_s": 16.7,
+			"bytes": 13940
+		},
+		"top-list": {
+			"pair": "top-list--list-card",
+			"inputs_sha256": "f4b8e9953cce74d95476d11fed054368ff8b3ec849b160081858863a6b19ce16",
+			"time_s": 11,
+			"bytes": 12092
+		},
+		"twist-tale": {
+			"pair": "twist-tale--letterbox",
+			"inputs_sha256": "bb4fa41b91c4f23ad1bafde88ca8d9b004b23171efb07097e58569569113bac2",
+			"time_s": 10.9,
+			"bytes": 14699
+		},
+		"what-if": {
+			"pair": "what-if--fullscreen",
+			"inputs_sha256": "5c53e60fd11a63e3a24a37bab75330904b7494e203e36b8cc4ba02ddf59ac4a9",
+			"time_s": 25.2,
+			"bytes": 7161
+		}
+	}
+}

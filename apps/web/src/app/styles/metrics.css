@@ -1,0 +1,290 @@
+/* What of the 지표 page is styled here: the states before there is a screen, the sync rows, a post's picture and the
+   opened post's detail. The screen itself has a module beside each of its parts (pages/metrics/ui). */
+.metrics-page {
+	user-select: text;
+	-webkit-user-select: text;
+}
+.metrics-state {
+	color: var(--content-secondary);
+	margin: 0;
+	padding: 20px 24px;
+}
+/* a failed read: the sentence and 다시 읽기 on one line, wrapping when narrow */
+.metrics-failed {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+/* on a phone a finger takes the button at 44px (#2520) */
+.metrics-failed[data-phone] button {
+	min-height: 44px;
+}
+.metrics-first {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+.metrics-first p {
+	margin: 0;
+}
+.metrics-muted {
+	color: var(--text-2);
+}
+
+/* the period's segmented control sits on its row's edge, not the inspector's inset */
+.mac-toolbar [data-testid="metrics-range"] {
+	margin: 0;
+}
+
+/* the toolbar: the newest read beside the one button. A column too narrow for both (the dock beside it) gives up the
+   read where the button is there to say it in its hint; the buttons stay whole. 560px is the title's least width and
+   the controls, with the button's longest label */
+.metrics-toolbar {
+	container: metrics-toolbar / inline-size;
+}
+.metrics-toolbar .mac-toolbar-actions {
+	flex: none;
+	white-space: nowrap;
+}
+@container metrics-toolbar (width < 560px) {
+	.metrics-sync-last:has(~ [data-testid="metrics-sync-all"]) {
+		display: none;
+	}
+}
+.metrics-sync-last {
+	/* room for the longest line, so the period and the button stay where they are when it comes or changes */
+	min-width: 15em;
+	text-align: right;
+	color: var(--text-2);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* the sync rows: only what needs a person (전체), or the chosen channel's own row */
+.metrics-sync {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	padding: 8px 8px 8px 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+	background: var(--subtle);
+	font-size: 12px;
+}
+.metrics-sync p {
+	margin: 0;
+}
+/* under the table, on the page's own ground */
+.metrics-sync.is-quiet {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+.metrics-sync > ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.metrics-sync > ul > li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 6px 0;
+	border-top: 1px solid var(--line);
+}
+.metrics-sync > ul > li:first-child {
+	border-top: 0;
+}
+.metrics-sync-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1 1 260px;
+	min-width: 0;
+}
+.metrics-sync-text > strong {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+}
+.metrics-sync-warned {
+	color: var(--warn);
+}
+.metrics-sync-text > span {
+	overflow-wrap: anywhere;
+}
+.metrics-sync-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+/* the chosen channel's row grows downward with what its press brought: its button stays at the top (#2655) */
+.metrics-sync > ul > li[data-own] > .metrics-sync-actions {
+	align-self: flex-start;
+}
+.metrics-sync-errors {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	color: var(--warn);
+}
+.metrics-sync-error {
+	color: var(--warn);
+}
+
+/* a post's picture (glossary 게시물 그림): always a 9:16 frame, so a row keeps its size without one */
+.metrics-picture {
+	display: grid;
+	place-items: center;
+	flex: none;
+	overflow: hidden;
+	aspect-ratio: 9 / 16;
+	border-radius: var(--r-sm);
+	background: var(--fill-3);
+	color: var(--content-secondary);
+	text-align: center;
+}
+.metrics-picture img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.metrics-picture small {
+	padding: 2px;
+	font-size: 10px;
+	line-height: 1.3;
+	/* also in a table cell, which keeps its words on one line: the frame takes one word under the other */
+	white-space: normal;
+	word-break: keep-all;
+}
+.metrics-line {
+	display: block;
+	overflow: visible;
+}
+.metrics-line polyline {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+.metrics-observations {
+	display: flex;
+	align-items: flex-start;
+	gap: 18px;
+	white-space: normal;
+}
+.metrics-observations > .metrics-picture {
+	width: 132px;
+	border-radius: var(--r-lg);
+}
+.metrics-observations > div {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+.metrics-observations h3 {
+	margin: 0;
+	color: var(--text);
+	font-size: 15px;
+	overflow-wrap: anywhere;
+}
+.metrics-observations dd small {
+	display: block;
+	color: var(--content-secondary);
+	font-size: 10px;
+}
+.metrics-observations-line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	color: var(--text-2);
+}
+.metrics-observations-line .metrics-line {
+	width: min(240px, 100%);
+	height: 40px;
+}
+.metrics-observations-line a {
+	color: var(--accent-text);
+}
+.metrics-observations dl {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin: 0;
+}
+.metrics-observations dt {
+	color: var(--content-secondary);
+	font-size: 11px;
+}
+.metrics-observations dd {
+	margin: 3px 0 0;
+	color: var(--text);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+.metrics-observations dd span {
+	color: var(--content-secondary);
+	font-size: 11px;
+}
+
+@media (max-width: 640px) {
+	.metrics-state {
+		padding: 14px;
+	}
+	.metrics-observations dl {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.metrics-sync-last {
+		display: none;
+	}
+}
+/* in the picked video's card (#2658): one column, a name and its number side by side */
+.metrics-observations.is-card {
+	padding: 2px 0 10px 22px;
+	font-size: 12px;
+}
+.metrics-observations.is-card > div {
+	gap: 6px;
+}
+.metrics-observations.is-card h3 {
+	font-size: 12px;
+}
+.metrics-observations.is-card .metrics-line {
+	width: 100%;
+	height: 34px;
+}
+.metrics-observations.is-card .metrics-observations-line {
+	gap: 4px;
+	font-size: 11px;
+}
+.metrics-observations.is-card dl {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1px 14px;
+}
+.metrics-observations.is-card dl > div {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 6px;
+}
+.metrics-observations.is-card dt {
+	font-size: 12px;
+}
+.metrics-observations.is-card dd {
+	margin: 0;
+	font-size: 12px;
+	text-align: right;
+}

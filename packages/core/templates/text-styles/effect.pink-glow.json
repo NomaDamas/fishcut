@@ -1,0 +1,14 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "effect.pink-glow",
+	"group": "effect",
+	"order": 230,
+	"label": "분홍 빛",
+	"props": {
+		"color": "#FFFFFF",
+		"stroke_color": "#FF4FA3",
+		"stroke_width": 3,
+		"glow_color": "#FF4FA3",
+		"glow_size": 24
+	}
+}

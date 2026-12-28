@@ -1,0 +1,29 @@
+{
+	"_about": "The one source of the sign-in values the app (packages/core/publishing) and the auth relay (apps/auth-relay, packages/auth-relay) share: the relay's address (authRelayUrl; apps/auth-relay/wrangler.toml's route must name its host, a test checks it), Meta's Graph API version and the permissions the connection needs (metaPermissions; the relay refuses a login that lacks one) and the optional ones the Meta login configuration must also carry for their reads to work (metaOptionalPermissions; the relay does not check them, a login without one still connects, and the read that needs it reports scope_missing), and the TikTok scopes (user.info.profile shows the bio, the verified mark and the profile link in the channel settings, #1871; video.publish only for Direct Post). Both import this file.",
+	"authRelayUrl": "https://auth.fishcut.aidenahn.com",
+	"metaGraphVersion": "v26.0",
+	"metaPermissions": [
+		"instagram_basic",
+		"instagram_content_publish",
+		"pages_read_engagement",
+		"pages_show_list"
+	],
+	"metaOptionalPermissions": [
+		"instagram_manage_insights",
+		"instagram_manage_comments"
+	],
+	"tiktokScopes": [
+		"user.info.basic",
+		"user.info.profile",
+		"user.info.stats",
+		"video.upload",
+		"video.list"
+	],
+	"tiktokDirectPostScopes": ["video.publish"],
+	"tiktokBusinessScopes": [
+		"user.info.basic",
+		"user.info.username",
+		"video.list",
+		"video.insights"
+	]
+}

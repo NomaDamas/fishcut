@@ -1,0 +1,61 @@
+.tones {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.tones button {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 32px;
+	padding: 0 11px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-md, 8px);
+	background: transparent;
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+}
+
+[data-phone] .tones button {
+	min-height: 44px;
+}
+
+.tones button:hover {
+	background: var(--fill-1);
+}
+
+.tones button[aria-pressed="true"] {
+	border-color: var(--text);
+	background: var(--fill-3);
+}
+
+.swatch {
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+}
+
+.swatch[data-tone="low"] {
+	background: var(--tone-low);
+}
+.swatch[data-tone="middle"] {
+	background: var(--tone-middle);
+}
+.swatch[data-tone="high"] {
+	background: var(--tone-high);
+}
+
+.rate {
+	color: var(--text-2);
+}
+
+@container (max-width: 560px) {
+	.rate {
+		display: none;
+	}
+}

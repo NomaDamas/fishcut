@@ -1,0 +1,190 @@
+/* A phone's home (#2520). */
+.scroll {
+	flex: 1;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-block: var(--over-top, 0px) calc(12px + var(--over-foot, 0px));
+}
+h1.hello {
+	padding: 26px 20px 18px;
+	font-size: 31px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.038em;
+	word-break: keep-all;
+}
+/* a phone on its side: the prompt says it too, and the list needs the height */
+@media (orientation: landscape) and (max-height: 520px) {
+	h1.hello {
+		position: absolute;
+		padding: 0;
+		clip-path: inset(50%);
+	}
+}
+.head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	padding-inline: 20px;
+}
+.head h2 {
+	color: var(--text-2);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.head button {
+	min-height: 44px;
+	margin-inline-end: -8px;
+	padding: 0 8px;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font-size: 14px;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+button.row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	min-height: 76px;
+	padding: 6px 20px;
+	border: 0;
+	background: none;
+	color: var(--text);
+	text-align: start;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+button.row:active {
+	background: var(--fill-1);
+}
+button.row:focus-visible {
+	outline-offset: -2px;
+	box-shadow: none;
+}
+.words {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	line-height: 1.4;
+}
+.words strong {
+	display: block;
+	overflow: hidden;
+	margin-bottom: 2px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.015em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.dot {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent);
+}
+.begun,
+.blank {
+	display: grid;
+	flex: none;
+	place-items: center;
+	border-radius: 6px;
+	background: var(--fill-2);
+	color: var(--text-2);
+	aspect-ratio: 9 / 16;
+}
+.begun {
+	width: 36px;
+}
+/* the rows that are on their way */
+.waiting {
+	padding: 6px 20px;
+}
+/* what the prompt is for */
+button.target {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0 11px;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--text-2);
+	font-size: 14px;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+button.target > span:not([data-size]) {
+	overflow: hidden;
+	max-width: 190px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+button.target svg {
+	flex: none;
+	width: 15px;
+	height: 15px;
+}
+button.target:active {
+	background: var(--fill-1);
+}
+.targets {
+	display: flex;
+	gap: 10px;
+	margin: 0;
+	padding: 6px 20px 16px;
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: none;
+}
+.targets::-webkit-scrollbar {
+	display: none;
+}
+.targets li {
+	flex: none;
+	width: 82px;
+}
+.targets button {
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	background: none;
+	color: var(--text);
+	font-size: 12px;
+	line-height: 1.35;
+	text-align: start;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.targets button > :first-child {
+	margin-bottom: 6px;
+	border-radius: 10px;
+}
+.targets button[aria-pressed="true"] > :first-child {
+	box-shadow:
+		0 0 0 2px var(--panel),
+		0 0 0 4px var(--accent);
+}
+.targets button > :last-child {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

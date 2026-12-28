@@ -1,0 +1,145 @@
+{
+  "id": "pop-in",
+  "kind": "motion",
+  "name": {
+    "ko": "나타나기",
+    "en": "Pop in"
+  },
+  "description": {
+    "ko": "큐에 나타나고 사라진다. 흔들림, 미끄러짐, 눌림을 값으로 준다",
+    "en": "Appears and disappears on cues, with bob, slide and press as values"
+  },
+  "cues": {
+    "in": 0,
+    "out": 9999,
+    "press": 9999,
+    "rise": 9999
+  },
+  "requires": {
+    "prop": [
+      "card"
+    ]
+  },
+  "params": {
+    "at_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_y": {
+      "type": "number",
+      "default": 2,
+      "label": {
+        "ko": "높이(m)",
+        "en": "Height (m)"
+      },
+      "min": -5,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": -1,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "scale": {
+      "type": "number",
+      "default": 1,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      },
+      "min": 0.05,
+      "max": 10
+    },
+    "in_seconds": {
+      "type": "number",
+      "default": 0.3,
+      "label": {
+        "ko": "나타나는 시간(초, 0이면 바로)",
+        "en": "Appear time (s, 0: at once)"
+      },
+      "min": 0,
+      "max": 5
+    },
+    "bob": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "흔들림(m)",
+        "en": "Bob (m)"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "bob_speed": {
+      "type": "number",
+      "default": 2.2,
+      "label": {
+        "ko": "흔들림 빠르기",
+        "en": "Bob speed"
+      },
+      "min": 0,
+      "max": 30
+    },
+    "slide_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "가로 미끄러짐(m)",
+        "en": "Slide x (m)"
+      },
+      "min": -5,
+      "max": 5
+    },
+    "slide_y": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "세로 미끄러짐(m)",
+        "en": "Slide y (m)"
+      },
+      "min": -5,
+      "max": 5
+    },
+    "press_dip": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "눌릴 때 내려감(m)",
+        "en": "Press dip (m)"
+      },
+      "min": 0,
+      "max": 1
+    },
+    "press_shrink": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "눌릴 때 줄어듦",
+        "en": "Press shrink"
+      },
+      "min": 0,
+      "max": 0.9
+    },
+    "dip": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "rise 큐까지 내림(m)",
+        "en": "Dip until the rise cue (m)"
+      },
+      "min": 0,
+      "max": 2
+    }
+  }
+}

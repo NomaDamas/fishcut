@@ -1,0 +1,64 @@
+{
+	"name": "@fishcut/desktop",
+	"productName": "fishcut",
+	"private": true,
+	"license": "Apache-2.0",
+	"description": "Electron shell for the Fishcut editor: attaches to (or starts) the local daemon and opens the web app it serves; packed as fishcut.app with its own program folder",
+	"main": "main.cjs",
+	"scripts": {
+		"start": "bun launch.ts",
+		"dist": "bun stage.ts && ./electron/node_modules/.bin/electron-builder --mac dir dmg --arm64 --publish never"
+	},
+	"version": "0.1.0",
+	"build": {
+		"appId": "org.nomadamas.fishcut",
+		"productName": "fishcut",
+		"copyright": "Copyright (c) 2026 NomaDamas / Marker Inc.",
+		"electronVersion": "45.0.0",
+		"electronDist": "electron/node_modules/electron/dist",
+		"files": [
+			"main.cjs",
+			"preload.cjs",
+			"bridge.cjs",
+			"windows.cjs",
+			"program.cjs",
+			"terminal-command.cjs",
+			"package.json"
+		],
+		"extraResources": [
+			{
+				"from": "dist/stage/fishcut",
+				"to": "fishcut"
+			}
+		],
+		"directories": {
+			"output": "dist",
+			"buildResources": "build"
+		},
+		"npmRebuild": false,
+		"mac": {
+			"target": [
+				{
+					"target": "dir",
+					"arch": [
+						"arm64"
+					]
+				},
+				{
+					"target": "dmg",
+					"arch": [
+						"arm64"
+					]
+				}
+			],
+			"category": "public.app-category.video",
+			"icon": "build/icon.png",
+			"identity": null,
+			"hardenedRuntime": false
+		},
+		"dmg": {
+			"title": "fishcut"
+		},
+		"afterPack": "build/adhoc-sign.cjs"
+	}
+}

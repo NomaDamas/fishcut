@@ -1,0 +1,68 @@
+{
+  "id": "file",
+  "kind": "prop",
+  "name": {
+    "ko": "파일",
+    "en": "File"
+  },
+  "description": {
+    "ko": "이름이 적힌 납작한 파일. 재질마다 자기 방식으로 그린다",
+    "en": "A flat named file; each look draws it its own way"
+  },
+  "size": {
+    "w": 1.0,
+    "d": 0.024,
+    "h": 1.2380952380952381
+  },
+  "sized": true,
+  "provides": [
+    "card"
+  ],
+  "params": {
+    "labels": {
+      "type": "strings",
+      "default": [
+        "문서 A",
+        "문서 B",
+        "문서 C",
+        "문서 D",
+        "문서 E",
+        "문서 F",
+        "문서 G",
+        "문서 H"
+      ],
+      "label": {
+        "ko": "파일 이름들",
+        "en": "File names"
+      }
+    },
+    "hero_label": {
+      "type": "string",
+      "default": "문서",
+      "label": {
+        "ko": "주인공 파일 이름",
+        "en": "Hero file name"
+      }
+    },
+    "badge": {
+      "type": "string",
+      "default": "file",
+      "label": {
+        "ko": "확장자 표시",
+        "en": "Extension badge"
+      }
+    }
+  },
+  "textures": [
+    {
+      "style": "file",
+      "text": "$labels",
+      "badge": "$badge"
+    },
+    {
+      "style": "file-hero",
+      "text": "$hero_label",
+      "badge": "$badge"
+    }
+  ]
+}

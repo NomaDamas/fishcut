@@ -1,0 +1,1042 @@
+/* --- editor shell (unified toolbar, layout row, joined panes) ----------------------------- */
+.studio-app {
+	height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+	/* the ground the panels stand on as islands (CapCut식, #1728) */
+	background: var(--bg);
+}
+
+/* the editor is a row (#2498): the toolbar with everything under it, and the AI 작업실's column at the window's right edge,
+   the full height, as in the start window */
+.studio-app.editor {
+	flex-direction: row;
+}
+
+.editor-work {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+
+.editor-topbar {
+	/* what gives way in a tight toolbar asks for the toolbar's own width: the AI 작업실 takes part of the window */
+	container: editor-topbar / inline-size;
+	height: var(--win-head-h);
+	min-height: var(--win-head-h);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 0 12px;
+	background: var(--toolbar);
+	-webkit-app-region: drag;
+	user-select: none;
+}
+
+/* the AI 작업실 column's head stands beside the toolbar (#2498): as tall, so the two share one middle line. From here
+   because widgets/ai-dock keeps its own 48px head in the start window and the drawer. */
+.editor-ai-column [data-testid="ai-dock"] > header {
+	min-height: var(--win-head-h);
+}
+
+.editor-topbar :is(button, a, input, select, summary, label) {
+	-webkit-app-region: no-drag;
+}
+
+/* one line (#1731): when it is full the name and the last edit give way (the name first, as it has the longer text
+   and its folder line is a hint), ending in an ellipsis; nothing else shrinks or wraps */
+.editor-topbar > :not(.editor-identity, .editor-last-edit) {
+	flex-shrink: 0;
+}
+
+.editor-topbar .chrome-button {
+	white-space: nowrap;
+}
+
+html[data-desktop="mac"] .editor-topbar {
+	padding-left: var(--win-lead);
+}
+
+.editor-identity {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	flex-shrink: 4;
+	min-width: 0;
+}
+
+/* the folder is the quiet second line under the name (#2092): small, secondary ink, the app's own face rather than the
+   monospace of a path, and its whole path is the title */
+.editor-identity .editor-path {
+	max-width: 380px;
+	color: var(--text-2);
+	font-family: var(--font);
+	font-size: 11px;
+	line-height: 14px;
+}
+
+/* the project name is the editor's h1 (#1700), the toolbar's lead line (#2092) */
+.editor-identity h1 {
+	max-width: 380px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.editor-top-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.editor-top-actions > button:not(.chrome-button) {
+	min-height: 32px;
+}
+
+/* the save state ends the toolbar's quiet status group (the last edit, a hairline, the save state, #2092) */
+.draft-state {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-right: 8px;
+	padding-left: 12px;
+	border-left: 1px solid var(--line-2);
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.draft-state svg {
+	width: 12px;
+	height: 12px;
+}
+
+.draft-state.is-failed {
+	color: var(--warn);
+}
+
+.draft-state.is-offline {
+	color: var(--err);
+}
+
+/* the last edit and who made it (#1731): people and agents share one record, so the toolbar keeps it, next to the save
+   state. It takes the free space left of the actions and shrinks before anything else: the edit's name ends in an
+   ellipsis and who made it stays; the whole text is its title. */
+.editor-last-edit {
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 300px;
+	margin-left: auto;
+	display: flex;
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 16px;
+	white-space: pre;
+}
+
+/* the "마지막 편집:" label is the first to go when the row is tight (#1921 H3): the edit and who made it remain. 1156px is
+   the toolbar's content width in a 1180px window with nothing beside it. */
+@container editor-topbar (max-width: 1156px) {
+	.editor-last-edit-label {
+		display: none;
+	}
+}
+
+/* who made the edit is the part of the text that stays; the edit's own name is what gives way */
+.editor-last-edit-what {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* the panel buttons (왼쪽 패널, 속성 패널, 타임라인) and 배치: toolbar tools like undo and redo. An open panel's button is
+   pressed (the .chrome-button aria-expanded look) and a folded one's glyph is the dashed panel, so the state is not
+   told by colour alone (#1700, #1731). */
+.workspace-view-tools {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	min-width: 0;
+	margin: 0 4px;
+	padding: 0;
+	border: 0;
+}
+
+/* 배치 names the arrangement shown (#2471) */
+.arrangement-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	width: auto;
+	padding-inline: 6px;
+	font-size: 12px;
+}
+
+/* a tight toolbar keeps the glyph; the name stays in the button's label and tooltip */
+@container editor-topbar (max-width: 1156px) {
+	.arrangement-label {
+		display: none;
+	}
+}
+
+.studio-notice,
+.warn-band,
+.export-band {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--line);
+	font-size: 12px;
+}
+
+.studio-notice {
+	background: var(--err-soft);
+	color: var(--err);
+}
+
+.warn-band {
+	background: var(--warn-soft);
+	color: var(--warn);
+}
+
+/* closes a refused edit's message, at the band's right end, without making the band taller (#1700) */
+.warn-band-close {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	margin: -4px 0 -4px auto;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: inherit;
+	cursor: default;
+}
+
+.warn-band-close:hover {
+	background: var(--fill-3);
+}
+
+/* the folders a stopped write left beside the draft (#1493): the text, then one path a line */
+.draft-leftover {
+	align-items: flex-start;
+}
+
+.draft-leftover-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.draft-leftover-body p,
+.draft-leftover-body ul {
+	margin: 0;
+}
+
+.draft-leftover-body ul {
+	padding: 0;
+	list-style: none;
+}
+
+.export-band {
+	background: var(--accent-soft);
+}
+
+.export-band progress {
+	width: 160px;
+	accent-color: var(--selection);
+}
+
+.export-band-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.export-band-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.export-band.is-failed {
+	background: var(--warn-soft);
+	color: var(--warn);
+}
+
+.export-band.is-canceled {
+	background: var(--fill-2);
+	color: var(--text-2);
+}
+
+/* the editor's bands lie across its ground, between the layout row and the islands (#1728): their tint goes over the
+   panel face, as it did before, so their words keep their contrast on the darker ground */
+.studio-app .studio-notice {
+	background: linear-gradient(var(--err-soft), var(--err-soft)), var(--panel);
+}
+
+.studio-app .warn-band {
+	background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--panel);
+}
+
+.studio-app .export-band {
+	background:
+		linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel);
+}
+
+.studio-app .export-band.is-failed {
+	background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--panel);
+}
+
+.studio-app .export-band.is-canceled {
+	background: linear-gradient(var(--fill-2), var(--fill-2)), var(--panel);
+}
+
+/* the export dialog (#1145): a modal <dialog> (showModal, #1701) that fills the window and dims it; the panel inside
+   has the cover on the left, settings on the right */
+.export-dialog-backdrop {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 24px;
+	border: 0;
+	background: rgb(0 0 0 / 0.42);
+	color: var(--text);
+	-webkit-app-region: no-drag;
+}
+
+.export-dialog-backdrop[open] {
+	display: grid;
+	place-items: center;
+}
+
+.export-dialog-backdrop::backdrop {
+	background: transparent;
+}
+
+.export-dialog {
+	display: flex;
+	flex-direction: column;
+	width: min(820px, 100%);
+	max-height: calc(100vh - 48px);
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-xl);
+	/* an editor window is at panel level (CapCut식, #1728) */
+	background: var(--panel);
+	box-shadow: var(--shadow-window);
+	color: var(--text);
+	font-size: 13px;
+}
+
+.export-dialog-head {
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.export-dialog-head h2 {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.export-dialog-body {
+	display: grid;
+	grid-template-columns: 220px 1fr;
+	gap: 24px;
+	min-height: 0;
+	padding: 20px 24px;
+	overflow: auto;
+}
+
+.export-cover {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+.export-cover img,
+.export-cover-empty {
+	width: 100%;
+	max-height: 400px;
+	object-fit: contain;
+	border-radius: var(--r-md);
+	background: var(--poster-bg);
+}
+
+.export-cover-column {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+/* 커버 편집 (#1164): under the cover, where CapCut식 창 keeps it */
+.export-cover-edit {
+	align-self: center;
+}
+
+.export-cover-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-md);
+}
+
+.export-cover-kinds {
+	display: flex;
+	gap: 4px;
+}
+
+.export-cover-kinds > button {
+	flex: 1;
+}
+
+.export-cover-kinds > button[aria-pressed="true"],
+.export-cover-images > button[aria-pressed="true"] {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+/* a picked item with keyboard focus (#1741): the pick stays inside, the band and the ring go outside it; z-index keeps a
+   later neighbour from painting over them */
+.export-cover-kinds > button[aria-pressed="true"]:focus-visible,
+.export-cover-images > button[aria-pressed="true"]:focus-visible {
+	z-index: 1;
+	box-shadow:
+		0 0 0 2px var(--focus-band),
+		0 0 0 4px var(--focus-ring);
+}
+
+.export-cover-time {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+}
+
+.export-cover-time input {
+	flex: 1;
+	min-width: 0;
+}
+
+.export-cover-images {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 4px;
+}
+
+.export-cover-images > button {
+	padding: 0;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-sm);
+	background: var(--control);
+}
+
+.export-cover-images img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.export-folder-note {
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.export-folder-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.export-folder-note {
+	padding-left: 132px;
+}
+
+.export-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.export-row {
+	display: grid;
+	grid-template-columns: 120px minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	min-height: 36px;
+}
+
+.export-row > label,
+.export-label {
+	color: var(--text-label);
+}
+
+.export-row.is-fixed {
+	color: var(--text-2);
+}
+
+.export-input {
+	height: var(--ctl);
+	padding: 0 8px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-ctl);
+	background: var(--control);
+	color: var(--text);
+	font: inherit;
+}
+
+.export-input[aria-invalid="true"] {
+	border-color: var(--err);
+}
+
+.export-number {
+	width: 120px;
+}
+
+.export-folder {
+	overflow: hidden;
+	color: var(--text-2);
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.export-section {
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px solid var(--line);
+}
+
+.export-section-head {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 32px;
+}
+
+.export-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.export-fold {
+	display: inline-grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text-2);
+	transform: rotate(180deg);
+	transition: transform var(--dur) var(--ease);
+}
+
+.export-fold.is-open {
+	transform: none;
+}
+
+.export-fold svg,
+.export-choice-face svg {
+	width: 12px;
+	height: 12px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.export-section-body.is-off {
+	opacity: 0.5;
+}
+
+.export-choice {
+	position: relative;
+	min-width: 0;
+}
+
+.export-choice-face {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	height: var(--ctl);
+	padding: 0 8px;
+	border: 1px solid var(--control-line);
+	border-radius: var(--r-ctl);
+	background: var(--control);
+	color: var(--text);
+	font: inherit;
+	font-weight: 600;
+	text-align: left;
+}
+
+.export-choice-face:disabled {
+	color: var(--text-3);
+}
+
+/* placed against the window from the field's box (ExportDialog Choice) */
+.export-choice-list {
+	position: fixed;
+	z-index: 110;
+	display: flex;
+	flex-direction: column;
+	padding: 4px;
+	overflow: auto;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-lg);
+	background: var(--raise);
+	box-shadow: var(--shadow-window);
+}
+
+.export-choice-item {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-template-areas:
+		"label check"
+		"note check";
+	align-items: center;
+	column-gap: 8px;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+}
+
+.export-choice-item:hover:not(:disabled),
+.export-choice-item.is-selected {
+	background: var(--accent-softer);
+}
+
+.export-choice-item:disabled {
+	color: var(--text-3);
+}
+
+.export-choice-label {
+	grid-area: label;
+}
+
+.export-choice-note {
+	grid-area: note;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+/* the picked and hovered option are tinted: --text-2 is 4.01:1 on it in dark (#1688) */
+.export-choice-item.is-selected .export-choice-note,
+.export-choice-item:hover:not(:disabled) .export-choice-note {
+	color: var(--text-body);
+}
+
+.export-choice-check {
+	grid-area: check;
+	color: var(--accent);
+}
+
+.export-dialog-foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px;
+	border-top: 1px solid var(--line);
+}
+
+.export-estimate {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-body);
+}
+
+.export-estimate svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.2;
+}
+
+.export-estimate-size {
+	color: var(--text-2);
+}
+
+.export-dialog-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.editor-main {
+	min-width: 0;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	/* the panels are islands on the ground (CapCut식, #1728): apart by the gap, clear of the window's edges */
+	padding: 0 var(--pane-margin) var(--pane-margin);
+}
+
+/* The AI 작업실's column (#2498). AiDockColumn slides its width between 0 and --dock-w, and a drag on its edge sets
+   --editor-ai-width; the ranges are inline on .studio-app from pages/editor/lib/panes.ts. */
+.editor-ai-column {
+	--dock-w: clamp(
+		var(--editor-ai-min),
+		var(--editor-ai-width, 23vw),
+		min(var(--editor-ai-max), calc(100vw - var(--editor-work-min)))
+	);
+}
+
+/* Keep the composer reachable in a short window. */
+.editor-ai-column #ai-dock {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+/* One grid for the two arrangements (#2471): changing over moves boxes only, so nothing in them is built again. */
+.editor-panels {
+	/* The default widths (#1663): until a person drags a panel's edge. The left area holds the tool tabs (#1146): wide
+	   enough for the panel and its category list, and narrower where the room is (the AI 작업실 open, a small window), so
+	   that the preview gets it (#2498): 27% of the grid, 300px to 384px. A picked width replaces its default (inline on
+	   this element). The limits (--left-min, --left-max, --right-min, --right-max, --player-min) are inline from
+	   pages/editor/lib/panes.ts too: a panel never goes past them and the preview column keeps its minimum, so a width
+	   picked for a wide window shrinks into range when the window does. 속성's default grows with the same room (#1729,
+	   #2498): 22% of the grid, 268px to 360px. */
+	--left-width: clamp(300px, 27%, 384px);
+	--right-width: clamp(268px, 22%, 360px);
+	--left-col: minmax(var(--left-min), min(var(--left-width), var(--left-max)));
+	--right-col: minmax(
+		var(--right-min),
+		min(var(--right-width), var(--right-max))
+	);
+	--mid-col: minmax(var(--player-min), 1fr);
+	/* 세로: the preview's own width (--preview-width, inline), as far as the columns beside it keep their minimums */
+	--left-reserve: calc(var(--left-min) + var(--pane-gap));
+	--right-reserve: calc(var(--right-min) + var(--pane-gap));
+	--preview-col: clamp(
+		var(--player-min),
+		var(--preview-width, 0px),
+		calc(100% - var(--left-reserve) - var(--right-reserve))
+	);
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: var(--left-col) var(--mid-col) var(--right-col);
+	grid-template-rows: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"tools player inspector"
+		"time time time";
+	/* no row gap: the timeline keeps the space above it, so a folded one leaves none behind */
+	column-gap: var(--pane-gap);
+	overflow: hidden;
+}
+
+.editor-panels.left-collapsed {
+	--left-reserve: 0px;
+	grid-template-columns: var(--mid-col) var(--right-col);
+	grid-template-areas:
+		"player inspector"
+		"time time";
+}
+
+.editor-panels.right-collapsed {
+	--right-reserve: 0px;
+	grid-template-columns: var(--left-col) var(--mid-col);
+	grid-template-areas:
+		"tools player"
+		"time time";
+}
+
+.editor-panels.left-collapsed.right-collapsed {
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		"player"
+		"time";
+}
+
+/* 세로, above the phone width (mobile.css has one column there): the preview the full height at the right, the
+   timeline under the first two columns. With nothing left beside the preview it stands over the timeline, as in 가로. */
+@media (min-width: 761px) {
+	.editor-panels[data-arrangement="tall"] {
+		grid-template-columns:
+			var(--left-col) minmax(var(--right-min), 1fr)
+			var(--preview-col);
+		grid-template-areas:
+			"tools inspector player"
+			"time time player";
+	}
+
+	.editor-panels[data-arrangement="tall"].left-collapsed {
+		grid-template-columns: minmax(var(--right-min), 1fr) var(--preview-col);
+		grid-template-areas:
+			"inspector player"
+			"time player";
+	}
+
+	.editor-panels[data-arrangement="tall"].right-collapsed {
+		grid-template-columns: minmax(var(--left-min), 1fr) var(--preview-col);
+		grid-template-areas:
+			"tools player"
+			"time player";
+	}
+
+	.editor-panels[data-arrangement="tall"].left-collapsed.right-collapsed {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"player"
+			"time";
+	}
+}
+
+/* A narrow timeline (세로 gives it the columns beside the preview only, and the AI 작업실 narrows them further, #2498): its
+   toolbar draws closer, so that 전체 맞춤 stays on the row instead of past its end. A phone has its own toolbar
+   (mobile.css). */
+.editor-panels .timeline {
+	container: editor-timeline / inline-size;
+}
+
+@media (min-width: 761px) {
+	@container editor-timeline (max-width: 720px) {
+		.editor-panels .tl-toolbar {
+			gap: 6px;
+			padding-inline: 6px;
+		}
+
+		.editor-panels .tl-zoom .insp-range {
+			width: 60px;
+		}
+	}
+
+	/* narrower still (세로 beside an open AI 작업실 in a window under 1440): the two words go, then the zoom slider (the +
+	   and - beside it and 전체 맞춤 stay) */
+	@container editor-timeline (max-width: 636px) {
+		.editor-panels .tl-title,
+		.editor-panels .tl-zoom > span {
+			display: none;
+		}
+	}
+
+	@container editor-timeline (max-width: 566px) {
+		.editor-panels .tl-zoom .insp-range {
+			display: none;
+		}
+	}
+}
+
+.editor-panels > * {
+	min-width: 0;
+	min-height: 0;
+}
+
+.editor-panels > .workspace-left {
+	grid-area: tools;
+}
+
+.editor-panels > .workspace-canvas {
+	grid-area: player;
+}
+
+.editor-panels > .workspace-right {
+	grid-area: inspector;
+}
+
+.editor-panels > .workspace-timeline {
+	grid-area: time;
+	margin-top: var(--pane-gap);
+	max-height: var(--timeline-max);
+}
+
+/* a file over the panels: the outline is round the row the timeline is not in (the timeline takes its own drops) */
+.editor-panels.is-drop-target {
+	outline: none;
+}
+
+.editor-panels.is-drop-target::after {
+	content: "";
+	grid-area: 1 / 1 / 2 / -1;
+	z-index: 30;
+	border: 2px dashed var(--accent);
+	pointer-events: none;
+}
+
+.editor-panels[data-arrangement="tall"].is-drop-target::after {
+	grid-row: 1 / -1;
+}
+
+/* the four panels: islands on the ground (#1728). The outline is the island's own edge, none unless high contrast asks
+   for it (--pane-edge); it is drawn over the panel's contents and takes no room */
+.workspace-left,
+.workspace-canvas,
+.workspace-right,
+.workspace-timeline {
+	outline: 1px solid var(--pane-edge);
+	outline-offset: -1px;
+}
+
+/* The region F6 landed on (#1739): the toolbar, the left panel, the preview, the inspector or the timeline takes the
+   focus by code only. The global ring sits outside the box, where the islands clip it (and the preview area hid its
+   own), so the ring is drawn inside the region, 2px wide at its edge, with no white band (box-shadow: none, the
+   #1741 rule for a ring drawn inset). Only the focus F6 put there wears it (regions.ts marks it, a blur clears the
+   mark): a click on a bare spot focuses the same container, and the first key after it, Space to play, turns
+   :focus-visible on, so a click never shows this ring. The toolbar, the left panel and the preview section take the
+   focus by a click for the first time, so for a click they show no ring at all (like .area). */
+.editor-topbar:focus-visible,
+.workspace-left:focus-visible,
+.workspace-canvas .preview:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+.editor-topbar[data-region-focus]:focus-visible,
+.workspace-left[data-region-focus]:focus-visible,
+.workspace-canvas .preview[data-region-focus]:focus-visible,
+.workspace-right .inspector[data-region-focus]:focus-visible,
+.workspace-timeline .timeline[data-region-focus]:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+	box-shadow: none;
+}
+
+/* the AI dock's head floats over its upper edge (#2624): its ring is over the head */
+.editor-ai-column #ai-dock[data-region-focus]:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+.editor-ai-column #ai-dock[data-region-focus]:focus-visible::after {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	outline: 2px solid var(--focus-ring);
+	outline-offset: -2px;
+	pointer-events: none;
+	content: "";
+}
+
+.workspace-left {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: var(--r-lg);
+	background: var(--panel);
+}
+
+.workspace-panel {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+/* a tool with categories: the list on the left, the content on its right (CapCut-style, #1146) */
+.workspace-panel.has-categories {
+	flex-direction: row;
+}
+
+.tool-content {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.workspace-canvas {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: var(--r-lg);
+	background: var(--preview-ground);
+}
+
+.workspace-right {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: var(--r-lg);
+	background: var(--panel);
+}
+
+.inspector-focus-scope {
+	display: contents;
+}
+
+.workspace-timeline {
+	position: relative;
+	flex: none;
+	height: clamp(200px, 36dvh, 420px);
+	min-height: 0;
+	display: flex;
+	border-radius: var(--r-lg);
+	background: var(--panel);
+}
+
+/* a frame project has 11 tracks: start taller so all of them show in a usual window (#1012, QA2 L7) */
+.workspace-timeline[data-framed] {
+	height: clamp(220px, 48dvh, 540px);
+}
+
+.tl-announcer {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* the panels' edges (shared/ui Resizer): out of the flow, each over the line at the edge of its panel's column */
+/* A splitter is taken out of the flow, so its area needs both lines: with only a start line it would run on to the foot of
+   the grid, over the timeline */
+.editor-panels > .pane-edge-left {
+	grid-column: 1 / 2;
+	grid-row: 1 / 2;
+}
+
+.editor-panels > .pane-edge-right {
+	grid-column: -2 / -1;
+	grid-row: 1 / 2;
+}
+
+.editor-panels > .pane-edge-preview {
+	grid-column: -2 / -1;
+	grid-row: 1 / -1;
+}

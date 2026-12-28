@@ -1,0 +1,56 @@
+{
+	"schema": "fishcut.frame",
+	"version": 1,
+	"id": "list-card",
+	"default_style": "top-list",
+	"label": "목록 카드",
+	"summary": "줄 노트 바탕에 번호 목록과 오른쪽 세로 카드, 말할 때 이름이 뜨고 끝나면 체크, 검정 엔딩에 댓글 키워드 CTA. 화면 전체를 HyperFrames 컴포지션 하나가 그리고 자막도 그 안에 있다",
+	"source": "packages/core/templates/compositions/list-card/README.md(화면, 입력, 카드 에셋). 배치 수치는 packages/core/providers/visual/hyperframes/python/list_card.py의 LAYOUT, 안전 영역은 packages/core/templates/safe-zones.json이 정본이라 여기에 적지 않는다",
+	"canvas": { "width": 1080, "height": 1920, "fps": { "num": 30, "den": 1 } },
+	"background": "#000000",
+	"regions": {
+		"screen": { "x": 0, "y": 0, "w": 1080, "h": 1920 },
+		"enlarged": { "x": 0, "y": 0, "w": 1080, "h": 1920 },
+		"bottom_free_from_y": 1920
+	},
+	"tracks": [
+		{
+			"id": "trk_screen",
+			"role": "screen",
+			"type": "visual",
+			"layer": 10,
+			"name": "목록 카드 컴포지션"
+		},
+		{
+			"id": "trk_narration",
+			"role": "narration",
+			"type": "audio",
+			"name": "나레이션"
+		},
+		{ "id": "trk_bgm", "role": "bgm", "type": "audio", "name": "배경 음악" },
+		{ "id": "trk_sfx", "role": "sfx", "type": "audio", "name": "효과음" }
+	],
+	"title": { "presets": [], "tail_us": 500000 },
+	"composition": {
+		"dir": "hf",
+		"entry": "index.html",
+		"starter": "packages/core/templates/compositions/list-card",
+		"tool": "packages/core/providers/visual/hyperframes/python/list_card_compose.py",
+		"inputs": {
+			"list": "script/list.json",
+			"lines": "script/lines.json",
+			"cards": "assets/cards"
+		},
+		"layout": {
+			"source": "packages/core/providers/visual/hyperframes/python/list_card.py",
+			"name": "LAYOUT"
+		},
+		"safe_zones": {
+			"source": "packages/core/templates/safe-zones.json",
+			"platform": "instagram"
+		}
+	},
+	"audio": {
+		"bgm": { "library_id": "bgm_019", "under_db": 13.3 }
+	}
+}

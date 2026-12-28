@@ -1,0 +1,37 @@
+;; The macOS sandbox (Seatbelt, run by /usr/bin/sandbox-exec) that the toon3d scene checks (overlap.js, continuity.js) run
+;; node in (#2311). A cuts file's project modules run there in node:vm (scene_runner.js), and node:vm is no boundary, so this
+;; profile is. Everything is denied unless a rule below allows it. kit/cli.py (scene_argv) passes every path as a -D parameter,
+;; resolved with realpath, and starts it with no environment but overlap.js's debugging switches and stdin from /dev/null:
+;;   sandbox-exec -f scene.sb -D NODE=<node> -D STAGE3D=<stage3d folder> -D THREE=<three.min.js> -D JOB=<job folder> <node> ...
+;; The node process may read its own binary, the system libraries, the stage3d folder (toon3d sources, the scene checks,
+;; third-party clips), the three.js bundle and the job folder. It may not write a file, open a network or Unix socket, look up
+;; a Mach service (so no LaunchServices: it cannot open an app or a URL), start a program (not even another node) or signal
+;; another process. It reports on stdout and stderr only. Node's permission model (--permission) runs inside as a second
+;; layer, not as the boundary (docs/decisions.md 2026-12-19).
+(version 1)
+(deny default)
+
+;; the node binary itself and nothing else; process-fork stays denied
+(allow process-exec (literal (param "NODE")))
+
+(allow file-read*
+  ;; the root folder itself (node aborts at start without it), not what is under it
+  (literal "/")
+  (subpath "/usr/lib")
+  (subpath "/System/Library")
+  (subpath "/private/var/db/timezone")
+  (subpath "/usr/share/icu")
+  (literal "/dev/null")
+  (literal "/dev/urandom")
+  (literal "/dev/random")
+  (literal (param "NODE"))
+  (subpath (param "STAGE3D"))
+  (literal (param "THREE"))
+  (subpath (param "JOB"))
+  ;; a node linked against shared libraries outside /usr/lib: Homebrew's node loads libnode, libuv, icu4c and others from
+  ;; /opt/homebrew. Library code only; its OpenSSL config is not read (cli.py passes --openssl-config=/dev/null).
+  (regex #"\.dylib$"))
+;; names, sizes and dates of any path, not contents (node and dyld stat paths on their way to a file)
+(allow file-read-metadata)
+(allow file-write-data (literal "/dev/null"))
+(allow sysctl-read)

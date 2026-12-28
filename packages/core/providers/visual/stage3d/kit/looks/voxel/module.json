@@ -1,0 +1,12 @@
+{
+  "id": "voxel",
+  "kind": "look",
+  "name": {
+    "ko": "복셀",
+    "en": "Voxel"
+  },
+  "description": {
+    "ko": "모든 상자를 작은 정육면체로 쌓는다. 글자는 읽히지 않고 픽셀 줄로 바뀐다",
+    "en": "Builds every box from small cubes; labels become pixel lines and cannot be read"
+  }
+}

@@ -1,0 +1,17 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "post-app.meta.left",
+	"order": 45,
+	"label": "게시글 글쓴이",
+	"frame": "post-app",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 400,
+		"font_size": 32,
+		"color": "#828282",
+		"align": "left",
+		"line_height": 1,
+		"max_width": 0.925926,
+		"stroke_width": 0
+	}
+}

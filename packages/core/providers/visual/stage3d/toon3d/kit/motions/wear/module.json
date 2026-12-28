@@ -1,0 +1,55 @@
+{
+  "id": "wear",
+  "kind": "motion",
+  "name": {
+    "ko": "몸에 걸기",
+    "en": "Wear"
+  },
+  "description": {
+    "ko": "명찰 같은 소품을 앞서 나온 출연진의 몸에 걸거나 뗀다. 출연진이 움직이면 같이 움직이고, 건 상태를 그 출연진의 보고에 더해 연속성 장부가 검사한다",
+    "en": "Hangs a worn piece such as a badge on an earlier cast member, or leaves it off. It moves with the body, and the cast member's report says whether it is on, for the continuity ledger to check"
+  },
+  "requires": {
+    "prop": [
+      "worn-piece"
+    ]
+  },
+  "params": {
+    "on": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "출연진 id",
+        "en": "Cast member id"
+      }
+    },
+    "worn": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "걸었나",
+        "en": "Worn"
+      }
+    },
+    "height": {
+      "type": "number",
+      "default": 0.45,
+      "min": 0,
+      "max": 1,
+      "label": {
+        "ko": "몸 높이에서 거는 자리(비율)",
+        "en": "Where on the body, as a fraction of its height"
+      }
+    },
+    "scale": {
+      "type": "number",
+      "default": 1,
+      "min": 0.1,
+      "max": 5,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      }
+    }
+  }
+}

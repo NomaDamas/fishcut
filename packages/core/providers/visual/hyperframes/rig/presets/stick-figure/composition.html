@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{LANG}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<style>
+@font-face{font-family:'Pretendard';font-weight:600;src:url(fonts/Pretendard-SemiBold.otf) format('opentype')}
+@font-face{font-family:'Pretendard';font-weight:700;src:url(fonts/Pretendard-SemiBold.otf) format('opentype')}
+@font-face{font-family:'Pretendard';font-weight:800;src:url(fonts/Pretendard-ExtraBold.otf) format('opentype')}
+*{margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{display:block}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="{{DURATION}}" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="c" style="position:relative;z-index:1"></canvas>
+  {{LOGOS}}
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="data.js"></script><script src="rig.js"></script><script src="lib.js"></script><script src="chars.js"></script><script src="env.js"></script><script src="{{ENV}}"></script><script src="words.js"></script><script src="shots.js"></script><script src="main.js"></script>
+<script>
+(function () {
+  // HyperFrames port: the engine's renderFrame(f) is a pure function of the frame number,
+  // so one paused GSAP tween seeks it. No other change to the engine.
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  const proxy = { t: 0 };
+  const draw = () => renderFrame(Math.round(proxy.t * FPS));
+  tl.to(proxy, { t: DUR, duration: DUR, ease: 'none', onUpdate: draw }, 0);
+  if (document.fonts) {
+    Promise.all([document.fonts.load('600 40px Pretendard'), document.fonts.load('800 40px Pretendard')]).then(draw);
+  }
+  draw();
+  window.__timelines['main'] = tl;
+})();
+</script>
+</body></html>

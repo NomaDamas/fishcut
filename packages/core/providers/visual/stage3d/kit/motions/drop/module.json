@@ -1,0 +1,41 @@
+{
+  "id": "drop",
+  "kind": "motion",
+  "name": {
+    "ko": "낙하와 찌그러짐",
+    "en": "Drop and squash"
+  },
+  "description": {
+    "ko": "하늘에서 떨어져 찌그러졌다 튕기고 안착한다. 주인공이 마지막에 앞줄로 떨어진다",
+    "en": "Instances fall from above, squash, bounce and settle; the hero lands last in the front row"
+  },
+  "default_stage": "desk",
+  "params": {
+    "count": {
+      "type": "integer",
+      "default": 27,
+      "label": {
+        "ko": "개수",
+        "en": "Count"
+      },
+      "min": 1,
+      "max": 27
+    },
+    "height": {
+      "type": "number",
+      "default": 9.0,
+      "label": {
+        "ko": "떨어지는 높이",
+        "en": "Drop height"
+      },
+      "min": 2,
+      "max": 20
+    }
+  },
+  "requires": {
+    "area": {
+      "w": 4.5,
+      "d": 5.0
+    }
+  }
+}

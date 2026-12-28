@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>explainer--fullscreen</title>
+    <style>
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-Regular.otf") format("opentype"); font-weight: 400; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-SemiBold.otf") format("opentype"); font-weight: 600; }
+      @font-face { font-family: "Pretendard"; src: url("assets/fonts/Pretendard-ExtraBold.otf") format("opentype"); font-weight: 700 800; }
+    </style>
+    <link rel="stylesheet" href="src/style.css" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="data/timeline.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1080" data-height="1920">
+      <!-- Full-frame source, not a Canvas card. HyperFrames seeks this root-direct media track. -->
+      <video id="vfullscreen" class="clip" src="assets/video/main.mp4" data-start="0" data-duration="35" data-duration-source="composition" data-track-index="1" muted playsinline></video>
+      <div id="stage" class="clip" data-start="0" data-duration="35" data-track-index="0">
+        <div id="cap" class="cap"></div>
+        <section id="s-hook" class="scene" data-layout-allow-overflow></section>
+        <section id="s-body" class="scene" data-layout-allow-overflow></section>
+        <section id="s-end" class="scene" data-layout-allow-overflow></section>
+      </div>
+      <audio id="mix" src="assets/audio/mix.wav" data-start="0" data-duration="35"></audio>
+    </div>
+    <script src="src/core.js"></script>
+    <script src="src/scenes.js"></script>
+    <script src="src/main.js"></script>
+    <script>
+      const driver = { _t: 0 };
+      Object.defineProperty(driver, "t", {
+        get() { return this._t; },
+        set(v) { this._t = v; window.__render(v); },
+      });
+      const tl = gsap.timeline({ paused: true });
+      tl.to(driver, { t: window.TL.duration, duration: window.TL.duration, ease: "none" }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

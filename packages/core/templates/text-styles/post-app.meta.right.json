@@ -1,0 +1,17 @@
+{
+	"schema": "fishcut.text-style",
+	"id": "post-app.meta.right",
+	"order": 46,
+	"label": "게시글 조회수",
+	"frame": "post-app",
+	"props": {
+		"font_family": "Pretendard",
+		"font_weight": 400,
+		"font_size": 32,
+		"color": "#828282",
+		"align": "right",
+		"line_height": 1,
+		"max_width": 0.925926,
+		"stroke_width": 0
+	}
+}

@@ -1,0 +1,208 @@
+/* A phone's prompt (#2520). The field stands up from the page by its fill and a hairline, never by a border of its own
+   (AGENTS.md: a dark field has none). Each part of the foot is a glass of its own over the list, and the gaps between
+   them are the list's (shared/ui/glass.ts). */
+.foot {
+	--foot-end: calc(10px + env(safe-area-inset-bottom));
+	position: absolute;
+	/* in the page itself the notch's side is kept clear; a conversation (--foot-side: 0) is inside that room already */
+	right: var(--foot-side, env(safe-area-inset-right));
+	bottom: 0;
+	left: var(--foot-side, env(safe-area-inset-left));
+	z-index: 1;
+	padding: 4px 12px var(--foot-end);
+	pointer-events: none;
+}
+/* no weight: a part that lets the list be touched beside it says so itself (.latest) */
+:where(.foot > *) {
+	pointer-events: auto;
+}
+/* the list's words are gone under the prompt (.under, Glass.module.css): no finger reaches what it cannot see */
+.foot::after {
+	position: absolute;
+	inset: auto 0 0;
+	height: var(--foot-end);
+	pointer-events: auto;
+	content: "";
+}
+.foot[data-still] {
+	position: relative;
+	inset: auto;
+	flex: none;
+}
+[data-keyboard] .foot {
+	--foot-end: 8px;
+}
+.notes p {
+	--glass-lift: var(--glass-lift-small);
+	margin: 0 0 8px;
+	padding: 9px 14px;
+	border-radius: 18px;
+	color: var(--text-2);
+	font-size: 14px;
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+.notes p[data-kind="problem"] {
+	color: var(--err);
+}
+/* It scrolls, so it cuts what reaches out of it: the room over and under is for the finger's 44px and for the shadow.
+   Safari on an iPhone does not scroll a box that takes no touch of its own, though its parts take theirs: the row takes
+   them, and is only as wide as its suggestions, so that beside a short one they are the list's. */
+.chips {
+	display: flex;
+	gap: 8px;
+	width: fit-content;
+	max-width: calc(100% + 24px);
+	margin: -8px -12px -2px;
+	padding: 8px 12px 12px;
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+	display: none;
+}
+.chips li {
+	flex: none;
+}
+.chips button {
+	--glass-lift: var(--glass-lift-small);
+	position: relative;
+	min-height: 40px;
+	padding: 0 15px;
+	border-radius: 999px;
+	color: var(--text);
+	font-size: 14px;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+/* 44px for the finger */
+.chips button::before {
+	position: absolute;
+	inset: -2px 0;
+	content: "";
+}
+/* a phone on its side keeps the height for the words */
+@media (orientation: landscape) and (max-height: 520px) {
+	.chips {
+		display: none;
+	}
+}
+.composer {
+	display: grid;
+	border-radius: 26px;
+	transition: box-shadow var(--dur) var(--ease);
+}
+.composer:focus-within {
+	--glass-ring: 0 0 0 1.5px var(--accent-line);
+}
+.composer[data-look="line"] {
+	grid-template-columns: 52px minmax(0, 1fr) auto;
+	align-items: end;
+}
+.composer textarea {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 52px;
+	max-height: 132px;
+	margin: 0;
+	padding: 14px 4px 13px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--text);
+	/* a field under 16px makes an iPhone zoom into it */
+	font: inherit;
+	font-size: 16px;
+	line-height: 25px;
+	resize: none;
+	field-sizing: content;
+}
+.composer textarea:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+.composer textarea::placeholder {
+	/* --text-3 is 4.07:1 on the dark field */
+	color: var(--text-2);
+	opacity: 1;
+}
+.composer[data-look="tall"] textarea {
+	min-height: 44px;
+	padding: 15px 18px 4px;
+}
+.composer[data-look="line"] > button {
+	margin: 4px;
+}
+.tools {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 2px 6px 6px;
+}
+.go {
+	display: flex;
+	margin-inline-start: auto;
+	padding: 4px;
+}
+.composer[data-look="tall"] .go {
+	padding: 0;
+}
+button.round {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--btn-fg);
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+.round span {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 999px;
+	background: var(--btn-bg);
+	transition:
+		background-color var(--dur) var(--ease),
+		scale var(--dur) var(--ease);
+}
+.round:active span {
+	scale: 0.92;
+}
+button.round:disabled {
+	color: var(--text-3);
+}
+.round:disabled span {
+	background: var(--fill-2);
+}
+.round[data-kind="stop"] {
+	color: var(--bg);
+}
+.round[data-kind="stop"] span {
+	background: var(--text);
+}
+.hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+	.composer,
+	.round span {
+		transition: none;
+	}
+}

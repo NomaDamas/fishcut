@@ -1,0 +1,16 @@
+{
+	"name": "fishcut-electron",
+	"private": true,
+	"license": "Apache-2.0",
+	"description": "The Electron runtime and desktop packaging tools, installed separately from the Fishcut workspace.",
+	"engines": {
+		"node": ">=22.12.0"
+	},
+	"devDependencies": {
+		"electron": "45.0.0",
+		"electron-builder": "25.1.8"
+	},
+	"trustedDependencies": [
+		"electron"
+	]
+}

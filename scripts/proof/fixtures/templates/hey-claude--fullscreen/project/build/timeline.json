@@ -1,0 +1,750 @@
+{
+ "bpm": 120,
+ "beat": 0.5,
+ "fps": 30,
+ "tempo": 1.68,
+ "duration": 35.5,
+ "narration_end": 33.76,
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 2.0
+  },
+  {
+   "id": "body",
+   "start": 2.0,
+   "end": 34.0
+  },
+  {
+   "id": "end",
+   "start": 34.0,
+   "end": 35.5
+  }
+ ],
+ "lines": [
+  {
+   "id": "L1",
+   "scene": "hook",
+   "file_start": 0.24,
+   "speech_start": 0.25,
+   "speech_end": 1.67,
+   "file_dur": 1.6538,
+   "units": [
+    [
+     "Hey",
+     "Hey"
+    ],
+    [
+     "Claude,",
+     "Claude,"
+    ],
+    [
+     "can",
+     "can"
+    ],
+    [
+     "you",
+     "you"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "my",
+     "my"
+    ],
+    [
+     "plants?",
+     "plants?"
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L1.wav"
+  },
+  {
+   "id": "L2",
+   "scene": "body",
+   "file_start": 1.99,
+   "speech_start": 2.0,
+   "speech_end": 5.7,
+   "file_dur": 3.94,
+   "units": [
+    [
+     "I",
+     "I"
+    ],
+    [
+     "only",
+     "only"
+    ],
+    [
+     "have",
+     "have"
+    ],
+    [
+     "words,",
+     "words,"
+    ],
+    [
+     "not",
+     "not"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "watering",
+     "watering"
+    ],
+    [
+     "can.",
+     "can."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L2.wav"
+  },
+  {
+   "id": "L3",
+   "scene": "body",
+   "file_start": 5.99,
+   "speech_start": 6.0,
+   "speech_end": 7.78,
+   "file_dur": 1.9831,
+   "units": [
+    [
+     "Come",
+     "Come"
+    ],
+    [
+     "on,",
+     "on,"
+    ],
+    [
+     "you",
+     "you"
+    ],
+    [
+     "know",
+     "know"
+    ],
+    [
+     "everything",
+     "everything"
+    ],
+    [
+     "about",
+     "about"
+    ],
+    [
+     "plants.",
+     "plants."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L3.wav"
+  },
+  {
+   "id": "L4",
+   "scene": "body",
+   "file_start": 7.98,
+   "speech_start": 8.0,
+   "speech_end": 10.19,
+   "file_dur": 2.4099,
+   "units": [
+    [
+     "I",
+     "I"
+    ],
+    [
+     "know",
+     "know"
+    ],
+    [
+     "that",
+     "that"
+    ],
+    [
+     "they",
+     "they"
+    ],
+    [
+     "need",
+     "need"
+    ],
+    [
+     "light",
+     "light"
+    ],
+    [
+     "and",
+     "and"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "little",
+     "little"
+    ],
+    [
+     "water.",
+     "water."
+    ]
+   ],
+   "breaks": [
+    4,
+    8
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L4.wav"
+  },
+  {
+   "id": "L5",
+   "scene": "body",
+   "file_start": 10.49,
+   "speech_start": 10.5,
+   "speech_end": 11.75,
+   "file_dur": 1.5029,
+   "units": [
+    [
+     "Then",
+     "Then"
+    ],
+    [
+     "please",
+     "please"
+    ],
+    [
+     "just",
+     "just"
+    ],
+    [
+     "do",
+     "do"
+    ],
+    [
+     "the",
+     "the"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "part.",
+     "part."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L5.wav"
+  },
+  {
+   "id": "L6",
+   "scene": "body",
+   "file_start": 12.0,
+   "speech_start": 12.0,
+   "speech_end": 14.28,
+   "file_dur": 2.5123,
+   "units": [
+    [
+     "I",
+     "I"
+    ],
+    [
+     "can",
+     "can"
+    ],
+    [
+     "write",
+     "write"
+    ],
+    [
+     "you",
+     "you"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "schedule,",
+     "schedule,"
+    ],
+    [
+     "but",
+     "but"
+    ],
+    [
+     "I",
+     "I"
+    ],
+    [
+     "cannot",
+     "cannot"
+    ],
+    [
+     "hold",
+     "hold"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "hose.",
+     "hose."
+    ]
+   ],
+   "breaks": [
+    4,
+    8
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L6.wav"
+  },
+  {
+   "id": "L7",
+   "scene": "body",
+   "file_start": 14.49,
+   "speech_start": 14.5,
+   "speech_end": 16.47,
+   "file_dur": 2.2343,
+   "units": [
+    [
+     "You",
+     "You"
+    ],
+    [
+     "said",
+     "said"
+    ],
+    [
+     "you",
+     "you"
+    ],
+    [
+     "could",
+     "could"
+    ],
+    [
+     "help",
+     "help"
+    ],
+    [
+     "with",
+     "with"
+    ],
+    [
+     "anything",
+     "anything"
+    ],
+    [
+     "today.",
+     "today."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L7.wav"
+  },
+  {
+   "id": "L8",
+   "scene": "body",
+   "file_start": 16.74,
+   "speech_start": 16.75,
+   "speech_end": 18.62,
+   "file_dur": 2.082,
+   "units": [
+    [
+     "And",
+     "And"
+    ],
+    [
+     "I",
+     "I"
+    ],
+    [
+     "will,",
+     "will,"
+    ],
+    [
+     "as",
+     "as"
+    ],
+    [
+     "long",
+     "long"
+    ],
+    [
+     "as",
+     "as"
+    ],
+    [
+     "it",
+     "it"
+    ],
+    [
+     "fits",
+     "fits"
+    ],
+    [
+     "inside",
+     "inside"
+    ],
+    [
+     "this",
+     "this"
+    ],
+    [
+     "chat.",
+     "chat."
+    ]
+   ],
+   "breaks": [
+    4,
+    8
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L8.wav"
+  },
+  {
+   "id": "L9",
+   "scene": "body",
+   "file_start": 18.99,
+   "speech_start": 19.0,
+   "speech_end": 20.98,
+   "file_dur": 2.2248,
+   "units": [
+    [
+     "Fine,",
+     "Fine,"
+    ],
+    [
+     "then",
+     "then"
+    ],
+    [
+     "tell",
+     "tell"
+    ],
+    [
+     "me",
+     "me"
+    ],
+    [
+     "when",
+     "when"
+    ],
+    [
+     "each",
+     "each"
+    ],
+    [
+     "plant",
+     "plant"
+    ],
+    [
+     "gets",
+     "gets"
+    ],
+    [
+     "thirsty.",
+     "thirsty."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L9.wav"
+  },
+  {
+   "id": "L10",
+   "scene": "body",
+   "file_start": 21.24,
+   "speech_start": 21.25,
+   "speech_end": 24.49,
+   "file_dur": 3.4613,
+   "units": [
+    [
+     "Okay,",
+     "Okay,"
+    ],
+    [
+     "the",
+     "the"
+    ],
+    [
+     "fern",
+     "fern"
+    ],
+    [
+     "wants",
+     "wants"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "every",
+     "every"
+    ],
+    [
+     "three",
+     "three"
+    ],
+    [
+     "days.",
+     "days."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L10.wav"
+  },
+  {
+   "id": "L11",
+   "scene": "body",
+   "file_start": 24.74,
+   "speech_start": 24.75,
+   "speech_end": 26.99,
+   "file_dur": 2.4642,
+   "units": [
+    [
+     "The",
+     "The"
+    ],
+    [
+     "cactus",
+     "cactus"
+    ],
+    [
+     "can",
+     "can"
+    ],
+    [
+     "wait",
+     "wait"
+    ],
+    [
+     "two",
+     "two"
+    ],
+    [
+     "whole",
+     "whole"
+    ],
+    [
+     "weeks.",
+     "weeks."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L11.wav"
+  },
+  {
+   "id": "L12",
+   "scene": "body",
+   "file_start": 27.24,
+   "speech_start": 27.25,
+   "speech_end": 28.97,
+   "file_dur": 1.9865,
+   "units": [
+    [
+     "And",
+     "And"
+    ],
+    [
+     "the",
+     "the"
+    ],
+    [
+     "basil",
+     "basil"
+    ],
+    [
+     "is",
+     "is"
+    ],
+    [
+     "already",
+     "already"
+    ],
+    [
+     "asking",
+     "asking"
+    ],
+    [
+     "for",
+     "for"
+    ],
+    [
+     "a",
+     "a"
+    ],
+    [
+     "drink.",
+     "drink."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L12.wav"
+  },
+  {
+   "id": "L13",
+   "scene": "body",
+   "file_start": 29.24,
+   "speech_start": 29.25,
+   "speech_end": 31.25,
+   "file_dur": 2.2296,
+   "units": [
+    [
+     "Wait,",
+     "Wait,"
+    ],
+    [
+     "that",
+     "that"
+    ],
+    [
+     "is",
+     "is"
+    ],
+    [
+     "actually",
+     "actually"
+    ],
+    [
+     "really",
+     "really"
+    ],
+    [
+     "useful.",
+     "useful."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L13.wav"
+  },
+  {
+   "id": "L14",
+   "scene": "body",
+   "file_start": 31.49,
+   "speech_start": 31.5,
+   "speech_end": 33.76,
+   "file_dur": 2.4728,
+   "units": [
+    [
+     "See,",
+     "See,"
+    ],
+    [
+     "I",
+     "I"
+    ],
+    [
+     "told",
+     "told"
+    ],
+    [
+     "you",
+     "you"
+    ],
+    [
+     "words",
+     "words"
+    ],
+    [
+     "can",
+     "can"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "plants.",
+     "plants."
+    ]
+   ],
+   "breaks": [
+    4
+   ],
+   "facts": [],
+   "marks": {
+    "0": "key"
+   },
+   "file": "build/chunks/L14.wav"
+  }
+ ]
+}

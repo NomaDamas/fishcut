@@ -1,0 +1,298 @@
+{
+  "id": "grip-pull",
+  "kind": "motion",
+  "name": {
+    "ko": "옷 잡아당기기",
+    "en": "Grip and pull"
+  },
+  "description": {
+    "ko": "tug-sway 옷의 소매 끝을 잡고 몸을 젖혀 당긴다",
+    "en": "A figure holds a cuff of a tug-sway cloth and leans into the pull"
+  },
+  "cues": {
+    "impact": 2.0
+  },
+  "requires": {
+    "prop": [
+      "figure"
+    ]
+  },
+  "params": {
+    "target": {
+      "type": "string",
+      "default": "",
+      "label": {
+        "ko": "잡을 옷의 배우 id",
+        "en": "Actor id of the cloth"
+      },
+      "ref": "actor"
+    },
+    "cuff": {
+      "type": "enum",
+      "default": "left",
+      "enum": [
+        "left",
+        "right"
+      ],
+      "label": {
+        "ko": "잡는 소매",
+        "en": "Cuff"
+      }
+    },
+    "at_x": {
+      "type": "number",
+      "default": -0.2,
+      "label": {
+        "ko": "가로 위치(m)",
+        "en": "X position (m)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "at_z": {
+      "type": "number",
+      "default": 1.2,
+      "label": {
+        "ko": "깊이 위치(m)",
+        "en": "Depth position (m)"
+      },
+      "min": -40,
+      "max": 20
+    },
+    "scale": {
+      "type": "number",
+      "default": 1,
+      "label": {
+        "ko": "크기",
+        "en": "Scale"
+      },
+      "min": 0.2,
+      "max": 5
+    },
+    "facing": {
+      "type": "integer",
+      "default": 1,
+      "label": {
+        "ko": "바라보는 쪽(-1, 0, 1)",
+        "en": "Facing (-1, 0, 1)"
+      },
+      "min": -1,
+      "max": 1
+    },
+    "blink": {
+      "type": "integer",
+      "default": 3,
+      "label": {
+        "ko": "깜빡임 시드",
+        "en": "Blink seed"
+      },
+      "min": 0,
+      "max": 1000
+    },
+    "expr_before": {
+      "type": "enum",
+      "default": "strain",
+      "enum": [
+        "neutral",
+        "stern",
+        "angry",
+        "smile",
+        "grin",
+        "shock",
+        "strain",
+        "nervous"
+      ],
+      "label": {
+        "ko": "충격 전 표정",
+        "en": "Expression before impact"
+      }
+    },
+    "expr_hit": {
+      "type": "enum",
+      "default": "shock",
+      "enum": [
+        "neutral",
+        "stern",
+        "angry",
+        "smile",
+        "grin",
+        "shock",
+        "strain",
+        "nervous"
+      ],
+      "label": {
+        "ko": "충격 순간 표정",
+        "en": "Expression on impact"
+      }
+    },
+    "expr_after": {
+      "type": "enum",
+      "default": "angry",
+      "enum": [
+        "neutral",
+        "stern",
+        "angry",
+        "smile",
+        "grin",
+        "shock",
+        "strain",
+        "nervous"
+      ],
+      "label": {
+        "ko": "충격 직후 표정",
+        "en": "Expression after impact"
+      }
+    },
+    "expr_end": {
+      "type": "enum",
+      "default": "strain",
+      "enum": [
+        "neutral",
+        "stern",
+        "angry",
+        "smile",
+        "grin",
+        "shock",
+        "strain",
+        "nervous"
+      ],
+      "label": {
+        "ko": "끝 표정",
+        "en": "Expression at the end"
+      }
+    },
+    "lean_from": {
+      "type": "number",
+      "default": -8,
+      "label": {
+        "ko": "시작 기울기(도)",
+        "en": "Start lean (degrees)"
+      },
+      "min": -45,
+      "max": 45
+    },
+    "lean_to": {
+      "type": "number",
+      "default": -3,
+      "label": {
+        "ko": "충격 뒤 기울기(도)",
+        "en": "Lean after impact (degrees)"
+      },
+      "min": -45,
+      "max": 45
+    },
+    "lean_pull": {
+      "type": "number",
+      "default": 26,
+      "label": {
+        "ko": "당김에 따른 기울기",
+        "en": "Lean per pull"
+      },
+      "min": -100,
+      "max": 100
+    },
+    "tilt": {
+      "type": "number",
+      "default": 4,
+      "label": {
+        "ko": "고개 기울기(도)",
+        "en": "Head tilt (degrees)"
+      },
+      "min": -45,
+      "max": 45
+    },
+    "tilt_amount": {
+      "type": "number",
+      "default": 3,
+      "label": {
+        "ko": "고개 흔들림(도)",
+        "en": "Head wobble (degrees)"
+      },
+      "min": 0,
+      "max": 45
+    },
+    "tilt_speed": {
+      "type": "number",
+      "default": 5,
+      "label": {
+        "ko": "고개 흔들림 빠르기",
+        "en": "Head wobble speed"
+      },
+      "min": 0,
+      "max": 30
+    },
+    "tilt_phase": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "고개 흔들림 위상",
+        "en": "Head wobble phase"
+      },
+      "min": -10,
+      "max": 10
+    },
+    "stance": {
+      "type": "number",
+      "default": 1.3,
+      "label": {
+        "ko": "다리 벌림",
+        "en": "Stance"
+      },
+      "min": 0.2,
+      "max": 3
+    },
+    "foot_l": {
+      "type": "number",
+      "default": -10,
+      "label": {
+        "ko": "왼발 위치",
+        "en": "Left foot offset"
+      },
+      "min": -100,
+      "max": 100
+    },
+    "foot_r": {
+      "type": "number",
+      "default": 2,
+      "label": {
+        "ko": "오른발 위치",
+        "en": "Right foot offset"
+      },
+      "min": -100,
+      "max": 100
+    },
+    "grips": {
+      "type": "points",
+      "default": [
+        [
+          0.03,
+          0.07
+        ],
+        [
+          0,
+          -0.05
+        ]
+      ],
+      "label": {
+        "ko": "왼손, 오른손 위치(소매 끝 기준 m)",
+        "en": "Left and right hand offset from the cuff (m)"
+      }
+    },
+    "front_l": {
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "ko": "왼손을 앞에",
+        "en": "Left hand in front"
+      }
+    },
+    "front_r": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "오른손을 앞에",
+        "en": "Right hand in front"
+      }
+    }
+  }
+}

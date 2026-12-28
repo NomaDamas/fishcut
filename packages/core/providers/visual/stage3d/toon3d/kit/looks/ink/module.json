@@ -1,0 +1,118 @@
+{
+  "id": "ink",
+  "kind": "look",
+  "name": {
+    "ko": "먹선 그림",
+    "en": "Ink painting"
+  },
+  "description": {
+    "ko": "칠한 세계에 근흑색 잉크선, 렌즈 흐림, 안개, 색 보정을 쓰는 그림체. 사람은 2D 카드로 선다",
+    "en": "A painted world with near-black ink lines, lens blur, fog and a colour grade, where people stand as 2D cards"
+  },
+  "params": {
+    "preset": {
+      "type": "enum",
+      "default": "day",
+      "enum": [
+        "day",
+        "golden",
+        "night",
+        "warm-interior",
+        "dim-interior",
+        "bright-interior"
+      ],
+      "label": {
+        "ko": "빛 프리셋",
+        "en": "Light preset"
+      }
+    },
+    "sky": {
+      "type": "boolean",
+      "default": true,
+      "label": {
+        "ko": "하늘 돔(닫힌 방은 끈다)",
+        "en": "Sky dome (off for a closed room)"
+      }
+    },
+    "sun_x": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "해 방향 x(셋 다 0이면 프리셋)",
+        "en": "Sun direction x (all three 0: the preset's)"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "sun_y": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "해 방향 y",
+        "en": "Sun direction y"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "sun_z": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "해 방향 z",
+        "en": "Sun direction z"
+      },
+      "min": -20,
+      "max": 20
+    },
+    "shadow_size": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "그림자 범위(0이면 프리셋)",
+        "en": "Shadow range (0: the preset's)"
+      },
+      "min": 0,
+      "max": 60
+    },
+    "fog_near": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "안개 시작(둘 다 0이면 프리셋)",
+        "en": "Fog start (both 0: the preset's)"
+      },
+      "min": 0,
+      "max": 500
+    },
+    "fog_far": {
+      "type": "number",
+      "default": 0,
+      "label": {
+        "ko": "안개 끝",
+        "en": "Fog end"
+      },
+      "min": 0,
+      "max": 800
+    },
+    "lens_blur": {
+      "type": "number",
+      "default": 7.5,
+      "label": {
+        "ko": "먼 배경의 흐림 크기",
+        "en": "Blur size far away"
+      },
+      "min": 0,
+      "max": 30
+    },
+    "lens_sharp": {
+      "type": "number",
+      "default": 1.4,
+      "label": {
+        "ko": "초점 앞뒤 선명한 거리(m)",
+        "en": "Sharp distance around the focus (m)"
+      },
+      "min": 0,
+      "max": 20
+    }
+  }
+}

@@ -1,0 +1,332 @@
+/* --- preview and playbar ------------------------------------------------------------------------ */
+.preview {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.preview-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: var(--panel-head-h);
+	padding: 0 var(--panel-head-px);
+	/* a panel's head is a strip one level up (CapCut식, #1728) */
+	border-bottom: 1px solid transparent;
+	background: var(--bar);
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+/* the title and 보기 keep their width in a narrow column; only a size line with no room at all is cut */
+.preview-title {
+	flex: none;
+	white-space: nowrap;
+}
+
+/* the panel heads share one title look (--panel-head-*, #2092) */
+.preview-title,
+.preview-card b {
+	color: var(--text);
+	font-size: var(--panel-head-fs);
+	font-weight: var(--panel-head-fw);
+}
+
+/* the size line is the one place the canvas size shows besides 세부 정보; it opens the project settings (#1141) */
+.preview-size {
+	margin-left: auto;
+	padding: 3px 6px;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+button.preview-size {
+	cursor: default;
+}
+
+button.preview-size:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.preview-area {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+	/* the picture fits to the area's own size (.preview-canvas) */
+	container-type: size;
+}
+
+/* fit: the largest box of the picture's ratio (--ratio, set on the canvas) inside the area, so a 9:16 and a 16:9
+   picture both keep their ratio whatever the window and the panels leave (#1642). The full-screen area
+   (Preview.module.css) fits by the same rule. */
+.preview-canvas {
+	display: block;
+	width: min(100cqw, 100cqh * var(--ratio));
+	height: auto;
+	background: #000;
+	box-shadow:
+		0 0 0 1px var(--line),
+		var(--shadow-raised);
+}
+
+/* The pointer surface over the canvas (#997): hover outline, the selection box, corner handles and the
+   rotation handle above the box. Boxes are placed in CSS px from the drawn plan. */
+.canvas-overlay {
+	position: absolute;
+	touch-action: none;
+	user-select: none;
+}
+
+.canvas-overlay.is-over,
+.canvas-overlay.is-move {
+	cursor: move;
+}
+
+.canvas-overlay.is-rotate {
+	cursor: grabbing;
+}
+
+.canvas-object-list {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.canvas-object-option {
+	position: absolute;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.canvas-object-option:focus-visible {
+	opacity: 1;
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}
+
+.canvas-announcer {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.canvas-hover,
+.canvas-selection {
+	position: absolute;
+	pointer-events: none;
+	box-sizing: border-box;
+}
+
+.canvas-hover {
+	outline: 1px solid var(--accent-line);
+}
+
+.canvas-selection {
+	outline: 1.5px solid var(--accent);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+.canvas-selection.is-locked {
+	outline: 1.5px dashed var(--text-3);
+	box-shadow: none;
+}
+
+.canvas-handle,
+.canvas-rotate {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	border: 1.5px solid var(--accent);
+	background: #ffffff;
+	box-sizing: border-box;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+}
+
+.canvas-handle {
+	border-radius: 2px;
+}
+
+.canvas-handle.nw {
+	left: 0;
+	top: 0;
+	cursor: nwse-resize;
+}
+
+.canvas-handle.ne {
+	left: 100%;
+	top: 0;
+	cursor: nesw-resize;
+}
+
+.canvas-handle.se {
+	left: 100%;
+	top: 100%;
+	cursor: nwse-resize;
+}
+
+.canvas-handle.sw {
+	left: 0;
+	top: 100%;
+	cursor: nesw-resize;
+}
+
+.canvas-rotate {
+	left: 50%;
+	top: -26px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	cursor: grab;
+}
+
+/* Editing a text's words on the preview (#1001): a box over the text, sized to its words. */
+.canvas-text-edit {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	field-sizing: content;
+	min-width: 120px;
+	max-width: 90%;
+	padding: 4px 8px;
+	border: 1.5px solid var(--accent);
+	border-radius: var(--r-sm);
+	background: rgb(0 0 0 / 0.72);
+	color: #ffffff;
+	font-family: var(--font);
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
+	resize: none;
+	outline: none;
+	box-shadow: none;
+	pointer-events: auto;
+	user-select: text;
+}
+
+/* A file dragged from the desktop over a place that takes it (#1001). */
+.is-drop-target {
+	outline: 2px dashed var(--accent);
+	outline-offset: -2px;
+}
+
+.canvas-rotate::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 100%;
+	width: 1.5px;
+	height: 19px;
+	background: var(--accent);
+	transform: translateX(-50%);
+}
+
+.playbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	row-gap: 2px;
+	min-height: 44px;
+	padding: 6px 12px;
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+}
+
+.playbar-step {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	cursor: default;
+}
+
+.playbar-step:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+/* the play glyph without a disc (CapCut식, D2, #1730): the glyph in the body colour, a round hover fill */
+.playbar-play {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--text);
+	cursor: default;
+}
+
+.playbar-play:hover:not(:disabled) {
+	background: var(--fill-3);
+}
+
+/* nothing to play yet (#1010): no fill, the glyph in --text-3, lighter than the step buttons beside it */
+.playbar-play:disabled {
+	color: var(--text-3);
+}
+
+.playbar-play svg {
+	width: 13px;
+	height: 13px;
+}
+
+.playbar-time {
+	margin-left: 8px;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+/* 음량 막대 (CapCut식 level meter): one bar per channel, green, rising from the bottom while the sound plays */
+.playbar-meter {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 2px;
+	height: 22px;
+	padding: 0 4px;
+}
+
+.playbar-meter-bar {
+	display: flex;
+	width: 4px;
+	border-radius: 1px;
+	background: var(--fill-3);
+	overflow: hidden;
+}
+
+.playbar-meter-bar > span {
+	flex: 1;
+	background: var(--ok);
+	transform-origin: bottom;
+	transition: transform 60ms linear;
+}

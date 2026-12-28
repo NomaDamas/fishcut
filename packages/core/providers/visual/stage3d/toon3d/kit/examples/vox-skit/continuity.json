@@ -1,0 +1,62 @@
+{
+ "_doc": "The world state of the vox-skit example, cut by cut, written before the cuts. Schema: .agents/skills/fishcut/references/continuity-ledger.md. A small skit: Codey talks, runs out of power mid-word, Aiden stares at him, and Clawd and the dark Codey answer together.",
+ "version": 1,
+ "fps": 30,
+ "tolerance": {"gaze_deg": {"head": 15, "body": 35}, "place_m": 0.01, "visible_share": 0.2},
+ "cast": {
+  "aiden": {"src": "script"},
+  "codey": {"src": "script"},
+  "clawd": {"src": "script"}
+ },
+ "places": {
+  "seat": {"src": "script", "note": "the chair at the laptop"},
+  "desk_spot": {"src": "script", "note": "right of the laptop, on the desk"},
+  "desk_front": {"src": "script", "note": "the front edge of the desk"}
+ },
+ "targets": {
+  "laptop_screen": {"src": "script"}
+ },
+ "initial": {
+  "aiden.place": {"v": "seat", "src": "script"},
+  "codey.place": {"v": "desk_spot", "src": "script"},
+  "codey.power": {"v": 1, "src": "script"},
+  "clawd.place": {"v": "desk_front", "src": "inferred"},
+  "laptop.screen": {"v": "lit", "src": "script"}
+ },
+ "events": [
+  {"id": "codey_off", "cut": "s2", "frame": 30, "until": 39, "field": "codey.power", "from": 1, "to": 0,
+   "cause": "He runs out of power mid-word: the glyph flickers, the cursor goes, the body darkens.", "visible": true, "src": "script"}
+ ],
+ "cuts": [
+  {"id": "s1", "beat": "Codey talks; Aiden reads the laptop.", "src": "script",
+   "why": {"after_previous": "Opens the skit.", "before_next": "Codey's voice runs on into s2."},
+   "cast": ["aiden", "codey"],
+   "state": {"aiden": {"place": "seat", "src": "script"}, "codey": {"place": "desk_spot", "power": 1, "src": "script"}, "laptop": {"screen": "lit", "src": "script"}},
+   "visible": ["aiden", "codey", "laptop_screen"],
+   "gaze": {"aiden": {"target": "laptop_screen", "src": "script"}, "codey": {"target": "aiden", "src": "script"}},
+   "speakers": ["codey"],
+   "expression": {"aiden": {"v": "smile", "src": "script"}}},
+  {"id": "s2", "beat": "Codey dies mid-word.", "src": "script",
+   "why": {"after_previous": "Still talking from s1.", "before_next": "Aiden reacts in s3."},
+   "cast": ["codey"],
+   "state": {"codey": {"place": "desk_spot", "power": {"first": 1, "last": 0}, "src": "script"}},
+   "visible": ["codey"],
+   "gaze": {"codey": {"target": "seat", "src": "script", "_why": "toward Aiden's chair, which this set-up does not show"}},
+   "speakers": ["codey"]},
+  {"id": "s3", "beat": "Aiden stares at the dark Codey.", "src": "script",
+   "why": {"after_previous": "Codey just went dark in s2; this is the look that answers it.", "before_next": "Codey and Clawd answer the look in s4."},
+   "cast": ["aiden"],
+   "state": {"aiden": {"place": "seat", "src": "script"}, "codey": {"place": "desk_spot", "power": 0, "src": "script"}},
+   "visible": ["aiden"],
+   "gaze": {"aiden": {"target": "codey", "src": "script"}},
+   "speakers": [],
+   "expression": {"aiden": {"v": "panic", "src": "script"}}},
+  {"id": "s4", "beat": "Clawd and the dark Codey say the same word at once.", "src": "script",
+   "why": {"after_previous": "Answers Aiden's stare.", "before_next": "Ends the skit."},
+   "cast": ["clawd", "codey"],
+   "state": {"clawd": {"place": "desk_front", "src": "inferred"}, "codey": {"place": "desk_spot", "power": 0, "src": "script"}},
+   "visible": ["clawd", "codey"],
+   "gaze": {"clawd": {"target": "camera", "src": "script"}, "codey": {"target": "camera", "src": "script"}},
+   "speakers": ["clawd", "codey"]}
+ ]
+}

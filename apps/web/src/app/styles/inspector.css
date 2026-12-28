@@ -1,0 +1,631 @@
+/* --- inspector (form: head, folding sections, labels over fields, two to a row) ---------- */
+/* the head and the tab row stay put; only the tab's body scrolls, so a field never slides under the tabs */
+.inspector {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	font-size: 12px;
+}
+
+.insp-tabpanel {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
+
+/* a focused field scrolls clear of the sticky bars: 전체 적용 at the foot (49px), the sub-tabs of 애니메이션 on top (42px) */
+.insp-tabpanel:has(.insp-tab-foot) {
+	scroll-padding-bottom: 56px;
+}
+
+.insp-tabpanel:has(.anim-head) {
+	scroll-padding-top: 48px;
+}
+
+.inspector.is-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 24px;
+	text-align: center;
+}
+
+.inspector.is-empty p {
+	margin: 0;
+	color: var(--text-2);
+	line-height: 1.5;
+}
+
+.insp-head {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4px;
+	min-height: var(--panel-head-h);
+	padding: 0 var(--panel-head-px);
+	border-bottom: 1px solid var(--line);
+	background: var(--bar);
+}
+
+.insp-head strong {
+	font-size: var(--panel-head-fs);
+	font-weight: var(--panel-head-fw);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.insp-head small {
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.inspector.is-empty strong {
+	font-size: 13px;
+}
+
+/* 애니메이션 tab (조각 애니메이션, #1167): 인/아웃/조합 sub-tabs (shared/ui Tabs), a grid of preset cards, then 길이 */
+/* the sub-tabs stay above the grid while the inspector scrolls (flow-root keeps their margin inside the band) */
+.anim-head {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flow-root;
+	background: var(--panel);
+}
+
+/* the preset grids (애니메이션, 마스크, 곡선 속도, 속도 효과, 글자 서식) are fieldsets, a group of toggle buttons
+   (#1738): no frame and no browser margin, and they shrink with the panel. Each class sets its own padding. */
+fieldset:is(.anim-grid, .speed-presets, .preset-grid) {
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+}
+
+.anim-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+	gap: 8px;
+	padding: 10px 14px;
+}
+
+.anim-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	font: 11px var(--font);
+	cursor: default;
+}
+
+.anim-thumb {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: 1;
+	border-radius: var(--r-sm);
+	background: var(--fill-2);
+	box-shadow: inset 0 0 0 1px var(--line);
+	color: var(--text);
+	font-size: 22px;
+}
+
+.anim-card:hover .anim-thumb {
+	box-shadow: inset 0 0 0 1px var(--text-3);
+}
+
+.anim-card.is-on .anim-thumb {
+	box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.anim-card.is-on {
+	color: var(--text);
+}
+
+/* a name wraps to two lines at word breaks; never cut with an ellipsis */
+.anim-name {
+	max-width: 100%;
+	line-height: 1.3;
+	text-align: center;
+	overflow-wrap: anywhere;
+	word-break: keep-all;
+}
+
+/* A picture's 배경 제거, 마스크, 인물 보정 sub-tabs and the 기본 extras (#1169): a reset in the section header, chips,
+   one-line pickers, job buttons with their note */
+.look-help {
+	margin: 0 0 8px;
+	color: var(--text-2);
+	font: 11.5px / 1.45 var(--font);
+}
+
+.look-job {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.look-note {
+	color: var(--text-2);
+	font: 11.5px / 1.4 var(--font);
+}
+
+.look-chips {
+	margin-bottom: 8px;
+}
+
+.look-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 6px 0;
+	color: var(--text-2);
+	font: 12px var(--font);
+}
+
+.look-line input[type="color"] {
+	width: 32px;
+	height: 22px;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.look-mask-grid {
+	padding: 4px 0 10px;
+}
+
+.look-mask-grid .anim-card:disabled,
+.insp-range:disabled {
+	opacity: 0.4;
+}
+
+/* 정렬: six buttons in one strip under 변형 */
+.insp-align {
+	display: flex;
+	gap: 2px;
+	margin-top: 8px;
+	padding: 3px;
+	border-radius: var(--r-sm);
+	background: var(--control);
+}
+
+.insp-align-btn {
+	display: grid;
+	flex: 1;
+	place-items: center;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-2);
+	cursor: default;
+}
+
+.insp-align-btn:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+.insp-row.insp-switch-row {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.insp-section {
+	border-bottom: 1px solid var(--line);
+}
+
+.insp-section > summary {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 12px 14px;
+	list-style: none;
+	/* CapCut식 section names at body weight (#1729) */
+	color: var(--text);
+	font-size: 13px;
+	font-weight: 400;
+	cursor: default;
+	user-select: none;
+}
+
+.insp-section > summary::-webkit-details-marker {
+	display: none;
+}
+
+.insp-section > summary::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: 1.5px solid var(--text-2);
+	border-bottom: 1.5px solid var(--text-2);
+	transform: rotate(-45deg);
+	transition: transform var(--dur) var(--ease);
+}
+
+.insp-section[open] > summary::before {
+	transform: rotate(45deg);
+}
+
+.insp-section-body {
+	padding: 0 14px 14px;
+}
+
+.insp-group {
+	display: grid;
+	/* one field to a row, its label beside it (CapCut식, #1729) */
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px 10px;
+	margin: 0;
+}
+
+/* a label sits nearer its own field than the field above: the groups of the 글자 section have no section between */
+.insp-text + .insp-group,
+.insp-group + .insp-group {
+	margin-top: 10px;
+}
+
+.insp-row {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
+}
+
+/* a field row: the label in a 72px column on the left of its field, every field between the same two edges
+   (CapCut식, #1729). Not so: a slider row (label and tools over the slider), a switch row, the speed tab's head rows
+   (a name or a readout with buttons at the end), and a stack row, whose label sits over a cell that needs the row's
+   width (정렬's six buttons are 204px, a 268px inspector leaves 160px beside a label; a 3D cut's long setting names). */
+.insp-row:not(
+	.insp-slider-row,
+	.insp-switch-row,
+	.insp-speed-head,
+	.insp-stack-row
+) {
+	display: grid;
+	grid-template-columns: 72px minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+}
+
+.insp-row dt {
+	color: var(--text);
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.insp-row dd {
+	margin: 0;
+	min-height: 24px;
+	display: flex;
+	align-items: center;
+	padding: 0 8px;
+	border-radius: var(--r-sm);
+	background: var(--fill-2);
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.insp-row.is-default dd {
+	color: var(--text-2);
+}
+
+/* the switch is not a value cell: no grey input fill under it (the focus ring stays unclipped) */
+.insp-row.insp-switch-row dd {
+	min-height: 0;
+	padding: 0;
+	background: none;
+	overflow: visible;
+}
+
+.insp-row .insp-edit-cell {
+	gap: 4px;
+	padding: 0;
+	background: none;
+	overflow: visible;
+}
+
+.insp-edit-cell .insp-input {
+	flex: 1;
+	height: 24px;
+}
+
+/* Slider rows (#1005): the whole width, label and tools over a slider and its number field. */
+.insp-slider-row {
+	grid-column: 1 / -1;
+}
+
+.insp-slider-row dt {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	overflow: visible;
+}
+
+.insp-row-tools {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.insp-row .insp-slider-cell {
+	gap: 10px;
+	padding: 0;
+	background: none;
+	overflow: visible;
+}
+
+/* A slider is a 2px line (CapCut식, #1731): the filled part and the thumb are the text's own ink (--slider-fill), the
+   rest a quiet line (--slider-rest), and the accent stays off it. The fill runs from --origin to the thumb (--at), both
+   0..1 along the track and set by `rangeFill` (shared/ui): the left end for most sliders, a value in the middle for the
+   조정 and 회전 ones (SliderSpan.origin, #1747). The thumb centre travels the track less one thumb width (--thumb), so
+   the fill and the tick marks are placed the same way. Only the editor's `.insp-range` is drawn here; the other
+   range inputs keep the browser's own look. */
+.insp-range {
+	--thumb: 12px;
+	flex: 1;
+	min-width: 0;
+	height: 16px;
+	margin: 0;
+	background: none;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.insp-range::-webkit-slider-runnable-track {
+	--room: calc(100% - var(--thumb));
+	--lo: calc(var(--thumb) / 2 + var(--room) * min(var(--at), var(--origin)));
+	--hi: calc(var(--thumb) / 2 + var(--room) * max(var(--at), var(--origin)));
+	height: 2px;
+	border-radius: 1px;
+	background: linear-gradient(
+		to right,
+		var(--slider-rest) var(--lo),
+		var(--slider-fill) var(--lo) var(--hi),
+		var(--slider-rest) var(--hi)
+	);
+}
+
+.insp-range::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	width: var(--thumb);
+	height: var(--thumb);
+	margin-top: calc((2px - var(--thumb)) / 2);
+	border: 0;
+	border-radius: 50%;
+	background: var(--slider-fill);
+}
+
+/* a slider with marks under its track (CapCut식 0 dB on the volume slider, #1144) */
+.insp-range-wrap {
+	--thumb: 12px;
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.insp-range-wrap .insp-range {
+	width: 100%;
+}
+
+.insp-range-tick {
+	position: absolute;
+	bottom: -3px;
+	left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+	width: 1px;
+	height: 5px;
+	margin-left: -0.5px;
+	background: var(--text-2);
+	pointer-events: none;
+}
+
+.insp-number {
+	position: relative;
+	flex: none;
+	display: flex;
+	align-items: center;
+	width: 84px;
+}
+
+.insp-number .insp-input {
+	width: 100%;
+	height: 24px;
+	padding-right: 22px;
+}
+
+/* a number cell as wide as its column (문자 간격, 줄 간격, 반복 간격과 각도) keeps its unit inside the field */
+.insp-edit-cell .insp-number {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+}
+
+.insp-unit {
+	position: absolute;
+	right: 8px;
+	/* on the input's own fill only --text-body reads 4.5:1 in both themes (--text-2 is 4.46:1 light, 3.95:1 dark) */
+	color: var(--text-body);
+	font-size: 11px;
+	pointer-events: none;
+}
+
+/* A number field with the axis letter inside and up and down buttons at its end (CapCut식 `X 0`, `Y 0`, #1731). The
+   letter and the buttons sit over the input's own padding. The buttons are the raised face (--control) at the field's
+   end; in light the field's edge stays round them (1px in), in dark the field has none and they run flush. The
+   browser's own spinner is not drawn: these replace it. */
+.insp-affixed {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+}
+
+.insp-affixed .insp-input {
+	width: 100%;
+}
+
+.insp-affixed.has-prefix .insp-input {
+	padding-left: 24px;
+}
+
+.insp-affixed.has-steppers .insp-input {
+	padding-right: 26px;
+}
+
+.insp-affixed .insp-input::-webkit-inner-spin-button,
+.insp-affixed .insp-input::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+	-webkit-appearance: none;
+}
+
+.insp-prefix {
+	position: absolute;
+	left: 8px;
+	/* on the input's own fill only --text-body reads 4.5:1 in both themes, as the unit does */
+	color: var(--text-body);
+	font-size: 11px;
+	pointer-events: none;
+}
+
+.insp-steppers {
+	position: absolute;
+	top: 1px;
+	right: 1px;
+	bottom: 1px;
+	width: 20px;
+	display: flex;
+	flex-direction: column;
+	border-left: 1px solid var(--control-line);
+	border-radius: 0 calc(var(--r-sm) - 1px) calc(var(--r-sm) - 1px) 0;
+	background: var(--control);
+	overflow: hidden;
+}
+
+:root[data-theme="dark"] .insp-steppers {
+	inset: 0 0 0 auto;
+	border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+
+.insp-step {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-2);
+	cursor: default;
+}
+
+.insp-step:hover {
+	background: var(--fill-3);
+	color: var(--text);
+}
+
+/* the group's name stays for a reader on the rows that share it (위치 Y under 위치) */
+.insp-label-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+.insp-row.is-default .insp-input {
+	color: var(--text-2);
+}
+
+.kf-toggle {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: var(--r-sm);
+	background: none;
+	color: var(--text-3);
+	font-size: 10px;
+	cursor: default;
+}
+
+.kf-toggle.is-animated {
+	color: var(--accent);
+}
+
+.kf-toggle.is-on {
+	background: var(--selection);
+	border-color: transparent;
+	color: var(--selection-ink);
+}
+
+.kf-toggle:hover:not(:disabled, .is-on) {
+	background: var(--fill-3);
+}
+
+.kf-toggle:disabled {
+	opacity: 0.4;
+}
+
+.insp-text {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.insp-textarea {
+	width: 100%;
+	height: auto;
+	min-height: 72px;
+	padding: 8px;
+	resize: vertical;
+	font: 12px / 1.5 var(--font);
+}
+
+.insp-preset {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	color: var(--text-2);
+	font-size: 11px;
+}
+
+.insp-stage3d-remake button {
+	height: 30px;
+}
+
+/* the 3D cut fields' 다시 만들기 (#837): what changed, the button, the job's state */
+.insp-stage3d-remake {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 10px;
+	color: var(--text-2);
+	font-size: 11px;
+}

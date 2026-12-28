@@ -1,0 +1,99 @@
+{
+	"schema": "fishcut.style",
+	"version": 1,
+	"id": "motion-graphics",
+	"label": "모션그래픽",
+	"summary": "제품의 입력, 동작, 결과를 3D 무대의 카메라 이동과 화면 전환으로 보이는 15초 안팎의 모션그래픽. 기본은 나레이션 없이 화면 문구, BGM, 효과음",
+	"card_summary": "15초 안팎의 제품 시연",
+	"source": "기존 템플릿 기준 문서: templates/styles/motion-graphics/STYLE.md, refs/clips-2104884349841846515/script.md, templates/frames/product-stage/FRAME.md",
+	"frame": "product-stage",
+	"language": "ko",
+	"voice": {
+		"preset": "ko-supertonic-m1"
+	},
+	"structure": [
+		{
+			"id": "pain",
+			"role": "problem",
+			"devices": ["hook"],
+			"label": "익숙한 불편",
+			"rule": "0~2.5초"
+		},
+		{
+			"id": "input",
+			"role": "demo",
+			"label": "실제 제품 입력",
+			"rule": "2.5~6초"
+		},
+		{
+			"id": "result",
+			"role": "outcome",
+			"label": "동작과 결과",
+			"rule": "6~12.5초. 도착한 결과는 최소 2초 유지하고, 한 상태를 읽기 전에 컷을 바꾸지 않는다"
+		},
+		{
+			"id": "name",
+			"role": "brand",
+			"label": "제품 이름과 출처",
+			"rule": "12.5~15초"
+		}
+	],
+	"numeric": {
+		"duration_us": {
+			"min": 12000000,
+			"max": 18000000
+		}
+	},
+	"tone": [
+		"한 편에서 전달할 기능은 1~3개다",
+		"실제 제품 UI와 실행 결과를 쓴다. 모델 호출, 검색, 연출로 재구성한 부분과 시간 단축을 출처에서 구분한다",
+		"완료되지 않은 실행을 성공한 시연처럼 꾸미지 않는다. 공개 지표, 정확도, 처리 속도와 비용 절감 수치를 확인 없이 쓰지 않는다",
+		"음성은 요청받았을 때만 만든다(voice는 그때의 기본값)"
+	],
+	"assets": [
+		{
+			"use": "제품 화면",
+			"prefer": "실제 실행 캡처(컴포지션 data/content.js의 시연 프레임)"
+		},
+		{
+			"use": "로고",
+			"prefer": "제품의 실제 로고나 공식 이름"
+		}
+	],
+	"transitions": {
+		"state_change": "3D 카메라 이동",
+		"cut": "상태를 읽은 뒤의 컷"
+	},
+	"audio": {
+		"bgm": "always",
+		"narration": "optional",
+		"mix_profile": "energetic",
+		"true_peak_dbtp_max": -1
+	},
+	"checklist": [
+		{
+			"item": "길이 15초 안팎(12~18초)",
+			"check": "duration"
+		},
+		{
+			"item": "BGM이 깔리고 마지막 0.5초에도 남아 있다",
+			"check": "bgm"
+		},
+		{
+			"item": "구조가 불편 -> 입력 -> 결과 -> 이름 순이고 도착한 결과가 2초 이상 남는다",
+			"check": null
+		},
+		{
+			"item": "실제 제품 UI이고 재구성과 시간 단축을 출처에 적었다",
+			"check": null
+		},
+		{
+			"item": "360px 폭, 컷 직전과 직후, 끝 소리와 검은 프레임을 봤다",
+			"check": null
+		},
+		{
+			"item": "true peak -1 dBTP 아래(내보낸 mp4에서 잰다: AC-3 검사)",
+			"check": null
+		}
+	]
+}

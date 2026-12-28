@@ -1,0 +1,21 @@
+{
+	"scripts": ["scripts/sa3_mlx.py", "scripts/weights.py"],
+	"weights": [
+		"models/mlx/dit_medium_f16.npz",
+		"models/mlx/same_l_decoder_f32.npz",
+		"models/mlx/t5gemma_f16.npz"
+	],
+	"duration_seconds": { "min": 0.5, "max": 380 },
+	"seed": { "min": 0, "max": 2147483647, "default": 0 },
+	"steps": 8,
+	"cfg": 1,
+	"sample_rate": 44100,
+	"channels": 2,
+	"types": {
+		"music": {
+			"duration_seconds": 30,
+			"prefix": "TrackType: Music, VocalType: Instrumental, "
+		},
+		"sfx": { "duration_seconds": 5, "prefix": "TrackType: SFX, " }
+	}
+}

@@ -1,0 +1,55 @@
+/* The tool tabs' row (#1146): the tabs (Tabs.module.css, look "tool") with a chevron at an edge that hides tabs.
+   Every value is a token from tokens.css. */
+.toolTabs {
+	/* the chevron's width: the tab list keeps a picked tab this far from its edges (Tabs.module.css .toolList), and
+	   ToolTabs.tsx reads it from the computed style to tell which badged tabs the chevrons cover (#1737) */
+	--tool-tabs-chevron: 24px;
+	position: relative;
+	flex: none;
+	display: flex;
+	align-items: stretch;
+	height: var(--panel-head-h);
+	/* the left panel's head: a strip one level up (CapCut식, #1728) */
+	border-bottom: 1px solid transparent;
+	background: var(--bar);
+}
+
+.scroll {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	z-index: 1;
+	width: var(--tool-tabs-chevron);
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	background: var(--bar);
+	color: var(--text-2);
+	cursor: default;
+}
+
+.scroll:hover {
+	color: var(--text);
+}
+
+.before {
+	left: 0;
+	box-shadow: 6px 0 8px -6px var(--line);
+}
+
+.after {
+	right: 0;
+	box-shadow: -6px 0 8px -6px var(--line);
+}
+
+/* a hidden tab has a badge (검토's open notes): a dot on the chevron of its side, the badge's color (#1737) */
+.dot {
+	position: absolute;
+	top: 7px;
+	right: 4px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--accent);
+}

@@ -1,0 +1,24 @@
+{
+  "id": "static",
+  "kind": "camera",
+  "name": {
+    "ko": "고정",
+    "en": "Static"
+  },
+  "description": {
+    "ko": "배경 세트의 기본 시점에 멈춰 있다",
+    "en": "Holds the stage's home view"
+  },
+  "params": {
+    "distance": {
+      "type": "number",
+      "default": 1.0,
+      "label": {
+        "ko": "거리 배율",
+        "en": "Distance"
+      },
+      "min": 0.4,
+      "max": 3
+    }
+  }
+}

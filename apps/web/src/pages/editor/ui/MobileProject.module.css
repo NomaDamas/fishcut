@@ -1,0 +1,57 @@
+/* A phone's page of one video (#2091, #2520): the picture, then the conversation, which takes what is left. */
+.body {
+	--picture-h: calc(var(--visible-height, 100dvh) * 0.37);
+	--strip-h: 64px;
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+.body[data-sideways] {
+	flex-direction: row;
+}
+.body[data-sideways] > section:first-child {
+	width: 44%;
+	height: 100%;
+}
+/* where the conversation is: under the picture, or over the full-screen one (#2283) */
+.place {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+/* The conversation begins under the folded picture, and the whole picture lies over its first lines. So its list keeps its
+   size while the picture folds: a list that gets another height under a finger loses its place on an iPhone. `--room` is
+   what the picture covers of it. */
+.body[data-under] > section:first-child {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 1;
+	/* a layer of its own: Safari on iOS 27 painted the list's words over the picture until the list was scrolled */
+	will-change: transform;
+}
+.body[data-under] > .place {
+	--room: calc(var(--picture-h) - var(--strip-h));
+	margin-top: var(--strip-h);
+}
+.body[data-under="strip"] > .place {
+	--room: 0px;
+}
+.over {
+	position: absolute;
+	top: 0;
+	right: 6px;
+	z-index: 1;
+}
+.locked {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	overflow-y: auto;
+	padding-top: 16px;
+}
