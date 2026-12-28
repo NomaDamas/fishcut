@@ -5,6 +5,7 @@
 		"google",
 		"meta",
 		"openai",
+		"openai-api",
 		"openai-codex",
 		"xai"
 	],

@@ -22,16 +22,19 @@
 | 릴리스 확인(새 clone과 빈 data 폴더에서 `./fishcut`만으로 letterbox + dev-demo 내보내기, 데몬 재시작 뒤 같은 문서 해시. 공개 후보에서도 한 번 더) | `bash scripts/release-check.sh <체크아웃> [로그]` (설치 뒤, 임시 data 폴더, 가짜 음성, 업로드 없음) |
 | 이식 시험. PR의 Ubuntu 검사가 미디어 도구 없이 실행하는 코어, 웹, 릴레이, CLI 및 데몬 시험. Mac에서도 고정 FFmpeg를 감추고 돌립니다 | `bun run test:portable` |
 | macOS 기본 시험. 앱, 패키지, Proof 실행기, 저장소 도구 전반과 네이티브 미디어 시험. 컴포지터 시험은 자체 잠금 파일로 준비합니다 | `bun run test` |
+| 영역별 시험. 터미널 로그에 `core`, `server`, `web`, `cli`, `desktop`, `auth-relay`, `proof-tools`, `e2e`, `native` 카테고리를 따로 표시합니다 | `bun run test:categories` 또는 `bun run test:categories -- --cloud` |
 | 커밋 전 빠른 묶음. `bun run test`에서 `scripts/test-slow.txt`의 느린 파일(직렬 8초 이상 25개)만 뺍니다. 머지 전에는 위 전체를 한 번 돌립니다 | `bun run test:fast` |
 | 종단 시험. Chromium, Electron, 고정 FFmpeg가 필요한 화면 및 CLI 시나리오 | `FISHCUT_E2E_REQUIRE=1 bun run test:e2e` |
 | 엔진의 Python 시험(pytest, 느림). 단계마다 `start <이름>`과 `ok/FAIL <이름> (<초>s)` 줄을 바로 출력합니다. 한 단계만: `--only stage3d`. 의존성은 한 곳 `scripts/tools/tests/requirements.txt` | `./fishcut check --suites` |
 | Proof(AC별 한 줄씩, 데몬을 임시 소켓과 빈 포트로 띄움) | `bash scripts/proof.sh` |
 
-공개 저장소의 PR에서는 표준 Ubuntu 러너가 Actions 설정과 저장소 파일을 검사하고, 공개본 내보내기와 이식 시험을 실행합니다. 표준 macOS 러너는 기본 시험과 저장소 도구의 Python 시험을 실행합니다. 수동 실행에서는 **Run the Apple Silicon tests as well**로 macOS 검사를 선택합니다. 비공개 저장소에서는 GitHub 호스팅 러너를 시작하지 않습니다. 기여자는 위 표의 명령을 로컬에서 실행하고 PR에 결과를 남깁니다.
+공개 저장소의 PR에서는 표준 Ubuntu 러너가 Actions 설정과 저장소 파일을 검사하고, 공개본 내보내기와 이식 시험을 실행합니다. 표준 macOS 러너는 기본 시험과 저장소 도구의 Python 시험을 실행합니다. GitHub의 Mac이 모자라면 macOS 검사(`native`)가 15분을 기다리다 시작하지 못하고 취소됩니다(`The job was not acquired by Runner`). 보낸 코드 때문이 아니며 메인테이너가 다시 돌립니다. 수동 실행에서는 **Run the Apple Silicon tests as well**로 macOS 검사를 선택합니다. 비공개 저장소에서는 GitHub 호스팅 러너를 시작하지 않습니다. 기여자는 위 표의 명령을 로컬에서 실행하고 PR에 결과를 남깁니다.
+
+키와 게시 시험은 macOS 로그인 키체인에 시험용 항목을 쓰고 지웁니다. `premerge.sh`는 키체인을 읽지 못하면 시작하지 않습니다. 로그아웃하기 전에 열어 둔 터미널이나 SSH로 연 셸이 그렇습니다. 마지막으로 로그인한 뒤에 연 터미널에서 다시 돌립니다.
 
 `.e2e.test.*`는 종단 시험에, `.native.test.*`는 네이티브 도구가 필요한 기본 시험에 둡니다. Ubuntu 검사에는 고정 FFmpeg도 키체인도 없습니다. 그런 것을 쓰는 시험은 이름을 `.native.test.*`로 짓거나 `scripts/test-portable.sh`의 목록에 넣습니다.
 
-`bun run test`는 파일을 6개 작업 프로세스로 나눠 돌립니다(`FISHCUT_TEST_WORKERS`로 바꿈, 시간 초과 20초). 기기마다 `.cache/test-timings.json`(Git 제외)이 있으면 느린 파일부터 시작합니다(없으면 그냥 돕니다. `bun run test --update-timings`가 만듭니다). 파일끼리 임시 폴더, 포트, 프로세스를 나누지 않는 시험을 더하면 병렬에서만 실패합니다. 새 시험은 자기 임시 폴더와 빈 포트를 쓰고, 시간 초과가 필요하면 시험마다 직접 정합니다. 느린 파일 목록(`scripts/test-slow.txt`)은 가끔 다시 잽니다. 시험은 근거가 있을 때만 지웁니다(#2301). 값만 다른 반복은 특정 버그를 겨냥한 것일 수 있습니다.
+`bun run test`는 파일을 6개 작업 프로세스로 나눠 돌립니다(`FISHCUT_TEST_WORKERS`로 바꿈, 시간 초과 20초). 코어가 적은 Mac에서 브라우저나 Electron 창을 여는 시험이 시간 초과로 실패하면 `FISHCUT_TEST_WORKERS=2`로 다시 돌립니다. 코어가 3개인 GitHub의 macOS 검사도 2개로 돌립니다. 기기마다 `.cache/test-timings.json`(Git 제외)이 있으면 느린 파일부터 시작합니다(없으면 그냥 돕니다. `bun run test --update-timings`가 만듭니다). 파일끼리 임시 폴더, 포트, 프로세스를 나누지 않는 시험을 더하면 병렬에서만 실패합니다. 새 시험은 자기 임시 폴더와 빈 포트를 쓰고, 시간 초과가 필요하면 시험마다 직접 정합니다. 느린 파일 목록(`scripts/test-slow.txt`)은 가끔 다시 잽니다. 시험은 근거가 있을 때만 지웁니다(#2301). 값만 다른 반복은 특정 버그를 겨냥한 것일 수 있습니다.
 
 - 렌더러나 공용 도구를 고쳤으면 기존 프로젝트를 `./fishcut export`로 새 파일에 내보내고 이전 결과와 `./fishcut compare`로 비교합니다. 결과가 바뀌면 의도한 변화인지 PR 본문에 적습니다.
 - 스킬과 설치기를 고쳤으면 `python3 -m unittest discover -s .agents/skills/fishcut/tests -v`로 깨끗한 HOME, 링크, 이동한 체크아웃과 충돌 시 기존 파일 보존을 검사합니다. 실사용 전역 링크는 테스트에서 변경하지 않습니다.
@@ -56,6 +59,7 @@
 
 - 의존성은 이 저장소의 Apache-2.0과 함께 배포할 수 있는 MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, Unlicense 라이선스만 씁니다. AGPL이나 GPL 코드는 복사하지 않습니다. 다른 프로젝트의 설계를 참고했다면 무엇을 참고했는지 PR 본문에 적습니다.
 - `bun.lock`이나 스크립트 머리말(PEP 723)의 의존성을 바꾸면 `./fishcut licenses`로 `THIRD_PARTY_NOTICES.md`를 다시 만듭니다. 허용 목록 밖의 라이선스가 나오면 그 패키지를 빼거나, 받아들일 이유를 PR 본문에 적고 `scripts/tools/fishcut_tools.py`의 `LICENSE_EXCEPTIONS`에 더합니다.
+- 스크립트 머리말에서 패키지 날짜(`exclude-newer`)를 고정하면 Python도 위쪽까지 정합니다(예: `>=3.11,<3.15`). Python이 없는 컴퓨터에서는 uv가 가장 새 Python을 받는데, 그 날짜의 패키지에는 나중에 나온 Python용 배포가 없을 수 있습니다.
 - `packages/core/library/`에 폰트, 아이콘, 그림, 로고를 더하면 출처를 함께 적습니다. 로고는 `packages/core/library/logos/source.json`에, 나머지는 `fishcut_tools.py`의 `ASSET_SOURCES`에 적고 `./fishcut licenses`를 돌립니다.
 - 남의 코드를 가져왔다면 그 파일 머리에 출처와 라이선스를 적고 PR 본문에 알립니다.
 

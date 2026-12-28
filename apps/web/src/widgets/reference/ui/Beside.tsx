@@ -22,7 +22,7 @@ import {
 } from "@/features/playback";
 import { daemon } from "@/shared/api";
 import { formatTime, useStore, useStoreValue } from "@/shared/lib";
-import { CloseIcon } from "@/shared/ui";
+import { CloseIcon, LoaderIcon } from "@/shared/ui";
 import { rangeFill } from "@/shared/ui/range.ts";
 import { noteKind } from "../lib/analysis-view.ts";
 import { videoMedia } from "../lib/reference-media.ts";
@@ -49,6 +49,7 @@ export function BesideReference({
 	const problem = useStoreValue(view.store, (state) => state.problem);
 	const [measured, setMeasured] = useState<number | null>(null);
 	const [unread, setUnread] = useState(false);
+	const [loading, setLoading] = useState(true);
 	useLayoutEffect(() => {
 		if (!video.current) return;
 		const media = videoMedia(video.current);
@@ -81,7 +82,11 @@ export function BesideReference({
 					<CloseIcon />
 				</button>
 			</div>
-			{why ? (
+			{loading ? (
+				<p className={s.problem} role="status" data-testid="beside-loading">
+					<LoaderIcon spinning inline size={12} /> 레퍼런스 영상 불러오는 중
+				</p>
+			) : why ? (
 				<p className={s.problem} role="alert" data-testid="beside-problem">
 					{why}
 				</p>
@@ -99,13 +104,26 @@ export function BesideReference({
 					playsInline
 					preload="auto"
 					data-testid="beside-video"
+					onLoadStart={() => {
+						setLoading(true);
+						setUnread(false);
+					}}
 					onLoadedMetadata={(e) => {
 						const { videoWidth, videoHeight, duration } = e.currentTarget;
 						if (videoHeight > 0) setMeasured(videoWidth / videoHeight);
 						if (Number.isFinite(duration)) view.setLength(duration * 1e6);
 						setUnread(false);
+						setLoading(false);
 					}}
-					onError={() => setUnread(true)}
+					onLoadedData={() => setLoading(false)}
+					onCanPlay={() => setLoading(false)}
+					onPlaying={() => setLoading(false)}
+					onWaiting={() => setLoading(true)}
+					onStalled={() => setLoading(true)}
+					onError={() => {
+						setLoading(false);
+						setUnread(true);
+					}}
 				/>
 			</div>
 		</section>

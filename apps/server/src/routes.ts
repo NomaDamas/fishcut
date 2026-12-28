@@ -167,6 +167,7 @@ import {
 	publishFailure,
 	publishFile,
 	publishingRoute,
+	videoChannelRoute,
 } from "./publishing/publishing.ts";
 import { browseRoute } from "./reference-browse.ts";
 import { referenceRecord } from "./reference-record.ts";
@@ -185,9 +186,11 @@ import {
 	readCommands,
 } from "./route-io.ts";
 import { refreshSkillTemplates, skillRoute } from "./skill-routes.ts";
+import { narrationVoice } from "./speech/narration-voice.ts";
 import { SAMPLE_NAME, sampleDir } from "./speech/speech-sample-job.ts";
 import { userReadingRoute } from "./speech/user-readings.ts";
-import { voicePresetRoute } from "./speech/voice-presets.ts";
+import { voicePresetSampleRoute } from "./speech/voice-preset-samples.ts";
+import { voicePresetIds, voicePresetRoute } from "./speech/voice-presets.ts";
 import { voicePreviewRoute } from "./speech/voice-previews.ts";
 import { voiceRoute } from "./speech/voice-routes.ts";
 import { starterRoute } from "./starter-sounds.ts";
@@ -697,6 +700,8 @@ export async function route(
 					retryable: true,
 				}),
 			);
+		// the publishing data cannot be read: what a project or a job asks of it (올릴 채널, #2290) fails with that reason
+		if (isPublishError(error)) return errorResponse(publishFailure(error));
 		console.error("daemon request failed", {
 			method: req.method,
 			path: new URL(req.url).pathname,
@@ -1029,6 +1034,7 @@ async function dispatch(
 			url.searchParams,
 			() => ctx.projects.list(),
 			thisComputer && !remote,
+			() => voicePresetIds(ctx.voicePresets),
 		);
 		if (published !== undefined)
 			return ok(
@@ -1066,9 +1072,20 @@ async function dispatch(
 		() => readBody(req),
 		ctx.voicePresets,
 		ctx.models,
+		(id) =>
+			ctx.publishing.store
+				.state()
+				.channels.filter((c) => c.defaults?.voicePreset === id)
+				.map((c) => c.name),
 	);
 	if (voicePresets !== undefined)
 		return ok(voicePresets as { [key: string]: Json });
+	const presetSample = await voicePresetSampleRoute(
+		req,
+		parts,
+		ctx.voicePresetSamples,
+	);
+	if (presetSample) return presetSample;
 	// 내 읽기 사전 (glossary): the readings a person sets for every video, one store for the screen, the CLI and the narration job
 	const readings = await userReadingRoute(
 		method,
@@ -1864,6 +1881,17 @@ async function dispatch(
 					join(ctx.jobs.dataDir, "cache", "derived"),
 					url.searchParams.get("sound") === "1",
 				);
+			// which voice would read the narration, and why (#2290)
+			if (ctx.discovery && at("GET", "speech", "voice"))
+				return ok(
+					narrationVoice(
+						ctx.discovery.set,
+						project,
+						url.searchParams,
+						ctx.voicePresets,
+						ctx.publishing.store,
+					),
+				);
 			// 시험 듣기 (#1623): the audio a `speech.sample` job wrote under the data folder; reads only, no document
 			if (
 				method === "GET" &&
@@ -2161,6 +2189,19 @@ async function dispatch(
 						() => readBody(req),
 						ctx.publishing,
 					)) as { [key: string]: Json },
+				);
+			// 올릴 채널 (#2290): the channel this video goes to
+			if (
+				at("GET", "publishing", "channel") ||
+				at("POST", "publishing", "channel")
+			)
+				return ok(
+					await videoChannelRoute(
+						method,
+						project,
+						() => readBody(req),
+						ctx.publishing.store,
+					),
 				);
 			if (at("GET", "publishing", "preview")) {
 				if (remote) throw remoteForbidden("a publication preview");

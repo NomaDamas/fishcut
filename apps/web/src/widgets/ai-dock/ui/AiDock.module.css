@@ -84,7 +84,12 @@
 	min-width: 0;
 }
 /* the page's select look (`.mac-window select`) is a form field; here the video is the head's title */
-.scope > select.project {
+.scope > :global(.select-root) {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+.scope > :global(.select-root) :global(.select-face).project {
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
@@ -102,25 +107,21 @@
 	appearance: none;
 	cursor: pointer;
 }
-.scope > select.project:hover:not(:disabled) {
+.scope
+	> :global(.select-root)
+	:global(.select-face).project:hover:not(:disabled) {
 	background: var(--fill-2);
 }
-.scope > select.project:disabled {
+.scope
+	> :global(.select-root)
+	:global(.select-face).project:has(+ select:disabled) {
 	color: var(--text-2);
 	opacity: 1;
 	cursor: default;
 }
-.scope > select.project:focus-visible {
+.scope > :global(.select-root):focus-within :global(.select-face).project {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: -2px;
-}
-.scope > svg {
-	position: absolute;
-	right: 8px;
-	width: 14px;
-	height: 14px;
-	color: var(--text-2);
-	pointer-events: none;
 }
 .scopeNote {
 	margin: 0 10px 6px;
@@ -663,8 +664,16 @@
 	max-width: 720px;
 	margin-inline: auto;
 }
+.hero[data-started="true"] {
+	max-width: 760px;
+}
 .hero .thread {
 	max-height: 40vh;
+}
+.hero[data-started="true"] .thread {
+	width: min(100%, 720px);
+	margin-inline: auto;
+	padding-top: 4px;
 }
 .hero .composer {
 	padding: 0;
@@ -816,7 +825,7 @@ dialog.drawerDialog[open] {
 		min-width: 44px;
 		min-height: 44px;
 	}
-	.scope > select.project {
+	.scope > :global(.select-root) :global(.select-face).project {
 		min-height: 44px;
 	}
 	.composerTools {

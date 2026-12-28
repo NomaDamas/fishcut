@@ -1,7 +1,13 @@
 // A picker of a few fixed choices: the button says the current one, and the list opens over it. AgentModelPicker is the
 // one with a search field. The two share their look (AgentModelPicker.module.css).
 import { Popover } from "@base-ui/react/popover";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import {
+	type KeyboardEvent,
+	type ReactNode,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import { useFocusKept } from "../lib/use-focus-kept.ts";
 import s from "./AgentModelPicker.module.css";
 import { thickGlass } from "./glass.ts";
@@ -12,6 +18,12 @@ export interface PickerOption<T extends string> {
 	value: T;
 	name: string;
 	note?: string | undefined;
+	/** A picture before the name. */
+	icon?: ReactNode;
+	/** One word beside the name (유료). */
+	badge?: string | undefined;
+	/** A new group starts here, under this heading; "" draws a line only. */
+	above?: string | undefined;
 }
 
 type DataAttributes = { [name: `data-${string}`]: string | undefined };
@@ -23,6 +35,9 @@ export interface OptionPickerProps<T extends string> {
 	value: T;
 	/** The button's text. */
 	current: string;
+	/** A picture before the button's text, and a few quiet words after it, left out where they do not fit. */
+	icon?: ReactNode;
+	currentNote?: string | undefined;
 	disabled?: boolean | undefined;
 	/** The choice is being saved: the list does not open, and the button keeps the focus. */
 	busy?: boolean | undefined;
@@ -44,6 +59,8 @@ export function OptionPicker<T extends string>({
 	options,
 	value,
 	current,
+	icon,
+	currentNote,
 	disabled,
 	busy,
 	testId,
@@ -63,6 +80,17 @@ export function OptionPicker<T extends string>({
 	useFocusKept(trigger, popup, !!disabled);
 	const found = options.findIndex((option) => option.value === highlight);
 	const active = Math.max(found, 0);
+	const groups: {
+		first: number;
+		heading: string | undefined;
+		options: PickerOption<T>[];
+	}[] = [];
+	options.forEach((option, index) => {
+		const last = groups.at(-1);
+		if (last && option.above === undefined) last.options.push(option);
+		else
+			groups.push({ first: index, heading: option.above, options: [option] });
+	});
 
 	// `disabled` and `busy` keep a closed list closed. An open one stays: the settings read their values again after each
 	// save, and the list must not vanish under the person's hand meanwhile.
@@ -121,7 +149,17 @@ export function OptionPicker<T extends string>({
 					}
 				}}
 			>
-				<span>{current}</span>
+				{icon}
+				<span className={s.current}>
+					{currentNote ? (
+						<>
+							<span>{current}</span>
+							<small>{currentNote}</small>
+						</>
+					) : (
+						current
+					)}
+				</span>
 				<ChevronDownIcon size={14} />
 			</Popover.Trigger>
 			<Popover.Portal container={popupLayer(trigger.current)}>
@@ -148,28 +186,56 @@ export function OptionPicker<T extends string>({
 							aria-activedescendant={`${list}-${active}`}
 							onKeyDown={keys}
 						>
-							{options.map((option, index) => (
+							{groups.map((group) => (
+								// biome-ignore lint/a11y/useSemanticElements: a group of options inside a listbox, not of form fields
 								<div
-									key={option.value}
-									id={`${list}-${index}`}
-									role="option"
-									tabIndex={-1}
-									aria-selected={option.value === value}
-									{...valueData?.(option.value)}
-									data-active={index === active}
-									className={s.option}
-									onPointerDown={(e) => {
-										if (e.pointerType === "mouse") e.preventDefault();
-									}}
-									onMouseEnter={() => setHighlight(option.value)}
-									onClick={() => choose(index)}
-									onKeyDown={keys}
+									key={group.first}
+									role="group"
+									aria-label={group.heading || undefined}
+									data-line={group.heading === "" || undefined}
+									className={s.options}
 								>
-									<span className={s.optionText}>
-										<span>{option.name}</span>
-										{option.note && <small>{option.note}</small>}
-									</span>
-									{option.value === value && <CheckIcon />}
+									{group.heading ? (
+										<div role="presentation" className={s.heading}>
+											{group.heading}
+										</div>
+									) : null}
+									{group.options.map((option, at) => {
+										const index = group.first + at;
+										return (
+											<div
+												key={option.value}
+												id={`${list}-${index}`}
+												role="option"
+												tabIndex={-1}
+												aria-selected={option.value === value}
+												{...valueData?.(option.value)}
+												data-active={index === active}
+												className={s.option}
+												onPointerDown={(e) => {
+													if (e.pointerType === "mouse") e.preventDefault();
+												}}
+												onMouseEnter={() => setHighlight(option.value)}
+												onClick={() => choose(index)}
+												onKeyDown={keys}
+											>
+												{option.icon}
+												<span className={s.optionText}>
+													<span>
+														{option.name}
+														{option.badge ? (
+															<>
+																{" "}
+																<b className={s.badge}>{option.badge}</b>
+															</>
+														) : null}
+													</span>
+													{option.note && <small>{option.note}</small>}
+												</span>
+												{option.value === value && <CheckIcon />}
+											</div>
+										);
+									})}
 								</div>
 							))}
 						</div>

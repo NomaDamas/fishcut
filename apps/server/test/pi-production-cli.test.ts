@@ -26,7 +26,7 @@ import {
 } from "../../../packages/core/providers/test/fake-hf.ts";
 import { Daemon } from "../src/daemon.ts";
 import { findElectron } from "../src/export/electron.ts";
-import { projectOutputDir } from "../src/output.ts";
+import { projectOutputFolder } from "../src/output.ts";
 import {
 	productionCliHelp,
 	productionCliLimits,
@@ -291,7 +291,7 @@ test("one command's --help and a refused option both give its usage and the keys
 		"reference survey <reference> [--wait] [--params VALUE]",
 	);
 	expect(group.help).not.toContain("export");
-	expect(await run(["publish", "--help"])).toMatchObject({ ok: false });
+	expect(await run(["keys", "--help"])).toMatchObject({ ok: false });
 	expect(productionCliHelp()).toContain("up to 4 minutes for the job of a");
 	expect(productionCliLimits.referenceWaitMs).toBe(4 * 60_000);
 });
@@ -403,7 +403,7 @@ test("an existing human gate permits export; only this project's job can be read
 	});
 	const filename = ((await own(["job-status", jobId])) as typeof finished).job
 		.result.filename;
-	const output = join(projectOutputDir(owned.dir), filename);
+	const output = join(projectOutputFolder(owned.dir), filename);
 	expect(readFileSync(output).subarray(4, 8).toString()).toBe("ftyp");
 	const probe = Bun.spawnSync([
 		FFPROBE,
@@ -594,6 +594,7 @@ test("a Latin-letter word with no reading refuses the narration, and the words r
 		await run(["stage", "check", "--for", "speech.synthesize"]),
 	).toMatchObject({ ok: true, allowed: true });
 }, 15000);
+// a narration's: pi-narration-voice.native.test.ts
 test("a configured API generation is submitted only after the matching human decision", async () => {
 	const rows = daemon.models();
 	const base = rows.find((m) => m.capability === "text_to_speech");
@@ -609,9 +610,7 @@ test("a configured API generation is submitted only after the matching human dec
 	];
 	const submit = spyOn(daemon.jobs, "submit").mockImplementation(
 		(p, type, params) => {
-			if (type === "speech.synthesize")
-				expect(params.confirm_paid).toBeUndefined();
-			else expect(params.confirm_paid).toBe(true);
+			expect(params.confirm_paid).toBe(true);
 			return {
 				id: "job_fixture",
 				type,
@@ -654,35 +653,7 @@ test("a configured API generation is submitted only after the matching human dec
 					req.model === "fixture-api" && req.operation === "speech.generate",
 			),
 		).toMatchObject({ ok: true });
-		const narration = [
-			"speech",
-			"synthesize",
-			"--params",
-			JSON.stringify({ model: "fixture-api" }),
-		];
-		expect(
-			await runProductionCli(
-				project,
-				daemon.socketPath,
-				narration,
-				undefined,
-				undefined,
-				async () => false,
-			),
-		).toMatchObject({ code: "paid_confirmation_declined" });
 		expect(submit).toHaveBeenCalledTimes(1);
-		expect(
-			await runProductionCli(
-				project,
-				daemon.socketPath,
-				narration,
-				undefined,
-				undefined,
-				async (req) =>
-					req.model === "fixture-api" && req.operation === "speech.synthesize",
-			),
-		).toMatchObject({ ok: true });
-		expect(submit).toHaveBeenCalledTimes(2);
 	} finally {
 		submit.mockRestore();
 		models.mockRestore();

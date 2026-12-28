@@ -110,7 +110,12 @@ test("one command's --help is told only where the command is (#2685)", async () 
 		const none = await ask("no", "such", "--help");
 		expect(none).toMatchObject({ ok: false, code: "production_cli_error" });
 		expect(await ask("publish", "report", "--help")).toEqual(none);
-		expect(await ask("publish", "--help")).toEqual(none);
+		// a device's has one other `publish` command, which tells no numbers (#2290)
+		expect(await ask("publish", "--help")).toEqual(
+			readsChannelNumbers
+				? { ok: true, help: "publish channel [<channel or none>]" }
+				: none,
+		);
 	}
 });
 

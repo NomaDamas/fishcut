@@ -53,7 +53,7 @@ export const hasFootage = (
 	doc: Pick<VideoDocument, "tracks"> | undefined,
 ): boolean => !!doc?.tracks.some((track) => track.segments.length > 0);
 
-/** What a phone's conversation about a video can begin with, where no whole request (`videoSuggestions`) says it better. */
+/** What a phone's conversation about a video can begin with, where no whole request (`VIDEO_SUGGESTIONS`) says it better. */
 export function videoStarters(
 	doc: Pick<VideoDocument, "tracks" | "language" | "derived_from">,
 ): readonly Starter[] {
@@ -74,20 +74,11 @@ export function videoStarters(
 	return hasFootage(doc) ? [] : PLAN_STARTERS;
 }
 
-/** A video this long is offered a shorter cut. */
-const LONG_US = 40_000_000;
-
-/** Whole requests for a video that has footage, as a person would say them. */
-export const videoSuggestions = ({
-	duration_us,
-	edited,
-}: {
-	duration_us: number;
-	/** The last edit of the video is Pi's. */
-	edited: boolean;
-}): string[] => [
-	...(edited ? ["조금 더 과감하게"] : []),
+/**
+ * Whole requests for a video that has footage, as a person would say them. They are the same for every video: words picked
+ * by its length or its last edit would be advice that nobody asked for, which AGENTS.md keeps off the screen.
+ */
+export const VIDEO_SUGGESTIONS: readonly string[] = [
 	"첫 3초를 더 세게",
-	...(duration_us > LONG_US ? ["10초 줄여 줘"] : []),
 	"나레이션을 차분하게",
 ];

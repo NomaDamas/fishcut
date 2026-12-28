@@ -166,6 +166,25 @@ browserTest(
 					.getByRole("button", { name: "미리듣기 재생" })
 					.isDisabled(),
 			).toBe(false);
+			await page.evaluate(() =>
+				document.querySelector("audio")?.dispatchEvent(new Event("waiting")),
+			);
+			await page.waitForFunction(
+				() =>
+					document
+						.querySelector('[data-testid="generation-audio-preview"]')
+						?.getAttribute("data-buffering") === "true",
+			);
+			expect(await preview.textContent()).toContain("오디오 버퍼링 중");
+			await page.evaluate(() =>
+				document.querySelector("audio")?.dispatchEvent(new Event("playing")),
+			);
+			await page.waitForFunction(
+				() =>
+					document
+						.querySelector('[data-testid="generation-audio-preview"]')
+						?.getAttribute("data-buffering") === "false",
+			);
 			await page.evaluate(() => {
 				const audio = document.querySelector("audio");
 				if (audio) Reflect.deleteProperty(audio, "duration");

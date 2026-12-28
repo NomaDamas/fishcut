@@ -107,7 +107,7 @@ import {
 	styleOfDocument,
 } from "@fishcut/core/templates";
 import { ApiError, apiError, safeDiagnostic } from "./errors.ts";
-import { projectOutputDir } from "./output.ts";
+import { projectOutputFolder } from "./output.ts";
 import { displayPath } from "./paths.ts";
 import type { ProjectRegistry } from "./projects.ts";
 import { acquirePidLock, atomicWriteFile, releasePidLock } from "./storage.ts";
@@ -1597,9 +1597,9 @@ export class Project {
 			id: this.id,
 			name: this.doc.name,
 			path: this.dir,
-			publish_dir: projectOutputDir(this.dir, "publish"),
+			publish_dir: projectOutputFolder(this.dir, "publish"),
 			display_path: displayPath(this.dir),
-			output_path: projectOutputDir(this.dir),
+			output_path: projectOutputFolder(this.dir),
 			opened_at: this.#openedAt.toISOString(),
 			...(this.#appOpenedAt
 				? { app_opened_at: this.#appOpenedAt.toISOString() }

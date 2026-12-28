@@ -98,7 +98,10 @@ export interface PublishingState {
 	readonly copies: Readonly<Record<string, PublishCopy>>;
 	/** Every saved change of a project's words, oldest first: one entry per edit the person made (restoring is an edit too). */
 	readonly copyHistory: Readonly<Record<string, readonly CopyEntry[]>>;
+	/** 올릴 채널 (glossary, #2290) by project folder: a channel's id, or "" for a video said to go to none. */
 	readonly selections: Readonly<Record<string, string>>;
+	/** The channel picked last for any video. Absent: none was. */
+	readonly lastChannel?: string;
 	/** The Google Drive connection's account (#1591); the token is in the vault. Absent when Drive is not connected. */
 	readonly drive?: DriveState;
 	/** The saved pinned comment templates (glossary 고정 댓글 템플릿, #1867), in the order they were first saved. Absent: none. */
@@ -133,6 +136,18 @@ function validPinnedTemplates(value: unknown): boolean {
 	);
 }
 export const COPY_HISTORY_MAX = 200;
+
+/** 올릴 채널 of one video (`PublishingStore.videoChannel`). */
+export interface VideoChannel {
+	/** A channel was picked for this video, or it was said to go to none. */
+	readonly picked: boolean;
+	readonly channel?: Channel;
+	/**
+	 * Nothing is picked yet: the channel a screen shows first. Only a person who sees it makes it the video's channel, so
+	 * nothing else reads it as one.
+	 */
+	readonly suggested?: Channel;
+}
 /** YouTube API policy III.E.4.c (#1233): stored YouTube API data is refreshed or deleted within 30 days. */
 export const YOUTUBE_DATA_MAX_AGE_MS = YOUTUBE_READ_DAYS * DAY_MS;
 
@@ -540,12 +555,37 @@ export class PublishingStore {
 	}
 
 	removeChannel(id: string): void {
-		this.update((s) => ({
+		this.update(({ lastChannel, ...s }) => ({
 			...s,
+			...(lastChannel !== undefined && lastChannel !== id
+				? { lastChannel }
+				: {}),
 			channels: s.channels.filter((c) => c.id !== id),
 			selections: Object.fromEntries(
 				Object.entries(s.selections).filter(([, c]) => c !== id),
 			),
+		}));
+	}
+
+	/** The channel the video of the project folder `project` goes to. One that is gone counts as not picked. */
+	videoChannel(project: string): VideoChannel {
+		const { channels, selections, lastChannel } = this.state();
+		const id = selections[project];
+		if (id === "") return { picked: true };
+		const channel = channels.find((c) => c.id === id);
+		if (channel) return { picked: true, channel };
+		const suggested =
+			channels.find((c) => c.id === lastChannel) ??
+			(channels.length === 1 ? channels[0] : undefined);
+		return { picked: false, ...(suggested ? { suggested } : {}) };
+	}
+
+	/** Keeps the channel named for a video, by its id, or with undefined that the video goes to none. */
+	pickVideoChannel(project: string, id: string | undefined): void {
+		this.update((s) => ({
+			...s,
+			selections: { ...s.selections, [project]: id ?? "" },
+			...(id === undefined ? {} : { lastChannel: id }),
 		}));
 	}
 

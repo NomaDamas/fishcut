@@ -3,16 +3,21 @@
 // fishcut.app carries its own program folder (docs/glossary.md) in Contents/Resources/fishcut: the bun binary, the
 // CLI, the daemon, packages/core and the built web app, staged by stage.ts with the checkout's layout. So a Finder
 // launch needs no checkout and asks nothing; FISHCUT_REPO points the packed app at a checkout instead (development).
-// Model-bound Python (speech, manim, bpy) stays outside the app and runs through uv from the person's PATH. ffmpeg and
-// ffprobe are the app's own (<program folder>/ffmpeg, packages/core/ffmpeg) and never come from PATH.
+// Model-bound Python (speech, manim, bpy) stays outside the app and runs through uv: the person's own when one is on
+// PATH, else the app's (<program folder>/uv, #2809). ffmpeg and ffprobe are the app's own (<program folder>/ffmpeg,
+// packages/core/ffmpeg) and never come from PATH.
 const { existsSync, realpathSync } = require("node:fs");
-const { isAbsolute, join, resolve } = require("node:path");
+const { homedir } = require("node:os");
+const { isAbsolute, join, relative, resolve } = require("node:path");
 
 /** The program folder's name under Contents/Resources; package.json `build.extraResources[].to` says the same. */
 const PROGRAM_DIR = "fishcut";
 
 /** The terminal command's launcher in the program folder (apps/desktop/terminal/fishcut, put there by stage.ts). */
 const TERMINAL_LAUNCHER = "bin/fishcut";
+
+/** The app's own uv and uvx in the program folder (stage.ts). The terminal command puts the same folder on PATH. */
+const UV_BIN = "uv/bin";
 
 /**
  * Where macOS installs the tools the daemon and the providers run (uv, bun, python3, swift). A Finder launch
@@ -43,11 +48,11 @@ function terminalLauncher(resourcesPath) {
 	return join(packedRoot(resourcesPath), TERMINAL_LAUNCHER);
 }
 
-/** Prepend missing tool directories and keep the first inherited occurrence of each tool directory. */
-function toolPath(path, home) {
+/** Prepend missing tool directories, keep the first inherited occurrence of each, and end with the app's own uv. */
+function toolPath(path, home, uvBin) {
 	const have = String(path ?? "")
 		.split(":")
-		.filter(Boolean);
+		.filter((entry) => entry && entry !== uvBin);
 	const tools = TOOL_DIRS.map((d) =>
 		d.startsWith("~/") ? join(home, d.slice(2)) : d,
 	);
@@ -55,7 +60,7 @@ function toolPath(path, home) {
 	const inherited = have.filter(
 		(entry) => !tools.includes(entry) || remaining.delete(entry),
 	);
-	return [...remaining, ...inherited].join(":");
+	return [...remaining, ...inherited, uvBin].join(":");
 }
 
 /** bun for a checkout run: FISHCUT_BUN, else the per-user install, else `bun` on PATH. */
@@ -70,7 +75,7 @@ function checkoutBun(env, home, exists = existsSync) {
  *   unpacked (bun apps/desktop/launch.ts): the checkout this file sits in, the person's bun
  *   packed, FISHCUT_REPO set: that checkout, the person's bun (development)
  *   packed: the app's own program folder and its bin/bun
- * Packed runs get TOOL_DIRS on PATH; the daemon the CLI starts inherits that environment.
+ * Packed runs get TOOL_DIRS and UV_BIN on PATH; the daemon the CLI starts inherits that environment.
  */
 function cliCommand({
 	packed,
@@ -89,7 +94,11 @@ function cliCommand({
 			env,
 		};
 	}
-	const runEnv = { ...env, PATH: toolPath(env.PATH, home) };
+	const root = packedRoot(resourcesPath);
+	const runEnv = {
+		...env,
+		PATH: toolPath(env.PATH, home, join(root, UV_BIN)),
+	};
 	if (env.FISHCUT_REPO) {
 		const repo = env.FISHCUT_REPO;
 		const main = isAbsolute(repo) ? join(repo, "apps/cli/main.ts") : "";
@@ -104,13 +113,38 @@ function cliCommand({
 			env: runEnv,
 		};
 	}
-	const root = packedRoot(resourcesPath);
 	return {
 		bun: join(root, "bin/bun"),
 		main: join(root, "apps/cli/main.ts"),
 		cwd: root,
 		env: runEnv,
 	};
+}
+
+/**
+ * A caller that marks this process as a test app must name an isolated daemon workspace. Production launches keep
+ * their documented ~/.fishcut default, while an accidentally unconfigured test launch fails before it can start a
+ * daemon against the person's projects.
+ */
+function testAppIsolationError(env = process.env, home = homedir()) {
+	if (env.FISHCUT_TEST_APP !== "1") return undefined;
+	const dataDir = String(env.FISHCUT_DATA_DIR ?? "").trim();
+	const socket = String(env.FISHCUT_SOCKET ?? "").trim();
+	if (!dataDir)
+		return "FISHCUT_TEST_APP=1 requires FISHCUT_DATA_DIR to name a throwaway workspace";
+	if (!socket)
+		return "FISHCUT_TEST_APP=1 requires FISHCUT_SOCKET to name a throwaway socket";
+	const production = resolve(home, ".fishcut");
+	const insideProduction = (path) => {
+		const candidate = relative(production, resolve(path));
+		return (
+			candidate === "" ||
+			(!candidate.startsWith("..") && !isAbsolute(candidate))
+		);
+	};
+	if (insideProduction(dataDir) || insideProduction(socket))
+		return "FISHCUT_TEST_APP=1 refuses the real Fishcut workspace or socket under ~/.fishcut";
+	return undefined;
 }
 
 /** The export page entry in a packed program folder (apps/server/src/export/render.ts starts the app's Electron with it). */
@@ -149,11 +183,13 @@ module.exports = {
 	PROGRAM_DIR,
 	TERMINAL_LAUNCHER,
 	TOOL_DIRS,
+	UV_BIN,
 	cliCommand,
 	exportPage,
 	exportPageEntry,
 	skillRendererEntry,
 	packedRoot,
 	terminalLauncher,
+	testAppIsolationError,
 	toolPath,
 };

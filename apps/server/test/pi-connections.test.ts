@@ -582,6 +582,75 @@ test("a key typed over a ChatGPT sign-in takes its place and ends it at OpenAI",
 	expect(openai.asked).toEqual([]);
 });
 
+test("an OpenAI API key profile can coexist with the ChatGPT subscription profile", async () => {
+	writeFileSync(
+		AUTH,
+		JSON.stringify({ openai: signedIn({ clientId: "issued" }) }),
+	);
+	const answer = await register({ id: "openai-api", api_key: "typed" });
+	expect(answer.status).toBe(200);
+	expect(readJson(AUTH)).toMatchObject({
+		openai: { type: "oauth" },
+		"openai-api": { type: "api_key", key: "typed" },
+	});
+	expect(answer.body.providers?.find((p) => p.id === "openai")).toMatchObject({
+		configured: true,
+		auth_kind: "subscription",
+	});
+	expect(
+		answer.body.providers?.find((p) => p.id === "openai-api"),
+	).toMatchObject({
+		name: "OpenAI API",
+		configured: true,
+		auth_kind: "api_key",
+		built_in: true,
+	});
+	expect(readJson(MODELS).providers["openai-api"]).toMatchObject({
+		name: "OpenAI API",
+		baseUrl: "https://api.openai.com/v1",
+		api: "openai-responses",
+	});
+	const apiModels = readJson(MODELS).providers["openai-api"].models as {
+		id: string;
+		inputLimits?: Record<string, unknown>;
+	}[];
+	expect(apiModels.find((model) => model.id === "chat-latest")).toMatchObject({
+		contextWindow: 400_000,
+		maxTokens: 128_000,
+		cost: { input: 5, output: 30, cacheRead: 0.5, cacheWrite: 0 },
+	});
+	const gpt5 = apiModels.find((model) => model.id === "gpt-5");
+	if (!gpt5) throw new Error("gpt-5 was not copied to the API profile");
+	expect(gpt5).toMatchObject({ thinkingLevelMap: { high: "high" } });
+	expect(gpt5.inputLimits).toMatchObject({ maxRequestBytes: 536870912 });
+});
+
+test("an OpenAI API key profile does not inherit a custom ChatGPT address", async () => {
+	writeFileSync(
+		MODELS,
+		JSON.stringify({
+			providers: {
+				openai: { baseUrl: "https://proxy.example.com/v1" },
+			},
+		}),
+	);
+	const answer = await register({ id: "openai-api", api_key: "typed" });
+	expect(answer.status).toBe(200);
+	expect(readJson(MODELS).providers["openai-api"]).toMatchObject({
+		baseUrl: "https://api.openai.com/v1",
+	});
+});
+
+test("the OpenAI API profile rejects a custom address", async () => {
+	const answer = await register({
+		id: "openai-api",
+		base_url: "https://proxy.example.com/v1",
+		api_key: "typed",
+	});
+	expect(answer.status).toBe(400);
+	expect(answer.body.error?.message).toContain("공식 API 프로필");
+});
+
 test("the model list names each provider and says when the ChatGPT plan pays", async () => {
 	const providers = async (credential: unknown) => {
 		writeFileSync(AUTH, JSON.stringify({ openai: credential }));

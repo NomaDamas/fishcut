@@ -152,6 +152,11 @@
 	height: 100%;
 	object-fit: contain;
 }
+.reference-workspace-media-status {
+	padding: 6px 0 0;
+	color: var(--text-2);
+	font-size: 11px;
+}
 .reference-workspace-transport {
 	display: flex;
 	align-items: center;

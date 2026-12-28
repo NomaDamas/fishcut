@@ -141,6 +141,24 @@ test("both playbars show the frame containing the playhead and round the total d
 	}
 });
 
+test("the transport play button shows a loader while playback is preparing", () => {
+	const playback = new Playback();
+	const fullscreen = new PreviewFullscreen(new FakePage().win);
+	playback.setDuration(1_000_000);
+	playback.setPreparation(() => new Promise(() => {}));
+	playback.play();
+	const html = renderToStaticMarkup(
+		createElement(Transport, {
+			playback,
+			fps: { num: 30, den: 1 },
+			fullscreen,
+		}),
+	);
+	expect(html).toContain('data-preparing="1"');
+	// LoaderIcon's circular path is present while the transport is waiting for the first frame/audio.
+	expect(html).toContain('d="M21 12a9 9 0 1 1-6.219-8.56"');
+});
+
 describe("the key (#1639)", () => {
 	const key = (over: Partial<Parameters<typeof isFullscreenShortcut>[0]>) => ({
 		code: "KeyF",

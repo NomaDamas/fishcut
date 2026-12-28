@@ -1,11 +1,23 @@
 // Narration settings as lists filled from the daemon's model catalog (`GET /api/models`, the data is
-// packages/core/providers/models.json plus any provider module the daemon loaded). "기본" sends nothing, so the
-// speech job picks the catalog default for the language, the same as the CLI without --model.
+// packages/core/providers/models.json plus any provider module the daemon loaded). They show the voice that reads now,
+// whoever picked it; a model or a voice picked here is this video's own (#2290).
 
 import type { ProviderDiscovery } from "@fishcut/core/providers";
 import type { VoiceRecord } from "@fishcut/core/providers/voice-record";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { daemon, type ModelSummary, type VoicePresetRow } from "@/shared/api";
+import { useEffect, useRef, useState } from "react";
+import {
+	isMine,
+	presetById,
+	presetOf,
+	type VoicePresets,
+	type VoicePresetsState,
+} from "@/features/channel-voice";
+import {
+	daemon,
+	type ModelSummary,
+	type NarrationVoiceAnswer,
+	type VoicePresetRow,
+} from "@/shared/api";
 import { errorMessage } from "@/shared/lib";
 import { useSettingsSection } from "@/shared/lib/settings-nav.ts";
 import { useFocusRevision } from "@/shared/lib/use-focus-revision.ts";
@@ -21,16 +33,9 @@ export interface VoiceChoice {
 	model: string;
 	voice: string;
 	alignModel: string;
-	/** A 목소리 프리셋 id (shared or mine) picked in the list; absent or "" when none. */
+	/** The 목소리 프리셋 (shared or mine) it is; absent or "" when it is none. */
 	preset?: string;
 }
-
-/** The id prefix of 내 목소리 프리셋 (apps/server/src/speech/voice-presets.ts): only these can be removed here. */
-const MINE = "my.";
-
-/** A preset that names a voice the model's own list cannot show (a registered clone, a designed voice). */
-const customVoice = (p: VoicePresetRow | undefined) =>
-	p?.voice_mode !== undefined && p.voice_mode !== "preset";
 
 const TTS = "text_to_speech";
 const ALIGN = "alignment";
@@ -80,47 +85,55 @@ export function chosenModel(
 }
 
 /**
- * The settings that speak as a made narration did, so the list starts from the voice in use (not "기본"). Only a
- * preset voice of a model the lists offer in this language can be shown in them; a clone, a designed voice, a model
- * that is gone or has no key leaves the settings as they are (undefined). The model stays named even when it is the
- * default one: a run then speaks with that model, not with whatever the style picks.
+ * The choice that reads as a made narration did: the preset with that voice and speed, else its model and voice, named
+ * even when they are the default ones. Undefined for a voice the lists cannot show: a model that is gone or has no key,
+ * a voice its model does not speak with by itself (a designed one) and that no preset holds.
  */
 export function choiceOfRecord(
 	models: readonly ModelSummary[],
+	presets: VoicePresets | null,
 	lang: string,
 	r: VoiceRecord,
+	rate?: number,
 ): VoiceChoice | undefined {
-	if (r.voice.mode !== "preset" || !r.voice.name) return undefined;
 	const model = forLanguage(models, TTS, lang).find((m) => m.id === r.model);
 	if (!model || !pickable(model)) return undefined;
+	const preset = presetOf(presets, lang, r, rate);
+	if (preset && (rate === undefined || preset.rate === rate))
+		return choiceOfPreset(preset);
+	if (!r.voice.name || r.voice.mode !== (model.voice_mode ?? "preset"))
+		return undefined;
 	return { model: model.id, voice: r.voice.name, alignModel: "" };
 }
 
-/** A made voice as one short name: the model's label and the voice (a clone or a designed one says so). */
-export function recordLabel(
-	models: readonly ModelSummary[] | null,
-	r: VoiceRecord,
-): string {
-	const model = models?.find((m) => m.id === r.model)?.label ?? r.model;
-	const voice =
-		r.voice.mode === "design"
-			? "설계한 목소리"
-			: r.voice.mode === "clone"
-				? `${r.voice.name ?? ""} (복제)`
-				: (r.voice.name ?? "");
-	return [model, voice].filter(Boolean).join(", ");
-}
+export const choiceOfPreset = (p: VoicePresetRow): VoiceChoice => ({
+	model: p.model,
+	voice: p.voice ?? "",
+	alignModel: "",
+	preset: p.id,
+});
 
-/** The voice the job gets: the picked one, else none (model default), else the first voice of a model without a default. */
+/** The voice a choice names, else the first one its model offers in the language. */
+export const voiceOf = (
+	model: ModelSummary | undefined,
+	lang: string,
+	c: VoiceChoice,
+): string =>
+	c.voice ||
+	model?.default_voice[lang] ||
+	compatibleVoices(model?.voices ?? [], lang)[0]?.id ||
+	"";
+
+/**
+ * A choice as the job takes it. One without a model names no voice, so the daemon's rule gives one. One with a model
+ * names the voice as well: without it the style's own would read with that model.
+ */
 export function voiceOptions(
 	models: readonly ModelSummary[],
 	lang: string,
 	c: VoiceChoice,
 ): VoiceOptions {
-	const model = chosenModel(models, lang, c);
-	const voice =
-		c.voice ||
-		(model && !model.default_voice[lang] ? (model.voices[0]?.id ?? "") : "");
+	const voice = c.model && voiceOf(chosenModel(models, lang, c), lang, c);
 	return {
 		...(c.preset ? { preset: c.preset } : {}),
 		...(c.model ? { model: c.model } : {}),
@@ -136,11 +149,7 @@ export function voiceSummary(
 	c: VoiceChoice,
 ): string {
 	const model = chosenModel(models, lang, c);
-	const { voice = model?.default_voice[lang] } = voiceOptions(models, lang, c);
-	return [
-		model ? (c.model ? model.label : `기본(${model.label})`) : "기본",
-		voice ?? "",
-	]
+	return [model?.label ?? "기본", voiceOf(model, lang, c)]
 		.filter(Boolean)
 		.join(", ");
 }
@@ -150,21 +159,25 @@ export function VoiceSettings({
 	error,
 	language,
 	value,
+	rule,
+	presets: { presets, error: presetListError, read: readPresets },
 	onChange,
 	onReady,
 	onTrouble,
-	children,
 }: {
 	models: readonly ModelSummary[] | null;
 	error: string | null;
 	language: string;
+	/** The voice that reads; without a model while nobody is known to. */
 	value: VoiceChoice;
+	/** The daemon's rule gave that voice, and answers for it; absent for one picked for this video. */
+	rule?: NarrationVoiceAnswer | undefined;
+	presets: VoicePresetsState;
+	/** The pick of this video: its model is always named. */
 	onChange(next: VoiceChoice): void;
 	onReady?(ready: boolean): void;
 	/** Why the voice cannot read now (its tool is not installed, its list did not come), null when nothing is wrong. */
 	onTrouble?(why: string | null): void;
-	/** Under the lists, inside the folded settings (the 시험 듣기 of the chosen voice). */
-	children?: ReactNode;
 }) {
 	const [discovered, setDiscovered] = useState<ModelSummary[]>([]);
 	const list = [
@@ -207,25 +220,8 @@ export function VoiceSettings({
 	const [cloneMetadata, setCloneMetadata] = useState<ProviderDiscovery | null>(
 		null,
 	);
-	// 목소리 프리셋: the shared ones and mine for this language, read from the daemon once and again after a save or remove
-	const [presets, setPresets] = useState<{
-		shared: VoicePresetRow[];
-		mine: VoicePresetRow[];
-	} | null>(null);
 	const [presetError, setPresetError] = useState<string | null>(null);
-	const [presetListError, setPresetListError] = useState<string | null>(null);
-	useEffect(
-		() =>
-			whileLive(daemon.voicePresets(), setPresets, (e) =>
-				setPresetListError(errorMessage(e)),
-			),
-		[],
-	);
-	const presetOf = (id: string | undefined) =>
-		[...(presets?.shared ?? []), ...(presets?.mine ?? [])].find(
-			(p) => p.id === id,
-		);
-	const pickedPreset = presetOf(value.preset);
+	const pickedPreset = presetById(presets, value.preset);
 	useEffect(() => {
 		setMetadata(null);
 		setVoiceError(null);
@@ -271,35 +267,32 @@ export function VoiceSettings({
 		metadataModel?.options.find((o) => o.id === "voice")?.values ??
 		model?.voices ??
 		[];
-	useEffect(() => {
-		if (
-			metadata?.complete &&
-			!metadata.stale &&
-			!metadata.error &&
-			!loading &&
-			value.voice &&
-			!customVoice(pickedPreset) &&
-			!compatibleVoices(voices, language).some((v) => v.id === value.voice)
-		)
-			onChange({ ...value, voice: "" });
-	}, [metadata, loading, value, voices, language, onChange, pickedPreset]);
 	const blocked =
 		loading ||
 		!!voiceError ||
 		!!metadata?.error ||
 		metadata?.connection === "key_missing" ||
 		metadata?.connection === "rejected";
-	const shownVoice =
-		value.voice ||
-		model?.default_voice[language] ||
-		compatibleVoices(model?.voices ?? [], language)[0]?.id ||
-		"";
+	// a voice preset names its voice itself, and the list may not hold it (a registered clone, a designed voice): the
+	// daemon checks it when the narration starts
+	const named = !!rule || !!value.preset;
+	useEffect(() => {
+		if (
+			!named &&
+			!blocked &&
+			metadata?.complete &&
+			!metadata.stale &&
+			value.voice &&
+			!compatibleVoices(voices, language).some((v) => v.id === value.voice)
+		)
+			onChange({ ...value, voice: "" });
+	}, [named, blocked, metadata, value, voices, language, onChange]);
+	const shownVoice = voiceOf(model, language, value);
 	const ready =
 		!!model &&
 		!blocked &&
-		(model.voice_mode === "design" ||
-			// a preset of a registered clone or a designed voice: the daemon checks the voice when the narration starts
-			(customVoice(pickedPreset) && pickedPreset?.model === model.id) ||
+		(named ||
+			model.voice_mode === "design" ||
 			compatibleVoices(voices, language).some((v) => v.id === shownVoice));
 	useEffect(() => {
 		onReady?.(ready);
@@ -313,24 +306,23 @@ export function VoiceSettings({
 		if (!loading) onTrouble?.(trouble);
 	}, [loading, trouble, onTrouble]);
 
-	/** Changes 내 목소리 프리셋; `change` answers the preset that stays picked. */
+	/** Changes 내 목소리 프리셋; `change` answers the preset a voice picked for this video goes on with. */
 	const changeMine = async (change: () => Promise<string>) => {
 		try {
 			const preset = await change();
+			await readPresets();
 			setPresetError(null);
-			onChange({ ...value, preset });
+			if (!rule) onChange({ ...value, preset });
 		} catch (e) {
 			setPresetError(errorMessage(e));
 		}
 	};
-	/** The settings as a 내 목소리 프리셋: model and voice, with the speed and instruction of the preset they came from. */
+	/** The voice that reads as a 내 목소리 프리셋, with the speed and the instruction it reads with when they are known. */
 	const saveMine = async () => {
 		if (!model || !shownVoice) return;
-		const same =
-			pickedPreset?.model === model.id &&
-			(pickedPreset.voice ?? "") === shownVoice
-				? pickedPreset
-				: undefined;
+		const same = rule
+			? { ...rule.voice, voice_mode: rule.voice.mode, rate: rule.rate }
+			: pickedPreset;
 		await changeMine(async () => {
 			const saved = await daemon.saveVoicePreset({
 				label: `${model.label}, ${shownVoice}`.slice(0, 40),
@@ -341,14 +333,12 @@ export function VoiceSettings({
 				...(same ? { rate: same.rate } : {}),
 				...(same?.instruct ? { instruct: same.instruct } : {}),
 			});
-			setPresets(await daemon.voicePresets());
 			return saved.id;
 		});
 	};
 	const removeMine = (preset: string) =>
 		changeMine(async () => {
-			const mine = await daemon.removeVoicePreset(preset);
-			setPresets((p) => (p ? { ...p, mine } : p));
+			await daemon.removeVoicePreset(preset);
 			return "";
 		});
 
@@ -356,7 +346,9 @@ export function VoiceSettings({
 		<details className="step-more" data-testid="voice-settings">
 			<summary>
 				음성 설정{" "}
-				<span className="dim">{voiceSummary(list, language, value)}</span>
+				{value.model ? (
+					<span className="dim">{voiceSummary(list, language, value)}</span>
+				) : null}
 			</summary>
 			{error ? (
 				<p className="warn step-hint" data-testid="models-error">
@@ -365,39 +357,6 @@ export function VoiceSettings({
 			) : null}
 			<div className="step-field">
 				<span>목소리 프리셋</span>
-				<Select
-					data-testid="voice-preset"
-					aria-label="목소리 프리셋"
-					value={pickedPreset?.id ?? ""}
-					disabled={presets === null}
-					onPick={(id) => {
-						const picked = presetOf(id);
-						onChange({
-							...value,
-							preset: picked?.id ?? "",
-							...(picked && { model: picked.model, voice: picked.voice ?? "" }),
-						});
-					}}
-				>
-					<option value="">스타일의 목소리</option>
-					{(
-						[
-							["공용 프리셋", presets?.shared],
-							["내 목소리 프리셋", presets?.mine],
-						] as const
-					).map(([label, all]) => {
-						const rows = all?.filter((p) => p.language === language) ?? [];
-						return rows.length > 0 ? (
-							<optgroup key={label} label={label}>
-								{rows.map((p) => (
-									<option key={p.id} value={p.id}>
-										{p.label}, {p.rate}음절/초
-									</option>
-								))}
-							</optgroup>
-						) : null;
-					})}
-				</Select>
 				<Button
 					data-testid="voice-preset-save"
 					disabled={!ready || !shownVoice}
@@ -405,7 +364,7 @@ export function VoiceSettings({
 				>
 					내 목소리 프리셋으로 저장
 				</Button>
-				{value.preset?.startsWith(MINE) ? (
+				{!rule && value.preset && isMine(value.preset) ? (
 					<Button
 						data-testid="voice-preset-remove"
 						onClick={() => void removeMine(value.preset ?? "")}
@@ -424,7 +383,14 @@ export function VoiceSettings({
 				data-testid="tts-model"
 				value={value.model === ttsDefault?.id ? "" : value.model}
 				disabled={models === null}
-				onPick={(model) => onChange({ ...value, model, voice: "", preset: "" })}
+				onPick={(model) =>
+					onChange({
+						...value,
+						model: model || (ttsDefault?.id ?? ""),
+						voice: "",
+						preset: "",
+					})
+				}
 			>
 				<option value="">
 					{ttsDefault ? `기본: ${ttsDefault.label}` : "기본"}
@@ -458,7 +424,14 @@ export function VoiceSettings({
 					voices={voices}
 					language={language}
 					value={shownVoice}
-					onChange={(voice) => onChange({ ...value, voice })}
+					onChange={(voice) =>
+						onChange({
+							...value,
+							model: model?.id ?? value.model,
+							voice,
+							preset: "",
+						})
+					}
 					disabled={blocked}
 					testId="tts-voice"
 					{...(model?.provider ? { previewProvider: model.provider } : {})}
@@ -528,7 +501,6 @@ export function VoiceSettings({
 					onChange({ ...value, alignModel: m.id });
 				}}
 			/>
-			{children}
 			{cloneOpen && cloneProvider && cloneModel ? (
 				<VoiceCloneDialog
 					language={language}

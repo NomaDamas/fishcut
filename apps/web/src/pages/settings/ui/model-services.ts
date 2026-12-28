@@ -2,7 +2,10 @@
 // a logo, the page where a key is made, the subscription behind an account sign-in (#2794), the line under a connected
 // one's name, and what the 서비스 연결 menu holds. The daemon decides which services there are and how each can be
 // connected (`connect`).
-import type { PiAgentProvider } from "@fishcut/core/agent";
+import {
+	OPENAI_API_PROVIDER_ID,
+	type PiAgentProvider,
+} from "@fishcut/core/agent";
 import type { ReactNode } from "react";
 import {
 	AnthropicIcon,
@@ -43,6 +46,11 @@ const SERVICES: Readonly<Record<string, ModelService>> = {
 		keyPage: "https://platform.claude.com/settings/keys",
 	},
 	openai: {
+		logo: OpenAiIcon,
+		keyPage: "https://platform.openai.com/api-keys",
+	},
+	[OPENAI_API_PROVIDER_ID]: {
+		name: "OpenAI API",
 		logo: OpenAiIcon,
 		keyPage: "https://platform.openai.com/api-keys",
 	},
@@ -141,6 +149,7 @@ const ACCOUNTS = [
 const FIRST = [
 	"anthropic",
 	"openai",
+	OPENAI_API_PROVIDER_ID,
 	"google",
 	"openrouter",
 	"deepseek",
@@ -282,7 +291,8 @@ export function connectionActions(p: PiAgentProvider): MenuEntry[] {
 					),
 				]
 			: []),
-		...(p.connect.includes("api_key")
+		...(p.connect.includes("api_key") &&
+		(p.id !== "openai" || p.auth_kind === "api_key")
 			? [
 					item(
 						"key",
@@ -315,7 +325,11 @@ export function connectEntries(
 	const free = (id: string) =>
 		providers.find((p) => p.id === id && p.built_in && !p.configured);
 	const keyed = providers.filter(
-		(p) => p.built_in && !p.configured && p.connect.includes("api_key"),
+		(p) =>
+			p.built_in &&
+			!p.configured &&
+			p.connect.includes("api_key") &&
+			p.id !== "openai",
 	);
 	const first = FIRST.flatMap((id) => keyed.find((p) => p.id === id) ?? []);
 	const rest = keyed.filter((p) => !first.includes(p));

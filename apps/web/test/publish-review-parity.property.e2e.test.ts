@@ -15,6 +15,7 @@ import {
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { cleanup, cli, startDaemon, tempDir } from "../../cli/test/helpers.ts";
 import { buildWeb } from "../build.ts";
+import { pickChannel } from "./edit-helpers.ts";
 import { CLIP_SOURCE, writeFixtureProject } from "./fixture-project.ts";
 
 // fca56deaf: CLI and panel present the same review rows; the panel omits the CLI's approval hash and next command.
@@ -115,7 +116,6 @@ browserTest(
 				expect(wraps.every((style) => style === "pre-wrap")).toBe(true);
 				return lines.slice(0, end);
 			};
-			const select = page.getByTestId("publish-channel");
 			const privacySelect = page.getByTestId("publish-privacy");
 			const review = page.getByTestId("publish-review");
 			const tag1 = page.getByRole("textbox", { name: "태그 1", exact: true });
@@ -126,7 +126,7 @@ browserTest(
 						request.method() === "POST" &&
 						new URL(request.url()).pathname.endsWith("/jobs"),
 				);
-			await select.selectOption(config.channel);
+			await pickChannel(page, config.channel);
 			expect(
 				await privacySelect.locator("option:checked").innerText(),
 			).toContain("일부 공개");
@@ -289,7 +289,7 @@ browserTest(
 			).toEqual([["Waiting for save", "AI"], ["AI"], initialTags]);
 
 			await privacySelect.selectOption("private");
-			await select.selectOption("youtube-public");
+			await pickChannel(page, "youtube-public");
 			expect(
 				await privacySelect.locator("option:checked").innerText(),
 			).toContain("기본값 (공개)");
@@ -354,7 +354,7 @@ browserTest(
 				{ channel: "youtube-public", ...declarations },
 				flagged.json.job.result.approval,
 			);
-			await select.selectOption("youtube");
+			await pickChannel(page, "youtube");
 			expect(await kids.inputValue()).toBe("false");
 			expect(await synthetic.inputValue()).toBe("false");
 			const cases = [
@@ -365,7 +365,7 @@ browserTest(
 			for (const platform of platforms) {
 				for (const { privacy, description } of cases) {
 					const title = `${platform} ${privacy}`;
-					await page.getByTestId("publish-channel").selectOption(platform);
+					await pickChannel(page, platform);
 					if (platform === "youtube") await privacySelect.selectOption(privacy);
 					else expect(await privacySelect.count()).toBe(0);
 					await page.getByTestId("publish-title").fill(title);
@@ -453,7 +453,7 @@ browserTest(
 			if (!directId) throw new Error("The fake TikTok connection failed");
 			await page.reload();
 			await page.getByTestId("rail-publish").click();
-			await select.selectOption(directId);
+			await pickChannel(page, directId);
 			await page.getByTestId("publish-tt-mode").selectOption("direct");
 			await page.getByTestId("publish-tt-creator").waitFor();
 			expect(await page.getByTestId("publish-tt-privacy").inputValue()).toBe(

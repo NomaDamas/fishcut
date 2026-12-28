@@ -40,6 +40,7 @@ import {
 	type WordFlag,
 	type WordTime,
 } from "@fishcut/core/providers";
+import type { PublishingStore } from "@fishcut/core/publishing";
 import { loudnessTarget } from "@fishcut/core/templates/audio-mix";
 import { apiError, badParams, notFound } from "../errors.ts";
 import { jsonHash } from "../generated-asset.ts";
@@ -50,10 +51,17 @@ import {
 	str,
 } from "../job-params.ts";
 import type { JobType } from "../jobs.ts";
-import { enforceMaxCost, jobCost, maxCostParam } from "../paid-cost.ts";
+import {
+	enforceMaxCost,
+	jobCost,
+	maxCostParam,
+	paidConfirmationRequired,
+} from "../paid-cost.ts";
+import { voiceNote } from "./narration-voice.ts";
 import { speechGenerateJob } from "./speech-generate-job.ts";
 import {
 	assertLinesRead,
+	blameChannel,
 	language,
 	narratorRequest,
 	pickModel,
@@ -152,11 +160,12 @@ export function speechSynthesizeJob(
 	set: ProviderSet,
 	presets: VoicePresetStore,
 	userReadings: UserReadingStore,
+	publishing: PublishingStore,
 ): JobType {
 	return {
 		type: "speech.synthesize",
 		description:
-			"Speak the script into one narration audio asset (params: style?, preset? (a voice preset id, shared or mine: its model, voice, instruct and rate; the fields below replace its one by one), voice?, voice_mode?, instruct?, model?, language? (default: the document's language, else the preset's, else the style's), rate?, speakers?, fx?, sampling?, line_ids?, track_id?, at_us?, segment_id?, group?, from?: synthesize|fit, max_cost_usd? (the most the paid voices may cost, USD))",
+			"Speak the script into one narration audio asset. Without a voice in the params the default voice of the channel picked for the video reads it when it speaks the language, else the style's (params: style?, preset? (a voice preset id, shared or mine: its model, voice, instruct and rate; the fields below replace its one by one), voice?, voice_mode?, instruct?, model?, language? (default: the document's language, else the preset's, else the style's), rate?, speakers?, fx?, sampling?, line_ids?, track_id?, at_us?, segment_id?, group?, from?: synthesize|fit, confirm_paid? (the channel's default voice is an API model, which is paid), max_cost_usd? (the most the paid voices may cost, USD))",
 		prepare(project, params) {
 			only(params, [
 				"style",
@@ -176,15 +185,18 @@ export function speechSynthesizeJob(
 				"segment_id",
 				"group",
 				"from",
+				"confirm_paid",
 				"max_cost_usd",
 			]);
-			const { style, lang, fromStyle, narrator, rate } = narratorRequest(
-				set,
-				project,
-				params,
-				presets,
-			);
+			const confirm = params.confirm_paid;
+			if (confirm !== undefined && typeof confirm !== "boolean")
+				throw badParams("params.confirm_paid must be boolean");
+			const { channel } = publishing.videoChannel(project.dir);
+			const request = narratorRequest(set, project, params, presets, channel);
+			const { style, lang, fromStyle, narrator, rate } = request;
 			const { model, provider, voice } = narrator;
+			/** The channel whose default voice reads this. */
+			const voiceOf = request.from === "channel" ? channel : undefined;
 			const group = str(params, "group");
 			const from = str(params, "from") ?? "synthesize";
 			if (from !== "synthesize" && from !== "fit")
@@ -212,16 +224,18 @@ export function speechSynthesizeJob(
 			// `fit` places the clips made before and calls no model
 			if (from === "synthesize")
 				for (const reader of new Set(lines.map(readerOf)))
-					requireModelFiles(set, reader);
+					blameChannel(reader === model ? voiceOf : undefined, () =>
+						requireModelFiles(set, reader),
+					);
 			const fx = voiceFx(
 				params.fx ?? (fromStyle?.fx as Json | undefined),
 				lines,
 			);
 			const sampling = samplingOf(params.sampling);
-			// An API voice (the narrator's or a speaker's) allows its paid call without a confirmation here (`viaApi` below,
-			// #1724), so `max_cost_usd` is the one check before the first call: the characters each model will be sent,
-			// counted by the voice that reads the line. `from: "fit"` calls no provider (it fits the cached clips or fails
-			// with cache_miss), so it has no estimate and the limit has nothing to stop.
+			// An API voice the caller named (the narrator's or a speaker's) allows its paid call without a confirmation here
+			// (`viaApi` below, #1724), so `max_cost_usd` is the one check before the first call: the characters each model
+			// will be sent, counted by the voice that reads the line. `from: "fit"` calls no provider (it fits the cached
+			// clips or fails with cache_miss), so it has no estimate and the limit has nothing to stop.
 			const maxCost = maxCostParam(params);
 			const cost =
 				from === "fit"
@@ -238,6 +252,23 @@ export function speechSynthesizeJob(
 								}),
 							})),
 						);
+			// the served provider: an API one is paid, a local one is not
+			const served = set.registry.get(provider);
+			const viaApi = served instanceof ApiProvider;
+			// a paid voice the caller did not name came with the channel: a person says yes to each narration (#2290)
+			if (
+				voiceOf &&
+				viaApi &&
+				params.model === undefined &&
+				confirm !== true &&
+				from === "synthesize" &&
+				lines.some((l) => readerOf(l) === model)
+			)
+				throw paidConfirmationRequired(
+					`The default voice of the channel "${voiceOf.name}" is a paid one (${model.label}). Confirm this narration with params.confirm_paid=true`,
+					cost,
+					maxCost,
+				);
 			enforceMaxCost(cost, maxCost);
 			const recipe = {
 				provider,
@@ -274,9 +305,6 @@ export function speechSynthesizeJob(
 			// 음량 맞춤 to the document's script style (#1391); none for a document without one. Taken now, so a
 			// style change while the job runs does not move it.
 			const loudnessTo = loudnessTarget(project.doc);
-			// the per-job local/API choice and the exact service model stay on the asset (#304); a local run says nothing
-			const served = set.registry.get(provider);
-			const viaApi = served instanceof ApiProvider;
 			// making a narration again in place drops the old asset from the pool, so the voices behind it ride on the new
 			// one's provenance (`voice_history`, 나레이션 목소리 기록): the editor lists them to go back to
 			const replacing = str(params, "segment_id");
@@ -290,6 +318,7 @@ export function speechSynthesizeJob(
 			const heldTarget = before?.segment.props.loudness_target_lufs;
 			const keepTarget =
 				typeof heldTarget === "number" && heldTarget !== loudnessTo;
+			// the per-job local/API choice and the exact service model stay on the asset (#304); a local run says nothing
 			const viaApiFacts = viaApi
 				? {
 						runs: "api" as const,
@@ -312,6 +341,9 @@ export function speechSynthesizeJob(
 					model: model.id,
 					...viaApiFacts,
 					voice: voice as unknown as Json,
+					// which rule picked it, so making it again follows the channel or keeps the voice named for this video; never
+					// in the recipe, or the same voice would be read (and paid) again
+					voice_from: request.from,
 					language: lang,
 					rate,
 					...defined({ style: style?.id }),
@@ -407,6 +439,7 @@ export function speechSynthesizeJob(
 			if (!applied.ok)
 				throw placeholderRefused("narration placeholder", applied.errors);
 			const placed = segmentId;
+			const note = voiceNote(request, channel, publishing);
 			return {
 				worker: {
 					provider,
@@ -415,7 +448,7 @@ export function speechSynthesizeJob(
 					language: lang,
 					rate,
 					from,
-					// the person named an API model for this job (a default is never one), which allows its paid call
+					// the person named an API model for this job, or confirmed the channel's: that allows its paid call
 					...(viaApi ||
 					Object.values(speakers).some(
 						(s) => set.registry.get(s.provider) instanceof ApiProvider,
@@ -496,7 +529,11 @@ export function speechSynthesizeJob(
 						synthesized: r.synthesized,
 						lines: r.lines as unknown as Json,
 						write_back: written,
-						...truthy({ estimate: cost as unknown as Json }),
+						voice_from: request.from,
+						...truthy({
+							voice_note: note,
+							estimate: cost as unknown as Json,
+						}),
 					};
 				},
 			};
@@ -616,15 +653,19 @@ export function speechAlignJob(set: ProviderSet): JobType {
 	};
 }
 
-export function speechJobTypes(set: ProviderSet, dataDir: string): JobType[] {
+export function speechJobTypes(
+	set: ProviderSet,
+	dataDir: string,
+	publishing: PublishingStore,
+): JobType[] {
 	// 내 읽기 사전 lives in the data folder; read per call, so a reading saved while the daemon runs counts
 	const userReadings = new UserReadingStore(dataDir);
 	// the 내 목소리 프리셋 live in the data folder; the store reads it per call, so a preset saved while the daemon runs counts
 	const presets = new VoicePresetStore(dataDir);
 	return [
-		speechSynthesizeJob(set, presets, userReadings),
+		speechSynthesizeJob(set, presets, userReadings, publishing),
 		speechAlignJob(set),
 		speechGenerateJob(set),
-		speechSampleJob(set, dataDir, presets, userReadings),
+		speechSampleJob(set, dataDir, presets, userReadings, publishing),
 	];
 }

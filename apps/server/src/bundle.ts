@@ -85,7 +85,7 @@ import { existingFile, publishFiles } from "./export/publish-files.ts";
 import { inside } from "./files.ts";
 import { type AssetWorkspace, shareWorkspaceFile } from "./import-file.ts";
 import { findLibrarySound, libraryInstallHint } from "./library.ts";
-import { projectOutputDir } from "./output.ts";
+import { projectOutputFolder } from "./output.ts";
 import { DOCUMENT_FILE, LOCK_FILE, type Project } from "./project.ts";
 import { type AnalysisMarker, readAnalysisMarker } from "./project-analysis.ts";
 import type { ProjectRegistry } from "./projects.ts";
@@ -143,7 +143,7 @@ export async function defaultBundlePath(
 	revision = project.revision,
 	completed?: { staged: string; entries: BundleEntries; stem: string },
 ): Promise<string> {
-	const dir = ensureOutputDirectory(projectOutputDir(project.dir));
+	const dir = ensureOutputDirectory(projectOutputFolder(project.dir));
 	const stem = completed?.stem ?? folderSlug(project.doc.name);
 	for (const name of defaultNames(stem, revision, BUNDLE_EXTENSION, hash)) {
 		const path = join(dir, name);
@@ -309,7 +309,7 @@ export async function exportBundle(
 	entries[BUNDLE_DOCUMENT] = text;
 	const dir = out
 		? dirname(out)
-		: ensureOutputDirectory(projectOutputDir(project.dir));
+		: ensureOutputDirectory(projectOutputFolder(project.dir));
 	mkdirSync(dir, { recursive: true });
 	const tmp = join(dir, `.fishcut-${crypto.randomUUID()}.partial`);
 	let path: string;

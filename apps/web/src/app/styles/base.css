@@ -168,6 +168,7 @@ html[data-drag-cursor] * {
 .field-input,
 .insp-input,
 .insp-textarea,
+.select-control,
 .studio-app select,
 .mac-window select,
 .settings-view select,
@@ -182,7 +183,30 @@ html[data-drag-cursor] * {
 	font-size: 12px;
 }
 
+/* Native choice controls share one product-owned surface. The class is also used by controls that render outside the
+   main screen roots, so a new panel cannot silently fall back to the browser's default select styling. */
+.select-control {
+	transition-property: background-color, border-color, color;
+	transition-duration: var(--dur);
+	transition-timing-function: var(--ease);
+	cursor: pointer;
+}
+
+.select-control:hover:not(:disabled) {
+	border-color: var(--field-edge);
+	background-color: color-mix(in oklab, var(--picker), var(--text) 4%);
+}
+
+.select-control:active:not(:disabled) {
+	background-color: color-mix(in oklab, var(--picker), var(--text) 8%);
+}
+
+.select-control:disabled {
+	cursor: not-allowed;
+}
+
 /* the editor's pickers stand up from the panel where typed entry is recessed (CapCut식, #1728) */
+.select-control,
 .studio-app select,
 .ratio-picker-button {
 	background-color: var(--picker);

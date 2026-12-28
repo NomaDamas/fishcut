@@ -1,8 +1,8 @@
-// The voice of the narration, in the 만들기 step (#1623): the voice it was made with (the asset's 출처 기록), the voices
-// this project made before it (나레이션 목소리 기록, `voice_history`) with one click to go back to one, and 시험 듣기
-// (glossary): one script line read with a voice to listen to before the narration is made again. A 시험 듣기 is the
-// daemon's job `speech.sample`: it changes neither the document nor its history and is made of the same cached clips as
-// the real run. An API voice (paid) needs the 유료 생성 1회 확인 first, as in the generation panel.
+// The voice of the narration that is there, in the 만들기 step (#1623): the voice it was made with (the asset's 출처
+// 기록), the voices this project made before it (나레이션 목소리 기록, `voice_history`) with one click to go back to one,
+// and 시험 듣기 (glossary): one script line read with a voice to listen to before the narration is made. A 시험 듣기 is
+// the daemon's job `speech.sample`: it changes neither the document nor its history and is made of the same cached clips
+// as the real run. An API voice (paid) needs the 유료 생성 1회 확인 first, as in the generation panel.
 import type { Json } from "@fishcut/core/kernel";
 import {
 	type VoiceRecord,
@@ -13,9 +13,13 @@ import { daemon, type ModelSummary, runJob } from "@/shared/api";
 import { dropSound, errorMessage, holdsSound, takeSound } from "@/shared/lib";
 import { Button, LoaderIcon, PlayIcon, StopIcon } from "@/shared/ui";
 import { Check } from "@/shared/ui/Check.tsx";
-import { recordOptions, type VoiceOptions } from "../lib/short.ts";
+import { madeWords, modelLacks } from "../lib/narrator.ts";
+import {
+	type NarrationVoices,
+	recordOptions,
+	type VoiceOptions,
+} from "../lib/short.ts";
 import s from "./NarrationVoice.module.css";
-import { recordLabel } from "./VoiceSettings.tsx";
 
 /** The one-time confirmation of a paid call (the generation panel's 유료 생성 1회 확인). It is spent when a call starts. */
 export function PaidConfirm({
@@ -52,7 +56,6 @@ export function VoiceSample({
 	onSound,
 	label,
 	testId,
-	text,
 }: {
 	projectId: string;
 	options: VoiceOptions;
@@ -68,14 +71,13 @@ export function VoiceSample({
 	/** The voice's name, for the control's label. */
 	label: string;
 	testId: string;
-	/** The button's words; the control is an icon without it. */
-	text?: string;
 }) {
 	const key = [
 		options.model,
 		options.voice,
 		options.voiceMode,
 		options.instruct,
+		options.rate,
 	].join("\u0000");
 	const [state, setState] = useState<"idle" | "making" | "playing">("idle");
 	const [error, setError] = useState<string | null>(null);
@@ -185,9 +187,7 @@ export function VoiceSample({
 				icon={state === "playing" ? <StopIcon /> : <PlayIcon />}
 				onMouseDown={(e) => e.preventDefault()}
 				onClick={() => void toggle()}
-			>
-				{text}
-			</Button>
+			/>
 			{state === "making" ? (
 				<span role="status" className="dim">
 					<LoaderIcon spinning inline size={12} /> 만드는 중
@@ -202,15 +202,42 @@ export function VoiceSample({
 	);
 }
 
+/** The narration that is there: whose voice it has, and whose a new one would have. */
+export function MadeNarration({
+	voices: { now },
+	nameOf,
+	next,
+}: {
+	voices: NarrationVoices;
+	nameOf(voice: VoiceRecord): string;
+	/** The name of the voice that would read a new one, when it is known. */
+	next: string | undefined;
+}) {
+	if (!now) return null;
+	const name = nameOf(now);
+	return (
+		<p
+			className={`${s.made} ${next && next !== name ? "warn" : "dim"}`}
+			data-testid="narration-voice"
+			data-model={now.model}
+			data-voice={now.voice.name ?? ""}
+			data-api={now.runs === "api" ? "1" : "0"}
+		>
+			{madeWords(name, next)}
+			{now.runs === "api" ? <span className="badge">API, 유료</span> : null}
+		</p>
+	);
+}
+
 /**
- * The voice in use and the voices made before it, each with a 시험 듣기 and "이 목소리로" (the narration again with
- * that voice: model and voice together, then the words are measured again). Nothing shows without a made narration.
+ * The voices this project's narration had before, each with a 시험 듣기 and "이 목소리로" (the narration again with that
+ * voice: model and voice together, then the words are measured again). Nothing shows when there are none.
  */
-export function NarrationVoice({
+export function UsedVoices({
 	projectId,
 	models,
-	now,
-	made,
+	voices: { now, made },
+	nameOf,
 	busy,
 	paidOk,
 	onPaidUsed,
@@ -220,9 +247,8 @@ export function NarrationVoice({
 }: {
 	projectId: string;
 	models: readonly ModelSummary[] | null;
-	now: VoiceRecord | undefined;
-	/** `now` first, then the voices made before it. */
-	made: readonly VoiceRecord[];
+	voices: NarrationVoices;
+	nameOf(voice: VoiceRecord): string;
 	/** A narration is being made. */
 	busy: boolean;
 	paidOk: boolean;
@@ -236,89 +262,62 @@ export function NarrationVoice({
 }) {
 	const nowKey = now ? voiceKey(now) : "";
 	const before = made.filter((r) => voiceKey(r) !== nowKey);
-	if (!now && before.length === 0) return null;
+	if (before.length === 0) return null;
 	return (
-		<div
-			className={s.box}
-			data-testid="narration-voice-box"
-			data-voices={before.length}
+		<ul
+			className={s.list}
+			aria-label="이 프로젝트에서 쓴 목소리"
+			data-testid="narration-voices"
 		>
-			{now ? (
-				<p
-					className={s.now}
-					data-testid="narration-voice"
-					data-model={now.model}
-					data-voice={now.voice.name ?? ""}
-					data-api={now.runs === "api" ? "1" : "0"}
-				>
-					<span>지금 목소리</span>
-					<strong>{recordLabel(models, now)}</strong>
-					{now.runs === "api" ? <span className="badge">API, 유료</span> : null}
-				</p>
-			) : null}
-			{before.length > 0 ? (
-				<ul
-					className={s.list}
-					aria-label="이 프로젝트에서 쓴 목소리"
-					data-testid="narration-voices"
-				>
-					{before.map((r, i) => {
-						const name = recordLabel(models, r);
-						const api = r.runs === "api";
-						const model = models?.find((m) => m.id === r.model);
-						// a model that lost its key or is gone cannot make the narration now
-						const reason = !models
-							? "모델 목록을 읽는 중"
-							: !model
-								? "이 모델은 목록에 없습니다"
-								: model.state === "key_missing"
-									? "키 없음"
-									: model.state === "missing"
-										? "모델 없음"
-										: model.state === "unsupported"
-											? "지원 안 함"
-											: null;
-						const options = recordOptions(r);
-						return (
-							<li
-								key={voiceKey(r)}
-								className={s.row}
-								data-testid={`narration-voice-${i}`}
-								data-model={r.model}
-								data-voice={r.voice.name ?? ""}
-							>
-								<span className={s.name} title={name}>
-									{name}
-								</span>
-								{api ? <span className="badge">API, 유료</span> : null}
-								<VoiceSample
-									projectId={projectId}
-									options={options}
-									params={(confirm) => sampleParams(options, confirm)}
-									api={api}
-									paidOk={paidOk}
-									onPaidUsed={onPaidUsed}
-									{...(onSound ? { onSound } : {})}
-									label={name}
-									testId={`narration-voice-sample-${i}`}
-								/>
-								<Button
-									data-testid={`narration-voice-use-${i}`}
-									icon={!models ? <LoaderIcon spinning /> : undefined}
-									disabled={busy || reason !== null || (api && !paidOk)}
-									title={
-										reason ??
-										(api && !paidOk ? "유료 생성 1회 확인이 필요합니다" : "")
-									}
-									onClick={() => onRun(options, api)}
-								>
-									이 목소리로
-								</Button>
-							</li>
-						);
-					})}
-				</ul>
-			) : null}
-		</div>
+			{before.map((r, i) => {
+				const name = nameOf(r);
+				const api = r.runs === "api";
+				const model = models?.find((m) => m.id === r.model);
+				// a model that lost its key or is gone cannot make the narration now
+				const reason = !models
+					? "모델 목록을 읽는 중"
+					: !model
+						? "이 모델은 목록에 없습니다"
+						: (modelLacks(model) ?? null);
+				const options = recordOptions(r);
+				return (
+					<li
+						key={voiceKey(r)}
+						className={s.row}
+						data-testid={`narration-voice-${i}`}
+						data-model={r.model}
+						data-voice={r.voice.name ?? ""}
+					>
+						<span className={s.name} title={name}>
+							{name}
+						</span>
+						{api ? <span className="badge">API, 유료</span> : null}
+						<VoiceSample
+							projectId={projectId}
+							options={options}
+							params={(confirm) => sampleParams(options, confirm)}
+							api={api}
+							paidOk={paidOk}
+							onPaidUsed={onPaidUsed}
+							{...(onSound ? { onSound } : {})}
+							label={name}
+							testId={`narration-voice-sample-${i}`}
+						/>
+						<Button
+							data-testid={`narration-voice-use-${i}`}
+							icon={!models ? <LoaderIcon spinning /> : undefined}
+							disabled={busy || reason !== null || (api && !paidOk)}
+							title={
+								reason ??
+								(api && !paidOk ? "유료 생성 1회 확인이 필요합니다" : "")
+							}
+							onClick={() => onRun(options, api)}
+						>
+							이 목소리로
+						</Button>
+					</li>
+				);
+			})}
+		</ul>
 	);
 }

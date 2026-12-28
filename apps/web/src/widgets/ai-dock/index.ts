@@ -2,8 +2,8 @@ export {
 	HOME_STARTERS,
 	hasFootage,
 	referenceSuggestions,
+	VIDEO_SUGGESTIONS,
 	videoStarters,
-	videoSuggestions,
 } from "./lib/starters.ts";
 export {
 	urgentFirst,

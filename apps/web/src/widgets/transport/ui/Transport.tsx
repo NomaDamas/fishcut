@@ -9,6 +9,7 @@ import type { Playback, PreviewFullscreen } from "@/features/playback";
 import { durationTimecode, isMac, timecodeOf, useStore } from "@/shared/lib";
 import {
 	FullscreenIcon,
+	LoaderIcon,
 	NextIcon,
 	PauseIcon,
 	PlayIcon,
@@ -97,7 +98,13 @@ export function Transport({ playback, fps, fullscreen }: TransportProps) {
 				disabled={end_us <= 0}
 				onClick={() => playback.toggle()}
 			>
-				{playing || preparing ? <PauseIcon /> : <PlayIcon />}
+				{preparing ? (
+					<LoaderIcon spinning />
+				) : playing ? (
+					<PauseIcon />
+				) : (
+					<PlayIcon />
+				)}
 			</button>
 			<button
 				type="button"

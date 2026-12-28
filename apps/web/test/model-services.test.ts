@@ -88,6 +88,14 @@ describe("connected services", () => {
 			"GitHub Copilot 구독, 쓸 수 있는 모델 없음",
 		);
 		expect(connectionText(openai(stored))).toBe("API 키");
+		expect(
+			connectionText(
+				service("openai-api", {
+					name: "OpenAI API",
+					...stored,
+				}),
+			),
+		).toBe("API 키");
 		expect(connectionText(service("anthropic", account))).toBe(
 			"Claude 구독, Pi에서 로그인함",
 		);
@@ -136,6 +144,9 @@ describe("connected services", () => {
 		expect(keyCost(service("kimi-coding"))).toBe(
 			"쓴 만큼 Kimi 구독 사용량이 줄어듭니다.",
 		);
+		expect(keyCost(service("openai-api", { name: "OpenAI API" }))).toBe(
+			"쓴 만큼 OpenAI API에서 요금을 청구합니다.",
+		);
 	});
 	test("a server has the logo of its program: by the usual address, or by the ID it was added with", () => {
 		const elsewhere = { base_url: "http://192.168.0.9:9000/v1" };
@@ -148,7 +159,6 @@ describe("connected services", () => {
 	test("a row's menu changes what the daemon can change, and takes away what is stored here", () => {
 		expect(labels(connectionActions(openai(account)))).toEqual([
 			"다시 로그인",
-			"API 키로 바꾸기",
 			"-",
 			"연결 해제",
 		]);
@@ -191,6 +201,7 @@ describe("서비스 연결", () => {
 		service("groq"),
 		service("mistral"),
 		openai(),
+		service("openai-api", { name: "OpenAI API" }),
 		service("google", { name: "Google" }),
 		// one key does not connect it
 		service("amazon-bedrock", { connect: [] }),
@@ -204,7 +215,7 @@ describe("서비스 연결", () => {
 			"sign-in:xai",
 			"[API 키]",
 			"key:anthropic",
-			"key:openai",
+			"key:openai-api",
 			"key:google",
 			"key:mistral",
 			"more",

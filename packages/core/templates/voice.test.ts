@@ -6,13 +6,7 @@ import {
 	ModelCatalog,
 	voiceFxProblems,
 } from "../providers/index.ts";
-import {
-	findStyle,
-	preferRegistered,
-	STYLES,
-	type StyleVoice,
-	styleVoice,
-} from "./index.ts";
+import { findStyle, STYLES, type StyleVoice, styleVoice } from "./index.ts";
 
 describe("style voice (#866)", () => {
 	test("dev-demo: Supertonic M1 in Korean, Qwen ryan with the approved instruction in English", () => {
@@ -82,12 +76,7 @@ describe("style voice (#866)", () => {
 			];
 			for (const lang of languages) {
 				const v = styleVoice(style, lang);
-				const picks = [
-					v,
-					...Object.values(v.speakers),
-					...(v.if_registered ? [v.if_registered] : []),
-				];
-				for (const p of picks) {
+				for (const p of [v, ...Object.values(v.speakers)]) {
 					const m = catalog.pick(CAPABILITIES.textToSpeech, lang, p.model);
 					expect(m, `${style.id} ${lang} ${p.model}`).toBeDefined();
 					expect(m?.languages).toContain(lang);
@@ -97,43 +86,5 @@ describe("style voice (#866)", () => {
 				expect(voiceFxProblems(v.fx)).toEqual([]);
 			}
 		}
-	});
-
-	test("if_registered (letterbox voice_if_registered, #1040): the clone when this machine has it, else the style's pick", () => {
-		for (const id of ["fact-narration", "post-story", "twist-tale"]) {
-			const style = findStyle(id);
-			if (!style) throw new Error(`${id} missing`);
-			const ko = styleVoice(style, "ko");
-			expect(ko.if_registered).toEqual({
-				model: "qwen3-tts-base-1.7b",
-				voice: "aiden",
-				voice_mode: "clone",
-				rate: 8.5,
-			});
-			expect(preferRegistered(ko, (v) => v === "aiden")).toEqual({
-				model: "qwen3-tts-base-1.7b",
-				voice: "aiden",
-				voice_mode: "clone",
-				rate: 8.5,
-				speakers: {},
-			});
-			expect(preferRegistered(ko, () => false)).toEqual({
-				model: "supertonic-3",
-				voice: "M1",
-				rate: 8.5,
-				speakers: {},
-			});
-		}
-		// English and the styles without it: no clone to prefer
-		const en = styleVoice(findStyle("fact-narration") as never, "en");
-		expect(en.if_registered).toBeUndefined();
-		expect(preferRegistered(en, () => true).voice).toBe("ryan");
-		const tips = styleVoice(findStyle("tips") as never);
-		expect(preferRegistered(tips, () => true)).toEqual({
-			model: "supertonic-3",
-			voice: "M1",
-			rate: 8.5,
-			speakers: {},
-		});
 	});
 });

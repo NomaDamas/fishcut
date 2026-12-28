@@ -11,7 +11,7 @@ import { startDaemon } from "../../../scripts/proof/e2e/daemon.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { buildWeb } from "../build.ts";
 import type { daemon as webApi } from "../src/shared/api/daemon.ts";
-import { openEditorPage } from "./edit-helpers.ts";
+import { openEditorPage, pickChannel } from "./edit-helpers.ts";
 
 // 88e332093: the command shown to a person belongs to the selected channel, even when labels repeat.
 browserTest(
@@ -66,6 +66,31 @@ browserTest(
 			await browser.context.route("**/api/publishing", (route) =>
 				route.fulfill({ json: { ...state, ok: true } }),
 			);
+			let picked: string | null = null;
+			await browser.context.route(
+				"**/api/projects/*/publishing/channel",
+				(route) => {
+					const body = route.request().postDataJSON() as {
+						channel: string | null;
+					} | null;
+					if (body) picked = body.channel;
+					return route.fulfill({
+						json: {
+							ok: true,
+							picked: picked !== null,
+							channel: picked,
+							suggested: null,
+							channels: channels.map(({ id, platform, name }) => ({
+								id,
+								platform,
+								name,
+								description: null,
+								voice_preset: null,
+							})),
+						},
+					});
+				},
+			);
 			await page.addInitScript(() => {
 				let copied = "";
 				Object.defineProperty(navigator, "clipboard", {
@@ -86,15 +111,14 @@ browserTest(
 					.click(),
 			);
 			await editor.getByTestId("rail-publish").click();
-			const select = editor.getByTestId("publish-channel");
 			const guidance = editor
 				.getByTestId("publish-disconnect-command")
 				.locator("code");
 			// Every pair includes switching within a platform (same label) and across platforms.
 			for (const previous of channels) {
 				for (const channel of channels) {
-					await select.selectOption(previous.id);
-					await select.selectOption(channel.id);
+					await pickChannel(editor, previous.id);
+					await pickChannel(editor, channel.id);
 					expect(await guidance.innerText()).toBe(
 						`./fishcut publish disconnect ${channel.id}`,
 					);

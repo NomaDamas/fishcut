@@ -279,3 +279,30 @@ console.log(JSON.stringify(builtinProviders()
 		expect.arrayContaining(models("openai-codex")),
 	);
 });
+
+test("a custom openai-api provider is not reclassified as Fishcut's OpenAI API", () => {
+	const providers = isolated<PiAgentProvider[]>(
+		`
+const {PiAgentHost}=await import("./src/pi-agent.ts");
+const host=new PiAgentHost(process.env.HOME+"/data");
+console.log(JSON.stringify(await host.providers()));
+`,
+		{
+			"models.json": {
+				providers: {
+					"openai-api": {
+						name: "Custom Gateway",
+						baseUrl: "http://127.0.0.1:9/v1",
+						api: "openai-completions",
+						models: [{ id: "custom-model" }],
+					},
+				},
+			},
+		},
+	);
+	expect(providers.find((p) => p.id === "openai-api")).toMatchObject({
+		name: "Custom Gateway",
+		built_in: false,
+		base_url: "http://127.0.0.1:9/v1",
+	});
+});

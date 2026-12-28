@@ -120,6 +120,7 @@ export function ReferenceAnalysis({
 	const [loadedDuration, setLoadedDuration] = useState(0);
 	const duration = lengthOf(asset) ?? loadedDuration;
 	const [mediaError, setMediaError] = useState("");
+	const [mediaLoading, setMediaLoading] = useState(true);
 	const [playing, setPlaying] = useState(false);
 	const [loop, setLoop] = useState(false);
 	const note = notes.find((n) => n.id === selected);
@@ -218,6 +219,7 @@ export function ReferenceAnalysis({
 		setView(views.current.get(id) ?? firstView(refs.find((a) => a.id === id)));
 		setLoadedDuration(0);
 		setMediaError("");
+		setMediaLoading(true);
 		setLoop(false);
 		setNoteError("");
 		setStatus("");
@@ -483,6 +485,10 @@ export function ReferenceAnalysis({
 									controls
 									playsInline
 									preload="metadata"
+									onLoadStart={() => {
+										setMediaLoading(true);
+										setMediaError("");
+									}}
 									onLoadedMetadata={(e) => {
 										e.currentTarget.currentTime = Math.min(
 											time / 1e6,
@@ -493,7 +499,13 @@ export function ReferenceAnalysis({
 										);
 										setMediaError("");
 									}}
+									onLoadedData={() => setMediaLoading(false)}
+									onCanPlay={() => setMediaLoading(false)}
+									onPlaying={() => setMediaLoading(false)}
+									onWaiting={() => setMediaLoading(true)}
+									onStalled={() => setMediaLoading(true)}
 									onError={() => {
+										setMediaLoading(false);
 										setPlaying(false);
 										setMediaError(
 											"레퍼런스를 불러오지 못했습니다. 파일 위치나 영상 형식을 확인하세요.",
@@ -523,6 +535,16 @@ export function ReferenceAnalysis({
 									}
 								/>
 							</div>
+							{mediaLoading && !mediaError ? (
+								<div
+									role="status"
+									className="reference-workspace-media-status"
+									data-testid="analysis-video-loading"
+								>
+									<LoaderIcon spinning inline size={12} /> 레퍼런스 영상
+									불러오는 중
+								</div>
+							) : null}
 							{mediaError ? (
 								<div role="alert" className="reference-error">
 									{mediaError}{" "}

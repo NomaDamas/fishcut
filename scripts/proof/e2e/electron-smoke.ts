@@ -104,6 +104,13 @@ export async function electronSmoke(
 		FISHCUT_SMOKE_OUT: options.outDir,
 		FISHCUT_SMOKE_USER_DATA: userData,
 	};
+	// An Electron smoke that names a Fishcut endpoint is a test app launch. Mark it so main.cjs refuses to fall back to
+	// ~/.fishcut when a caller forgets one half of the endpoint.
+	if (
+		options.env &&
+		("FISHCUT_DATA_DIR" in options.env || "FISHCUT_SOCKET" in options.env)
+	)
+		env.FISHCUT_TEST_APP = "1";
 	// With this set Electron starts as plain Node and never opens a window.
 	delete env.ELECTRON_RUN_AS_NODE;
 	for (const [key, value] of [

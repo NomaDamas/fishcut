@@ -424,6 +424,28 @@ export async function openStep(page: Page, name: string): Promise<void> {
 	);
 }
 
+/** Pick a line of an OptionPicker by its value, which its button and its lines carry in `attribute`. */
+async function pickLine(
+	page: Page,
+	testId: string,
+	attribute: string,
+	value: string,
+): Promise<void> {
+	const button = page.getByTestId(testId);
+	await button.click();
+	await page.locator(`[role="option"][${attribute}="${value}"]`).click();
+	await until(
+		async () => (await button.getAttribute(attribute)) === value,
+		`${testId} to show ${value}`,
+	);
+}
+/** 올릴 채널 of the 게시 panel. */
+export const pickChannel = (page: Page, id: string): Promise<void> =>
+	pickLine(page, "publish-channel", "data-channel", id);
+/** 목소리 of the 나레이션 step: a voice preset for this video, or "" for the voice the rule gives. */
+export const pickVoice = (page: Page, preset: string): Promise<void> =>
+	pickLine(page, "narration-voice-pick", "data-voice-preset", preset);
+
 /**
  * Wait for the narration run a click started: "aligned" once the step is finished (it folds, so its status line is
  * gone), or "failed" with the status text while the step is still open (#1736).

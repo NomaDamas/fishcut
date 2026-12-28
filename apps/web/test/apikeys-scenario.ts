@@ -32,6 +32,7 @@ import {
 	addTextButton,
 	createProject,
 	openStep,
+	pickVoice,
 	seekToFrame,
 	settledScreen,
 	snapshot,
@@ -584,10 +585,12 @@ export async function runApiKeysScenario(
 				id: "api-model-choice",
 				async run(ctx) {
 					// a saved preset of a model whose provider has no key (ElevenLabs): the voice list is blocked for it
+					const keyless = "my.keyless";
 					await ctx.daemon.json("/api/voice-presets", {
 						method: "POST",
 						headers: { "content-type": "application/json" },
 						body: JSON.stringify({
+							id: keyless,
 							label: "키 없는 목소리",
 							language: "ko",
 							model: "elevenlabs-multilingual-v2",
@@ -713,10 +716,18 @@ export async function runApiKeysScenario(
 					await model.selectOption("");
 					// the preset of the model without a key: 목록 다시 확인 asks the service again, and its answer names the
 					// key (ELEVENLABS_API_KEY is not set): neither that sentence nor the name reaches the screen (#1735)
-					await page
-						.getByTestId("voice-preset")
-						.selectOption({ label: "키 없는 목소리, 8.5음절/초" });
+					await pickVoice(page, keyless);
 					await page.getByTestId("voice-key-missing-elevenlabs").waitFor();
+					// the step itself says so too, for a person who has not opened the settings
+					assert.match(
+						await page.getByTestId("narration-key-missing").innerText(),
+						/키 없음\s*API 키 연결$/,
+					);
+					assert.equal(
+						await page.getByTestId("narration-run").isDisabled(),
+						true,
+						"no narration without the key",
+					);
 					await page
 						.getByRole("button", { name: "목록 다시 확인", exact: true })
 						.click();
@@ -729,7 +740,7 @@ export async function runApiKeysScenario(
 						),
 						"the answer for a missing key reaches the screen",
 					);
-					await page.getByTestId("voice-preset").selectOption("");
+					await pickVoice(page, "");
 					return "the model list offers Typecast as an API (paid) choice, shows ElevenLabs disabled with 키 없음 (no key name) and its 키 없음 줄, keeps the local default; picking Typecast keeps a named voice selector while unavailable metadata is shown explicitly; a local voice asks for no paid confirmation, an API voice holds 시험 듣기 and the narration until 유료 생성 1회 확인 and asks again for the next voice";
 				},
 			},

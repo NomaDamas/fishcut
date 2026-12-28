@@ -86,6 +86,12 @@ browserTest(
 			expect(await page.getByTestId("agent-workspace").count()).toBe(0);
 			expect(await dock.count()).toBe(0);
 			expect(await toggle.count()).toBe(0);
+			expect(await hero.getAttribute("data-started")).toBe("false");
+			expect(
+				await page
+					.getByText("주제, 참고할 영상, 원하는 길이를 편하게 적어 주세요.")
+					.count(),
+			).toBe(1);
 			expect(await page.getByTestId("toolbar-new-project").count()).toBe(0);
 			expect(await page.getByTestId("start-blank").count()).toBe(1);
 			expect(

@@ -29,10 +29,7 @@ import {
 	splitPlace,
 	withPlace,
 } from "../src/widgets/ai-dock/lib/place-text.ts";
-import {
-	videoStarters,
-	videoSuggestions,
-} from "../src/widgets/ai-dock/lib/starters.ts";
+import { videoStarters } from "../src/widgets/ai-dock/lib/starters.ts";
 import {
 	plainWords,
 	videoStatus,
@@ -320,16 +317,6 @@ test("the place a prompt is about is told in its words and shown apart from them
 	// words of the person's own that only look like one stay as they are
 	for (const text of ["(0:45) 자막", "0:45에서 자막", "(0:45에서)자막"])
 		expect(splitPlace(text)).toEqual({ text });
-});
-
-test("a long video is offered a shorter cut, and more of the same only after an AI's edit", () => {
-	expect(videoSuggestions({ duration_us: 30_000_000, edited: false })).toEqual([
-		"첫 3초를 더 세게",
-		"나레이션을 차분하게",
-	]);
-	const all = videoSuggestions({ duration_us: 60_000_000, edited: true });
-	expect(all[0]).toBe("조금 더 과감하게");
-	expect(all).toContain("10초 줄여 줘");
 });
 
 test("an empty video begins with a plan, and a language version with the words of its source", () => {

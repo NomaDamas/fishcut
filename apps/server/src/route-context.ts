@@ -23,6 +23,7 @@ import type { PostPictures } from "./publishing/post-pictures.ts";
 import type { PublishScheduler } from "./publishing/publish-schedule.ts";
 import type { ReferenceDiscoveryService } from "./reference-discovery.ts";
 import type { UserReadingStore } from "./speech/user-readings.ts";
+import type { VoicePresetSamples } from "./speech/voice-preset-samples.ts";
 import type { VoicePresetStore } from "./speech/voice-presets.ts";
 import type { VoicePreviewService } from "./speech/voice-previews.ts";
 import type { VoiceStoreService } from "./speech/voice-store.ts";
@@ -58,6 +59,7 @@ export interface RouteContext {
 	readonly keys: KeyService;
 	readonly myPresets: MyPresetStore;
 	readonly voicePresets: VoicePresetStore;
+	readonly voicePresetSamples: VoicePresetSamples;
 	readonly userReadings: UserReadingStore;
 	readonly describeCommands: () => Json;
 	readonly shutdown: () => void;

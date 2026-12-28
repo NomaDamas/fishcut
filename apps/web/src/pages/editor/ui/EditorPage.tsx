@@ -148,7 +148,7 @@ import {
 } from "@/widgets/reference";
 import { Review } from "@/widgets/review";
 import { ShapePanel } from "@/widgets/shape-panel";
-import { frameOf, ShortSteps } from "@/widgets/short-steps";
+import { frameOf, narrationOf, ShortSteps } from "@/widgets/short-steps";
 import { TextPanel } from "@/widgets/text-panel";
 import {
 	CropDialog,
@@ -380,6 +380,8 @@ export function EditorPage({
 	const replaceInput = useRef<HTMLInputElement>(null);
 	const replaceTarget = useRef<string | null>(null);
 	const view = useStore(mirror.store);
+	/** Goes up when the 올릴 채널 of this video may be another one: somebody picked it, or the events were cut (#2290). */
+	const channelRevision = view.channelPicks + view.connections;
 	// a paired phone has AI when the Mac allowed it; every other page has it, the remote address too (#2135): there the
 	// dock itself asks the daemon whether this device may use it (#2155) and shows a notice until it may
 	const aiAllowed = pairedWorkspace
@@ -1420,6 +1422,7 @@ export function EditorPage({
 												projectId={projectId}
 												doc={doc}
 												editor={editor}
+												channelRevision={channelRevision}
 												onSound={() => playback.pause()}
 											/>
 										</ToolPanel>
@@ -1619,6 +1622,8 @@ export function EditorPage({
 											{shown === "publish" ? (
 												<PublishPanel
 													projectId={projectId}
+													channelRevision={channelRevision}
+													narration={narrationOf(doc)}
 													exportId={
 														exported.status === "done" ? exported.jobId : null
 													}

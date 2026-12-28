@@ -1,0 +1,141 @@
+.root {
+	position: relative;
+	display: inline-flex;
+	min-width: 0;
+	max-width: 100%;
+}
+
+.face.select-face {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	min-width: 0;
+	min-height: var(--ctl);
+	padding: 0 8px;
+	border: 1px solid var(--field-line);
+	border-radius: var(--r-sm);
+	background: var(--picker);
+	color: var(--text);
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+	transition:
+		background-color var(--dur) var(--ease),
+		border-color var(--dur) var(--ease),
+		color var(--dur) var(--ease);
+}
+
+.faceValue {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.nativeOverlay,
+:global(select.select-control.select-overlay).nativeOverlay {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.nativeOverlay:disabled {
+	cursor: not-allowed;
+}
+
+.root:focus-within .face {
+	border-color: var(--field-edge);
+	background: color-mix(in oklab, var(--picker), var(--text) 4%);
+}
+
+.root:has(.nativeOverlay:disabled) .face {
+	color: var(--text-3);
+	cursor: not-allowed;
+}
+
+.positioner {
+	z-index: 120;
+}
+
+.popup {
+	box-sizing: border-box;
+	width: min(var(--available-width), max(180px, var(--anchor-width)));
+	max-height: min(336px, var(--available-height));
+	overflow: hidden;
+	padding: 5px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-lg);
+	box-shadow: var(--shadow-raised);
+	background: var(--raise);
+	color: var(--text);
+	font-size: 13px;
+}
+
+.list {
+	max-height: min(326px, var(--available-height));
+	overflow: auto;
+	overscroll-behavior: contain;
+	outline: none;
+}
+
+.option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 30px;
+	padding: 4px 8px;
+	border-radius: var(--r-ctl);
+	cursor: pointer;
+}
+
+.option:hover,
+.option[data-active="true"] {
+	background: var(--accent-softer);
+}
+
+.option[aria-selected="true"] {
+	color: var(--accent-text);
+}
+
+.option.disabled {
+	color: var(--text-3);
+	cursor: not-allowed;
+	opacity: 0.7;
+}
+
+.groupLabel {
+	padding: 7px 8px 3px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 650;
+}
+
+.optionText {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.option svg {
+	flex: none;
+}
+
+@media (pointer: coarse) {
+	.face,
+	.option {
+		min-height: 44px;
+	}
+}

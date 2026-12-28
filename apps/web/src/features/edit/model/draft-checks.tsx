@@ -13,6 +13,7 @@ import {
 	useState,
 } from "react";
 import { Store, useStore } from "@/shared/lib";
+import { Select } from "@/shared/ui/Select.tsx";
 import {
 	caseCommands,
 	type DraftCase,
@@ -144,11 +145,12 @@ export function DraftSelect<T extends string>({
 		),
 	);
 	return (
-		<select
+		<Select
 			{...rest}
+			className={rest.className}
 			{...near.props}
 			value={value}
-			onChange={(e) => onPick(e.currentTarget.value as T)}
+			onPick={(next) => onPick(next as T)}
 		>
 			{choices.map((c) => {
 				const refusal = checks.refusal(c);
@@ -163,7 +165,7 @@ export function DraftSelect<T extends string>({
 					</option>
 				);
 			})}
-		</select>
+		</Select>
 	);
 }
 

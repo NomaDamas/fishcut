@@ -5,19 +5,11 @@
 	"label": "자료 화면 지식 나레이션",
 	"summary": "사진과 자료 화면을 바꿔 가며 사건 하나를 숫자와 함께 이야기로 푸는 지식 나레이션",
 	"card_summary": "사진과 자료로 푸는 사건 이야기",
-	"source": "기존 템플릿 기준 문서: templates/styles/fact-narration/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 10절(오디오), 11절(검수), style.json(voice), templates/frames/letterbox/frame.json(voice_if_registered); 자막 수치는 templates/frames/letterbox/FRAME.md 1절(5어절, 800px)",
+	"source": "기존 템플릿 기준 문서: templates/styles/fact-narration/STYLE.md 1절(수치), 2절(말투), 3절(구조), 5절(화면), 10절(오디오), 11절(검수), style.json(voice); 자막 수치는 templates/frames/letterbox/FRAME.md 1절(5어절, 800px)",
 	"frame": "letterbox",
 	"language": "ko",
 	"voice": {
 		"preset": "ko-supertonic-m1",
-		"if_registered": {
-			"ko": {
-				"model": "qwen3-tts-base-1.7b",
-				"voice": "aiden",
-				"voice_mode": "clone",
-				"rate": 8.5
-			}
-		},
 		"by_language": {
 			"en": { "preset": "en-ryan-narrator" }
 		}

@@ -7,6 +7,9 @@
 # The caller's folder is not trusted as a project: bun would load its .env into the CLI and the daemon the CLI starts,
 # and would run the `preload` of its bunfig.toml, so both are switched off. The repository's ./fishcut does neither.
 #
+# The app's own uv and uvx (<program folder>/uv/bin, #2809) go last on PATH, so a uv the person installed comes first.
+# The app's window does the same (program.cjs `UV_BIN`).
+#
 # The CLI's help and next-command hints name the command the way it was run (#2248): FISHCUT_CLI_NAME is `fishcut` when
 # that name on PATH is this launcher (the menu's link), else the path it was run by. The CLI takes the name out of the
 # environment it passes on.
@@ -36,4 +39,8 @@ if on_path=$(command -v fishcut 2>/dev/null) && [ "$(real "$on_path")" = "$self"
 fi
 FISHCUT_CLI_NAME=$name
 export FISHCUT_CLI_NAME
+case ":${PATH:-}:" in
+    *":$root/uv/bin:"*) ;;
+    *) PATH=${PATH:+$PATH:}$root/uv/bin; export PATH ;;
+esac
 exec "$bin/bun" --no-env-file --config=/dev/null "$root/apps/cli/main.ts" "$@"

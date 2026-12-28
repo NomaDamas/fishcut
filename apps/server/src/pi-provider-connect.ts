@@ -2,7 +2,12 @@
 // connection list and the CLI read (#2590). Pi owns the providers and the credentials; no secret leaves here.
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { programCliName, terminalMenuNote } from "@fishcut/core/addons";
-import type { PiAgentProvider, PiCatalogProvider } from "@fishcut/core/agent";
+import {
+	OPENAI_API_BASE_URL,
+	OPENAI_API_PROVIDER_ID,
+	type PiAgentProvider,
+	type PiCatalogProvider,
+} from "@fishcut/core/agent";
 import { redactSecrets } from "@fishcut/core/protocol/failure";
 import { apiError } from "./errors.ts";
 import { piProviderEntries } from "./pi-provider-registry.ts";
@@ -141,6 +146,7 @@ export async function refuseOtherAddress(
 
 function connectWays(id: string, builtIn: boolean): PiAgentProvider["connect"] {
 	if (!builtIn) return ["api_key"];
+	if (id === OPENAI_API_PROVIDER_ID) return ["api_key"];
 	return [
 		...(SIGN_IN_PROVIDERS.has(id) ? (["sign_in"] as const) : []),
 		...(NOT_ONE_KEY.has(id) ? [] : (["api_key"] as const)),
@@ -164,19 +170,23 @@ export async function providerSummary(
 	const entries = piProviderEntries(modelsPath);
 	// a GitHub Copilot account can use some of the models Pi knows, or none
 	const usable = runtime.getAvailableSnapshot();
-	return runtime.getProviders().map((provider) => {
+	const summaries = runtime.getProviders().map((provider) => {
 		const auth = runtime.getProviderAuthStatus(provider.id);
 		const own = builtIn.get(provider.id);
+		const isOpenAiApi =
+			provider.id === OPENAI_API_PROVIDER_ID &&
+			provider.name === "OpenAI API" &&
+			provider.baseUrl === OPENAI_API_BASE_URL;
 		const changed = own && customized(provider, own, entries);
 		return {
 			id: provider.id,
-			name: provider.name,
+			name: isOpenAiApi ? "OpenAI API" : provider.name,
 			...(provider.baseUrl ? { base_url: provider.baseUrl } : {}),
 			configured: auth.configured,
 			...(auth.source ? { auth_source: auth.source } : {}),
-			built_in: own !== undefined,
+			built_in: own !== undefined || isOpenAiApi,
 			...(auth.configured ? { auth_kind: authKind(runtime, provider.id) } : {}),
-			connect: connectWays(provider.id, own !== undefined),
+			connect: connectWays(provider.id, own !== undefined || isOpenAiApi),
 			...(changed ? { customized: changed } : {}),
 			models: (auth.configured
 				? usable.filter((model) => model.provider === provider.id)
@@ -190,6 +200,19 @@ export async function providerSummary(
 			})),
 		};
 	});
+	if (
+		!summaries.some((provider) => provider.id === OPENAI_API_PROVIDER_ID) &&
+		!entries?.[OPENAI_API_PROVIDER_ID]
+	)
+		summaries.push({
+			id: OPENAI_API_PROVIDER_ID,
+			name: "OpenAI API",
+			configured: false,
+			built_in: true,
+			connect: ["api_key"],
+			models: [],
+		});
+	return summaries;
 }
 
 /** The providers of the models a picker offers: their names, and which one the person's ChatGPT plan pays for. */
@@ -201,7 +224,9 @@ export function catalogProviders(
 		[...new Set(models.map((model) => model.provider))].map((id) => [
 			id,
 			{
-				name: runtime.getProvider(id)?.name ?? id,
+				name:
+					runtime.getProvider(id)?.name ??
+					(id === OPENAI_API_PROVIDER_ID ? "OpenAI API" : id),
 				...(id === "openai" && runtime.isUsingOAuth(id)
 					? { chatgpt_plan: true as const }
 					: {}),

@@ -27,7 +27,7 @@ import {
 	selectRenderOutput,
 } from "../src/export/render-output.ts";
 import type { Job } from "../src/jobs.ts";
-import { projectOutputDir } from "../src/output.ts";
+import { projectOutputFolder } from "../src/output.ts";
 import { Project } from "../src/project.ts";
 
 const fixtures: Project[] = [];
@@ -51,7 +51,7 @@ function project() {
 test("bundles skip every unrelated fallback, preserve it, and reuse the matching bundle", async () => {
 	for (const count of [1, 2, 4]) {
 		const p = project();
-		const dir = projectOutputDir(p.dir);
+		const dir = projectOutputFolder(p.dir);
 		if (!dir.startsWith(`${p.dir}/`))
 			throw new Error("expected a per-project test output folder");
 		const first = await exportBundle(p);

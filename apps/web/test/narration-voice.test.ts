@@ -1,6 +1,7 @@
-// What the narration step reads and sends to change the voice (#1623): the voice the narration was made with and the ones
-// before it come from the asset's 출처 기록; the settings start from that voice; 시험 듣기 sends the same style, speed
-// and voice options as the run, for one line; a record runs again with model and voice together.
+// What the narration step reads and sends to change the voice (#1623, #2290): the voice the narration was made with, what
+// gave it that voice and the ones before it come from the asset's 출처 기록; a voice picked for the video is found again
+// from them; 시험 듣기 sends the same style and voice options as the run, for one line; a record runs again with model and
+// voice together.
 import { describe, expect, test } from "bun:test";
 import {
 	type Command,
@@ -12,20 +13,24 @@ import type { Json } from "@fishcut/core/kernel";
 import { createDefaultKinds } from "@fishcut/core/kinds";
 import { ModelCatalog, modelSummary } from "@fishcut/core/providers";
 import type { VoiceRecord } from "@fishcut/core/providers/voice-record";
-import { findFrame, findStyle } from "@fishcut/core/templates";
+import { findFrame, findStyle, styleVoice } from "@fishcut/core/templates";
+import type { VoicePresets } from "../src/features/channel-voice";
+import { recordLabel } from "../src/features/channel-voice";
 import {
+	NO_VOICES,
 	narrationVoices,
 	recordOptions,
 	sampleLine,
 	sampleParams,
+	scriptCommands,
 	synthesizeParams,
 } from "../src/widgets/short-steps/lib/short.ts";
 import {
 	choiceOfRecord,
 	chosenModel,
 	modelLabel,
-	recordLabel,
 	voiceOptions,
+	voiceSummary,
 } from "../src/widgets/short-steps/ui/VoiceSettings.tsx";
 
 const runner = new CommandRunner(createDefaultKinds(), createDefaultCommands());
@@ -92,11 +97,14 @@ describe("the voices of the narration", () => {
 		const doc = narrated({
 			model: "supertonic-3",
 			voice: json({ mode: "preset", name: "M2" }),
+			voice_from: "channel",
+			rate: 7.6,
 			voice_history: json([rec("supertonic-3", "M1"), rec("fake", "x")]),
 			language: "ko",
 		});
 		const v = narrationVoices(doc, frame);
 		expect(v.now).toEqual(rec("supertonic-3", "M2"));
+		expect([v.from, v.rate]).toEqual(["channel", 7.6]);
 		expect(v.made).toEqual([
 			rec("supertonic-3", "M2"),
 			rec("supertonic-3", "M1"),
@@ -113,13 +121,15 @@ describe("the voices of the narration", () => {
 			frame,
 		);
 		expect(v.made).toEqual([rec("supertonic-3", "M1")]);
+		// nor does it say what gave it its voice (#2290)
+		expect(v.from).toBeUndefined();
 	});
 
 	test("no narration, or one that is still a placeholder, has no voice", () => {
 		const bare = apply(createDocument({ name: "none" }), [
 			{ type: "frame.apply", params: { frame: "letterbox" } },
 		]);
-		expect(narrationVoices(bare, frame)).toEqual({ now: undefined, made: [] });
+		expect(narrationVoices(bare, frame)).toEqual(NO_VOICES);
 		const waiting = apply(bare, [
 			{
 				type: "segment.add",
@@ -144,10 +154,7 @@ describe("the voices of the narration", () => {
 				},
 			},
 		]);
-		expect(narrationVoices(waiting, frame)).toEqual({
-			now: undefined,
-			made: [],
-		});
+		expect(narrationVoices(waiting, frame)).toEqual(NO_VOICES);
 	});
 
 	test("a re-make that did not finish has no voice now, but the voices it carried stay listed", () => {
@@ -184,7 +191,7 @@ describe("the voices of the narration", () => {
 			],
 		);
 		expect(narrationVoices(placeholder, frame)).toEqual({
-			now: undefined,
+			...NO_VOICES,
 			made: [rec("supertonic-3", "M1"), rec("fake", "x")],
 		});
 	});
@@ -263,6 +270,7 @@ describe("시험 듣기 sends one line with the run's own style and speed", () =
 			voice: "M2",
 		});
 		const sample = sampleParams(
+			doc,
 			style,
 			line,
 			{ model: "supertonic-3", voice: "M2" },
@@ -276,6 +284,7 @@ describe("시험 듣기 sends one line with the run's own style and speed", () =
 		expect(sample).not.toHaveProperty("segment_id");
 		expect(
 			sampleParams(
+				doc,
 				style,
 				line,
 				{ model: "typecast-ssfm-v31", voice: "tc_1" },
@@ -283,6 +292,30 @@ describe("시험 듣기 sends one line with the run's own style and speed", () =
 			).confirm_paid,
 		).toBe(true);
 	});
+});
+
+test("a language version is read and planned in its own language, not in the style's (#682)", () => {
+	const korean = narrated({ model: "m", voice: json({ mode: "preset" }) });
+	const english: VideoDocument = { ...korean, language: "en" };
+	const line = sampleLine(english);
+	if (!line) throw new Error("no line");
+	for (const [doc, language] of [
+		[korean, "ko"],
+		[english, "en"],
+	] as const) {
+		expect(synthesizeParams(doc, frame, style, {}).language).toBe(language);
+		expect(sampleParams(doc, style, line, {}, false).language).toBe(language);
+		// before a narration the segments lie at the times that language is read in
+		const planned = scriptCommands(
+			{ ...doc, tracks: [], script: { ...doc.script, lines: [] } },
+			"One line",
+			style,
+		).find((c) => c.type === "script.estimate");
+		expect(planned?.params).toEqual({
+			language,
+			rate: styleVoice(style, language).rate,
+		});
+	}
 });
 
 describe("목소리 프리셋 in the run params (#1675)", () => {
@@ -294,7 +327,7 @@ describe("목소리 프리셋 in the run params (#1675)", () => {
 		if (!line) throw new Error("no line");
 		const o = { preset: "my.slow", model: "supertonic-3", voice: "F1" };
 		const run = synthesizeParams(doc, frame, style, o);
-		const sample = sampleParams(style, line, o, false);
+		const sample = sampleParams(doc, style, line, o, false);
 		for (const params of [run, sample]) {
 			expect(params.preset).toBe("my.slow");
 			expect(params.model).toBe("supertonic-3");
@@ -319,58 +352,153 @@ describe("목소리 프리셋 in the run params (#1675)", () => {
 			model: "supertonic-3",
 			voice: "M1",
 		});
+	});
+
+	test("a voice nobody picked is not named, so the daemon's rule gives one; a picked model names its voice too (#2290)", () => {
 		expect(
-			voiceOptions(models, "ko", { model: "", voice: "", alignModel: "" }),
-		).not.toHaveProperty("preset");
+			voiceOptions(models, "ko", {
+				model: "",
+				voice: "",
+				alignModel: "whisper",
+			}),
+		).toEqual({ alignModel: "whisper" });
+		// left out, the style's own voice would read with that model while the screen says the model's default
+		expect(
+			voiceOptions(models, "ko", {
+				model: "supertonic-3",
+				voice: "",
+				alignModel: "",
+			}),
+		).toEqual({ model: "supertonic-3", voice: "M1" });
+		expect(
+			voiceSummary(models, "ko", {
+				model: "supertonic-3",
+				voice: "",
+				alignModel: "",
+			}),
+		).toBe("Supertonic 3, M1");
+	});
+
+	test("시험 듣기 of the rule's voice reads at the rule's speed", () => {
+		const doc = narrated({ model: "m", voice: json({ mode: "preset" }) });
+		const line = sampleLine(doc);
+		if (!line) throw new Error("no line");
+		expect(
+			sampleParams(
+				doc,
+				style,
+				line,
+				{
+					preset: "my.voice",
+					model: "qwen3-tts-base-1.7b",
+					voice: "mine",
+					voiceMode: "clone",
+					rate: 6.4,
+				},
+				false,
+			),
+		).toMatchObject({
+			preset: "my.voice",
+			model: "qwen3-tts-base-1.7b",
+			voice: "mine",
+			voice_mode: "clone",
+			rate: 6.4,
+		});
 	});
 });
 
-describe("the settings start from the voice in use", () => {
+describe("a voice picked for this video is found again from its record", () => {
 	const models = ModelCatalog.shipped().list().map(modelSummary);
 	const listed = (state?: "key_missing" | "unsupported") =>
 		models.map((m) =>
 			state && m.id === "typecast-ssfm-v31" ? { ...m, state } : m,
 		);
+	const mine = {
+		id: "my.voice",
+		label: "내 목소리",
+		language: "ko",
+		model: "qwen3-tts-base-1.7b",
+		voice: "mine",
+		voice_mode: "clone" as const,
+		rate: 7.6,
+	};
+	const designed = {
+		...mine,
+		id: "my.low",
+		label: "낮은 목소리",
+		voice: undefined,
+		voice_mode: "design" as const,
+		instruct: "낮은 목소리",
+	};
+	const presets: VoicePresets = { mine: [mine, designed], shared: [] };
+	const find = (r: VoiceRecord, rate?: number, list = models, lang = "ko") =>
+		choiceOfRecord(list, presets, lang, r, rate);
+	const clone = (name: string): VoiceRecord => ({
+		model: "qwen3-tts-base-1.7b",
+		voice: { mode: "clone", name },
+	});
 
 	test("a preset voice of an offered model names that model, even the default one", () => {
-		expect(choiceOfRecord(models, "ko", rec("supertonic-3", "M2"))).toEqual({
+		expect(find(rec("supertonic-3", "M2"))).toEqual({
 			model: "supertonic-3",
 			voice: "M2",
 			alignModel: "",
 		});
-		expect(
-			choiceOfRecord(models, "ko", rec("typecast-ssfm-v31", "tc_1")),
-		).toEqual({ model: "typecast-ssfm-v31", voice: "tc_1", alignModel: "" });
+		expect(find(rec("typecast-ssfm-v31", "tc_1"))).toEqual({
+			model: "typecast-ssfm-v31",
+			voice: "tc_1",
+			alignModel: "",
+		});
 	});
 
-	test("a voice the lists cannot show leaves the settings alone", () => {
-		// a clone and a designed voice, a model that is gone, a model without its key or not supported
+	test("the voice preset it was read with, by its voice and its speed (#2290)", () => {
+		expect(find(clone("mine"), 7.6)).toEqual({
+			model: "qwen3-tts-base-1.7b",
+			voice: "mine",
+			alignModel: "",
+			preset: "my.voice",
+		});
+		// another speed is not that preset: the preset would read the next narration at its own
+		expect(find(clone("mine"), 9)).toEqual({
+			model: "qwen3-tts-base-1.7b",
+			voice: "mine",
+			alignModel: "",
+		});
 		expect(
-			choiceOfRecord(models, "ko", {
+			find(
+				{
+					model: "qwen3-tts-base-1.7b",
+					voice: { mode: "design", instruct: "낮은 목소리" },
+				},
+				7.6,
+			)?.preset,
+		).toBe("my.low");
+	});
+
+	test("a registered voice of a model that speaks with those needs no preset", () => {
+		expect(find(clone("other"), 7.6)).toEqual({
+			model: "qwen3-tts-base-1.7b",
+			voice: "other",
+			alignModel: "",
+		});
+	});
+
+	test("a voice the lists cannot show is not found", () => {
+		// a designed voice no preset holds, a model that is gone, one without its key or not supported
+		expect(
+			find({
 				model: "qwen3-tts-base-1.7b",
-				voice: { mode: "clone", name: "aiden" },
+				voice: { mode: "design", instruct: "높은 목소리" },
 			}),
 		).toBeUndefined();
-		expect(
-			choiceOfRecord(models, "ko", rec("no-such-model", "x")),
-		).toBeUndefined();
-		expect(
-			choiceOfRecord(
-				listed("key_missing"),
-				"ko",
-				rec("typecast-ssfm-v31", "tc_1"),
-			),
-		).toBeUndefined();
-		expect(
-			choiceOfRecord(
-				listed("unsupported"),
-				"ko",
-				rec("typecast-ssfm-v31", "tc_1"),
-			),
-		).toBeUndefined();
+		expect(find(rec("no-such-model", "x"))).toBeUndefined();
+		for (const state of ["key_missing", "unsupported"] as const)
+			expect(
+				find(rec("typecast-ssfm-v31", "tc_1"), undefined, listed(state)),
+			).toBeUndefined();
 		// a model that does not speak the language
 		expect(
-			choiceOfRecord(models, "en", rec("supertonic-3", "M1")),
+			find(rec("supertonic-3", "M1"), undefined, models, "en"),
 		).toBeUndefined();
 	});
 

@@ -35,6 +35,7 @@ import {
 	createProject,
 	narrationOutcome,
 	openStep,
+	pickVoice,
 	REPO_ROOT,
 	type Snapshot,
 	settledScreen,
@@ -438,14 +439,15 @@ export async function runStepsScenario(
 						["", "x", "y"],
 					);
 					await voice.selectOption("y");
-					// 목소리 프리셋 (#1675): this language's shared presets are listed (not the English one), the settings
-					// save as one of mine with one click, and picking a preset sets the model and the voice
-					const preset = ctx.page.getByTestId("voice-preset");
-					await until(
-						async () => (await preset.locator("option").count()) > 1,
-						"the preset list",
-					);
-					const presetNames = await preset.locator("option").allInnerTexts();
+					// 목소리 프리셋 (#1675): this language's shared presets are in the list of 목소리 (not the English one), the
+					// settings save as one of mine with one click, and picking a preset sets the model and the voice
+					const preset = ctx.page.getByTestId("narration-voice-pick");
+					await preset.click();
+					const presetNames = await ctx.page
+						.getByRole("listbox", { name: "목소리", exact: true })
+						.getByRole("option")
+						.allInnerTexts();
+					await ctx.page.keyboard.press("Escape");
 					assert.ok(
 						presetNames.some((t) => t.includes("Supertonic 3 M1")),
 						presetNames.join(" | "),
@@ -453,8 +455,8 @@ export async function runStepsScenario(
 					assert.ok(!presetNames.some((t) => t.includes("ryan")));
 					await ctx.page.getByTestId("voice-preset-save").click();
 					const mine = await until(async () => {
-						const v = await preset.inputValue();
-						return v.startsWith("my.") ? v : undefined;
+						const v = await preset.getAttribute("data-voice-preset");
+						return v?.startsWith("my.") ? v : undefined;
 					}, "the saved preset picked");
 					const listed = (await ctx.daemon.json("/api/voice-presets")) as {
 						mine: { id: string; model: string; voice: string }[];
@@ -463,13 +465,13 @@ export async function runStepsScenario(
 						listed.mine.map((x) => [x.id, x.model, x.voice]),
 						[[mine, "fake-tts-model", "y"]],
 					);
-					await preset.selectOption("ko-supertonic-m1");
+					await pickVoice(ctx.page, "ko-supertonic-m1");
 					await until(
 						async () => (await voice.inputValue()) === "M1",
 						"the shared preset voice",
 					);
 					assert.equal(await model.inputValue(), "", "the default model");
-					await preset.selectOption(mine);
+					await pickVoice(ctx.page, mine);
 					await until(
 						async () =>
 							(await voice.inputValue()) === "y" &&
@@ -513,12 +515,14 @@ export async function runStepsScenario(
 							.evaluate((el) => (el as HTMLDetailsElement).open),
 						true,
 					);
-					// removing one of mine takes it off the list and the daemon's disk
+					// removing one of mine takes it off the list and the daemon's disk; its voice stays picked for this video
 					await ctx.page.getByTestId("voice-preset-remove").click();
 					await until(
-						async () => (await preset.inputValue()) === "",
+						async () =>
+							(await preset.getAttribute("data-voice-preset")) === "@settings",
 						"the removed preset unpicked",
 					);
+					assert.equal(await voice.inputValue(), "y");
 					const left = (await ctx.daemon.json("/api/voice-presets")) as {
 						mine: unknown[];
 					};
@@ -932,7 +936,7 @@ export async function runStepsScenario(
 					assert.equal(await now.getAttribute("data-voice"), "y");
 					// the model list arrives after the first paint: the name shows as the id until then
 					await until(
-						async () => /Fake TTS model, y/.test(await now.innerText()),
+						async () => /Fake TTS model, y 목소리/.test(await now.innerText()),
 						"the voice in use named by its model label",
 					);
 					await ctx.page

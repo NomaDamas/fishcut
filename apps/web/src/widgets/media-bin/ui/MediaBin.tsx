@@ -42,6 +42,7 @@ import {
 	AudioIcon,
 	ChevronDownIcon,
 	Collection,
+	LoaderIcon,
 	MediaIcon,
 	PlusIcon,
 	TrackRowsIcon,
@@ -97,38 +98,49 @@ export function badgeOf(asset: Asset): string {
 /** The sound's waveform over its whole length (the timeline's peaks, shared/lib peaks.ts). */
 function WaveThumb({ projectId, asset }: { projectId: string; asset: Asset }) {
 	const canvas = useRef<HTMLCanvasElement>(null);
+	const [loading, setLoading] = useState(true);
 	const sha = asset.source?.sha256;
-	useEffect(
-		() =>
-			whileLive(loadPeaks(projectId, asset.id, sha), (peaks) => {
-				const c = canvas.current;
-				const ctx = c?.getContext("2d");
-				if (!c || !ctx || !peaks || peaks.values.length === 0) return;
-				const w = c.width;
-				const h = c.height;
-				ctx.clearRect(0, 0, w, h);
-				ctx.fillStyle = getComputedStyle(c).color;
-				const per = peaks.values.length / w;
-				for (let x = 0; x < w; x++) {
-					let peak = 0;
-					for (let i = Math.floor(x * per); i < Math.ceil((x + 1) * per); i++)
-						peak = Math.max(peak, peaks.values[i] ?? 0);
-					// the same dB scale as the timeline's waveform (48 dB below full scale is silence)
-					const level = peak / 255;
-					const height =
-						level > 0
-							? Math.min(1, Math.max(0, 1 + (20 * Math.log10(level)) / 48))
-							: 0;
-					const bar = Math.max(1, height * h * 0.95);
-					ctx.fillRect(x, (h - bar) / 2, 1, bar);
-				}
-			}),
-		[projectId, asset.id, sha],
-	);
+	useEffect(() => {
+		setLoading(true);
+		return whileLive(loadPeaks(projectId, asset.id, sha), (peaks) => {
+			setLoading(false);
+			const c = canvas.current;
+			const ctx = c?.getContext("2d");
+			if (!c || !ctx || !peaks || peaks.values.length === 0) return;
+			const w = c.width;
+			const h = c.height;
+			ctx.clearRect(0, 0, w, h);
+			ctx.fillStyle = getComputedStyle(c).color;
+			const per = peaks.values.length / w;
+			for (let x = 0; x < w; x++) {
+				let peak = 0;
+				for (let i = Math.floor(x * per); i < Math.ceil((x + 1) * per); i++)
+					peak = Math.max(peak, peaks.values[i] ?? 0);
+				// the same dB scale as the timeline's waveform (48 dB below full scale is silence)
+				const level = peak / 255;
+				const height =
+					level > 0
+						? Math.min(1, Math.max(0, 1 + (20 * Math.log10(level)) / 48))
+						: 0;
+				const bar = Math.max(1, height * h * 0.95);
+				ctx.fillRect(x, (h - bar) / 2, 1, bar);
+			}
+		});
+	}, [projectId, asset.id, sha]);
 	return (
 		<span className="bin-preview bin-preview-audio">
 			<AudioIcon />
 			<canvas ref={canvas} width={120} height={48} />
+			{loading ? (
+				<span
+					className="bin-preview-loading"
+					role="status"
+					aria-label="파형 불러오는 중"
+					data-testid="bin-waveform-loading"
+				>
+					<LoaderIcon spinning inline size={12} />
+				</span>
+			) : null}
 		</span>
 	);
 }
@@ -154,6 +166,7 @@ function Preview({ projectId, asset }: { projectId: string; asset: Asset }) {
 function LazyVideoPreview({ src }: { src: string }) {
 	const ref = useRef<HTMLVideoElement>(null);
 	const [nearby, setNearby] = useState(false);
+	const [loading, setLoading] = useState(false);
 	useEffect(() => {
 		const video = ref.current;
 		if (!video) return;
@@ -187,15 +200,30 @@ function LazyVideoPreview({ src }: { src: string }) {
 		return () => observer.disconnect();
 	}, []);
 	return (
-		<video
-			ref={ref}
-			className="bin-preview"
-			src={nearby ? `${src}#t=0.1` : undefined}
-			preload={nearby ? "metadata" : "none"}
-			muted
-			playsInline
-			draggable={false}
-		/>
+		<>
+			<video
+				ref={ref}
+				className="bin-preview"
+				src={nearby ? `${src}#t=0.1` : undefined}
+				preload={nearby ? "metadata" : "none"}
+				muted
+				playsInline
+				draggable={false}
+				onLoadStart={() => setLoading(true)}
+				onLoadedMetadata={() => setLoading(false)}
+				onError={() => setLoading(false)}
+			/>
+			{loading ? (
+				<span
+					className="bin-preview-loading"
+					role="status"
+					aria-label="영상 미리보기 불러오는 중"
+					data-testid="bin-video-preview-loading"
+				>
+					<LoaderIcon spinning inline size={12} />
+				</span>
+			) : null}
+		</>
 	);
 }
 
@@ -229,6 +257,7 @@ export function MediaBin({
 	);
 	const [importMenu, setImportMenu] = useState(false);
 	const [over, setOver] = useState(false);
+	const [importing, setImporting] = useState(false);
 	/** The ids the bin had when an import started: the cards that appear after it come in picked. */
 	const before = useRef<Set<string> | null>(null);
 
@@ -303,10 +332,15 @@ export function MediaBin({
 		};
 	}, [menu, importMenu, paneVisible]);
 
-	const importFiles = (files: FileList | readonly File[] | null) => {
-		if (!files || files.length === 0) return Promise.resolve();
+	const importFiles = async (files: FileList | readonly File[] | null) => {
+		if (!files || files.length === 0 || importing) return;
 		before.current = new Set(all.map((a) => a.id));
-		return onImport(files);
+		setImporting(true);
+		try {
+			await onImport(files);
+		} finally {
+			setImporting(false);
+		}
 	};
 
 	/** The cards a press on `id` acts on: all picked ones when `id` is one of them, else just `id`. */
@@ -456,6 +490,7 @@ export function MediaBin({
 			className={`studio-layers media-bin${over ? " is-drop-target" : ""}`}
 			aria-label={name}
 			data-testid={sound ? "audio-bin" : "media-bin"}
+			aria-busy={importing}
 			{...dropArea}
 		>
 			<div className="bin-toolbar">
@@ -463,6 +498,7 @@ export function MediaBin({
 					<button
 						type="button"
 						className="bin-import-button"
+						disabled={importing}
 						data-testid={sound ? "import-audio" : "import-media"}
 						aria-haspopup={onLibrary ? "menu" : undefined}
 						aria-expanded={onLibrary ? importMenu : undefined}
@@ -471,7 +507,7 @@ export function MediaBin({
 						}
 					>
 						<PlusIcon />
-						<span>가져오기</span>
+						<span>{importing ? "가져오는 중" : "가져오기"}</span>
 						{onLibrary ? <ChevronDownIcon /> : null}
 					</button>
 					{importMenu && onLibrary ? (
@@ -504,7 +540,13 @@ export function MediaBin({
 					accept={sound ? "audio/*" : DESKTOP_MEDIA_ACCEPT}
 					data-testid={sound ? "import-audio-input" : "import-input"}
 					onFiles={importFiles}
+					disabled={importing}
 				/>
+				{importing ? (
+					<span className="bin-import-status" role="status">
+						<LoaderIcon spinning inline size={12} /> 파일을 가져오는 중
+					</span>
+				) : null}
 				<span className="bin-toolbar-gap" />
 				<button
 					type="button"

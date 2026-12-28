@@ -31,8 +31,10 @@ import type {
 	ModelSummary,
 	ProviderDiscovery,
 	SelectedOptions,
+	Voice,
 } from "@fishcut/core/providers";
 import type { Stage3dKit } from "@fishcut/core/providers/visual/stage3d-kit-schema";
+import type { VoiceFrom } from "@fishcut/core/providers/voice-record";
 import type {
 	ChannelDefaults,
 	PublishSchedule,
@@ -657,6 +659,40 @@ export interface VoicePresetBody {
 	instruct?: string;
 }
 
+/** A channel a video can go to (glossary 올릴 채널, #2290). */
+export interface VideoChannel {
+	id: string;
+	platform: string;
+	name: string;
+	/** Its 기본 목소리: a voice preset's id. */
+	voice_preset: string | null;
+}
+
+export interface VideoChannelAnswer {
+	/** One was picked for this video, or it was said to go to none. */
+	picked: boolean;
+	channel: string | null;
+	/** Nothing is picked yet: the one to show first. */
+	suggested: string | null;
+	channels: VideoChannel[];
+}
+
+/** Which voice would read a narration, and why (glossary 목소리를 고르는 순서). */
+export interface NarrationVoiceAnswer {
+	language: string;
+	voice_from: VoiceFrom;
+	preset: { id: string; label: string } | null;
+	model: string;
+	voice: Voice;
+	rate: number;
+	paid: boolean;
+	channel: {
+		id: string;
+		/** Why its 기본 목소리 does not read. */
+		unused: "unset" | "named" | "language" | null;
+	} | null;
+}
+
 export interface ModelDownload {
 	id: string;
 	provider: string;
@@ -920,6 +956,28 @@ export const daemon = {
 			`/api/voice-presets/${encodeURIComponent(id)}`,
 			{ method: "DELETE" },
 		).then((r) => r.mine),
+	/** 시험 듣기 of a local model's preset: a fixed line of its language, read at the first ask. */
+	voicePresetSampleUrl: (id: string) =>
+		`/api/voice-presets/${encodeURIComponent(id)}/sample`,
+	videoChannel: (id: string) =>
+		call<VideoChannelAnswer>(`${project(id)}/publishing/channel`),
+	/** Picks the channel a video goes to by its id; null: it goes to none. */
+	pickVideoChannel: (id: string, channel: string | null) =>
+		post<VideoChannelAnswer>(`${project(id)}/publishing/channel`, { channel }),
+	/** Who reads when no voice is named for this video. `channel`: the one asked about, "" for none. */
+	narrationVoice: (
+		id: string,
+		ask: { style: string; language: string; channel: string },
+	) =>
+		call<NarrationVoiceAnswer>(
+			`${project(id)}/speech/voice?${new URLSearchParams(ask)}`,
+		),
+	/** A channel's 기본 목소리: a voice preset's id, or null for none. */
+	setChannelVoice: (channel: string, preset: string | null) =>
+		post<object>(
+			`/api/publishing/channels/${encodeURIComponent(channel)}/defaults`,
+			{ voice_preset: preset },
+		),
 	providers,
 	refreshProviders,
 	refreshModels,

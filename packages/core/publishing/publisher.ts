@@ -1858,9 +1858,13 @@ export class Publisher {
 	/**
 	 * Changes a channel's settings (`Channel.defaults`, glossary 채널 기본값) with a merge-style patch (`applyDefaultsPatch`):
 	 * strict on every field, a field left out stays, `null` clears. Works for a channel whose token is gone too: the settings
-	 * hold no token. Throws `no_channel` or `bad_params` and writes nothing.
+	 * hold no token. `voicePresets` are the ids `voice_preset` may name. Throws `no_channel` or `bad_params` and writes nothing.
 	 */
-	setChannelDefaults(ref: string, patch: unknown): Channel {
+	setChannelDefaults(
+		ref: string,
+		patch: unknown,
+		voicePresets?: readonly string[],
+	): Channel {
 		const channel = this.store.findChannel(ref);
 		if (!channel)
 			throw new PublishError(
@@ -1869,7 +1873,7 @@ export class Publisher {
 			);
 		const templates = this.store.pinnedTemplates();
 		const saved = this.store.updateChannelDefaults(channel.id, (current) =>
-			applyDefaultsPatch(current, patch, templates),
+			applyDefaultsPatch(current, patch, templates, voicePresets),
 		);
 		if (!saved)
 			throw new PublishError("no_channel", `the channel "${ref}" is gone`);

@@ -9,11 +9,16 @@
 // and export stay where they are (transport, toolbar).
 import { bgmFit } from "@fishcut/core/commands";
 import type { VideoDocument } from "@fishcut/core/document";
-import { voiceKey } from "@fishcut/core/providers/voice-record";
+import type { VoiceRecord } from "@fishcut/core/providers/voice-record";
 import { type FrameStepId, frameSteps, trackOf } from "@fishcut/core/templates";
 import { audioMixProfile } from "@fishcut/core/templates/audio-mix";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ScriptText, useScriptReadings } from "@/entities/reading";
+import {
+	useVideoChannel,
+	useVoicePresets,
+	voiceName,
+} from "@/features/channel-voice";
 import type { DocumentEditor } from "@/features/edit";
 import {
 	type CommandJson,
@@ -27,7 +32,13 @@ import { errorMessage, useUnsentInput } from "@/shared/lib";
 import { useSettingsSection } from "@/shared/lib/settings-nav.ts";
 import { useFocusRevision } from "@/shared/lib/use-focus-revision.ts";
 import { whileLive } from "@/shared/lib/while-live.ts";
-import { Button, ModelMissingRow, Radio, RadioGroup } from "@/shared/ui";
+import {
+	Button,
+	KeyMissingRow,
+	ModelMissingRow,
+	Radio,
+	RadioGroup,
+} from "@/shared/ui";
 import { FileInput } from "@/shared/ui/FileInput.tsx";
 import {
 	assetOf,
@@ -35,6 +46,7 @@ import {
 	currentTitle,
 	defaultTitle,
 	frameOf,
+	NO_VOICES,
 	narrationSegment,
 	narrationStale,
 	narrationState,
@@ -45,6 +57,7 @@ import {
 	screenJobSegments,
 	screenLines,
 	scriptCommands,
+	scriptLanguage,
 	scriptText,
 	segmentsOfRole,
 	styleFor,
@@ -58,35 +71,26 @@ import {
 import { CardSfx } from "./CardSfx.tsx";
 import { useDefaultSounds } from "./DefaultSound.tsx";
 import { MusicStep } from "./MusicStep.tsx";
-import { NarrationVoice, PaidConfirm, VoiceSample } from "./NarrationVoice.tsx";
+import { MadeNarration, PaidConfirm, UsedVoices } from "./NarrationVoice.tsx";
+import { NarratorFields } from "./NarratorFields.tsx";
 import { ScreenJob, useScreenJobState } from "./ScreenJob.tsx";
 import { Step } from "./Step.tsx";
 import { StyleCheck } from "./StyleCheck.tsx";
+import { useNarrator } from "./use-narrator.ts";
 import { useRun } from "./use-run.ts";
-import {
-	choiceOfRecord,
-	chosenModel,
-	recordLabel,
-	type VoiceChoice,
-	VoiceSettings,
-	voiceOptions,
-	voiceSummary,
-} from "./VoiceSettings.tsx";
+import { chosenModel, VoiceSettings } from "./VoiceSettings.tsx";
 
 export interface ShortStepsProps {
 	projectId: string;
 	doc: VideoDocument;
 	editor: DocumentEditor;
+	/** Goes up when somebody picked the 올릴 채널 of this video elsewhere. */
+	channelRevision?: number;
 	/** A 시험 듣기 is about to play: the timeline's own sound stops. */
 	onSound?: () => void;
 }
 
 const seconds = (us: number) => `${(us / 1e6).toFixed(1)}초`;
-
-const NO_VOICES: ReturnType<typeof narrationVoices> = {
-	now: undefined,
-	made: [],
-};
 
 /** What a step is in: finished, waiting for an earlier step, or ready. */
 interface StepPlan {
@@ -114,6 +118,7 @@ export function ShortSteps({
 	projectId,
 	doc,
 	editor,
+	channelRevision = 0,
 	onSound,
 }: ShortStepsProps) {
 	const frame = frameOf(doc);
@@ -124,7 +129,8 @@ export function ShortSteps({
 		: audioMixProfile().bgm_below_voice_db;
 	// the voice the narration was made with, and the ones made before it (나레이션 목소리 기록)
 	const voices = frame ? narrationVoices(doc, frame) : NO_VOICES;
-	const voicesKey = voices.now ? voiceKey(voices.now) : "";
+	const language = style ? scriptLanguage(doc, style) : "";
+	const narrates = !!frame && !!trackOf(frame, "narration");
 	const [script, setScript] = useState(() => scriptText(doc));
 	// 읽기 (#2168): the saved lines with the words that are read differently marked, from the synthesis's own rule
 	const readings = useScriptReadings(doc);
@@ -161,11 +167,6 @@ export function ShortSteps({
 	const [screenLine, setScreenLine] = useState("");
 	const [voiceReady, setVoiceReady] = useState(false);
 	const [voiceTrouble, setVoiceTrouble] = useState<string | null>(null);
-	const [voice, setVoice] = useState<VoiceChoice>({
-		model: "",
-		voice: "",
-		alignModel: "",
-	});
 	const [models, setModels] = useState<ModelSummary[] | null>(null);
 	const [modelsError, setModelsError] = useState<string | null>(null);
 	const [modelsRevision, setModelsRevision] = useState(0);
@@ -187,6 +188,17 @@ export function ShortSteps({
 	const [paid, setPaid] = useState(false);
 	const screenInput = useRef<HTMLInputElement>(null);
 	const defaults = useDefaultSounds(projectId, frame?.id);
+	const channel = useVideoChannel(projectId, channelRevision, narrates);
+	const presets = useVoicePresets(narrates);
+	const narrator = useNarrator({
+		projectId,
+		style: narrates ? style?.id : undefined,
+		language,
+		channel,
+		voices,
+		models,
+		presets,
+	});
 
 	// the narration settings list what the daemon's catalog has. Read again when a model's files may have come or gone:
 	// one was fetched or refused here, the settings closed, or the window got the focus back (`models download` in a terminal)
@@ -223,32 +235,11 @@ export function ShortSteps({
 		else if (!titleTyped.current) setTitle(defaultTitle(doc, titleCount));
 	}, [placedTitle?.join("\n"), firstLine, titleCount]);
 
-	// the voice settings start from the voice the narration was made with (not "기본"): when the catalog arrives, when a
-	// narration is made with another voice, and when an undo brings an older one back. Once for each made voice: a list
-	// that is read again leaves what the person picked meanwhile
-	const seeded = useRef("");
-	// biome-ignore lint/correctness/useExhaustiveDependencies: follow the made voice and the catalog only
-	useEffect(() => {
-		if (!voices.now) seeded.current = "";
-		if (!voices.now || !models || !style || seeded.current === voicesKey)
-			return;
-		const seed = choiceOfRecord(models, style.language, voices.now);
-		if (seed) seeded.current = voicesKey;
-		// a preset picked for the voice just made stays picked (a narration made with another voice drops it)
-		if (seed)
-			setVoice((v) => ({
-				...seed,
-				alignModel: v.alignModel,
-				...(v.preset && v.model === seed.model && v.voice === seed.voice
-					? { preset: v.preset }
-					: {}),
-			}));
-	}, [voicesKey, models]);
 	// a confirmation is for the voice it was given for
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new model or voice takes it back
 	useEffect(() => {
 		setPaid(false);
-	}, [voice.model, voice.voice]);
+	}, [narrator.choice.model, narrator.choice.voice]);
 
 	if (!frame || !style) return null;
 	const steps = frameSteps(frame);
@@ -266,7 +257,6 @@ export function ShortSteps({
 	const lineForScreen = lines.some((l) => l.id === screenLine)
 		? screenLine
 		: nextLine;
-	const narrates = !!trackOf(frame, "narration");
 	const state = narrates ? narrationState(doc, frame) : "none";
 	const stale = narrates ? narrationStale(doc, frame, readings) : null;
 	const hasTitle = !!placedTitle;
@@ -283,6 +273,14 @@ export function ShortSteps({
 	const manims = screenJobSegments(doc, frame, "manim").length;
 	const afterScript = hasLines ? "" : "대본 뒤";
 	const afterNarration = afterScript || (narrationDone ? "" : "나레이션 뒤");
+	const nameOf = (r: VoiceRecord) =>
+		voiceName(
+			presets.presets,
+			models,
+			language,
+			r,
+			r === voices.now ? voices.rate : undefined,
+		);
 	/** How far a step whose screen one job draws is. */
 	const jobPlan = (made: number, { run }: typeof manimState) => ({
 		done: made > 0,
@@ -328,7 +326,7 @@ export function ShortSteps({
 			summary: narrationSeg
 				? [
 						seconds(narrationSeg.duration_us),
-						voices.now ? recordLabel(models, voices.now) : "",
+						voices.now ? nameOf(voices.now) : "",
 					]
 						.filter(Boolean)
 						.join(", ")
@@ -419,34 +417,48 @@ export function ShortSteps({
 		}
 	};
 
-	// the model the settings name. A model left on "기본" is the local default
-	const settingsModel = chosenModel(models ?? [], style.language, voice);
+	// the model that reads
+	const narratorModel = chosenModel(models ?? [], language, narrator.choice);
 	// is it an API (paid) one?
-	const settingsApi = settingsModel?.runs === "api";
+	const paidVoice = narratorModel?.runs === "api";
 	// a model that is not on this machine: the one the last run was refused for (a style's speaker can read with another
-	// model than the settings name), else the one of the settings. The run stays open to the person: the daemon knows
-	// which model reads each line, the settings only guess it
+	// model than the narrator), else the narrator's. The run stays open to the person: the daemon knows which model reads
+	// each line, the screen only guesses it
 	const refusedModel = models?.find((m) => m.id === refused);
-	const absent = [refusedModel, settingsModel].find(
+	const absent = [refusedModel, narratorModel].find(
 		(m) => m?.state === "missing",
 	);
 	// a refusal is over when its model is here
 	const narrationError =
 		refusedModel?.state === "configured" ? null : narration.error;
-	const settingsOptions = voiceOptions(models ?? [], style.language, voice);
+	// nobody is known to read (the channel's voice is gone, say): the line under the voice tells why
+	const noNarrator = !narrator.own && !narrator.rule;
+	const sampleOf = (o: VoiceOptions, confirm: boolean) => {
+		const line = sampleLine(doc);
+		return line ? sampleParams(doc, style, line, o, confirm) : null;
+	};
 
-	/** Make the narration with the settings, or with `pick` (a voice made before, one click). */
+	/** Make the narration with the voice that reads, or with `pick` (a voice made before, one click). */
 	const narrate = async (pick?: { options: VoiceOptions; api: boolean }) => {
-		const o = pick?.options ?? settingsOptions;
-		if (pick?.api ?? settingsApi) setPaid(false);
+		const o = pick?.options ?? narrator.run;
+		const api = pick?.api ?? paidVoice;
+		if (api) setPaid(false);
 		// the synthesis and the alignment are one switch: one undo takes both back
 		const group = `narration_${crypto.randomUUID().slice(0, 8)}`;
 		const making = "나레이션 만드는 중";
 		await startNarration(making, "나레이션과 단어 시각 완료", async (say) => {
+			// the channel on the screen is the one this narration is made for: the daemon reads with its voice, and the
+			// publish panel shows it. It was only suggested until now
+			if (channel.shown && !channel.picked)
+				await channel.pick(channel.shown.id);
 			const synth = await runJob(
 				projectId,
 				"speech.synthesize",
-				{ ...synthesizeParams(doc, frame, style, o), group },
+				{
+					...synthesizeParams(doc, frame, style, o),
+					...(api ? { confirm_paid: true } : {}),
+					group,
+				},
 				say(making, 0, 0.5),
 			);
 			const segmentId =
@@ -790,6 +802,26 @@ export function ShortSteps({
 									? "Manim 도식과 자막이 그 시각을 따라갑니다."
 									: "화면 자료와 자막이 그 시각을 따라갑니다."}
 						</p>
+						<NarratorFields
+							projectId={projectId}
+							narrator={narrator}
+							channel={channel}
+							presets={presets}
+							models={models}
+							language={language}
+							api={paidVoice}
+							paidOk={paid}
+							onPaidUsed={() => setPaid(false)}
+							sampleParams={sampleOf}
+							onSound={onSound}
+						/>
+						{narratorModel?.state === "key_missing" ? (
+							<KeyMissingRow
+								name={narratorModel.label}
+								keyName={narratorModel.key_name ?? undefined}
+								testId="narration-key-missing"
+							/>
+						) : null}
 						{absent ? (
 							<ModelMissingRow
 								key={absent.id}
@@ -797,6 +829,14 @@ export function ShortSteps({
 								onComplete={() => setModelsRevision((n) => n + 1)}
 							/>
 						) : null}
+						{paidVoice || voices.made.some((r) => r.runs === "api") ? (
+							<PaidConfirm checked={paid} onChange={setPaid} />
+						) : null}
+						<MadeNarration
+							voices={voices}
+							nameOf={nameOf}
+							next={narrator.name}
+						/>
 						{stale && !narration.busy ? (
 							<div
 								className="step-notice"
@@ -816,7 +856,7 @@ export function ShortSteps({
 								<Button
 									className={absent ? undefined : "step-primary"}
 									data-testid="narration-stale-run"
-									disabled={settingsApi && !paid}
+									disabled={noNarrator || (paidVoice && !paid)}
 									onClick={() => void narrate()}
 								>
 									나레이션 다시 만들기
@@ -830,10 +870,11 @@ export function ShortSteps({
 								data-testid="narration-run"
 								disabled={
 									narration.busy ||
+									noNarrator ||
 									!voiceReady ||
 									doc.script.lines.length === 0 ||
 									unreadCount > 0 ||
-									(settingsApi && !paid)
+									(paidVoice && !paid)
 								}
 								onClick={() => void narrate()}
 							>
@@ -867,61 +908,35 @@ export function ShortSteps({
 								{narrationText}
 							</span>
 						</div>
-						{settingsApi || voices.made.some((r) => r.runs === "api") ? (
-							<PaidConfirm checked={paid} onChange={setPaid} />
-						) : null}
-						<NarrationVoice
+						<UsedVoices
 							projectId={projectId}
 							models={models}
-							now={voices.now}
-							made={voices.made}
+							voices={voices}
+							nameOf={nameOf}
 							busy={narration.busy}
 							paidOk={paid}
 							onPaidUsed={() => setPaid(false)}
-							sampleParams={(o, confirm) => {
-								const line = sampleLine(doc);
-								return line ? sampleParams(style, line, o, confirm) : null;
-							}}
-							onRun={(o, api) =>
+							sampleParams={sampleOf}
+							onRun={(o, api) => {
+								const { alignModel } = narrator.choice;
 								void narrate({
-									options: {
-										...o,
-										...(voice.alignModel
-											? { alignModel: voice.alignModel }
-											: {}),
-									},
+									options: { ...o, ...(alignModel ? { alignModel } : {}) },
 									api,
-								})
-							}
+								});
+							}}
 							{...(onSound ? { onSound } : {})}
 						/>
 						<VoiceSettings
 							models={models}
 							error={modelsError}
-							language={style.language}
-							value={voice}
-							onChange={setVoice}
+							language={language}
+							value={narrator.choice}
+							rule={narrator.own ? undefined : narrator.rule}
+							presets={presets}
+							onChange={narrator.change}
 							onReady={setVoiceReady}
 							onTrouble={setVoiceTrouble}
-						>
-							<VoiceSample
-								projectId={projectId}
-								options={settingsOptions}
-								params={(confirm) => {
-									const line = sampleLine(doc);
-									return line
-										? sampleParams(style, line, settingsOptions, confirm)
-										: null;
-								}}
-								api={settingsApi}
-								paidOk={paid}
-								onPaidUsed={() => setPaid(false)}
-								{...(onSound ? { onSound } : {})}
-								label={voiceSummary(models ?? [], style.language, voice)}
-								testId="voice-sample"
-								text="시험 듣기"
-							/>
-						</VoiceSettings>
+						/>
 					</>,
 				)}
 

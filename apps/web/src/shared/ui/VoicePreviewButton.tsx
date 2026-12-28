@@ -3,34 +3,41 @@ import { daemon } from "../api/daemon.ts";
 import { errorMessage } from "../lib/error-message.ts";
 import { dropSound, holdsSound, takeSound } from "../lib/one-sound.ts";
 import { Button } from "./Button.tsx";
-import { PlayIcon, StopIcon } from "./icons.tsx";
+import { LoaderIcon, PlayIcon, StopIcon } from "./icons.tsx";
 
-// 미리듣기 (glossary): one sample plays at a time in the whole app (`shared/lib/one-sound.ts`); starting another one
-// stops the first.
+// One sample plays at a time in the whole app (`shared/lib/one-sound.ts`); starting another one stops the first.
 type Stop = () => void;
 
-/** The play/stop control of one voice. The daemon serves the sample from its cache (the service's free sample, never a synthesis). */
-export function VoicePreviewButton({
-	provider,
-	voice,
+/**
+ * The play/stop control of a voice's sample that the daemon answers with at `url`. Stopped while the daemon still reads
+ * it, the request ends, and with it the reading.
+ */
+export function SampleButton({
+	url,
+	what,
 	label,
 	disabled = false,
+	title,
+	testId,
 }: {
-	provider: string;
-	voice: string;
+	url: string;
+	/** 미리듣기 (the service's own free sample) or 시험 듣기 (a local model reads a line). */
+	what: "미리듣기" | "시험 듣기";
 	/** The voice's name, for the control's label. */
 	label: string;
 	disabled?: boolean;
+	/** Why it is off. */
+	title?: string | undefined;
+	testId: string;
 }) {
 	const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
 	const [error, setError] = useState<string | null>(null);
 	const stop = useRef<Stop | null>(null);
 	// a sample stops when its voice changes or the control goes away
 	useEffect(() => {
-		void provider;
-		void voice;
+		void url;
 		return () => stop.current?.();
-	}, [provider, voice]);
+	}, [url]);
 	const toggle = async () => {
 		if (state !== "idle") {
 			stop.current?.();
@@ -52,7 +59,7 @@ export function VoicePreviewButton({
 		takeSound(end);
 		stop.current = end;
 		try {
-			const res = await fetch(daemon.voicePreviewUrl(provider, voice), {
+			const res = await fetch(url, {
 				signal: controller.signal,
 				credentials: "same-origin",
 			});
@@ -63,7 +70,7 @@ export function VoicePreviewButton({
 				throw new Error(
 					body?.error
 						? errorMessage(body.error)
-						: "미리듣기를 가져오지 못했습니다",
+						: `${what}의 소리를 가져오지 못했습니다`,
 				);
 			}
 			object = URL.createObjectURL(await res.blob());
@@ -86,14 +93,28 @@ export function VoicePreviewButton({
 		<span className="voice-preview">
 			<Button
 				variant="ghost"
-				data-testid="voice-preview"
+				data-testid={testId}
 				data-state={state}
 				aria-label={
-					state === "idle" ? `${label} 미리듣기` : `${label} 미리듣기 멈춤`
+					state === "idle"
+						? `${label} ${what}`
+						: state === "loading"
+							? `${label} ${what} 불러오는 중`
+							: `${label} ${what} 멈춤`
 				}
 				aria-pressed={state !== "idle"}
+				aria-busy={state === "loading" || undefined}
 				disabled={disabled}
-				icon={state === "idle" ? <PlayIcon /> : <StopIcon />}
+				title={title}
+				icon={
+					state === "idle" ? (
+						<PlayIcon />
+					) : state === "loading" ? (
+						<LoaderIcon spinning />
+					) : (
+						<StopIcon />
+					)
+				}
 				onMouseDown={(e) => e.preventDefault()}
 				onClick={(e) => {
 					e.stopPropagation();
@@ -106,5 +127,26 @@ export function VoicePreviewButton({
 				</span>
 			) : null}
 		</span>
+	);
+}
+
+/** 미리듣기 (glossary) of a service's voice: the service's free sample, never a synthesis. */
+export function VoicePreviewButton({
+	provider,
+	voice,
+	...rest
+}: {
+	provider: string;
+	voice: string;
+	label: string;
+	disabled?: boolean;
+}) {
+	return (
+		<SampleButton
+			url={daemon.voicePreviewUrl(provider, voice)}
+			what="미리듣기"
+			testId="voice-preview"
+			{...rest}
+		/>
 	);
 }

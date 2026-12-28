@@ -95,6 +95,14 @@ export const ERROR_SENTENCES = {
 	media_unavailable: "이 에셋의 파일을 찾을 수 없습니다.",
 	no_audio: "이 레퍼런스에는 소리가 없습니다.",
 
+	// 목소리 프리셋 and a channel's 기본 목소리 (#2290)
+	voice_preset_missing:
+		"채널에 정해 둔 목소리가 이 컴퓨터에 없습니다. 채널의 기본 목소리를 다시 고르세요.",
+	voice_preset_in_use:
+		"게시 채널이 기본 목소리로 쓰는 프리셋이라 지울 수 없습니다. 그 채널의 기본 목소리를 먼저 바꾸세요.",
+	sample_timeout:
+		"소리를 만드는 데 너무 오래 걸려 멈췄습니다. 다시 시도하세요.",
+
 	// keys (the key's own name is never shown, #1735)
 	key_missing: "API 키가 없습니다. 설정의 API 키에서 넣으세요.",
 	// a locked keychain, or a daemon that kept running across a logout (#2900): the app has no button that restarts it

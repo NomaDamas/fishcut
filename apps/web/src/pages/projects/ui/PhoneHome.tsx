@@ -37,8 +37,8 @@ import {
 	type StartedVideo,
 	startedKeyOf,
 	useHomePrompt,
+	VIDEO_SUGGESTIONS,
 	type VideoStatus,
-	videoSuggestions,
 	withAdded,
 	withoutFile,
 } from "@/widgets/ai-dock";
@@ -356,9 +356,7 @@ function HomePrompt({
 					items={
 						id === undefined
 							? HOME_STARTERS
-							: videoSuggestions({ duration_us: 0, edited: false }).map(
-									(text) => ({ label: text, prompt: text }),
-								)
+							: VIDEO_SUGGESTIONS.map((text) => ({ label: text, prompt: text }))
 					}
 					onPick={(text) => {
 						write(text);

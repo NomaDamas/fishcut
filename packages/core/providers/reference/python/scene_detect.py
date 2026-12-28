@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.14"  # same interpreter as sfx_embed_job.py (the 3.12 cffi wheel fails macOS code-signing)
+# requires-python = ">=3.14,<3.15"  # same interpreter as sfx_embed_job.py (the 3.12 cffi wheel fails macOS code-signing)
 # dependencies = ["torch", "torchvision", "transformers>=4.40", "numpy", "pillow"]
 #
 # [tool.uv]

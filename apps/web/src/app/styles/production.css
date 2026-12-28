@@ -90,6 +90,10 @@
 	line-height: 1.5;
 }
 
+.step-hint.warn {
+	color: var(--warn);
+}
+
 /* the script box takes what the panel leaves after the head and the button, at least four lines */
 .step .insp-textarea {
 	height: max(88px, min(168px, calc(100cqh - 156px)));

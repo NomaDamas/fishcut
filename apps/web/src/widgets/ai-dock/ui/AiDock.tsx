@@ -34,7 +34,6 @@ import {
 	ArrowDownIcon,
 	ArrowUpIcon,
 	Button,
-	ChevronDownIcon,
 	CloseIcon,
 	Dialog,
 	FilmIcon,
@@ -55,6 +54,7 @@ import {
 import { AgentModelPicker } from "@/shared/ui/AgentModelPicker.tsx";
 import { AgentThinkingPicker } from "@/shared/ui/AgentThinkingPicker.tsx";
 import { PermissionModePicker } from "@/shared/ui/PermissionModePicker.tsx";
+import { Select } from "@/shared/ui/Select.tsx";
 import { EDIT_STARTERS, hasFootage, PLAN_STARTERS } from "../lib/starters.ts";
 import type { AgentActivity } from "../model/agent-activity.ts";
 import { type StartWords, sendFirstWords } from "../model/start-words.ts";
@@ -902,6 +902,8 @@ function OpenDock({
 			<section
 				className={s.hero}
 				aria-label="새 영상 시작"
+				data-ai-hero=""
+				data-started={talked || running ? "true" : "false"}
 				data-testid="ai-hero"
 			>
 				{(messages.length > 0 || running) && (
@@ -947,14 +949,15 @@ function OpenDock({
 				<h2 id={TITLE_ID} className={s.srOnly}>
 					AI 작업실
 				</h2>
-				<label className={s.scope}>
+				<label className={s.scope} htmlFor="ai-dock-project">
 					<span className={s.srOnly}>영상</span>
-					<select
+					<Select
+						id="ai-dock-project"
 						aria-label="영상"
 						className={s.project}
 						value={projectId ?? ""}
 						disabled={pending || !projects?.length}
-						onChange={(event) => onProject?.(event.target.value)}
+						onPick={(next) => onProject?.(next)}
 					>
 						<option value="" disabled>
 							{remote ? "영상 고르기" : "새 영상"}
@@ -967,8 +970,7 @@ function OpenDock({
 								{item.name}
 							</option>
 						))}
-					</select>
-					<ChevronDownIcon />
+					</Select>
 				</label>
 			</>
 		);

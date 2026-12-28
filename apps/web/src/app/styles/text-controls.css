@@ -148,7 +148,7 @@
 
 .insp-select {
 	flex: 1;
-	height: 30px;
+	height: var(--ctl);
 }
 
 /* 글자 서식 프리셋: the "Aa" grid, 없음 first, the picked one outlined. */

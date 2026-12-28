@@ -17,6 +17,8 @@ import { programCliName, terminalMenuNote } from "@fishcut/core/addons";
 import {
 	isPiAgentSteerMode,
 	isPiThinkingLevel,
+	OPENAI_API_BASE_URL,
+	OPENAI_API_PROVIDER_ID,
 	PI_AGENT_ACTION_LABELS,
 	PI_AGENT_MAX_MODEL_LENGTH,
 	PI_AGENT_MAX_PROMPT_LENGTH,
@@ -98,17 +100,89 @@ type VisibleMessage = PiAgentState["messages"][number];
 const sdk = () => import("@earendil-works/pi-coding-agent");
 /** The person's own providers and settings, shared with Pi. */
 const modelsJson = async () => join((await sdk()).getAgentDir(), "models.json");
+
+/** Build the API-key profile from Pi's current OpenAI catalog without changing the ChatGPT subscription provider. */
+function openAiApiRegistration(
+	registration: PiProviderRegistration,
+	runtime: ModelRuntime,
+): PiProviderRegistration {
+	if (registration.id !== OPENAI_API_PROVIDER_ID) return registration;
+	if (
+		(registration.name !== undefined && registration.name !== "OpenAI API") ||
+		(registration.baseUrl !== undefined &&
+			registration.baseUrl !== OPENAI_API_BASE_URL) ||
+		(registration.api !== undefined && registration.api !== "openai-responses")
+	)
+		throw badParams(
+			"openai-api는 OpenAI 공식 API 프로필로만 등록합니다. 다른 주소나 공급자는 다른 ID를 사용해 주세요.",
+		);
+	const existing = runtime.getProvider(OPENAI_API_PROVIDER_ID);
+	if (
+		existing &&
+		(existing.name !== "OpenAI API" || existing.baseUrl !== OPENAI_API_BASE_URL)
+	)
+		throw badParams(
+			"openai-api는 Fishcut이 예약한 공급자 ID입니다. 기존 공급자는 다른 ID로 등록해 주세요.",
+		);
+	if (registration.models?.length)
+		return {
+			...registration,
+			name: registration.name ?? "OpenAI API",
+			baseUrl: registration.baseUrl ?? OPENAI_API_BASE_URL,
+			api: registration.api ?? "openai-responses",
+		};
+	const source = runtime.getProvider("openai");
+	const models = source
+		?.getModels()
+		.filter((model) => model.type === undefined || model.type === "chat")
+		.map((model) => ({
+			id: model.id,
+			...(model.name ? { name: model.name } : {}),
+			...(model.api ? { api: model.api } : {}),
+			...(model.reasoning !== undefined ? { reasoning: model.reasoning } : {}),
+			...(model.input ? { input: model.input } : {}),
+			...(model.cost ? { cost: model.cost } : {}),
+			...(model.contextWindow ? { contextWindow: model.contextWindow } : {}),
+			...(model.maxTokens ? { maxTokens: model.maxTokens } : {}),
+			...(model.promptCache ? { promptCache: model.promptCache } : {}),
+			...(model.thinkingLevelMap
+				? { thinkingLevelMap: model.thinkingLevelMap }
+				: {}),
+			...(model.inputLimits ? { inputLimits: model.inputLimits } : {}),
+			...(model.compat ? { compat: model.compat } : {}),
+		}));
+	if (!models?.length)
+		throw badParams("OpenAI API 모델 목록을 읽지 못했습니다.");
+	return {
+		...registration,
+		name: registration.name ?? "OpenAI API",
+		baseUrl: registration.baseUrl ?? OPENAI_API_BASE_URL,
+		api: registration.api ?? "openai-responses",
+		models,
+	};
+}
 const runtimeError = `Pi 모델 응답을 받지 못했습니다. 설정의 「모델과 연결」이나 \`${programCliName()} agent providers list\`에서 연결을 확인해 주세요.`;
 /** Pi sends the person to a command of its own program, which nobody has here. The sentence names the settings instead. */
 const PI_COMMAND = / Run ([`'])\/login [^`']+\1 to [^.]*\./g;
 /** OpenAI's code for a ChatGPT account whose plan it does not let other apps use, though the sign-in itself worked. */
 const PLAN_REFUSED = "subscription_sharing_user_not_eligible";
+/** OpenAI's API has a key but the organization has no usable balance or has reached its billing limit. */
+const API_CREDITS_REFUSED =
+	/(?:no credits remaining|insufficient_quota|billing_hard_limit_reached|you exceeded your current quota)/i;
+const OPENAI_API_BILLING_URL =
+	"https://platform.openai.com/settings/organization/billing/";
 /** The same sentence with what Pi or the model's service said, secrets taken out and cut short. */
-export const runtimeErrorOf = (error: unknown): string => {
+export const runtimeErrorOf = (error: unknown, providerId?: string): string => {
 	const said =
 		error === undefined ? "" : safeExternalText(error).replace(PI_COMMAND, "");
 	if (said.includes(PLAN_REFUSED))
 		return `OpenAI가 지금 로그인한 ChatGPT 계정의 구독을 다른 앱에서 쓰지 못하게 했습니다. 요금제나 워크스페이스의 관리자 설정 때문일 수 있습니다. 다른 서비스의 모델을 고르거나, 설정의 「모델과 연결」에서 ChatGPT 연결을 지우고 다른 계정이나 워크스페이스로 다시 로그인하세요. (${PLAN_REFUSED})`;
+	const openAiError =
+		providerId === "openai" ||
+		providerId === OPENAI_API_PROVIDER_ID ||
+		/provider\.openai\.com|openai api/i.test(said);
+	if (openAiError && API_CREDITS_REFUSED.test(said))
+		return `OpenAI API 크레딧이 없어 요청하지 못했습니다. API 키는 저장되어 있지만 API 조직의 잔액이 없거나 결제 한도에 도달했습니다. OpenAI API Billing에서 크레딧 상태를 확인하거나 설정의 「모델과 연결」에서 다른 서비스를 고르세요. ${OPENAI_API_BILLING_URL} (openai_api_no_credits)`;
 	return `${runtimeError} (${said || "원인 미확인"})`;
 };
 /** How often a used AI 작업실 looks whether newer model lists are due. Pi itself asks its server every four hours. */
@@ -1139,9 +1213,10 @@ export class PiAgentHost {
 		const modelsPath = await modelsJson();
 		const parsed = parsePiProviderRegistration(input);
 		const before = await this.#models();
-		const registration = parsed.discoverModels
-			? await this.#withServerModels(parsed, before)
-			: parsed;
+		const profile = openAiApiRegistration(parsed, before);
+		const registration = profile.discoverModels
+			? await this.#withServerModels(profile, before)
+			: profile;
 		const added = registration.found?.models ?? registration.models;
 		if (!before.getProvider(registration.id) && !added?.length)
 			throw badParams(
@@ -1361,7 +1436,7 @@ export class PiAgentHost {
 				catalogError =
 					error instanceof ApiError
 						? error.body.message
-						: runtimeErrorOf(error);
+						: runtimeErrorOf(error, project.model?.split("/", 1)[0]);
 				return undefined;
 			},
 		);
@@ -1608,7 +1683,10 @@ export class PiAgentHost {
 			},
 			async (error) => {
 				if (!(error instanceof ApiError) && !turn.cancelled)
-					(await this.#project(id, conversation)).error = runtimeErrorOf(error);
+					(await this.#project(id, conversation)).error = runtimeErrorOf(
+						error,
+						turn.model?.provider,
+					);
 			},
 			options,
 		);
@@ -2336,7 +2414,7 @@ export class PiAgentHost {
 				target.error =
 					error instanceof ApiError
 						? error.body.message
-						: runtimeErrorOf(error);
+						: runtimeErrorOf(error, turn.model?.provider);
 			},
 			sessionOptions,
 		);
@@ -2504,7 +2582,7 @@ export class PiAgentHost {
 				turn.partial = "";
 				project.error =
 					event.message.stopReason === "error"
-						? runtimeErrorOf(event.message.errorMessage)
+						? runtimeErrorOf(event.message.errorMessage, selected.provider)
 						: null;
 			}
 		});

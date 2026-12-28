@@ -6,7 +6,7 @@
 //     bottom for `vertical_align`): each change is one text.set_style (a slider drag is one gesture).
 //   - 상자, 그림자, 글자 발광 (TextEffectFields.tsx, #1162) and "내 프리셋으로 저장".
 //   - 글자 서식 프리셋: an "Aa" grid of the presets' looks, 없음 first. A pick changes only the look (colour, outline,
-//     box, shadow, glow), never the size or the place (features/edit applyLook); the picked one is outlined. The 글자
+//     box, shadow, glow), never the size or the place (features/edit applyLookProps); the picked one is outlined. The 글자
 //     효과 presets are cards of the 글자 tool instead (`group: "effect"`).
 
 import type { Segment, VideoDocument } from "@fishcut/core/document";

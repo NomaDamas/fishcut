@@ -356,16 +356,32 @@ export async function runMediaBinScenario(
 						0,
 						"the grid has no second line",
 					);
-					await ctx.page.getByTestId("bin-order").selectOption("name");
+					const chooseBinOption = async (
+						testId: string,
+						label: string,
+						ariaLabel: string,
+					) => {
+						await ctx.page.getByTestId(testId).click();
+						const list = ctx.page.getByRole("listbox", { name: ariaLabel });
+						await list
+							.getByRole("option", { name: label, exact: true })
+							.click();
+					};
+					await ctx.page.getByTestId("bin-order").click();
+					await ctx.shot("01-bin-order-popover.png");
+					await ctx.page
+						.getByRole("listbox", { name: "정렬" })
+						.getByRole("option", { name: "이름순", exact: true })
+						.click();
 					assert.deepEqual(await binCards(ctx.page), [
 						clipId,
 						pictureId,
 						toneId,
 					]);
-					await ctx.page.getByTestId("bin-filter").selectOption("audio");
+					await chooseBinOption("bin-filter", "소리", "종류 거르기");
 					assert.deepEqual(await binCards(ctx.page), [toneId]);
-					await ctx.page.getByTestId("bin-filter").selectOption("all");
-					await ctx.page.getByTestId("bin-order").selectOption("imported");
+					await chooseBinOption("bin-filter", "모두", "종류 거르기");
+					await chooseBinOption("bin-order", "가져온 순", "정렬");
 					await ctx.shot("01-bin-after-import.png");
 					return `three files: three picked square cards (lengths, a waveform), the timeline empty, one history entry (${after.project.undo.at(-1)?.label}); view, order and filter work`;
 				},

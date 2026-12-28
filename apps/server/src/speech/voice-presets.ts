@@ -6,7 +6,7 @@
 //   GET    /api/voice-presets        {shared: [...], mine: [...]}, mine oldest first
 //   POST   /api/voice-presets        {label, language, model, voice?, voice_mode?, rate?, instruct?, id?}: saves (an existing
 //                                    id is replaced); `rate` left out is what a model without a preset gets (rateForModel)
-//   DELETE /api/voice-presets/:id    removes one of mine
+//   DELETE /api/voice-presets/:id    removes one of mine; refused while it is a channel's 기본 목소리 (#2290)
 import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { defined } from "@fishcut/core/kernel";
@@ -171,6 +171,8 @@ export async function voicePresetRoute(
 	body: () => Promise<Body>,
 	store: VoicePresetStore,
 	models: () => readonly ModelRow[],
+	/** The names of the channels whose 기본 목소리 this preset is. */
+	usedBy: (id: string) => readonly string[],
 ): Promise<{ [key: string]: unknown } | undefined> {
 	if (parts[0] !== "api" || parts[1] !== "voice-presets") return undefined;
 	if (method === "GET" && parts.length === 2)
@@ -182,6 +184,15 @@ export async function voicePresetRoute(
 		return { preset: store.save(await body(), models()) };
 	if (method === "DELETE" && parts.length === 3 && parts[2]) {
 		const id = decodeURIComponent(parts[2]);
+		const channels = usedBy(id);
+		// removed all the same, the next video of that channel would be read by another voice and nobody would be told
+		if (channels.length > 0)
+			throw apiError(
+				409,
+				"voice_preset_in_use",
+				`"${id}" is the default voice of ${channels.map((c) => `"${c}"`).join(", ")}; choose another for the channel first (publish defaults)`,
+				{ next: ["publish", "channels"] },
+			);
 		store.remove(id);
 		return { removed: id, mine: store.list() };
 	}

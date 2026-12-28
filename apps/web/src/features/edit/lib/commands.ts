@@ -513,17 +513,7 @@ export function reorderLayers(
 	});
 }
 
-/**
- * A preset from the 글자 서식 프리셋 grid: only its look (TEXT_LOOK_FIELDS: colour, outline, box, shadow, glow) goes
- * onto the text, so size, font and position stay (CapCut식). The look a preset leaves out is cleared first, so a boxed
- * text picked into an outlined preset loses its box. One batch, one history entry.
- */
-export function applyLook(segmentId: string, presetId: string): CommandJson[] {
-	const preset = findPreset(presetId);
-	return preset ? applyLookProps(segmentId, preset.id, preset.props) : [];
-}
-
-/** The same with a look given as props: a 내 프리셋 (glossary), kept by the daemon and not in core's data. */
+/** Applies a look given as props: a 내 프리셋 (glossary), kept by the daemon and not in core's data. */
 export function applyLookProps(
 	segmentId: string,
 	presetId: string,

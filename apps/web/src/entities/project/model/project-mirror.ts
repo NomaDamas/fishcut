@@ -52,6 +52,8 @@ export interface ProjectView {
 	 */
 	draftWrites: number;
 	connections: number;
+	/** Counts the `video_channel` events: somebody (this window, the CLI, the AI workroom) picked the 올릴 채널 (#2290). */
+	channelPicks: number;
 }
 
 /** The data of a `draft_leftover` event. */
@@ -75,6 +77,7 @@ const INITIAL: ProjectView = {
 	draftLeftover: null,
 	draftWrites: 0,
 	connections: 0,
+	channelPicks: 0,
 };
 
 export class ProjectMirror {
@@ -149,6 +152,9 @@ export class ProjectMirror {
 				draftLeftover: folders.length > 0 ? { draft, folders } : null,
 			}));
 		});
+		this.#events.addEventListener("video_channel", () =>
+			this.store.set((v) => ({ ...v, channelPicks: v.channelPicks + 1 })),
+		);
 		// A drag in progress (this window's or another's) and its cancel: redraw, nothing was recorded.
 		this.#events.addEventListener("updated", () => void this.refresh());
 		this.#events.addEventListener(

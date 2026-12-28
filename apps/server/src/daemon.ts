@@ -135,6 +135,7 @@ import {
 import { segmentMediaJobTypes } from "./segment-media-jobs.ts";
 import { speechJobTypes } from "./speech/speech-jobs.ts";
 import { UserReadingStore } from "./speech/user-readings.ts";
+import { VoicePresetSamples } from "./speech/voice-preset-samples.ts";
 import { VoicePresetStore } from "./speech/voice-presets.ts";
 import { VoicePreviewService } from "./speech/voice-previews.ts";
 import { VoiceStoreService } from "./speech/voice-store.ts";
@@ -280,6 +281,8 @@ export class Daemon {
 	/** 소리 검색: search, preview and the recent results `audio_search.fetch` reads (audio-search.ts). */
 	readonly audioSearch: AudioSearchService;
 	readonly voicePreviews: VoicePreviewService;
+	/** 시험 듣기 of a voice preset (#2290), read on a lane of its own. */
+	readonly voicePresetSamples: VoicePresetSamples;
 	/** 사진과 영상 검색: search, previews and the recent results `visual_search.fetch` reads (visual-search.ts). */
 	readonly visualSearch: VisualSearchService;
 	readonly giphy: GiphyProduction;
@@ -417,6 +420,11 @@ export class Daemon {
 		this.modelDownloads = new ModelDownloadService(this.discovery);
 		this.voiceStore = new VoiceStoreService(this.dataDir);
 		this.voicePreviews = new VoicePreviewService(this.discovery, this.dataDir);
+		this.voicePresetSamples = new VoicePresetSamples(
+			() => this.discovery.set,
+			new VoicePresetStore(this.dataDir),
+			this.dataDir,
+		);
 		this.audioSearch = new AudioSearchService(providers);
 		this.visualSearch = new VisualSearchService(providers);
 		this.referenceDiscovery = new ReferenceDiscoveryService(
@@ -471,7 +479,7 @@ export class Daemon {
 			2,
 			[
 				...JOB_TYPES,
-				...speechJobTypes(providers, this.dataDir),
+				...speechJobTypes(providers, this.dataDir, this.publisher.store),
 				...stage3dJobTypes(providers, this.dataDir),
 				...compositionJobTypes(providers),
 				...compositionFrameJobTypes(providers),
@@ -771,6 +779,7 @@ export class Daemon {
 			keys: this.keyService,
 			myPresets: new MyPresetStore(this.dataDir),
 			voicePresets: new VoicePresetStore(this.dataDir),
+			voicePresetSamples: this.voicePresetSamples,
 			userReadings: new UserReadingStore(this.dataDir),
 			describeCommands: () => this.projects.runner.registry.describe(),
 			shutdown: () => {
@@ -957,6 +966,9 @@ export class Daemon {
 		try {
 			this.#unix = Bun.serve({
 				unix: this.socketPath,
+				// As on the port: an answer can take longer than the 10 s Bun waits by itself (a voice preset's sample). A socket
+				// server keeps this too, only Bun's types have it for a port alone; `server.timeout(req, 0)` does nothing there.
+				...({ idleTimeout: 0 } as object),
 				maxRequestBodySize: MAX_UPLOAD_BYTES,
 				fetch: (req) =>
 					pairing(req)
@@ -1033,6 +1045,7 @@ export class Daemon {
 		this.modelDownloads.stop();
 		this.jobs.stop();
 		this.posters.stop();
+		this.voicePresetSamples.stop();
 		this.referenceDiscovery.stop();
 		for (const project of this.projects.list())
 			this.#productionApprovals.cancel(project.id);

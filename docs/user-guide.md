@@ -80,7 +80,7 @@ Fishcut 프로젝트에서 올린 영상의 카드에는 단추 둘이 있습니
 
 터미널에서 `./fishcut`을 실행하면 앱의 AI 작업실과 같은 Pi 에이전트가 열립니다. 프로젝트를 만들기 전에 기획을 의논할 수 있습니다. `/new`로 새 대화를 시작하고 `/exit`로 종료합니다.
 
-AI 작업실이 쓸 모델은 앱 설정의 「모델과 연결」에서 연결합니다. 「서비스 연결」을 눌러 ChatGPT, GitHub Copilot, Grok, Kimi, Meta 구독으로 로그인하거나, API 키를 넣거나, Ollama와 LM Studio처럼 내 컴퓨터에서 도는 서버를 고르세요. 연결한 뒤 같은 화면의 「기본 모델」에서 새 대화에 쓸 모델을 고릅니다. 목록에는 최신 모델만 나오고, 새로 나온 모델은 앱을 업데이트하지 않아도 더해집니다. 목록에 없는 모델은 터미널에서 `./fishcut agent prompt --model <모델 ID>`로 부릅니다. 터미널에서는 `./fishcut agent providers login openai --wait`로 ChatGPT에 로그인하고(다른 구독은 `github-copilot`, `xai`, `kimi-coding`, `meta`), API 키와 서버는 `./fishcut agent providers register`로 연결합니다. Pi에 이미 연결한 서비스는 그대로 나옵니다. GitHub Copilot, Kimi, Meta는 Fishcut 대신 그 회사 도구의 이름으로 로그인하므로, 회사가 막으면 연결이 끊기거나 계정이 제한될 수 있습니다. Claude 구독은 여기서 로그인할 수 없으니 아래처럼 Claude Code에 Fishcut을 연결하세요. 연결의 규칙은 [데몬 안내](../apps/server/README.md#모델-연결-2590)에 있습니다.
+AI 작업실이 쓸 모델은 앱 설정의 「모델과 연결」에서 연결합니다. 「서비스 연결」을 눌러 ChatGPT, GitHub Copilot, Grok, Kimi, Meta 구독으로 로그인하거나, API 키를 별도 연결로 넣거나, Ollama와 LM Studio처럼 내 컴퓨터에서 도는 서버를 고르세요. ChatGPT 구독과 OpenAI API 키는 함께 연결할 수 있고 모델도 따로 고릅니다. 연결한 뒤 같은 화면의 「기본 모델」에서 새 대화에 쓸 모델을 고릅니다. 목록에는 최신 모델만 나오고, 새로 나온 모델은 앱을 업데이트하지 않아도 더해집니다. 목록에 없는 모델은 터미널에서 `./fishcut agent prompt --model <모델 ID>`로 부릅니다. 터미널에서는 `./fishcut agent providers login openai --wait`로 ChatGPT에 로그인하고(다른 구독은 `github-copilot`, `xai`, `kimi-coding`, `meta`), API 키와 서버는 `./fishcut agent providers register`로 연결합니다. Pi에 이미 연결한 서비스는 그대로 나옵니다. GitHub Copilot, Kimi, Meta는 Fishcut 대신 그 회사 도구의 이름으로 로그인하므로, 회사가 막으면 연결이 끊기거나 계정이 제한될 수 있습니다. Claude 구독은 여기서 로그인할 수 없으니 아래처럼 Claude Code에 Fishcut을 연결하세요. 연결의 규칙은 [데몬 안내](../apps/server/README.md#모델-연결-2590)에 있습니다.
 
 내 컴퓨터에서 쓸 스킬은 `~/.fishcut/skills/<이름>/SKILL.md`에 둡니다. `./fishcut skills list`로 확인합니다. 영상 템플릿을 만들 때는 기본 `letterbox` 스킬의 `assets/`를 참고하세요. [스킬의 구조와 실행 범위](../apps/cli/README.md#스킬)와 [템플릿 데이터](../packages/core/templates/README.md)에 예시가 있습니다. 사용자 템플릿의 설정을 저장하는 문서는 18판입니다. 새로 저장한 영상을 여는 기기에도 18판을 읽는 Fishcut이 필요합니다.
 
@@ -106,11 +106,12 @@ Claude Code, Codex, Cursor, Gemini CLI 같은 외부 에이전트에서 Fishcut�
 
 ## 목소리와 언어
 
-- 대본 스타일(`packages/core/templates/styles/<style>.json`)이 목소리와 지원 언어를 정하고, `./fishcut create`가 만든 문서와 `speech synthesize --params`가 그 값을 씁니다.
+- 게시 채널마다 기본 목소리를 정해 두면, 그 채널에 올릴 영상의 나레이션을 그 목소리로 읽습니다. 만들기의 나레이션 단계에서 **올릴 채널**을 고르고, 기본 목소리는 그 자리나 설정의 게시에서 정합니다. 터미널에서는 `./fishcut publish channel <채널>`과 `./fishcut publish defaults <채널> --params '{"voice_preset":"<목소리 프리셋 id>"}'`입니다. 대본과 언어가 다르면 쓰지 않고, 이미 만든 나레이션은 바뀌지 않습니다.
+- 채널에 정한 목소리가 없으면 대본 스타일(`packages/core/templates/styles/<style>.json`)의 목소리로 읽습니다. 지원 언어도 대본 스타일이 정합니다. 이 영상에만 쓸 목소리는 나레이션 단계의 **목소리**에서 고릅니다. 어느 목소리가 왜 읽는지는 `./fishcut speech voice`가 알려 줍니다.
 - 새 한국어 템플릿의 기본은 무료 Supertonic 3의 M1입니다. 개인 음성 등록이나 API 키가 필요하지 않습니다. 언어마다의 기본 목소리와 속도, 고르는 순서는 [음성 안내](../.agents/skills/fishcut/references/voice-and-timing.md)에 있습니다. 영상/채널에서 명시한 음성과 이미 저장한 문서의 목소리는 바꾸지 않습니다.
 - 내 목소리를 쓰려면 음성 설정에서 **개인 복제 음성**을 고른 뒤 마이크로 녹음합니다. 본인 또는 사용 권한이 있는 목소리의 3~30초 오디오(50MiB 이하), 정확한 발화 원문과 사용 동의가 필요합니다. 등록 데이터는 로컬 `TTS_VOICE_DIR` 또는 `~/.local/share/tts/voices/`에만 보관하며 프로젝트/Git에 복사하거나 외부 TTS 공급자에 보내지 않습니다. 중복 이름은 덮어쓰지 않습니다.
 - 복제 합성은 macOS Apple Silicon의 Qwen3-TTS Base를 사용합니다. 무료 M1은 보이스 클로닝 모델이 아닙니다. 등록은 음성 합성이나 모델 다운로드를 시작하지 않으며, 설정 반영과 생성 승인은 별도로 진행합니다.
-- Typecast, ElevenLabs, Inworld는 유료라서 사람이 계획을 보고 승인한 뒤 만듭니다. API 모델은 기본값이 아니며 `speech synthesize --params`에 모델 이름이나 그 모델을 담은 목소리 프리셋을 적어야 돕니다. 키는 키체인이나 같은 이름의 환경변수(`TYPECAST_API_KEY`, `ELEVENLABS_API_KEY`, `INWORLD_API_KEY`)에 두고 `./fishcut keys`로 이름과 있음 여부만 봅니다. 새 요청에 필요한 키가 없으면 다른 공급자로 자동 전환하지 않고 멈춥니다.
+- Typecast, ElevenLabs, Inworld는 유료라서 사람이 계획을 보고 승인한 뒤 만듭니다. API 모델은 기본값이 아니며 `speech synthesize --params`에 모델 이름이나 그 모델을 담은 목소리 프리셋을 적어야 돕니다. 채널의 기본 목소리로 정한 API 모델은 나레이션을 만들 때마다 확인을 받습니다. 키는 키체인이나 같은 이름의 환경변수(`TYPECAST_API_KEY`, `ELEVENLABS_API_KEY`, `INWORLD_API_KEY`)에 두고 `./fishcut keys`로 이름과 있음 여부만 봅니다. 새 요청에 필요한 키가 없으면 다른 공급자로 자동 전환하지 않고 멈춥니다.
 - 영상 언어는 한국어가 기본이고, 대본 스타일(`style.json`의 `langs`)이 허용할 때만 영어입니다. 기존 영상의 언어판은 `./fishcut create --from <프로젝트> --lang en`으로 새 프로젝트를 만들고 `./fishcut language check`로 틀린 언어의 글자를 확인합니다.
 
 ## 작업 공간과 결과물

@@ -69,6 +69,7 @@ import {
 	LuMaximize,
 	LuMaximize2,
 	LuMenu,
+	LuMic,
 	LuMinimize,
 	LuMinimize2,
 	LuMonitor,
@@ -297,6 +298,8 @@ export const FullscreenIcon = named(LuMaximize);
 export const ExitFullscreenIcon = named(LuMinimize);
 export const ContrastIcon = named(LuContrast);
 export const NoneIcon = named(LuBan);
+/** A voice that reads. */
+export const VoiceIcon = named(LuMic);
 // the 애니메이션 cards (#1738): one picture each where the move alone does not tell two presets apart
 export const TypewriterIcon = named(LuTextCursorInput);
 export const PopIcon = named(LuZap);

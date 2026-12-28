@@ -1,5 +1,6 @@
 import type { VoiceEntry } from "@fishcut/core/providers";
 import { useId, useState } from "react";
+import { Select } from "./Select.tsx";
 import { VoicePreviewButton } from "./VoicePreviewButton.tsx";
 
 export function compatibleVoices(
@@ -53,12 +54,13 @@ export function VoiceSelect({
 				disabled={disabled || compatible.length === 0}
 			/>
 			<div className="voice-select-row">
-				<select
+				<Select
 					id={id}
+					className="voice-select"
 					aria-label="목소리"
 					data-testid={testId}
 					value={compatible.some((v) => v.id === value) ? value : ""}
-					onChange={(e) => onChange(e.target.value)}
+					onPick={onChange}
 					disabled={disabled || compatible.length === 0}
 				>
 					<option value="">
@@ -69,7 +71,7 @@ export function VoiceSelect({
 							{v.label}
 						</option>
 					))}
-				</select>
+				</Select>
 				{previewProvider && chosen?.preview ? (
 					<VoicePreviewButton
 						provider={previewProvider}

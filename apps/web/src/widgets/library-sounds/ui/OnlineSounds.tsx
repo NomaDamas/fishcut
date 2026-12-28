@@ -14,6 +14,7 @@ import {
 	type AudioSearchHit,
 	type AudioSearchPage,
 	type AudioSearchSourceRow,
+	DaemonError,
 	daemon,
 	runJob,
 } from "@/shared/api";
@@ -44,6 +45,16 @@ const BADGES: { readonly [group: string]: string } = {
 	nc: "비상업",
 };
 
+const SEARCH_PROBLEMS: { readonly [code: string]: string } = {
+	key_missing: "이 출처는 API 키가 있어야 찾을 수 있습니다",
+	key_rejected: "검색 출처의 API 키가 거절되었습니다. 설정에서 키를 확인하세요",
+	rate_limited: "출처의 호출 한도에 걸렸습니다. 잠시 뒤 다시 찾으세요",
+};
+
+const searchProblem = (error: unknown): string =>
+	(error instanceof DaemonError && SEARCH_PROBLEMS[error.code]) ||
+	errorMessage(error);
+
 export interface OnlineSoundsProps {
 	category: "music" | "sfx";
 	projectId: string;
@@ -67,7 +78,7 @@ export function OnlineSounds({
 	const [searching, setSearching] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<string | null>(null);
-	const { playing, listen } = useListen(setError);
+	const { playing, loading, listen } = useListen(setError);
 	const asked = useRef(0);
 
 	useEffect(
@@ -78,7 +89,7 @@ export function OnlineSounds({
 					setSources(all);
 					setSource((s) => s || (all.find((x) => x.default)?.id ?? ""));
 				},
-				(e) => setError(errorMessage(e)),
+				(e) => setError(searchProblem(e)),
 			),
 		[],
 	);
@@ -105,7 +116,7 @@ export function OnlineSounds({
 					: got,
 			);
 		} catch (e) {
-			if (ask === asked.current) setError(errorMessage(e));
+			if (ask === asked.current) setError(searchProblem(e));
 		} finally {
 			if (ask === asked.current) setSearching(false);
 		}
@@ -133,7 +144,7 @@ export function OnlineSounds({
 			);
 			if (!inserted) throw new Error("받은 소리의 에셋을 찾을 수 없습니다");
 		} catch (e) {
-			setError(errorMessage(e));
+			setError(searchProblem(e));
 		} finally {
 			setBusy(null);
 		}
@@ -240,6 +251,7 @@ export function OnlineSounds({
 								us={(hit.duration_ms ?? 0) * 1000}
 								data-license={hit.license_group}
 								playing={playing === key}
+								loading={loading === key}
 								onListen={() => listen(key, hit.preview)}
 								busy={busy}
 								onAdd={() => void insert(hit)}

@@ -22,7 +22,7 @@
 		},
 		"fact-narration": {
 			"pair": "fact-narration--letterbox",
-			"inputs_sha256": "49ec7b1103c404e4733327dccc49cfdc9a1db79b1808935d0f790403c53a32f8",
+			"inputs_sha256": "fe0406cb9e4e2070b7240544bb91144f810a5b0443fcdf583043be5e9e1ff786",
 			"time_s": 17.733,
 			"bytes": 19878
 		},
@@ -40,7 +40,7 @@
 		},
 		"post-story": {
 			"pair": "post-story--letterbox",
-			"inputs_sha256": "cf73e444513df536f5d02f3e1350a0637d984b0469c302909d239404fb3525d7",
+			"inputs_sha256": "1cd5f97de714ddc2cdd8aed0560d27a5b53619d33fd88219125294cc51fe7377",
 			"time_s": 10.933,
 			"bytes": 14124
 		},
@@ -64,7 +64,7 @@
 		},
 		"twist-tale": {
 			"pair": "twist-tale--letterbox",
-			"inputs_sha256": "f760866b15f19fd76e7dd81922396ff14891de674413d2bd3daa98376f102c8d",
+			"inputs_sha256": "bb4fa41b91c4f23ad1bafde88ca8d9b004b23171efb07097e58569569113bac2",
 			"time_s": 10.9,
 			"bytes": 14699
 		},

@@ -1,4 +1,4 @@
-// `publish report` (#2685) and `publish join | apart | regroup` (#2686) as a chat reads them. `publicBody` keeps only the
+// `publish report` (#2685), `publish join | apart | regroup` (#2686) and `publish channel` (#2290) as a chat reads them. `publicBody` keeps only the
 // keys it knows and cuts lists and text without saying so, and a chat would then tell wrong numbers or name wrong posts.
 // This keeps the answer's shape, keeps a post's id whole and its address as a public post page, and when it is too long
 // drops whole videos, readings, words on the picture or posts and says how many of how many are left.
@@ -133,6 +133,15 @@ export function publishReportAnswer(body: Obj, clean: Clean): Json {
 		} else cutVideos(answer);
 	}
 	return answer as Json;
+}
+
+/**
+ * The answer of `publish channel` (#2290). Not `suggested`, the channel the screen shows first: the agent picks by what
+ * each channel says of itself, or asks.
+ */
+export function videoChannelAnswer(body: Obj, clean: Clean): Json {
+	const { suggested: _, ...answer } = body;
+	return cleaned(answer, "", clean) as Json;
 }
 
 /** The answer of `publish join | apart | regroup`: the posts of one video (#2686). */

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.12,<3.15"
 # dependencies = ["librosa==0.11.0", "numpy"]
 # [tool.uv]
 # exclude-newer = "2026-10-20T00:00:00Z"

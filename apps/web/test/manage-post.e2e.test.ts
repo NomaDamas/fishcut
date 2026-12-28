@@ -20,6 +20,7 @@ import {
 } from "../../../scripts/proof/e2e/daemon.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { buildWeb } from "../build.ts";
+import { pickChannel } from "./edit-helpers.ts";
 
 const videoId = "fakeVideo01";
 const mediaId = "12345678";
@@ -195,9 +196,7 @@ describe("editing published video metadata and comments", () => {
 				const { page } = browser;
 				await page.goto(`${await daemon.launchUrl()}#/p/${made.project.id}`);
 				await page.getByTestId("rail-publish").click();
-				await page
-					.getByTestId("publish-channel")
-					.selectOption(channel("youtube"));
+				await pickChannel(page, channel("youtube"));
 				await page.getByText("다른 게시물 관리", { exact: true }).click();
 				await page.getByTestId("publish-video-id").fill(videoId);
 				await page.getByTestId("manage-post").click();
@@ -274,9 +273,7 @@ describe("editing published video metadata and comments", () => {
 				await button("댓글 변경 검토").click();
 				await apply.waitFor();
 				await button("닫기").click();
-				await page
-					.getByTestId("publish-channel")
-					.selectOption(channel("instagram"));
+				await pickChannel(page, channel("instagram"));
 				await page.getByTestId("publish-video-id").fill(mediaId);
 				await page.getByTestId("manage-post").click();
 				await dialog.getByLabel("댓글 선택").selectOption(commentId);

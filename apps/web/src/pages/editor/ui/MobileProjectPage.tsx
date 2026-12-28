@@ -54,12 +54,12 @@ import {
 	referenceSuggestions,
 	useConversation,
 	useTalkOf,
+	VIDEO_SUGGESTIONS,
 	videoStarters,
-	videoSuggestions,
 } from "@/widgets/ai-dock";
 import { Preview } from "@/widgets/preview";
 import s from "./MobileProject.module.css";
-import { aiEdit, PhoneEditCard } from "./PhoneEditCard.tsx";
+import { PhoneEditCard } from "./PhoneEditCard.tsx";
 import { PhoneStage } from "./PhoneStage.tsx";
 import {
 	type PhoneLists,
@@ -367,10 +367,7 @@ export function MobileProjectPage({
 										suggestions: brought
 											? referenceSuggestions(hasFootage(doc))
 											: hasFootage(doc)
-												? videoSuggestions({
-														duration_us,
-														edited: aiEdit(summary)?.undone === false,
-													})
+												? VIDEO_SUGGESTIONS
 												: [],
 									})}
 									reference={brought}

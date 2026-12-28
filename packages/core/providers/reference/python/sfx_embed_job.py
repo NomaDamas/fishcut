@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.14"  # same interpreter as scripts/tools/audio_clap.py (3.12 cffi wheel fails macOS code-signing)
+# requires-python = ">=3.14,<3.15"  # same interpreter as scripts/tools/audio_clap.py (3.12 cffi wheel fails macOS code-signing)
 # dependencies = ["torch", "transformers>=4.40", "numpy"]
 #
 # [tool.uv]

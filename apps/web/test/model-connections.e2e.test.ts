@@ -517,10 +517,10 @@ browserTest(
 );
 
 browserTest(
-	"the app connects a service with a key, changes it for the ChatGPT plan and takes it away",
+	"the app keeps the OpenAI API key and ChatGPT subscription as separate connections",
 	async () => {
 		const { page, at, row, add, menu, focus } = await open("app");
-		await add("key:openai");
+		await add("key:openai-api");
 		await see(at("model-key-dialog")).toContainText("키 발급 페이지");
 		// 취소 in the app's own window changes nothing and is no failure; the key has left the page
 		answer = 1;
@@ -531,12 +531,15 @@ browserTest(
 		expect(JSON.stringify(asked)).not.toContain(KEY);
 		await see(at("model-key-save")).toBeEnabled();
 		await see(page.getByRole("alert")).toHaveCount(0);
-		expect(readJson(AUTH)?.openai).toBeUndefined();
+		expect(readJson(AUTH)?.["openai-api"]).toBeUndefined();
 		answer = 0;
 		await at("model-key-input").fill(` ${KEY} `);
 		await at("model-key-save").click();
-		await see(row("openai")).toContainText("키를 저장했습니다");
-		expect(readJson(AUTH).openai).toEqual({ type: "api_key", key: KEY });
+		await see(row("openai-api")).toContainText("키를 저장했습니다");
+		expect(readJson(AUTH)["openai-api"]).toEqual({
+			type: "api_key",
+			key: KEY,
+		});
 		expect(await page.content()).not.toContain(KEY);
 		await page.getByText("새 대화에 쓸 모델을 고르세요.").waitFor();
 
@@ -552,23 +555,21 @@ browserTest(
 		await see(at("model-services-note")).toHaveText("저장 중…");
 		await see(at("model-services-note").locator("svg")).toHaveCount(1);
 		await see(at("model-services-add")).toBeDisabled();
-		await see(at("model-service-openai-menu")).toBeDisabled();
+		await see(at("model-service-openai-api-menu")).toBeDisabled();
 		pressed.resolve(0);
 		await see(row("anthropic")).toContainText("키를 저장했습니다");
 		await see(at("model-services-add")).toBeEnabled();
 		answer = 0;
 
-		// the plan in place of the key
-		await menu("openai", "ChatGPT 구독으로 바꾸기");
-		await see(at("model-sign-in-dialog")).toContainText(
-			"저장된 OpenAI API 키는 이 로그인으로 바뀝니다",
-		);
+		// the subscription is added beside the API key
+		await add("sign-in:openai");
 		await at("model-sign-in-start").click();
 		await at("model-sign-in-waiting").waitFor();
 		signIn?.agree();
 		await see(row("openai")).toContainText(
 			"연결했습니다. ChatGPT 구독 사용 중",
 		);
+		await see(row("openai-api")).toContainText("API 키");
 
 		// what another program connected is there when the person comes back to the window, its models too
 		const made = {
@@ -592,7 +593,10 @@ browserTest(
 		await at("model-leave").click();
 		await see(row("openai")).toHaveCount(0);
 		await see(page.getByRole("alert")).toContainText("ChatGPT 설정");
-		expect(readJson(AUTH)).toEqual(JSON.parse(JSON.stringify(made)));
+		expect(readJson(AUTH)).toEqual({
+			"openai-api": { type: "api_key", key: KEY },
+			...JSON.parse(JSON.stringify(made)),
+		});
 		await close(page);
 	},
 	60_000,
@@ -610,11 +614,10 @@ browserTest(
 		await see(row("openai")).toContainText(
 			"API 키, Pi 설정에서 바꾼 주소로 보냄",
 		);
-		await menu("openai", "API 키 바꾸기");
-		await see(at("model-key-dialog")).toContainText(
-			"키를 Pi 설정에서 바꾼 주소로 보냅니다",
+		await see(at("model-service-openai-menu")).toHaveCount(1);
+		expect(await at("model-service-openai-menu").textContent()).not.toContain(
+			"API 키 바꾸기",
 		);
-		await page.keyboard.press("Escape");
 		await menu("openai", "ChatGPT 구독으로 바꾸기");
 		await at("model-sign-in-start").click();
 		await see(page.getByRole("alert")).toContainText(

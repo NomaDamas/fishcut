@@ -10,6 +10,7 @@ import {
 } from "@/features/edit";
 import type { CommandJson } from "@/shared/api";
 import { num } from "@/shared/lib/json-value.ts";
+import { Select } from "@/shared/ui/Select.tsx";
 import { NumberInput } from "./inputs.tsx";
 
 const SPACING_MIN = 12;
@@ -56,14 +57,13 @@ export function RepeatFields({
 							<label htmlFor="fld-repeat_mode">배치</label>
 						</dt>
 						<dd className="insp-edit-cell">
-							<select
+							<Select
 								id="fld-repeat_mode"
 								className="insp-select"
 								data-testid="repeat-mode"
 								value={mode}
 								{...dimmedProps(refusal)}
-								onChange={(event) => {
-									const next = event.currentTarget.value;
+								onPick={(next) => {
 									if (checks.blocked(next)) return;
 									set({ repeat_mode: next }, "반복 배치 바꾸기");
 								}}
@@ -74,7 +74,7 @@ export function RepeatFields({
 								<option value="grid" disabled={other === "grid" && !!refusal}>
 									반복
 								</option>
-							</select>
+							</Select>
 						</dd>
 					</div>
 					{mode === "grid" ? (

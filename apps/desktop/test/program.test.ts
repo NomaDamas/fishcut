@@ -1,6 +1,7 @@
 // What the desktop main runs (program.cjs): the app's own program folder when packed, a checkout otherwise or with
 // FISHCUT_REPO, tool folders on a Finder launch's PATH, and worker pages only for its own program folder.
 import { afterAll, describe, expect, spyOn, test } from "bun:test";
+import { createHash } from "node:crypto";
 import {
 	existsSync,
 	mkdirSync,
@@ -37,6 +38,9 @@ import {
 	stageModules,
 	stageProductionGuides,
 	stageTerminalLauncher,
+	stageUv,
+	UV_PIN,
+	uvRelease,
 	webBuildRun,
 } from "../stage.ts";
 
@@ -67,7 +71,12 @@ const program = require("../program.cjs") as {
 	exportPageEntry(argv: string[], root: string): string | undefined;
 	skillRendererEntry(argv: string[], root: string): string | undefined;
 	packedRoot(resourcesPath: string): string;
-	toolPath(path: string | undefined, home: string): string;
+	toolPath(path: string | undefined, home: string, uvBin: string): string;
+	UV_BIN: string;
+	testAppIsolationError(
+		env: Record<string, string | undefined>,
+		home: string,
+	): string | undefined;
 };
 
 const base = realpathSync(mkdtempSync(join(tmpdir(), "fishcutprogram.")));
@@ -148,7 +157,7 @@ describe("cliCommand", () => {
 			"/opt/homebrew/sbin",
 			"/usr/local/bin",
 		]);
-		expect(cli.env?.PATH).toEndWith(FINDER_PATH);
+		expect(cli.env?.PATH).toEndWith(`${FINDER_PATH}:${root}/${program.UV_BIN}`);
 	});
 
 	test("packed with FISHCUT_REPO: that checkout's CLI on the person's bun", () => {
@@ -201,24 +210,101 @@ describe("cliCommand", () => {
 	});
 });
 
+describe("test app isolation", () => {
+	test("does not alter the installed app's default workspace", () => {
+		expect(program.testAppIsolationError({}, HOME)).toBeUndefined();
+	});
+
+	test("requires an explicit data folder and socket for a test app", () => {
+		expect(
+			program.testAppIsolationError({ FISHCUT_TEST_APP: "1" }, HOME),
+		).toContain("FISHCUT_DATA_DIR");
+		expect(
+			program.testAppIsolationError(
+				{ FISHCUT_TEST_APP: "1", FISHCUT_DATA_DIR: "/tmp/fishcut-test" },
+				HOME,
+			),
+		).toContain("FISHCUT_SOCKET");
+	});
+
+	test("accepts a throwaway workspace for a test app", () => {
+		expect(
+			program.testAppIsolationError(
+				{
+					FISHCUT_TEST_APP: "1",
+					FISHCUT_DATA_DIR: "/tmp/fishcut-test/data",
+					FISHCUT_SOCKET: "/tmp/fishcut-test/daemon.sock",
+				},
+				HOME,
+			),
+		).toBeUndefined();
+	});
+
+	test("rejects the real workspace for a test app", () => {
+		const data = `${HOME}/.fishcut`;
+		expect(
+			program.testAppIsolationError(
+				{
+					FISHCUT_TEST_APP: "1",
+					FISHCUT_DATA_DIR: data,
+					FISHCUT_SOCKET: `${data}/daemon.sock`,
+				},
+				HOME,
+			),
+		).toContain("real Fishcut workspace");
+	});
+
+	test("rejects a real data folder or socket even when the other endpoint is temporary", () => {
+		const data = `${HOME}/.fishcut`;
+		for (const env of [
+			{
+				FISHCUT_TEST_APP: "1",
+				FISHCUT_DATA_DIR: data,
+				FISHCUT_SOCKET: "/tmp/fishcut-test/daemon.sock",
+			},
+			{
+				FISHCUT_TEST_APP: "1",
+				FISHCUT_DATA_DIR: "/tmp/fishcut-test/data",
+				FISHCUT_SOCKET: `${data}/daemon.sock`,
+			},
+		])
+			expect(program.testAppIsolationError(env, HOME)).toContain(
+				"real Fishcut workspace",
+			);
+	});
+});
+
 describe("toolPath", () => {
+	const UV = "/A.app/Contents/Resources/fishcut/uv/bin";
+	const toolPath = (path: string | undefined) =>
+		program.toolPath(path, HOME, UV);
+
 	test("adds each tool folder once, in front, keeping the rest in place", () => {
-		const path = program.toolPath(`/opt/homebrew/bin:${FINDER_PATH}`, HOME);
+		const path = toolPath(`/opt/homebrew/bin:${FINDER_PATH}`);
 		const parts = path.split(":");
 		expect(parts.filter((p) => p === "/opt/homebrew/bin")).toHaveLength(1);
 		expect(parts).toContain(`${HOME}/.local/bin`);
 		expect(parts).toContain(`${HOME}/.bun/bin`);
-		expect(path).toEndWith(`/opt/homebrew/bin:${FINDER_PATH}`);
+		expect(path).toEndWith(`/opt/homebrew/bin:${FINDER_PATH}:${UV}`);
 		const repeated = "/usr/bin:/opt/homebrew/bin:/bin:/opt/homebrew/bin:/bin";
-		const normalized = program.toolPath(repeated, HOME);
-		expect(normalized).toEndWith("/usr/bin:/opt/homebrew/bin:/bin:/bin");
+		const normalized = toolPath(repeated);
+		expect(normalized).toEndWith(`/usr/bin:/opt/homebrew/bin:/bin:/bin:${UV}`);
 		expect(
 			normalized.split(":").filter((p) => p === "/opt/homebrew/bin"),
 		).toHaveLength(1);
-		expect(program.toolPath(normalized, HOME)).toBe(normalized);
-		expect(program.toolPath(undefined, HOME).split(":")).toHaveLength(
-			program.TOOL_DIRS.length,
+		expect(toolPath(normalized)).toBe(normalized);
+		expect(toolPath(undefined).split(":")).toHaveLength(
+			program.TOOL_DIRS.length + 1,
 		);
+	});
+
+	test("the app's own uv is last, so a uv the person installed comes first (#2809)", () => {
+		expect(toolPath(`${UV}:${FINDER_PATH}`)).toEndWith(`${FINDER_PATH}:${UV}`);
+		expect(
+			toolPath(`${UV}:${FINDER_PATH}:${UV}`)
+				.split(":")
+				.filter((p) => p === UV),
+		).toHaveLength(1);
 	});
 });
 
@@ -683,5 +769,145 @@ describe("stageModules", () => {
 			walk(wsDir);
 		}
 		expect(missing).toEqual([]);
+	});
+});
+
+describe("the app's own uv (#2809)", () => {
+	const build = join(base, "uv-release");
+	const release = "uv-1.2.3";
+	const files = {
+		[`${release}.data/scripts/uv`]:
+			'#!/bin/sh\necho "uv $* tools=${DEVELOPER_DIR-unset}"\nexit 7\n',
+		[`${release}.data/scripts/uvx`]:
+			'#!/bin/sh\necho "uvx $* tools=${DEVELOPER_DIR-unset}"\n',
+		[`${release}.dist-info/licenses/LICENSE-MIT`]: "MIT text",
+		[`${release}.dist-info/licenses/LICENSE-APACHE`]: "Apache text",
+		[`${release}.dist-info/sboms/uv.cyclonedx.json`]: "{}",
+		"uv/__init__.py": "",
+	};
+	for (const [name, text] of Object.entries(files)) {
+		mkdirSync(dirname(join(build, name)), { recursive: true });
+		writeFileSync(join(build, name), text);
+	}
+	const wheel = join(base, `${release}.whl`);
+	const zipped = Bun.spawnSync(["zip", "-q", "-r", wheel, "."], { cwd: build });
+	const bytes = readFileSync(wheel);
+	const pin = {
+		version: "1.2.3",
+		url: `https://files.example.test/packages/${release}.whl`,
+		sha256: createHash("sha256").update(bytes).digest("hex"),
+		license: "MIT OR Apache-2.0",
+	};
+	const answering = (body: Uint8Array, status = 200) => {
+		const asked: string[] = [];
+		const get = async (url: string) => {
+			asked.push(url);
+			return new Response(body as Uint8Array<ArrayBuffer>, { status });
+		};
+		return { asked, get };
+	};
+
+	test("the two programs and every notice of the release go into the program folder", () => {
+		expect(zipped.exitCode).toBe(0);
+		const stage = join(base, "stage uv");
+		stageUv(stage, wheel);
+		const bin = join(stage, program.UV_BIN);
+		for (const folder of [bin, resolve(bin, "../libexec")]) {
+			expect(readdirSync(folder).sort()).toEqual(["uv", "uvx"]);
+			for (const name of ["uv", "uvx"])
+				expect(statSync(join(folder, name)).mode & 0o777).toBe(0o755);
+		}
+		expect(readFileSync(resolve(bin, "../libexec/uv"), "utf8")).toBe(
+			files[`${release}.data/scripts/uv`] as string,
+		);
+		expect(readdirSync(resolve(bin, "../licenses")).sort()).toEqual([
+			"LICENSE-APACHE",
+			"LICENSE-MIT",
+			"uv.cyclonedx.json",
+		]);
+	});
+
+	test("a Mac without Apple's developer tools gets no install window from the programs uv tries", () => {
+		const stage = join(base, "stage uv tools");
+		stageUv(stage, wheel);
+		const run = (
+			name: string,
+			xcodeSelectExit: number,
+			env: Record<string, string> = {},
+		) => {
+			const fake = join(base, `xcode-select ${xcodeSelectExit}`);
+			mkdirSync(fake, { recursive: true });
+			writeFileSync(
+				join(fake, "xcode-select"),
+				`#!/bin/sh\necho noise\nexit ${xcodeSelectExit}\n`,
+				{ mode: 0o755 },
+			);
+			const out = Bun.spawnSync(
+				[join(stage, program.UV_BIN, name), "run", "a  b"],
+				{
+					env: { PATH: `${fake}:/usr/bin:/bin`, ...env },
+					stdout: "pipe",
+					stderr: "pipe",
+				},
+			);
+			return [out.stdout.toString().trim(), out.exitCode];
+		};
+		// /usr/bin/python3 and install_name_tool open the window unless the developer folder they are told is not there
+		expect(run("uv", 2)).toEqual(["uv run a  b tools=/var/empty", 7]);
+		expect(run("uvx", 2)).toEqual(["uvx run a  b tools=/var/empty", 0]);
+		// with the tools installed nothing changes, the person's own choice of them included
+		expect(run("uv", 0)).toEqual(["uv run a  b tools=unset", 7]);
+		const chosen = "/Applications/Xcode-beta.app/Contents/Developer";
+		expect(run("uv", 0, { DEVELOPER_DIR: chosen })).toEqual([
+			`uv run a  b tools=${chosen}`,
+			7,
+		]);
+	});
+
+	test("a release without its programs or notices is not packed", () => {
+		const empty = join(base, "empty.whl");
+		const other = join(base, "other");
+		mkdirSync(other);
+		writeFileSync(join(other, "readme"), "");
+		Bun.spawnSync(["zip", "-q", "-r", empty, "."], { cwd: other });
+		expect(() => stageUv(join(base, "stage empty uv"), empty)).toThrow(
+			"uv's libexec is not in empty.whl",
+		);
+	});
+
+	test("the pinned file is downloaded once and checked against its SHA-256 each time", async () => {
+		const cache = join(base, "uv cache");
+		const first = answering(bytes);
+		const file = await uvRelease(pin, cache, first.get);
+		expect(readFileSync(file)).toEqual(bytes);
+		expect(first.asked).toEqual([pin.url]);
+		const again = answering(bytes);
+		expect(await uvRelease(pin, cache, again.get)).toBe(file);
+		expect(again.asked).toEqual([]);
+		// a cached file that is not the pinned one is fetched again
+		writeFileSync(file, "cut short");
+		const repaired = answering(bytes);
+		expect(await uvRelease(pin, cache, repaired.get)).toBe(file);
+		expect(repaired.asked).toEqual([pin.url]);
+		expect(readFileSync(file)).toEqual(bytes);
+	});
+
+	test("another file or an error answer stops the staging and leaves nothing in the cache", async () => {
+		const cache = join(base, "uv refused");
+		const wrong = answering(new TextEncoder().encode("not uv"));
+		await expect(uvRelease(pin, cache, wrong.get)).rejects.toThrow("SHA-256");
+		const gone = answering(new Uint8Array(), 404);
+		await expect(uvRelease(pin, cache, gone.get)).rejects.toThrow("404");
+		expect(existsSync(cache) ? readdirSync(cache) : []).toEqual([]);
+	});
+
+	test("the pin names one exact Apple Silicon release file", () => {
+		expect(UV_PIN.version).toMatch(/^\d+\.\d+\.\d+$/);
+		expect(UV_PIN.sha256).toMatch(/^[0-9a-f]{64}$/);
+		const url = new URL(UV_PIN.url);
+		expect(url.protocol).toBe("https:");
+		expect(url.pathname).toMatch(
+			new RegExp(`/uv-${UV_PIN.version}-py3-none-macosx_[0-9_]+_arm64\\.whl$`),
+		);
 	});
 });

@@ -75,5 +75,7 @@ PR을 여는 순간 누구나 받을 수 있고, 지워도 사본이 남습니�
     git branch <작업 브랜치> "$(git commit-tree 'FETCH_HEAD^{tree}' -p origin/main -F <커밋 메시지 파일>)"
     ```
 
-4. 그 브랜치를 PR로 올립니다. 커밋 메시지에 이 저장소의 어느 커밋에서 만들었는지 적습니다. 이슈와 PR의 번호는 적지 않습니다. 공개 저장소에서는 다른 글을 가리킵니다.
-5. 자동 검사가 실패하면 이 저장소에서 고치고 1부터 다시 합니다. 이식 시험이 Ubuntu에서만 실패하면 대개 키체인이나 샌드박스처럼 Mac에만 있는 것을 쓰는 새 시험입니다. 그 파일을 `scripts/test-portable.sh`의 목록에 넣습니다. 통과하면 merge commit으로 합친 뒤 `git rev-parse 'origin/main^{tree}'`가 공개본의 것과 같은지 확인합니다.
+    이미 연 PR에 새 공개본을 올릴 때는 `-p origin/<작업 브랜치>`로 그 위에 커밋을 하나 더 얹습니다. `main`에서 다시 만들면 강제로 push해야 합니다.
+
+4. 그 브랜치를 PR로 올립니다. 커밋 메시지에 이 저장소의 어느 커밋에서 만들었는지 적습니다. 이슈와 PR의 번호는 적지 않습니다. 공개 저장소에서는 다른 글을 가리킵니다. `.github/workflows/`가 바뀐 공개본을 HTTPS로 push하려면 토큰에 `workflow` 권한이 있어야 합니다. `gh`의 기본 로그인에는 없으므로 `gh auth refresh -h github.com -s workflow`로 더하거나, 그 파일만 GitHub 화면에서 같은 브랜치에 커밋합니다.
+5. 자동 검사가 실패하면 이 저장소에서 고치고 1부터 다시 합니다. `native`가 러너를 받지 못해 취소된 것은 실패가 아니니 그 작업만 다시 돌립니다(`gh run rerun <실행 번호> --failed`). 이식 시험이 Ubuntu에서만 실패하면 대개 키체인이나 샌드박스처럼 Mac에만 있는 것을 쓰는 새 시험입니다. 그 파일을 `scripts/test-portable.sh`의 목록에 넣습니다. 통과하면 merge commit으로 합친 뒤 `git rev-parse 'origin/main^{tree}'`가 공개본의 것과 같은지 확인합니다.

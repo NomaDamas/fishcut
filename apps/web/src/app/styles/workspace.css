@@ -866,6 +866,12 @@ html[data-desktop="mac"] .settings-drag {
 	background: var(--tile-other);
 }
 
+.platform-tile[data-small] {
+	width: 20px;
+	height: 20px;
+	border-radius: 5px;
+}
+
 .platform-tile[data-platform="youtube"] {
 	background: var(--tile-youtube);
 }
@@ -1046,8 +1052,8 @@ html[data-desktop="mac"] .settings-drag {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 18px;
-	padding: clamp(24px, 7vh, 72px) 0 clamp(28px, 6vh, 56px);
+	gap: 10px;
+	padding: clamp(42px, 8vh, 82px) 0 clamp(30px, 5vh, 48px);
 }
 
 .mac-start-heading {
@@ -1056,6 +1062,28 @@ html[data-desktop="mac"] .settings-drag {
 	letter-spacing: var(--track-display);
 	text-align: center;
 	text-wrap: balance;
+}
+
+.mac-start-subtitle {
+	margin: 0 0 10px;
+	color: var(--text-2);
+	font-size: 13px;
+	line-height: 1.5;
+	text-align: center;
+}
+
+/* Once the first words exist, the landing headline gives way to the conversation. The prompt stays in the same place
+   so the home does not jump horizontally, while the thread gets the visual focus. */
+.mac-start-hero:has([data-ai-hero][data-started="true"]) {
+	gap: 0;
+	align-items: stretch;
+	padding-top: 24px;
+	padding-bottom: 28px;
+}
+
+.mac-start-hero:has([data-ai-hero][data-started="true"]) .mac-start-heading,
+.mac-start-hero:has([data-ai-hero][data-started="true"]) .mac-start-subtitle {
+	display: none;
 }
 
 .mac-start-blank {

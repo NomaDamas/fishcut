@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.14"  # 3.12 cffi wheel in uv cache fails macOS code-signing
+# requires-python = ">=3.14,<3.15"  # 3.12 cffi wheel in uv cache fails macOS code-signing
 # dependencies = ["torch", "transformers>=4.40", "librosa>=0.10", "numpy"]
 #
 # [tool.uv]

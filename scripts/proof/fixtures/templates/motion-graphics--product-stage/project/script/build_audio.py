@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["numpy", "soundfile"]
 # [tool.uv]
 # exclude-newer = "2026-09-24T00:00:00Z"

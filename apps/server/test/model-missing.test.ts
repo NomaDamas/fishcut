@@ -92,6 +92,9 @@ test("each job that reads a line is refused before anything is placed, naming th
 	);
 	expect(await start("speech.sample", { language: "ko" })).toMatchObject(said);
 	expect(
+		await call("/api/voice-presets/ko-supertonic-m1/sample"),
+	).toMatchObject(said);
+	expect(
 		await start("speech.generate", { text: "안녕", model: "supertonic-3" }),
 	).toMatchObject(said);
 	const is = await project();

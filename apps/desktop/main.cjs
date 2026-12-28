@@ -72,6 +72,7 @@ const {
 	packedRoot,
 	skillRendererEntry,
 	terminalLauncher,
+	testAppIsolationError,
 } = require("./program.cjs");
 const {
 	elevationDialog,
@@ -491,4 +492,10 @@ const page =
 	(skillRendererEntry(process.argv, programRoot) ??
 		exportPageEntry(process.argv, programRoot));
 if (page) require(page);
-else startWindow();
+else {
+	const isolationError = testAppIsolationError(process.env, homedir());
+	if (isolationError) {
+		console.error(`fishcut: ${isolationError}`);
+		app.whenReady().then(() => app.exit(78));
+	} else startWindow();
+}

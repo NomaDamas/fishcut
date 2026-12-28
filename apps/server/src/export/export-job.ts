@@ -48,7 +48,7 @@ import {
 } from "@fishcut/core/protocol/output-folder";
 import { apiError } from "../errors.ts";
 import type { JobType } from "../jobs.ts";
-import { projectOutputDir } from "../output.ts";
+import { projectOutputFolder } from "../output.ts";
 import type { WorkerJob } from "../worker.ts";
 import { codecAvailability } from "./encoders.ts";
 import { usableFolder } from "./folder-grants.ts";
@@ -254,10 +254,10 @@ export const exportJob: JobType = {
 		const documentHash = hashDocument(doc);
 		// the folder the files go into, and how the export record names a file there
 		const managedOutput = outParam === undefined && placed === null;
-		const folder = placed ?? projectOutputDir(project.dir);
+		const folder = placed ?? projectOutputFolder(project.dir);
 		const coverDir =
 			managedOutput && settings.cover
-				? projectOutputDir(project.dir, "covers")
+				? projectOutputFolder(project.dir, "covers")
 				: undefined;
 		const coverPath = (file: string) =>
 			join(coverDir ?? dirname(file), basename(coverFileOf(file)));

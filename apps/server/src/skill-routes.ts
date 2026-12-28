@@ -12,8 +12,7 @@ import {
 	styleFrames,
 } from "@fishcut/core/templates";
 import {
-	bundledAssetMatcher,
-	bundledSkillNames,
+	bundledAssetState,
 	deletedBundledFrames,
 	restoreBundledSkill,
 	retiredBundledFrames,
@@ -52,12 +51,11 @@ function managedSkills(
 	dataDir: string,
 	installed: ReturnType<typeof readSkills>["installed"],
 ) {
-	const bundled = bundledSkillNames(dataDir);
-	const isBundledAsset = bundledAssetMatcher(dataDir);
+	const bundled = bundledAssetState(dataDir);
 	return installed.map((row) => ({
 		...row,
-		bundled: bundled.has(row.name),
-		posters: skillPosters(dataDir, row.name, row.styles, isBundledAsset),
+		bundled: bundled.names.has(row.name),
+		posters: skillPosters(dataDir, row.name, row.styles, bundled.matcher),
 	}));
 }
 

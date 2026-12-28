@@ -14,8 +14,9 @@
 	padding: 0 8px 8px;
 }
 
+/* the look of the panel's actions; a picker (OptionPicker) keeps its own */
 .reference-add button,
-.reference-analysis button {
+.reference-analysis button:where(:not([role="combobox"])) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -29,7 +30,7 @@
 	font-size: 12px;
 }
 
-.reference-analysis button {
+.reference-analysis button:where(:not([role="combobox"])) {
 	border: 0;
 	background: var(--accent);
 	color: var(--accent-ink);
@@ -165,6 +166,13 @@
 	margin: 0 8px 8px;
 	border-radius: var(--r-sm);
 	background: #000;
+}
+
+.reference-video-status {
+	display: block;
+	margin: -4px 8px 8px;
+	color: var(--text-2);
+	font-size: 11px;
 }
 
 .reference-analysis {

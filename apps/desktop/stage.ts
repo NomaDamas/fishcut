@@ -9,6 +9,10 @@
 //                                   build stamp's paths
 //   ffmpeg/                         the pinned ffmpeg build of this checkout (packages/core/ffmpeg, #1114): bin/ffmpeg,
 //                                   bin/ffprobe, licenses/, build-info.json; signed with the app (build/adhoc-sign.cjs)
+//   uv/                             the uv release uv.json pins (#2809): libexec/uv, libexec/uvx with their publisher's
+//                                   signature, bin/uv and bin/uvx that run them (terminal/uv), and licenses/ (its
+//                                   license texts and the list of linked packages). The daemon and the workers find it
+//                                   at the end of PATH (program.cjs `UV_BIN`)
 //   build.json                      the checkout's git sha and the bun version (programBuild, no git in the app)
 //   built-in-apps.json              Fishcut's built-in app clients (glossary 내장 앱 클라이언트, #1120), from the build's
 //                                   environment (BUILT_IN_BUILD_ENV in packages/core/publishing/apps.ts); left out when
@@ -27,20 +31,24 @@
 // are tracked and staged, so the app's `fishcut addons install hyperframes` and `fishcut library install` install the same
 // version; the installs are not.
 //   bun apps/desktop/stage.ts      (`bun run dist` runs it first)
+import { createHash } from "node:crypto";
 import {
 	chmodSync,
 	copyFileSync,
 	cpSync,
+	existsSync,
 	lstatSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
 	realpathSync,
+	renameSync,
 	rmSync,
 	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import {
 	FFMPEG_HOME,
@@ -312,6 +320,76 @@ export function stageFfmpeg(dir: string, home: string = FFMPEG_HOME): number {
 	return sizeOf(dst);
 }
 
+interface UvPin {
+	readonly version: string;
+	readonly url: string;
+	readonly sha256: string;
+	readonly license: string;
+}
+
+/** The uv release the app carries (uv.json). */
+export const UV_PIN: UvPin = JSON.parse(
+	readFileSync(join(import.meta.dir, "uv.json"), "utf8"),
+);
+
+/** The uv folder's place inside a packed program folder; program.cjs `UV_BIN` is its bin/. */
+const PROGRAM_UV_DIR = "uv";
+/** The checkout file behind uv/bin/uv and uv/bin/uvx; the reason is in it. */
+const UV_LAUNCHER_SOURCE = join(import.meta.dir, "terminal", "uv");
+
+/** The pinned release file, from the build cache beside ffmpeg's or downloaded into it. Throws for any other file. */
+export async function uvRelease(
+	pin: UvPin = UV_PIN,
+	cache: string = join(homedir(), ".cache", "fishcut", "uv"),
+	get: (url: string) => Promise<Response> = fetch,
+): Promise<string> {
+	const pinned = (bytes: Uint8Array) =>
+		createHash("sha256").update(bytes).digest("hex") === pin.sha256;
+	const file = join(cache, basename(new URL(pin.url).pathname));
+	if (existsSync(file) && pinned(readFileSync(file))) return file;
+	const answer = await get(pin.url);
+	if (!answer.ok)
+		throw new Error(`stage: ${pin.url} answered ${answer.status}`);
+	const bytes = new Uint8Array(await answer.arrayBuffer());
+	if (!pinned(bytes))
+		throw new Error(
+			`stage: ${pin.url} does not have the SHA-256 in apps/desktop/uv.json`,
+		);
+	mkdirSync(cache, { recursive: true });
+	// two stagings can run at once: the cache holds a whole file or none
+	const part = `${file}.${process.pid}`;
+	writeFileSync(part, bytes);
+	renameSync(part, file);
+	return file;
+}
+
+/** Puts uv, uvx, their launcher and the release's notices into the program folder's uv/. The release file is a zip. */
+export function stageUv(dir: string, release: string): number {
+	const dst = join(dir, PROGRAM_UV_DIR);
+	const extract = (folder: string, ...names: string[]) => {
+		const to = join(dst, folder);
+		mkdirSync(to, { recursive: true });
+		const out = Bun.spawnSync(
+			["unzip", "-q", "-o", "-j", release, ...names, "-d", to],
+			{ stdout: "pipe", stderr: "pipe" },
+		);
+		if (out.exitCode !== 0)
+			throw new Error(
+				`stage: uv's ${folder} is not in ${basename(release)}: ${out.stderr.toString().trim()}`,
+			);
+	};
+	extract("libexec", "*.data/scripts/uv", "*.data/scripts/uvx");
+	extract("licenses", "*.dist-info/licenses/*", "*.dist-info/sboms/*");
+	mkdirSync(join(dst, "bin"), { recursive: true });
+	for (const name of ["uv", "uvx"]) {
+		chmodSync(join(dst, "libexec", name), 0o755);
+		const launcher = join(dst, "bin", name);
+		copyFileSync(UV_LAUNCHER_SOURCE, launcher);
+		chmodSync(launcher, 0o755);
+	}
+	return sizeOf(dst);
+}
+
 /**
  * How the staging builds the app's page: `apps/web/build.ts` into the staged folder, with the staged folder's build
  * identity in the environment (`buildIdentity` reads FISHCUT_BUILD_SHA and FISHCUT_BUILD_STAMP before the files), so
@@ -379,6 +457,7 @@ export async function stage(): Promise<{
 	stageTerminalLauncher(STAGE_DIR);
 
 	const ffmpegBytes = stageFfmpeg(STAGE_DIR);
+	const uvBytes = stageUv(STAGE_DIR, await uvRelease());
 
 	writeFileSync(
 		join(STAGE_DIR, PROGRAM_BUILD_FILE),
@@ -399,7 +478,7 @@ export async function stage(): Promise<{
 		);
 	const mb = (sizeOf(STAGE_DIR) / 1e6).toFixed(1);
 	console.log(
-		`staged ${basename(STAGE_DIR)}: ${files.length} files, ${mb} MB (runtime dependencies ${(moduleBytes / 1e6).toFixed(1)} MB, ffmpeg ${(ffmpegBytes / 1e6).toFixed(1)} MB from ${basename(FFMPEG_HOME)}), git ${build.git_sha.slice(0, 12)}, stamp ${stamp}, bun ${build.bun}, built-in app clients: ${builtIn.join(", ") || "none"}`,
+		`staged ${basename(STAGE_DIR)}: ${files.length} files, ${mb} MB (runtime dependencies ${(moduleBytes / 1e6).toFixed(1)} MB, ffmpeg ${(ffmpegBytes / 1e6).toFixed(1)} MB from ${basename(FFMPEG_HOME)}, uv ${UV_PIN.version} ${(uvBytes / 1e6).toFixed(1)} MB), git ${build.git_sha.slice(0, 12)}, stamp ${stamp}, bun ${build.bun}, built-in app clients: ${builtIn.join(", ") || "none"}`,
 	);
 	return { build, stamp, builtIn };
 }

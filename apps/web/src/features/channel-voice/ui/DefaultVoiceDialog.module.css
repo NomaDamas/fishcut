@@ -1,0 +1,109 @@
+/* It sits in `.settings-dialog` (the dimmed screen and its dialog tokens), like the settings' own dialogs. */
+.panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 14px;
+	width: min(480px, 100%);
+	max-height: 100%;
+	padding: 20px 22px 18px;
+	overflow: auto;
+	border-radius: var(--dialog-r);
+	background: var(--dialog-panel);
+	box-shadow: var(--dialog-edge);
+	font-size: 13px;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+
+.panel h2 {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.voices {
+	display: grid;
+	gap: 10px;
+}
+
+.group {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.group h3,
+.group legend {
+	padding: 0 0 4px;
+	color: var(--text-2);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* the whole line picks it, and a finger can hit it */
+.choice {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 34px;
+	padding: 4px 6px;
+	border-radius: var(--r-ctl);
+	cursor: pointer;
+}
+
+.choice:hover {
+	background: var(--fill-1);
+}
+
+.choice > :first-child {
+	flex: none;
+	margin: 0;
+}
+
+.words {
+	display: grid;
+	gap: 1px;
+	min-width: 0;
+}
+
+.words strong {
+	font-weight: 600;
+}
+
+.words small {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.paid {
+	margin-left: 6px;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--warn-soft);
+	color: var(--warn);
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.note {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}

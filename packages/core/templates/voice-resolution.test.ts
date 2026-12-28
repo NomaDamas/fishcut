@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SHARED_VOICE_PRESETS } from "../providers/speech/voice-presets.ts";
-import { preferRegistered, STYLES, styleVoice } from "./index.ts";
+import { STYLES, styleVoice } from "./index.ts";
 import { expandStyleVoice, type StyleVoiceSource } from "./voice.ts";
 import before from "./voice-resolution.before-presets.json" with {
 	type: "json",
@@ -14,10 +14,12 @@ import before from "./voice-resolution.before-presets.json" with {
 const LANGUAGES = ["ko", "en", "ja"];
 
 /**
- * The one change made on purpose since the snapshot: the English narration rate went from 7.4 to 6.0 (7.4 measured
- * 264 wpm on a real video; docs/decisions.md 2026-11-24, #1675) and then to 5.5 (6.0 still sounded fast on that video;
- * docs/decisions.md 2026-11-25, #1722). Every 7.4 in the snapshot is a `rate` that came from en-ryan-narrator, so the
- * expected values are the snapshot with those rates at 5.5 and nothing else moved.
+ * What was changed on purpose since the snapshot.
+ * - The English narration rate went from 7.4 to 6.0 (7.4 measured 264 wpm on a real video; docs/decisions.md 2026-11-24,
+ *   #1675) and then to 5.5 (6.0 still sounded fast on that video; docs/decisions.md 2026-11-25, #1722). Every 7.4 in the
+ *   snapshot is a `rate` that came from en-ryan-narrator, so the expected values are the snapshot with those rates at 5.5.
+ * - A style prefers no clone voice of the machine any more (`if_registered`, #2290; docs/decisions.md 2026-12-27): a
+ *   person's own voice is the 기본 목소리 of a channel. Every style is what the snapshot calls `unregistered`.
  */
 const ENGLISH_RATE_BEFORE = 7.4;
 const ENGLISH_RATE_NOW = 5.5;
@@ -42,18 +44,14 @@ describe("style voices resolve as they did before the presets", () => {
 	});
 
 	// f719cf3de (#1722): the full style/language matrix retains the approved English narration rate.
-	test("every style x language: pick, rate, speakers (each language), effects and registered clone are identical", () => {
+	test("every style x language: pick, rate, speakers (each language) and effects are identical", () => {
 		for (const style of STYLES) {
 			const expected = (
 				expectedNow(before.styles) as {
 					[id: string]: {
 						rate: number;
 						languages: {
-							[lang: string]: {
-								voice: unknown;
-								registered: unknown;
-								unregistered: unknown;
-							};
+							[lang: string]: { unregistered: unknown };
 						};
 					};
 				}
@@ -63,19 +61,10 @@ describe("style voices resolve as they did before the presets", () => {
 			expect(style.voice.rate, `${style.id} rate`).toBe(
 				expected?.rate as number,
 			);
-			for (const lang of LANGUAGES) {
-				const v = styleVoice(style, lang);
-				const want = expected?.languages[lang];
-				expect(v, `${style.id} ${lang}`).toEqual(want?.voice as never);
-				expect(
-					preferRegistered(v, () => true),
-					`${style.id} ${lang} registered`,
-				).toEqual(want?.registered as never);
-				expect(
-					preferRegistered(v, () => false),
-					`${style.id} ${lang} unregistered`,
-				).toEqual(want?.unregistered as never);
-			}
+			for (const lang of LANGUAGES)
+				expect(styleVoice(style, lang), `${style.id} ${lang}`).toEqual(
+					expected?.languages[lang]?.unregistered as never,
+				);
 		}
 	});
 
@@ -100,22 +89,15 @@ describe("style voices resolve as they did before the presets", () => {
 		expect(en.speakers.codey?.voice).toBe("dylan");
 	});
 
-	test("a registered clone still replaces the narrator, and no personal clone is a shared preset", () => {
-		for (const id of ["fact-narration", "post-story", "twist-tale"]) {
-			const style = STYLES.find((s) => s.id === id);
-			if (!style) throw new Error(`${id} missing`);
-			const ko = preferRegistered(
-				styleVoice(style, "ko"),
-				(n) => n === "aiden",
-			);
-			expect(ko).toMatchObject({
-				model: "qwen3-tts-base-1.7b",
-				voice: "aiden",
-				voice_mode: "clone",
-				rate: 8.5,
-			});
-		}
-		for (const p of SHARED_VOICE_PRESETS) expect(p.voice).not.toBe("aiden");
+	test("no style and no shared preset names a clone: a person's own voice is on their computer only", () => {
+		for (const style of STYLES)
+			for (const lang of LANGUAGES) {
+				const v = styleVoice(style, lang);
+				for (const pick of [v, ...Object.values(v.speakers)])
+					expect(pick.voice_mode, `${style.id} ${lang}`).not.toBe("clone");
+			}
+		for (const p of SHARED_VOICE_PRESETS)
+			expect(p.voice_mode, p.id).not.toBe("clone");
 	});
 });
 

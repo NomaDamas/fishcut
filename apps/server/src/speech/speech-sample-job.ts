@@ -14,6 +14,7 @@ import {
 	type ProviderSet,
 	spokenText,
 } from "@fishcut/core/providers";
+import type { PublishingStore } from "@fishcut/core/publishing";
 import { apiError, badParams } from "../errors.ts";
 import { jsonHash } from "../generated-asset.ts";
 import { only, requireModelFiles } from "../job-params.ts";
@@ -25,6 +26,7 @@ import {
 	paidConfirmationRequired,
 } from "../paid-cost.ts";
 import {
+	blameChannel,
 	narratorRequest,
 	readingDictionary,
 	readingsUsed,
@@ -65,6 +67,7 @@ export function speechSampleJob(
 	dataDir: string,
 	presets: VoicePresetStore,
 	userReadings: UserReadingStore,
+	publishing: PublishingStore,
 ): JobType {
 	return {
 		type: "speech.sample",
@@ -87,14 +90,18 @@ export function speechSampleJob(
 			const confirm = params.confirm_paid;
 			if (confirm !== undefined && typeof confirm !== "boolean")
 				throw badParams("params.confirm_paid must be boolean");
-			const { lang, narrator, rate } = narratorRequest(
+			const { channel } = publishing.videoChannel(project.dir);
+			const { lang, narrator, rate, from } = narratorRequest(
 				set,
 				project,
 				params,
 				presets,
+				channel,
 			);
 			const { model, provider, voice } = narrator;
-			requireModelFiles(set, model);
+			blameChannel(from === "channel" ? channel : undefined, () =>
+				requireModelFiles(set, model),
+			);
 			const served = set.registry.get(provider);
 			const paid = served instanceof ApiProvider && served.paid;
 			const maxCost = maxCostParam(params);

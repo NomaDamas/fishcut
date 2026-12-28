@@ -21,6 +21,7 @@ export * from "./popup-layer.ts";
 export * from "./Radio.tsx";
 export * from "./Resizer.tsx";
 export * from "./range.ts";
+export * from "./ServiceTile.tsx";
 export * from "./Skeleton.tsx";
 export * from "./Switch.tsx";
 export * from "./Tabs.tsx";

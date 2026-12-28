@@ -48,8 +48,8 @@ test.skipIf(!mac)(
 			["notes/secret.txt", constants.O_RDWR],
 		] as const) {
 			const file = new DecidedFile(join(project, path), flags);
-			expect(file.open()).rejects.toThrow("was replaced");
-			expect(file.replace("x", true)).rejects.toThrow("was replaced");
+			await expect(file.open()).rejects.toThrow("was replaced");
+			await expect(file.replace("x", true)).rejects.toThrow("was replaced");
 			await file.close();
 		}
 		for (const folder of ["notes/a", "notes/a/b", "notes/deep/a", "notes"])
@@ -74,7 +74,7 @@ test("a file with another name is not emptied unless it had one when it was deci
 	const path = join(project, "real/a.txt");
 	linkSync(join(outside, "secret.txt"), path);
 	const file = new DecidedFile(path, NEW);
-	expect(file.replace("x", false)).rejects.toThrow("was replaced");
+	await expect(file.replace("x", false)).rejects.toThrow("was replaced");
 	await file.close();
 	expect(readFileSync(join(outside, "secret.txt"), "utf8")).toBe("OUTSIDE");
 	const allowed = new DecidedFile(path, NEW);
@@ -82,7 +82,7 @@ test("a file with another name is not emptied unless it had one when it was deci
 	await allowed.close();
 	expect(readFileSync(join(outside, "secret.txt"), "utf8")).toBe("x");
 	const folder = new DecidedFile(join(project, "real"), constants.O_RDONLY);
-	expect(folder.replace("x", true)).rejects.toThrow("was replaced");
+	await expect(folder.replace("x", true)).rejects.toThrow("was replaced");
 	await folder.close();
 });
 
@@ -95,13 +95,13 @@ test("a search in a folder that moved meanwhile gives nothing, also when it was 
 		renameSync(away, join(project, "real"));
 	};
 	expect(await steadily(project, deep, async () => "found")).toBe("found");
-	expect(
+	await expect(
 		steadily(project, deep, async () => {
 			move();
 			return "found";
 		}),
 	).rejects.toThrow("was replaced");
-	expect(
+	await expect(
 		steadily(project, join(project, "notes"), async () => "found"),
 	).rejects.toThrow("was replaced");
 	// once is not enough to give up: a file may have been made there

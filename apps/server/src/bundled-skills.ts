@@ -39,19 +39,14 @@ const digest = (body: string | Buffer) =>
 	createHash("sha256").update(body).digest("hex");
 
 // A name in .frames alone only means it was considered. A file hash proves seeding.
-export function bundledSkillNames(dataDir: string): Set<string> {
+export function bundledAssetState(dataDir: string) {
+	const hashes = readReceipt(dataDir)?.hashes ?? new Map<string, string>();
 	const names = new Set<string>();
-	for (const key of readReceipt(dataDir)?.hashes.keys() ?? []) {
+	for (const key of hashes.keys()) {
 		const name = key.split("/")[0];
 		if (name && validName(name)) names.add(name);
 	}
-	return names;
-}
-
-export function bundledAssetMatcher(dataDir: string) {
-	const hashes = readReceipt(dataDir)?.hashes ?? new Map<string, string>();
-	// `contents` may be a reader: it is called only for a path the app wrote.
-	return (
+	const matcher = (
 		name: string,
 		relativePath: string,
 		contents: string | (() => Buffer),
@@ -62,6 +57,15 @@ export function bundledAssetMatcher(dataDir: string) {
 			written === digest(typeof contents === "string" ? contents : contents())
 		);
 	};
+	return { names, matcher };
+}
+
+export function bundledSkillNames(dataDir: string): Set<string> {
+	return bundledAssetState(dataDir).names;
+}
+
+export function bundledAssetMatcher(dataDir: string) {
+	return bundledAssetState(dataDir).matcher;
 }
 
 interface Receipt {

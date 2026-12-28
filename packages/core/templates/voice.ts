@@ -48,13 +48,6 @@ type NarratorVoice<Pick extends VoicePick> = Pick & {
 	readonly speakers?: { readonly [speaker: string]: Speaker<Pick> };
 	/** Voice effects over the narration (voice-fx.json presets). */
 	readonly fx?: VoiceFxConfig;
-	/**
-	 * By language, a registered clone voice that replaces the pick (and rate) when this machine has it, else the
-	 * pick above holds (letterbox frame.json `voice_if_registered`: "aiden" when registered, else Supertonic M1).
-	 */
-	readonly if_registered?: {
-		readonly [language: string]: Pick & { readonly rate?: number };
-	};
 };
 /** `voice` of a style file, before its presets are expanded: `rate` may come from the preset. */
 export type StyleVoiceSource = NarratorVoice<VoicePickSource> & {
@@ -70,8 +63,6 @@ export interface ResolvedStyleVoice extends VoicePick {
 	readonly rate: number;
 	readonly speakers: { readonly [speaker: string]: VoicePick };
 	readonly fx?: VoiceFxConfig;
-	/** The language's registered clone voice to prefer (preferRegistered() decides). */
-	readonly if_registered?: VoicePick & { readonly rate?: number };
 }
 
 const pick = ({ model, voice, voice_mode, instruct }: VoicePick): VoicePick =>
@@ -98,30 +89,11 @@ export function styleVoice(
 		const forLanguage = s.by_language?.[language];
 		speakers[id] = pick(forLanguage ?? s);
 	}
-	const registered = v.if_registered?.[language];
 	return {
 		...base,
 		rate: own?.rate ?? v.rate,
 		speakers,
-		...truthy({ fx: v.fx, if_registered: registered }),
-	};
-}
-
-/**
- * The resolved voice with its `if_registered` clone applied when `registered(voice)` says this machine has that
- * voice (its pick and rate replace the narrator's); otherwise the style's own pick. Speakers and effects stay.
- */
-export function preferRegistered(
-	v: ResolvedStyleVoice,
-	registered: (voice: string) => boolean,
-): ResolvedStyleVoice {
-	const { if_registered: clone, ...rest } = v;
-	if (!clone?.voice || !registered(clone.voice)) return rest;
-	return {
-		...pick(clone),
-		rate: clone.rate ?? v.rate,
-		speakers: v.speakers,
-		...(v.fx ? { fx: v.fx } : {}),
+		...truthy({ fx: v.fx }),
 	};
 }
 
@@ -172,9 +144,9 @@ function expandEach<T, U>(
 }
 
 /**
- * The flat voice of a style file: every `preset` (top level, `by_language`, `speakers` and their `by_language`,
- * `if_registered`) replaced by the preset's fields. A style without presets comes back as it is. The top level needs a
- * `rate`, from its own field or its preset.
+ * The flat voice of a style file: every `preset` (top level, `by_language`, `speakers` and their `by_language`) replaced
+ * by the preset's fields. A style without presets comes back as it is. The top level needs a `rate`, from its own field
+ * or its preset.
  */
 export function expandStyleVoice(
 	source: StyleVoiceSource,
@@ -196,18 +168,15 @@ export function expandStyleVoice(
 			}),
 		};
 	});
-	const perLanguage = (name: "by_language" | "if_registered") =>
-		expandEach(source[name], (p, lang) =>
-			expandPick(p, lang, `${where} voice.${name}.${lang}`),
-		);
 	return {
 		...top,
 		rate: top.rate,
 		...truthy({
-			by_language: perLanguage("by_language"),
+			by_language: expandEach(source.by_language, (p, lang) =>
+				expandPick(p, lang, `${where} voice.by_language.${lang}`),
+			),
 			speakers,
 			fx: source.fx,
-			if_registered: perLanguage("if_registered"),
 		}),
 	};
 }

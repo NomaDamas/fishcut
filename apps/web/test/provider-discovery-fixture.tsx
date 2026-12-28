@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { WorkspaceShell } from "../src/app/WorkspaceShell.tsx";
+import { useVoicePresets } from "../src/features/channel-voice/index.ts";
 import { Settings } from "../src/pages/settings/index.ts";
 import {
 	type VoiceChoice,
@@ -16,6 +17,7 @@ function Fixture() {
 		voice: "",
 		alignModel: "",
 	});
+	const presets = useVoicePresets();
 	return (
 		<WorkspaceShell settings={<Settings />}>
 			<div className="short-steps" style={{ width: 380, height: 750 }}>
@@ -25,6 +27,7 @@ function Fixture() {
 						error={null}
 						language="en"
 						value={choice}
+						presets={presets}
 						onChange={setChoice}
 					/>
 				</div>

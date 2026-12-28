@@ -468,6 +468,27 @@ os.wait()
 		expect(existsSync(join(outside, "child.txt"))).toBe(false);
 	});
 
+	test("they end also when this process has another time zone than the computer", async () => {
+		const zone = process.env.TZ;
+		// the zone furthest ahead: the computer's own time, read in it, is hours before the turn began
+		process.env.TZ = "Pacific/Kiritimati";
+		try {
+			const own = newShell(project);
+			await run(
+				"sleep 60 > /dev/null 2>&1 & echo $! > zone.pid",
+				"sandbox",
+				own,
+			);
+			const left = pids(join(project, "zone.pid"));
+			expect(left.map(alive)).toEqual([true]);
+			own.end(false);
+			await until(() => !left.some(alive));
+		} finally {
+			if (zone === undefined) delete process.env.TZ;
+			else process.env.TZ = zone;
+		}
+	});
+
 	test("a command that is not waited for runs on, is stopped alone, and ends with its shell", async () => {
 		const own = newShell(project);
 		const stop = new AbortController();
@@ -515,11 +536,11 @@ os.wait()
 		);
 		const started = pids(join(project, "running.txt"));
 		stop.abort();
-		expect(running).rejects.toThrow("aborted");
+		await expect(running).rejects.toThrow("aborted");
 		await until(() => !started.some(alive));
-		expect(run("sleep 60", "sandbox", shell, { timeout: 0.2 })).rejects.toThrow(
-			"timeout:0.2",
-		);
+		await expect(
+			run("sleep 60", "sandbox", shell, { timeout: 0.2 }),
+		).rejects.toThrow("timeout:0.2");
 	});
 
 	test("outside the sandbox: the whole tree on a stop, what is left running on a normal end", async () => {
@@ -538,7 +559,7 @@ os.wait()
 		);
 		const [far = 0] = pids(join(project, "far.txt"));
 		stop.abort();
-		expect(running).rejects.toThrow("aborted");
+		await expect(running).rejects.toThrow("aborted");
 		await until(() => !alive(far));
 
 		await run("sleep 60 > /dev/null 2>&1 & echo $! > stay.txt", "outside", own);
@@ -564,7 +585,7 @@ describe.skipIf(!mac)("without a sandbox", () => {
 		for (const program of [join(root, "missing"), failing, open]) {
 			const own = newShell(project, program);
 			expect(await own.ready()).toBe(false);
-			expect(run("echo ran", "sandbox", own)).rejects.toThrow(
+			await expect(run("echo ran", "sandbox", own)).rejects.toThrow(
 				"The sandbox could not be started.",
 			);
 			own.end(false);

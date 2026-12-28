@@ -1,6 +1,7 @@
 // A stand-in poster worker for project-posters.test.ts (#1957): it answers a `poster.render` request without Electron so
 // the poster lane's own rules (time limit, stale results, stop) can be tested with exact timing. The document's name
 // says what to do: "hang" never answers, "slow:<ms>" writes a fake picture after <ms>, anything else writes it at once.
+// The lane of the voice preset samples is tested with it too (#2290): there the voice's name says it.
 // Its pid goes to `<data_dir>/started-<job id>` so the test can see which draws started and whether they are gone.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +11,11 @@ const request = JSON.parse(
 ) as {
 	job_id: string;
 	data_dir: string;
-	params: { doc: { name: string }; out: string };
+	params: {
+		doc?: { name: string };
+		voice?: { name?: string };
+		out: string;
+	};
 };
 writeFileSync(
 	join(request.data_dir, `started-${request.job_id}`),
@@ -22,7 +27,7 @@ process.on("SIGTERM", () => {
 	);
 	process.exit(143);
 });
-const name = request.params.doc.name;
+const name = request.params.doc?.name ?? request.params.voice?.name ?? "";
 if (name === "hang") await Bun.sleep(600_000);
 if (name.startsWith("slow:")) await Bun.sleep(Number(name.slice(5)));
 writeFileSync(request.params.out, "stand-in picture");

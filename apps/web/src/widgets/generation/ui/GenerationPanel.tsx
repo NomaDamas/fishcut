@@ -74,6 +74,45 @@ const running = (job: JobRecord) =>
 const withRow = (row: ProviderDiscovery) => (old: ProviderDiscovery[] | null) =>
 	(old ?? []).map((p) => (p.id === row.id ? row : p));
 
+/** Generated video playback keeps network waiting visible beside the native controls. */
+function GeneratedVideoPreview({ src }: { src: string }) {
+	const [state, setState] = useState<
+		"loading" | "ready" | "buffering" | "error"
+	>("loading");
+	return (
+		<div
+			className="generation-video-preview"
+			data-testid="generation-video-preview"
+			data-state={state}
+			aria-busy={state === "loading" || state === "buffering"}
+		>
+			{/* biome-ignore lint/a11y/useMediaCaption: Generated video has no caption file yet. */}
+			<video
+				controls
+				playsInline
+				src={src}
+				onLoadedData={() => setState("ready")}
+				onCanPlay={() => setState("ready")}
+				onPlaying={() => setState("ready")}
+				onWaiting={() => setState("buffering")}
+				onStalled={() => setState("buffering")}
+				onError={() => setState("error")}
+			/>
+			{state === "loading" || state === "buffering" ? (
+				<span className="generation-video-status" role="status">
+					<LoaderIcon spinning inline size={12} />{" "}
+					{state === "loading" ? "영상 불러오는 중" : "영상 버퍼링 중"}
+				</span>
+			) : null}
+			{state === "error" ? (
+				<span className="generation-video-status warn" role="alert">
+					영상을 읽지 못했습니다
+				</span>
+			) : null}
+		</div>
+	);
+}
+
 /** Generation makes a library asset. Only the explicit insert button changes the timeline. */
 export function GenerationPanel({
 	kind,
@@ -925,10 +964,7 @@ export function GenerationPanel({
 								}
 							/>
 						) : (
-							// biome-ignore lint/a11y/useMediaCaption: Generated video has no caption file yet.
-							<video
-								controls
-								playsInline
+							<GeneratedVideoPreview
 								src={daemon.mediaUrl(projectId, asset.id)}
 							/>
 						)}

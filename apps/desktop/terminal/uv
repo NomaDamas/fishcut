@@ -1,0 +1,9 @@
+#!/bin/sh
+# The app's own uv and uvx (#2809): stage.ts puts this file at <program folder>/uv/bin/uv and uv/bin/uvx, and the
+# release's programs, unchanged, in uv/libexec.
+#
+# On a Mac without Apple's developer tools /usr/bin/python3 and /usr/bin/install_name_tool are stubs that open a window
+# offering to install them. uv runs both: the first while it looks for a Python, the second on the Python it downloads.
+# It needs neither. Told of a developer folder that is not there, the stubs fail without the window.
+xcode-select -p >/dev/null 2>&1 || export DEVELOPER_DIR=/var/empty
+exec "${0%/*}/../libexec/${0##*/}" "$@"

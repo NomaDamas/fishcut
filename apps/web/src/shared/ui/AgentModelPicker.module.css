@@ -75,6 +75,25 @@
 .option svg {
 	flex: none;
 }
+.current {
+	flex: 1;
+	text-align: left;
+}
+/* the quiet words after the choice drop to a second line that is cut off, so they never squeeze the name */
+.current:has(> small) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 6px;
+	height: 1lh;
+}
+.current > span {
+	max-width: 100%;
+}
+.current small {
+	color: var(--text-2);
+	font-size: 11px;
+}
 .positioner {
 	z-index: 120;
 }
@@ -139,6 +158,26 @@
 	font-size: 11px;
 	font-weight: 650;
 }
+/* the groups of a plain picker (OptionPicker) */
+.heading {
+	padding: 8px 8px 3px;
+	color: var(--text-2);
+	font-size: 11px;
+	font-weight: 650;
+}
+.options[data-line] {
+	margin-top: 5px;
+	padding-top: 5px;
+	border-top: 1px solid var(--line);
+}
+.badge {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--warn-soft);
+	color: var(--warn);
+	font-size: 10px;
+	font-weight: 600;
+}
 .empty {
 	margin: 6px;
 	color: var(--text-2);
@@ -160,6 +199,7 @@
 }
 .optionText {
 	display: grid;
+	flex: 1;
 	gap: 1px;
 	min-width: 0;
 }

@@ -102,6 +102,7 @@ const terminal = require("../terminal-command.cjs") as {
 const program = require("../program.cjs") as {
 	PROGRAM_DIR: string;
 	TERMINAL_LAUNCHER: string;
+	UV_BIN: string;
 	terminalLauncher(resourcesPath: string): string;
 };
 
@@ -126,7 +127,7 @@ function fakeApp(parent: string, appName = "fishcut.app") {
 	writeFileSync(join(root, "apps/cli/main.ts"), "// fake\n");
 	writeFileSync(
 		join(root, "bin/bun"),
-		'#!/bin/sh\nprintf "cwd=%s\\n" "$PWD"\nfor a in "$@"; do printf "arg=%s\\n" "$a"; done\n',
+		'#!/bin/sh\nprintf "cwd=%s\\n" "$PWD"\nfor a in "$@"; do printf "arg=%s\\n" "$a"; done\n[ -z "$SHOW_PATH" ] || printf "path=%s\\n" "$PATH"\n',
 		{ mode: 0o755 },
 	);
 	const launcher = stageTerminalLauncher(root);
@@ -257,6 +258,33 @@ describe("the launcher in the program folder", () => {
 		expect(name([launcher], `${other}:${bins}:/usr/bin:/bin`)).toBe(
 			`name=${launcher}`,
 		);
+	});
+
+	test("puts the app's own uv last on PATH, once: a uv the person installed comes first (#2809)", () => {
+		const { root, launcher } = fakeApp(fresh("uv path"));
+		const uv = join(root, program.UV_BIN);
+		const path = (cmd: string, given: string) => {
+			const out = Bun.spawnSync([cmd], {
+				env: { PATH: given, SHOW_PATH: "1" },
+				stdout: "pipe",
+				stderr: "pipe",
+			});
+			expect(out.exitCode, out.stderr.toString()).toBe(0);
+			return out.stdout
+				.toString()
+				.split("\n")
+				.find((line) => line.startsWith("path="))
+				?.slice("path=".length);
+		};
+		const given = "/somewhere/bin:/usr/bin:/bin";
+		expect(path(launcher, given)).toBe(`${given}:${uv}`);
+		// a command the app's daemon starts already has it, wherever it is
+		expect(path(launcher, `${given}:${uv}`)).toBe(`${given}:${uv}`);
+		expect(path(launcher, `${uv}:${given}`)).toBe(`${uv}:${given}`);
+		// through the installed link it is still the app's folder
+		const link = join(fresh("uv link"), "fishcut");
+		symlinkSync(launcher, link);
+		expect(path(link, given)).toBe(`${given}:${uv}`);
 	});
 
 	test("says what is missing and exits 127 when the program folder is incomplete", () => {

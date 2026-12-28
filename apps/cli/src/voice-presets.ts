@@ -24,6 +24,32 @@ export interface VoicePresetOptions {
 	params?: { [key: string]: unknown };
 }
 
+/** What `speech voice` answers (#2290): the voice that would read the project's narration, and the rule that picked it. */
+interface NarrationVoice {
+	language: string;
+	voice_from: "video" | "channel" | "style" | "model";
+	preset: { id: string; label: string } | null;
+	model: string;
+	voice: { mode: string; name?: string };
+	rate: number;
+	paid: boolean;
+	channel: { name: string } | null;
+	note?: string;
+}
+
+export function narrationVoiceText(a: NarrationVoice): string {
+	const from = {
+		video: "named for this video",
+		channel: `the default voice of the channel "${a.channel?.name ?? ""}"`,
+		style: "the script style's voice",
+		model: "the model list's default",
+	}[a.voice_from];
+	return [
+		`${a.language}: ${a.model} ${a.voice.name ?? a.voice.mode}${a.preset ? ` (${a.preset.id})` : ""}, ${a.rate} syllables/s${a.paid ? ", paid" : ""}: ${from}`,
+		...(a.note ? [a.note] : []),
+	].join("\n");
+}
+
 const line = (p: Preset) =>
 	`${p.id.padEnd(22)} ${p.language}  ${p.model}${p.voice ? ` ${p.voice}` : ""}${p.voice_mode ? ` (${p.voice_mode})` : ""}  rate ${p.rate}${p.instruct ? "  +instruct" : ""}  ${p.label}`;
 

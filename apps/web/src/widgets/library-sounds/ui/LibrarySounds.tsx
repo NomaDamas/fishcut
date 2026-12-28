@@ -61,7 +61,7 @@ export function LibrarySounds({
 		parseFavorites(readViewSetting(FAVORITES_KEY)),
 	);
 	const [busy, setBusy] = useState<string | null>(null);
-	const { playing, listen } = useListen(setError);
+	const { playing, loading, listen } = useListen(setError);
 
 	const [starter, setStarter] = useState<StarterStatus | null>(null);
 	const [taking, setTaking] = useState<number | null>(null);
@@ -260,6 +260,7 @@ export function LibrarySounds({
 								installCommand={list?.install?.command}
 								data-available={s.available}
 								playing={playing === s.id}
+								loading={loading === s.id}
 								onListen={() => listen(s.id, daemon.librarySoundUrl(s.id))}
 								busy={busy}
 								onAdd={() => void insert(s)}

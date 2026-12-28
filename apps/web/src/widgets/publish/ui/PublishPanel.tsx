@@ -9,7 +9,15 @@
 import type { Json } from "@fishcut/core/kernel";
 import type { Privacy } from "@fishcut/core/publishing";
 import { copyLabelText } from "@fishcut/core/publishing/copy-labels";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
+import { ChannelPicker, useVideoChannel } from "@/features/channel-voice";
 import { daemon, jobProgressText, runJob, useCli } from "@/shared/api";
 import {
 	errorMessage,
@@ -22,7 +30,6 @@ import {
 import { tr } from "@/shared/lib/page-language.ts";
 import { whileLive } from "@/shared/lib/while-live.ts";
 import { Button, LoaderIcon } from "@/shared/ui";
-import { Select } from "@/shared/ui/Select.tsx";
 import {
 	ConnectChannel,
 	ConnectionStatus,
@@ -36,6 +43,7 @@ import {
 } from "./InstagramOptions.tsx";
 import { ManagePost } from "./ManagePost.tsx";
 import { futureTime } from "./manage-post-model.ts";
+import { NarrationLine, type PublishNarration } from "./NarrationLine.tsx";
 import { PreserveNote } from "./PreserveNote.tsx";
 import { PublishFailureText, publishStatus } from "./PublishFailure.tsx";
 import {
@@ -57,6 +65,7 @@ import {
 } from "./YouTubeOptions.tsx";
 
 type State = Awaited<ReturnType<typeof daemon.publishing>>;
+type PreviewState = "idle" | "loading" | "ready" | "buffering" | "error";
 
 const PRIVACY_LABEL: Record<Privacy, string> = {
 	private: "비공개",
@@ -78,15 +87,21 @@ interface Review {
 export function PublishPanel({
 	projectId,
 	exportId,
+	channelRevision = 0,
+	narration,
 }: {
 	projectId: string;
 	exportId?: string | null;
+	/** Goes up when somebody picked the 올릴 채널 of this video elsewhere. */
+	channelRevision?: number;
+	/** Undefined for a video without a narration track. */
+	narration?: PublishNarration | undefined;
 }) {
 	const cli = useCli();
 	const [state, setState] = useState<State | null>(null);
 	const copy = usePublishCopy(projectId);
 	const { title, description, tags, pinned, refresh } = copy;
-	const [channelId, setChannelId] = useState("");
+	const videoChannel = useVideoChannel(projectId, channelRevision);
 	const [privacy, setPrivacy] = useState<Privacy | "">("");
 	const [when, setWhen] = useState<string | null>(null);
 	const [scheduleVersion, setScheduleVersion] = useState(0);
@@ -95,6 +110,7 @@ export function PublishPanel({
 	const noticeId = useId();
 	const [tiktok, setTikTok] = useState<TikTokDraft>({});
 	const [previewReady, setPreviewReady] = useState(false);
+	const [previewState, setPreviewState] = useState<PreviewState>("idle");
 	const [otherId, setOtherId] = useState("");
 	const editVersion = useRef(0);
 	const [review, setReview] = useState<Review | null>(null);
@@ -140,10 +156,14 @@ export function PublishPanel({
 	const drive = state?.drive;
 
 	const channels = state?.channels ?? [];
+	// the channel this video goes to (#2290), else one to begin with: publishing needs one. None before the daemon has said
+	// which, so that the panel does not open on a channel it leaves at once
 	const channel =
-		channels.find((c) => c.id === channelId) ??
-		channels.find((c) => c.connected) ??
-		channels[0];
+		videoChannel.channels || videoChannel.error
+			? (channels.find((c) => c.id === videoChannel.shown?.id) ??
+				channels.find((c) => c.connected) ??
+				channels[0])
+			: undefined;
 
 	const youtube = channel?.platform === "youtube";
 	const direct = channel?.platform === "tiktok" && !!tiktok.direct;
@@ -182,6 +202,7 @@ export function PublishPanel({
 	const invalidateReview = useCallback(() => {
 		editVersion.current++;
 		setPreviewReady(false);
+		setPreviewState("idle");
 		setReview(null);
 	}, []);
 	const edited = useCallback(() => {
@@ -192,6 +213,21 @@ export function PublishPanel({
 	useEffect(() => {
 		if (exportId) edited();
 	}, [edited, exportId]);
+	// what is set for one channel is nothing to another, wherever the other was picked
+	const channelId = channel?.id;
+	const before = useRef(channelId);
+	useLayoutEffect(() => {
+		const left = before.current;
+		before.current = channelId;
+		if (left === undefined || left === channelId) return;
+		setWhen(null);
+		setTikTok({});
+		setInstagram({});
+		setYoutubeDraft({});
+		setOtherId("");
+		setPrivacy("");
+		edited();
+	}, [channelId, edited]);
 
 	// Each approval and the TikTok account choices belong to exactly one attempted send.
 	const sent = () => {
@@ -385,26 +421,30 @@ export function PublishPanel({
 							연결한 채널이 없습니다
 						</small>
 					) : (
-						<Select
-							label={<span>올릴 채널</span>}
-							data-testid="publish-channel"
-							value={channel?.id ?? ""}
-							onPick={(id) => {
-								setChannelId(id);
-								setWhen(null);
-								setTikTok({});
-								setInstagram({});
-								setYoutubeDraft({});
-								setOtherId("");
-								setPrivacy("");
-								edited();
-							}}
-							options={channels.map((c) => [
-								c.id,
-								`${c.name} - ${serviceName(c.platform)}${c.connected ? "" : " (토큰 없음)"}`,
-							])}
-						/>
+						<div className="publish-field">
+							<span aria-hidden="true">올릴 채널</span>
+							<ChannelPicker
+								testId="publish-channel"
+								channels={channels}
+								value={channel?.id}
+								noteOf={({ platform, connected }) =>
+									connected
+										? serviceName(platform)
+										: `${serviceName(platform)}, 다시 연결 필요`
+								}
+								onPick={(id) => void went(() => videoChannel.pick(id))}
+							/>
+						</div>
 					)}
+					{narration ? (
+						<NarrationLine
+							narration={narration}
+							channelVoice={
+								videoChannel.channels?.find((c) => c.id === channel?.id)
+									?.voice_preset
+							}
+						/>
+					) : null}
 					{channel ? (
 						<small className="dim" data-testid="publish-disconnect-command">
 							연결 해제는 터미널에서 합니다(이 화면의 세션만으로는 토큰을 지우지
@@ -632,15 +672,61 @@ export function PublishPanel({
 						)}
 						{direct && review.file?.sha256 && (
 							<>
+								<small
+									className="publish-status dim"
+									data-testid="publish-preview-status"
+									role="status"
+								>
+									{previewState === "buffering" ? (
+										<>
+											<LoaderIcon spinning inline size={12} />{" "}
+											{tr("재생을 기다리는 중", "Waiting for playback")}
+										</>
+									) : previewState !== "ready" ? (
+										<>
+											<LoaderIcon spinning inline size={12} />{" "}
+											{tr("미리보기를 불러오는 중", "Loading preview")}
+										</>
+									) : null}
+								</small>
 								{/* biome-ignore lint/a11y/useMediaCaption: This is a preview of the user's rendered MP4 including any burned-in captions. */}
 								<video
 									controls
 									preload="auto"
 									aria-label={tr("게시할 영상", "Reviewed video")}
+									aria-busy={
+										previewState === "loading" || previewState === "buffering"
+									}
+									data-preview-state={previewState}
 									data-testid="publish-preview"
 									src={daemon.publishPreviewUrl(projectId, review.file.sha256)}
-									onLoadedData={() => setPreviewReady(true)}
+									onLoadStart={() => {
+										setPreviewReady(false);
+										setPreviewState("loading");
+									}}
+									onLoadedData={() => {
+										setPreviewReady(true);
+										setPreviewState("ready");
+									}}
+									onCanPlay={() => {
+										setPreviewReady(true);
+										setPreviewState("ready");
+									}}
+									onPlaying={() => {
+										setPreviewReady(true);
+										setPreviewState("ready");
+									}}
+									onWaiting={() => {
+										setPreviewReady(false);
+										setPreviewState("buffering");
+									}}
+									onStalled={() => {
+										setPreviewReady(false);
+										setPreviewState("buffering");
+									}}
 									onError={() => {
+										setPreviewReady(false);
+										setPreviewState("error");
 										edited();
 										setError(
 											tr(

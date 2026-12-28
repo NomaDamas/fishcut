@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { sampleDocument } from "../../../packages/core/test/fixtures/sample-document.ts";
+import { useVoicePresets } from "../src/features/channel-voice/index.ts";
 import { DocumentEditor } from "../src/features/edit/model/editor.ts";
 import { Playback } from "../src/features/playback/index.ts";
 import { Selection } from "../src/features/select-segment/index.ts";
@@ -24,6 +25,7 @@ function NarrationFixture() {
 		alignModel: "",
 	});
 	const [ready, setReady] = useState(false);
+	const presets = useVoicePresets();
 	useEffect(() => {
 		void daemon.models().then(setModels);
 	}, []);
@@ -34,6 +36,7 @@ function NarrationFixture() {
 				error={null}
 				language="ko"
 				value={choice}
+				presets={presets}
 				onChange={setChoice}
 				onReady={setReady}
 			/>

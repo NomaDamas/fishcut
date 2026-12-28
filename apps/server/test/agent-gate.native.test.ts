@@ -1109,7 +1109,9 @@ describe("a decided call", () => {
 		g.permissions.requests.answer("video", request?.id ?? "", "once");
 		expect(await asked).toBeUndefined();
 		// the same number in the other session was never allowed
-		expect(g.run("call_1", "read", input)).rejects.toThrow("changed before");
+		await expect(g.run("call_1", "read", input)).rejects.toThrow(
+			"changed before",
+		);
 		expect(await worker.run("call_1", "read", input)).toBe("OUTSIDE TEXT");
 		// one shell: the worker's file is in the turn's temp folder
 		for (const [at, id, command] of [
@@ -1136,12 +1138,14 @@ describe("a decided call", () => {
 		);
 		renameSync(join(g.project, "notes"), join(g.project, "moved"));
 		symlinkSync(g.outside, join(g.project, "notes"));
-		expect(g.run("1", "write", input)).rejects.toThrow("changed before");
-		expect(g.run("2", "read", input)).rejects.toThrow("changed before");
-		expect(g.run("3", "ls", { path: "notes" })).rejects.toThrow("changed");
-		expect(g.run("4", "grep", { path: "notes", pattern: "x" })).rejects.toThrow(
+		await expect(g.run("1", "write", input)).rejects.toThrow("changed before");
+		await expect(g.run("2", "read", input)).rejects.toThrow("changed before");
+		await expect(g.run("3", "ls", { path: "notes" })).rejects.toThrow(
 			"changed",
 		);
+		await expect(
+			g.run("4", "grep", { path: "notes", pattern: "x" }),
+		).rejects.toThrow("changed");
 		expect(readFileSync(join(g.outside, "secret.txt"), "utf8")).toBe(
 			"OUTSIDE TEXT",
 		);
@@ -1197,11 +1201,11 @@ describe("a decided call", () => {
 		const input = { path: "new.txt", content: "CHANGED" };
 		await g.decide("1", "write", input);
 		linkSync(join(g.outside, "secret.txt"), join(g.project, "new.txt"));
-		expect(g.run("1", "write", input)).rejects.toThrow("changed before");
+		await expect(g.run("1", "write", input)).rejects.toThrow("changed before");
 		rmSync(join(g.project, "new.txt"));
 		await g.decide("2", "write", input);
 		linkSync(join(g.project, "document.json"), join(g.project, "new.txt"));
-		expect(g.run("2", "write", input)).rejects.toThrow("command_propose");
+		await expect(g.run("2", "write", input)).rejects.toThrow("command_propose");
 		expect(readFileSync(join(g.outside, "secret.txt"), "utf8")).toBe(
 			"OUTSIDE TEXT",
 		);
@@ -1215,7 +1219,7 @@ describe("a decided call", () => {
 		expect(await g.decide("2", "read", input)).toBeUndefined();
 		expect(await g.run("1", "read", input)).toContain("OUTSIDE TEXT");
 		g.permissions.modes.set(g.key, "default");
-		expect(g.run("2", "read", input)).rejects.toThrow("changed before");
+		await expect(g.run("2", "read", input)).rejects.toThrow("changed before");
 	});
 
 	test("writes over, reads long files in part and reads an image", async () => {
@@ -1232,7 +1236,9 @@ describe("a decided call", () => {
 		await g.decide("2", "read", read);
 		expect(await g.run("2", "read", read)).toStartWith("line 4000\nline 4001");
 		await g.decide("3", "read", { path: "none.txt" });
-		expect(g.run("3", "read", { path: "none.txt" })).rejects.toThrow("ENOENT");
+		await expect(g.run("3", "read", { path: "none.txt" })).rejects.toThrow(
+			"ENOENT",
+		);
 		writeFileSync(
 			join(g.project, "dot.png"),
 			Buffer.from(

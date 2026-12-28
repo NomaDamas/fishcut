@@ -43,7 +43,8 @@ export interface Channel {
 	readonly profile?: ChannelProfile;
 	/**
 	 * The channel's own settings (glossary 채널 기본값): words that follow every video of this channel (the common description
-	 * and tags; YouTube's category and privacy), and which pinned comment text it uses (`pinnedVariant`, `pinnedOverrides`).
+	 * and tags; YouTube's category and privacy), which pinned comment text it uses (`pinnedVariant`, `pinnedOverrides`) and
+	 * the voice that reads its videos (`voicePreset`).
 	 */
 	readonly defaults?: ChannelDefaults;
 	/** ISO time the person last said they went through the service's exposure settings (glossary 노출 점검, exposure-check.ts). */
@@ -66,6 +67,11 @@ export interface ChannelDefaults {
 	readonly pinnedVariant?: string;
 	/** Per pinned comment template name: this channel's own text, used instead of the template's variant. */
 	readonly pinnedOverrides?: Readonly<Record<string, string>>;
+	/**
+	 * The channel's 기본 목소리 (glossary, #2290): the id of a voice preset, a shared one or a 내 목소리 프리셋. It reads the
+	 * narration of a video that goes to this channel (`PublishingStore.videoChannel`).
+	 */
+	readonly voicePreset?: string;
 }
 
 export type Privacy = "private" | "unlisted" | "public";

@@ -277,6 +277,9 @@ function StartScreen({
 				<h2 className="mac-start-heading">어떤 영상을 만들까요?</h2>
 				{prompt ? (
 					<>
+						<p className="mac-start-subtitle">
+							주제, 참고할 영상, 원하는 길이를 편하게 적어 주세요.
+						</p>
 						{prompt}
 						<button
 							type="button"

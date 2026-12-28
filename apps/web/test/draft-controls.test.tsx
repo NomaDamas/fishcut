@@ -175,6 +175,7 @@ describe("a select asks about every choice (#1534)", () => {
 			),
 			select,
 		);
+		expect(html).toContain('class="select-control select-overlay"');
 		expect(html).toContain(
 			'<option value="b" disabled="" title="refused by the fake daemon">b</option>',
 		);

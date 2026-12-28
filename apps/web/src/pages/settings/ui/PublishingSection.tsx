@@ -13,8 +13,20 @@
 //     only a sign-in checks, moved here from the API 키 section).
 
 import { exposureItems } from "@fishcut/core/publishing/exposure-check";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { type CliHint, daemon, useCli } from "@/shared/api";
+import { useCallback, useEffect, useState } from "react";
+import {
+	ChannelVoiceLine,
+	useVoicePresets,
+	type VoicePresetsState,
+} from "@/features/channel-voice";
+import {
+	type CliHint,
+	daemon,
+	type ModelSummary,
+	useCli,
+	useLoadModels,
+	type VideoChannel,
+} from "@/shared/api";
 import {
 	canDisconnect,
 	copyText,
@@ -23,13 +35,7 @@ import {
 	serviceName,
 } from "@/shared/lib";
 import { useWork } from "@/shared/lib/use-work.ts";
-import {
-	Button,
-	InstagramIcon,
-	TiktokIcon,
-	YoutubeIcon,
-	YoutubeTerms,
-} from "@/shared/ui";
+import { Button, ServiceTile, YoutubeTerms } from "@/shared/ui";
 import {
 	ConnectionStatus,
 	PreserveNote,
@@ -52,12 +58,15 @@ type ChannelRow = State["channels"][number];
 
 const PLATFORMS = ["youtube", "instagram", "tiktok"] as const;
 
-/** The service's logo (Simple Icons via react-icons) in white on the service's colour; identification only. */
-const TILE: Record<string, ReactNode> = {
-	youtube: <YoutubeIcon size={16} />,
-	instagram: <InstagramIcon size={16} />,
-	tiktok: <TiktokIcon size={16} />,
-};
+/** A person knows a connected account by its title on the service. */
+const accountName = (c: ChannelRow) => c.account?.title ?? c.name;
+
+/** What the 기본 목소리 of a channel is set with (#2290). */
+interface Voices {
+	channels: readonly VideoChannel[];
+	presets: VoicePresetsState;
+	models: readonly ModelSummary[] | null;
+}
 
 /** The advanced setting's command per platform: the own app's ids (the secret is the app secret row below). */
 const OWN_APP_COMMAND: Record<string, string> = {
@@ -201,11 +210,13 @@ function ExposureCheck({
 
 function ChannelLine({
 	c,
+	voices,
 	onReconnect,
 	onChanged,
 	hasInsights,
 }: {
 	c: ChannelRow;
+	voices: Voices;
 	onReconnect: () => void;
 	onChanged: () => void;
 	hasInsights: boolean;
@@ -216,7 +227,8 @@ function ChannelLine({
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const id = `publishing-channel-${c.id}`;
-	const account = c.account?.title ?? c.name;
+	const account = accountName(c);
+	const voiced = voices.channels.find((v) => v.id === c.id);
 	const tiktok = c.platform === "tiktok" ? tiktokProfileView(c.profile) : null;
 	const disconnect = async () => {
 		setBusy(true);
@@ -312,6 +324,9 @@ function ChannelLine({
 					) : null}
 				</div>
 			) : null}
+			{voiced ? (
+				<ChannelVoiceLine {...voices} channel={voiced} onChanged={onChanged} />
+			) : null}
 			<ExposureCheck c={c} onChanged={onChanged} />
 			{asking && !hasInsights ? (
 				<PreserveNote
@@ -351,12 +366,14 @@ function PlatformRow({
 	platform,
 	app,
 	channels,
+	voices,
 	onChanged,
 	insights,
 }: {
 	platform: string;
 	app: AppRow | undefined;
 	channels: ChannelRow[];
+	voices: Voices;
 	onChanged: () => void;
 	insights: ReadonlySet<string>;
 }) {
@@ -375,11 +392,7 @@ function PlatformRow({
 			data-connected={connected}
 		>
 			<SettingRow
-				icon={
-					<span className="platform-tile" data-platform={platform}>
-						{TILE[platform]}
-					</span>
-				}
+				icon={<ServiceTile platform={platform} />}
 				name={serviceName(platform)}
 				description={
 					channels.length > 0
@@ -406,6 +419,7 @@ function PlatformRow({
 						<ChannelLine
 							key={c.id}
 							c={c}
+							voices={voices}
 							hasInsights={platform === "tiktok" && insights.has(c.id)}
 							onReconnect={() =>
 								void flow.start(platform, optionsFor(platform))
@@ -447,6 +461,18 @@ export function PublishingSection() {
 		);
 	}, []);
 	useEffect(load, [load]);
+	const [models, setModels] = useState<ModelSummary[] | null>(null);
+	useLoadModels("text_to_speech", setModels);
+	const voices: Voices = {
+		channels: (state?.channels ?? []).map((c) => ({
+			id: c.id,
+			platform: c.platform,
+			name: accountName(c),
+			voice_preset: c.defaults?.voicePreset ?? null,
+		})),
+		presets: useVoicePresets(),
+		models,
+	};
 	const records = state
 		? allRecords
 			? state.records
@@ -468,6 +494,7 @@ export function PublishingSection() {
 								platform={p}
 								app={state.apps.find((a) => a.platform === p)}
 								channels={state.channels.filter((c) => c.platform === p)}
+								voices={voices}
 								insights={insights}
 								onChanged={load}
 							/>

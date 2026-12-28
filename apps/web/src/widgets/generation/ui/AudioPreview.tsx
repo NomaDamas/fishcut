@@ -23,6 +23,7 @@ export function AudioPreview({
 	const [time, setTime] = useState(0);
 	const [playing, setPlaying] = useState(false);
 	const [ready, setReady] = useState(false);
+	const [buffering, setBuffering] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	useEffect(() => {
 		void src;
@@ -31,6 +32,7 @@ export function AudioPreview({
 		setTime(0);
 		setPlaying(false);
 		setReady(false);
+		setBuffering(false);
 		setError(null);
 		const element = audio.current;
 		const observer = new IntersectionObserver((entries) => {
@@ -53,17 +55,20 @@ export function AudioPreview({
 	const toggle = async () => {
 		const element = audio.current;
 		if (!element) return;
-		if (!element.paused) {
+		if (!element.paused || buffering) {
 			element.pause();
+			setBuffering(false);
 			return;
 		}
 		const mine = revision.current;
+		setBuffering(true);
 		try {
 			await element.play();
 			if (mine === revision.current) setError(null);
 		} catch (e) {
 			if (mine === revision.current) {
 				setPlaying(false);
+				setBuffering(false);
 				setError(playFailure(e));
 			}
 		}
@@ -74,6 +79,8 @@ export function AudioPreview({
 			data-testid="generation-audio-preview"
 			data-ready={ready}
 			data-playing={playing}
+			data-buffering={buffering}
+			aria-busy={!ready || buffering}
 		>
 			{/* biome-ignore lint/a11y/useMediaCaption: Generated speech text stays in the reading field; no caption file exists. */}
 			<audio
@@ -87,8 +94,15 @@ export function AudioPreview({
 				}}
 				onCanPlay={() => {
 					setReady(true);
+					setBuffering(false);
 					setError(null);
 				}}
+				onPlaying={() => {
+					setReady(true);
+					setBuffering(false);
+				}}
+				onWaiting={() => setBuffering(true)}
+				onStalled={() => setBuffering(true)}
 				onDurationChange={(e) => {
 					const value = e.currentTarget.duration;
 					if (Number.isFinite(value) && value > 0) setDuration(value);
@@ -97,26 +111,43 @@ export function AudioPreview({
 					onPlay?.();
 					setPlaying(true);
 				}}
-				onPause={() => setPlaying(false)}
+				onPause={() => {
+					setPlaying(false);
+					setBuffering(false);
+				}}
 				onEnded={() => {
 					setPlaying(false);
+					setBuffering(false);
 					setTime(0);
 				}}
 				onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
 				onError={(e) => {
 					setReady(false);
 					setPlaying(false);
+					setBuffering(false);
 					setError(mediaFailure(e.currentTarget.error));
 				}}
 			/>
 			<button
 				type="button"
 				className="generation-audio-play"
-				aria-label={playing ? "미리듣기 일시 정지" : "미리듣기 재생"}
+				aria-label={
+					buffering
+						? "미리듣기 불러오는 중"
+						: playing
+							? "미리듣기 일시 정지"
+							: "미리듣기 재생"
+				}
 				disabled={!ready || !!error}
 				onClick={() => void toggle()}
 			>
-				{playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
+				{buffering ? (
+					<LoaderIcon spinning size={14} />
+				) : playing ? (
+					<PauseIcon size={14} />
+				) : (
+					<PlayIcon size={14} />
+				)}
 			</button>
 			<div className="generation-audio-track">
 				<input
@@ -133,8 +164,11 @@ export function AudioPreview({
 						setTime(value);
 					}}
 				/>
-				<span className="dim" role={error || !ready ? "status" : undefined}>
-					{error || ready ? null : (
+				<span
+					className="dim"
+					role={error || !ready || buffering ? "status" : undefined}
+				>
+					{error || (ready && !buffering) ? null : (
 						<>
 							<LoaderIcon spinning inline size={12} />{" "}
 						</>
@@ -142,7 +176,9 @@ export function AudioPreview({
 					{error ??
 						(!ready
 							? "오디오 불러오는 중"
-							: `${audioTime(time)} / ${length > 0 ? audioTime(length) : "--"}`)}
+							: buffering
+								? "오디오 버퍼링 중"
+								: `${audioTime(time)} / ${length > 0 ? audioTime(length) : "--"}`)}
 				</span>
 			</div>
 			{error ? (

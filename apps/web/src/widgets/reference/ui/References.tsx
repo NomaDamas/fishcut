@@ -35,7 +35,14 @@ import {
 	useStore,
 	useStoreValue,
 } from "@/shared/lib";
-import { Button, MediaIcon, PauseIcon, PlayIcon, TrashIcon } from "@/shared/ui";
+import {
+	Button,
+	LoaderIcon,
+	MediaIcon,
+	PauseIcon,
+	PlayIcon,
+	TrashIcon,
+} from "@/shared/ui";
 import { FileInput } from "@/shared/ui/FileInput.tsx";
 import {
 	lengthOf,
@@ -93,6 +100,8 @@ export function References({
 	const [compareAt, setCompareAt] = useState("");
 	const [comparePlaying, setComparePlaying] = useState(false);
 	const [compareError, setCompareError] = useState<string | null>(null);
+	const [videoLoading, setVideoLoading] = useState(true);
+	const [videoError, setVideoError] = useState(false);
 	const spanPlay = useRef<SpanPlay | null>(null);
 	const [analysisId, setAnalysisId] = useState<string | null>(null);
 	const [analysisOpen, setAnalysisOpen] = useState(false);
@@ -125,6 +134,8 @@ export function References({
 		setShownId(current?.id);
 		setTimeUs(0);
 		setComparing(null);
+		setVideoLoading(true);
+		setVideoError(false);
 	}
 
 	// the span compare: its ranges come from the document (spanCompare, one rule with the CLI); a deleted note or a
@@ -312,9 +323,40 @@ export function References({
 								controls
 								playsInline
 								preload="auto"
+								onLoadStart={() => {
+									setVideoLoading(true);
+									setVideoError(false);
+								}}
+								onLoadedData={() => setVideoLoading(false)}
+								onCanPlay={() => setVideoLoading(false)}
+								onPlaying={() => setVideoLoading(false)}
+								onWaiting={() => setVideoLoading(true)}
+								onStalled={() => setVideoLoading(true)}
+								onError={() => {
+									setVideoLoading(false);
+									setVideoError(true);
+								}}
 								onTimeUpdate={follow}
 								onSeeked={follow}
 							/>
+							{videoLoading ? (
+								<small
+									className="reference-video-status"
+									role="status"
+									data-testid="reference-video-loading"
+								>
+									<LoaderIcon spinning inline size={12} /> 레퍼런스 영상
+									불러오는 중
+								</small>
+							) : videoError ? (
+								<small
+									className="reference-error"
+									role="alert"
+									data-testid="reference-video-error"
+								>
+									레퍼런스 영상을 불러오지 못했습니다
+								</small>
+							) : null}
 							<ReferenceSource asset={current} />
 							{comparing ? (
 								<section

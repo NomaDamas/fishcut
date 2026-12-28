@@ -21,7 +21,7 @@
 | 대본 승인 게이트의 범위, 승인 전 허용 범위(계획 시각, 무료 로컬 음성), 승인 뒤 초안 전달까지 묻지 않고 이어 가는 규칙과 멈추는 곳 | `.agents/skills/fishcut/references/WORKFLOW.md`(제작 순서) | `.agents/skills/fishcut/SKILL.md` |
 | 제작 단계: 단계 목록, 완료 증거, 사람 승인과 묶는 해시, 음성 합성, 내보내기, 게시 앞의 관문, 프로젝트의 `stages.json` | `packages/core/project/README.md`(「제작 단계」), 데이터 `packages/core/project/stage-rules.json` | `apps/cli/README.md`(`stage`), `plugins/fishcut-stage-gates/README.md`(훅 플러그인), `.agents/skills/fishcut/references/WORKFLOW.md`(제작 순서의 한 줄), `docs/glossary.md`, `docs/decisions/2026-11.md`(2026-11-23) |
 | 템플릿 후보 조사 기준과 권리 메모 | `.agents/skills/fishcut/references/research-and-format.md` | `new-template.md` |
-| 음성 결정 순서와 음성 대체 금지 | `.agents/skills/fishcut/references/voice-and-timing.md` | `docs/user-guide.md`(목소리와 언어) |
+| 음성 결정 순서(올릴 채널의 기본 목소리를 포함)와 음성 대체 금지 | `.agents/skills/fishcut/references/voice-and-timing.md` | `docs/user-guide.md`(목소리와 언어), `docs/glossary.md`(목소리를 고르는 순서), `apps/server/README.md`(`speech.synthesize`, `GET .../speech/voice`), `apps/web/README.md`(올릴 채널과 나레이션의 목소리) |
 | 목소리 프리셋(공용 프리셋과 그 속도, 발화 지시) | `packages/core/providers/speech/voice-presets.json`(근거는 각 프리셋의 `source`), 순서는 `.agents/skills/fishcut/references/voice-and-timing.md` 1절 | `packages/core/providers/speech/voice-presets.ts`, `packages/core/templates/voice.ts`(대본 스타일의 `preset`), `apps/server/src/speech/voice-presets.ts`(내 목소리 프리셋) |
 | 영상 언어 | `docs/user-guide.md`(목소리와 언어), 각 스타일의 `style.json` | |
 | 다른 언어판 영상 만들기 | `.agents/skills/fishcut/references/WORKFLOW.md`(완료와 전달 증거) | `.agents/skills/fishcut/SKILL.md` |
@@ -54,6 +54,7 @@
 | current 노트(문서의 `notes[]`), 검토 목록, 검토 루프 | 노트 칸은 `packages/core/document/README.md`, 명령은 `packages/core/commands/README.md`, 검토 목록과 루프는 `packages/core/review/README.md` | `apps/cli/README.md`(`notes`, `review`), `apps/web/README.md`(검토 패널), `docs/glossary.md` |
 | current planner(프레임 맞춤, 키프레임, 글자 배치, 오디오 계획) | `packages/core/planner/README.md` | `docs/architecture.md` |
 | 고정 ffmpeg/ffprobe(버전, 소스, configure 옵션, 빌드, 대응 소스 묶음, GPL 의무) | `packages/core/ffmpeg/README.md`, 데이터 `packages/core/ffmpeg/pin.json` | `docs/decisions/2026-11.md`(2026-11-13), `THIRD_PARTY_NOTICES.md` |
+| 앱에 함께 넣는 uv(버전, 배포 파일, sha256, 판을 올리는 순서) | `apps/desktop/uv.json`, 설명은 `apps/desktop/README.md`의 「앱으로 묶기」 | `docs/decisions.md`(2026-12-27), `THIRD_PARTY_NOTICES.md` |
 | current 공급자(능력, 공급자, 모델 목록, Python 파일 규약, 곡 인식) | `packages/core/providers/README.md` | `apps/server/README.md`(작업) |
 | current 게시(YouTube, Instagram, TikTok 연결, 토큰 금고, 검토와 승인, 업로드, 게시 기록, 채널 분석 동기화, 연결 해제 뒤의 보존과 복구, 옛 게시 상태 옮기기) | `packages/core/publishing/README.md` | `apps/server/README.md`("게시 작업"), `apps/cli/README.md`(`publish`) |
 | current 레퍼런스와 레퍼런스 분석(레퍼런스 에셋, 레퍼런스 노트, 편집점과 전사, 레퍼런스 패널) | 노트 칸은 `packages/core/document/README.md`, 공급자는 `packages/core/providers/README.md`의 "레퍼런스 분석", 작업은 `apps/server/README.md`의 "레퍼런스 분석 작업", 대화의 에이전트가 그림을 보고 답하는 도구는 같은 문서의 "레퍼런스 그림과 질문" | `apps/cli/README.md`(`reference`), `apps/web/README.md`(레퍼런스 패널), `docs/glossary.md`(레퍼런스, 전사) |

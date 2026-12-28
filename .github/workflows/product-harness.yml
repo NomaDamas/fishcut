@@ -83,4 +83,8 @@ jobs:
       - name: Test the repository tools and public export policy
         run: ./fishcut check --suites --only scripts/tools
       - name: Test the native workspace
+        env:
+          # This runner has 3 cores. The default of 6 workers suits a development Mac; here it runs the tests that open a
+          # browser or an Electron window into their time limits.
+          FISHCUT_TEST_WORKERS: "2"
         run: bun run test

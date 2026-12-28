@@ -1,8 +1,8 @@
 // The first narration on a machine that has no voice model (#1666): the 나레이션 step names the model that is not here and
 // fetches it in place. A real daemon and headless Chromium; the downloader is packages/core/providers/test/fake-hf.ts and
-// the model cache and the registered voices are folders of this test's own, so what the machine has does not matter.
+// the model cache is a folder of this test's own, so what the machine has does not matter.
 import { afterAll, expect, setDefaultTimeout } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
 	installFakeHf,
@@ -23,7 +23,6 @@ browserTest(
 	async () => {
 		const hub = join(root, "hub");
 		const hold = join(root, "hold");
-		const voices = join(root, "voices");
 		const bin = join(root, "bin");
 		const PATH = installFakeHf(bin);
 		for (const tool of ["uv", "uvx"]) rmSync(join(bin, tool));
@@ -37,7 +36,6 @@ browserTest(
 				),
 				PATH,
 				HF_HUB_CACHE: hub,
-				TTS_VOICE_DIR: voices,
 				FISHCUT_FAKE_HF_HOLD: hold,
 			},
 		});
@@ -51,16 +49,24 @@ browserTest(
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify(body),
 			});
-		const open = async (style: string) => {
+		const open = async (frame: string, style: string, speaker?: string) => {
 			const { project } = (await post("/api/projects/open", {
 				create: true,
 			})) as { project: { id: string } };
 			await post(`/api/projects/${project.id}/apply`, {
 				commands: [
-					{ type: "frame.apply", params: { frame: "letterbox", style } },
+					{ type: "frame.apply", params: { frame, style } },
 					{
 						type: "script.set",
-						params: { lines: [{ id: "l1", text: "처음 만드는 나레이션" }] },
+						params: {
+							lines: [
+								{
+									id: "l1",
+									text: "처음 만드는 나레이션",
+									...(speaker ? { speaker } : {}),
+								},
+							],
+						},
 					},
 				],
 				label: "대본",
@@ -85,7 +91,7 @@ browserTest(
 			page.evaluate(() => window.dispatchEvent(new Event("focus")));
 		try {
 			await page.goto(await daemon.launchUrl());
-			const revision = await open("dev-demo");
+			const revision = await open("letterbox", "dev-demo");
 			// before anything is pressed: the model's name, what it lacks and the way to it
 			await row("supertonic-3").waitFor();
 			expect(await row("supertonic-3").innerText()).toMatch(
@@ -134,30 +140,31 @@ browserTest(
 
 			// a narration made with one model, then another one picked that is not here: the pick outlives its download
 			const picked = page.getByTestId("tts-model");
-			await page.locator("[data-testid=voice-settings] > summary").click();
-			await picked.selectOption("fake-tts-model");
-			await page.getByTestId("align-model").selectOption("fake-align-model");
+			const pickFake = async () => {
+				await page.locator("[data-testid=voice-settings] > summary").click();
+				await picked.selectOption("fake-tts-model");
+				await page.getByTestId("align-model").selectOption("fake-align-model");
+			};
+			await pickFake();
 			await make.click();
 			expect((await narrationOutcome(page)).state).toBe("aligned");
 			await openStep(page, "narration");
-			await picked.selectOption("qwen3-tts-customvoice-1.7b");
-			await row("qwen3-tts-customvoice-1.7b").getByText("모델 받기").click();
-			await gone("qwen3-tts-customvoice-1.7b");
-			expect(await picked.inputValue()).toBe("qwen3-tts-customvoice-1.7b");
-
-			// the daemon reads this style with a voice registered here, not with the model the settings name: the row is
-			// the one it asked for, and a model that came from elsewhere (a terminal) takes it away with the focus
-			mkdirSync(join(voices, "aiden"), { recursive: true });
-			for (const f of ["ref.wav", "ref.txt"])
-				writeFileSync(join(voices, "aiden", f), "fixture");
-			await open("fact-narration");
-			await make.waitFor();
-			expect(await row("qwen3-tts-base-1.7b").count()).toBe(0);
-			await make.click();
-			await row("qwen3-tts-base-1.7b").waitFor();
-			await writeModel(hub, "qwen3-tts-base-1.7b");
-			await comeBack();
+			await picked.selectOption("qwen3-tts-base-1.7b");
+			await row("qwen3-tts-base-1.7b").getByText("모델 받기").click();
 			await gone("qwen3-tts-base-1.7b");
+			expect(await picked.inputValue()).toBe("qwen3-tts-base-1.7b");
+
+			// a speaker of the style reads with a model of its own, which the settings do not name: the row is the one the
+			// daemon asked for, and a model that came from elsewhere (a terminal) takes it away with the focus
+			await open("fullscreen", "hey-claude", "aiden");
+			await pickFake();
+			await until(() => make.isEnabled(), "the narration button");
+			expect(await row("qwen3-tts-customvoice-1.7b").count()).toBe(0);
+			await make.click();
+			await row("qwen3-tts-customvoice-1.7b").waitFor();
+			await writeModel(hub, "qwen3-tts-customvoice-1.7b");
+			await comeBack();
+			await gone("qwen3-tts-customvoice-1.7b");
 			expect(await status.getAttribute("data-state")).toBe("none");
 		} finally {
 			await close();

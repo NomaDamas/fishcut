@@ -19,14 +19,11 @@ import { VoicePresetStore } from "../src/speech/voice-presets.ts";
 
 let root: string;
 let presets: VoicePresetStore;
-const previous = process.env.TTS_VOICE_DIR;
 const set = loadProviders({});
 
 beforeAll(() => {
 	root = mkdtempSync(join(tmpdir(), "fc-voice-rate."));
 	presets = new VoicePresetStore(root);
-	// no clone voice is registered here, whatever this machine has: a style's `if_registered` stays unused
-	process.env.TTS_VOICE_DIR = join(root, "no-voices");
 	presets.save({
 		id: "my.slow-f1",
 		label: "느린 F1",
@@ -46,8 +43,6 @@ beforeAll(() => {
 	});
 });
 afterAll(() => {
-	if (previous === undefined) delete process.env.TTS_VOICE_DIR;
-	else process.env.TTS_VOICE_DIR = previous;
 	rmSync(root, { recursive: true, force: true });
 });
 
@@ -56,7 +51,7 @@ function ask(params: { [key: string]: Json }, language: string | null = "ko") {
 	const project = {
 		doc: { ...(language ? { language } : {}) },
 	} as unknown as Project;
-	const r = narratorRequest(set, project, params, presets);
+	const r = narratorRequest(set, project, params, presets, undefined);
 	return {
 		lang: r.lang,
 		model: r.narrator.model.id,

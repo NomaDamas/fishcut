@@ -438,7 +438,7 @@ export type Gh = (
 
 /** Runs the `gh` on PATH. */
 export const runGh: Gh = (args, timeoutMs) => {
-	if (!Bun.which("gh")) return null;
+	if (!Bun.which("gh", { PATH: process.env.PATH ?? "" })) return null;
 	const r = spawnSync("gh", [...args], {
 		encoding: "utf8",
 		timeout: timeoutMs,
@@ -724,9 +724,10 @@ export function indexedAudio(
 ): { total: number; missing: string[] } | null {
 	const lines = indexLines(audioDir);
 	if (!lines) return null;
+	const pack = audioPackDir(audioDir, env);
 	const missing = lines
 		.map((l) => String((JSON.parse(l) as { path?: unknown }).path ?? ""))
-		.filter((p) => libraryAudioFile(audioDir, p, env) === undefined);
+		.filter((p) => libraryAudioFile(audioDir, p, env, pack) === undefined);
 	return { total: lines.length, missing };
 }
 
@@ -752,7 +753,7 @@ export async function checkPack(opts: {
 	const errors: string[] = [];
 	const places: Record<string, number> = {};
 	for (const f of manifest.files) {
-		const file = libraryAudioFile(opts.audioDir, `audio/${f.path}`, env);
+		const file = libraryAudioFile(opts.audioDir, `audio/${f.path}`, env, dir);
 		if (!file) {
 			errors.push(`missing ${f.path}`);
 			continue;

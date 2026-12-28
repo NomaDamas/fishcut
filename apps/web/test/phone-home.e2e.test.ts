@@ -647,6 +647,26 @@ browserTest(
 			expect(first?.y).toBeGreaterThanOrEqual(
 				(over?.y ?? Number.NaN) + (over?.height ?? Number.NaN),
 			);
+			// what may be asked next is the same for every video: an AI's edit and a length over a minute bring no other words
+			const moved = setup.daemon.projects.get(working).apply({
+				commands: {
+					type: "segment.move",
+					params: { segment_id: "seg-caption", at_us: 60_000_000 },
+				},
+				actor: "ai",
+				label: "자막 옮기기",
+			});
+			expect(moved.ok).toBe(true);
+			await page
+				.getByTestId("phone-ai-edit")
+				.getByText("자막 옮기기")
+				.waitFor();
+			expect(
+				await page
+					.getByRole("list", { name: "추천 요청" })
+					.getByRole("button")
+					.allInnerTexts(),
+			).toEqual(["첫 3초를 더 세게", "나레이션을 차분하게"]);
 			await back();
 			// read on its page: no news, and the home's prompt is for a new video again
 			await until(

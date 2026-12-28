@@ -121,6 +121,27 @@ test("a ChatGPT account whose plan other apps may not use is told so, with what 
 	expect(said).not.toContain("{");
 });
 
+test("an OpenAI API account without credits gets a billing explanation", () => {
+	const said = runtimeErrorOf(
+		"OpenAI API error (429): You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing/.",
+	);
+	expect(said).toContain("OpenAI API 크레딧이 없어 요청하지 못했습니다");
+	expect(said).toContain(
+		"https://platform.openai.com/settings/organization/billing/",
+	);
+	expect(said).toEndWith("(openai_api_no_credits)");
+	expect(said).not.toContain("You have no credits remaining");
+	expect(runtimeErrorOf("insufficient_quota", "openai-api")).toContain(
+		"OpenAI API 크레딧이 없어 요청하지 못했습니다",
+	);
+});
+
+test("a non-OpenAI quota error keeps its provider-neutral explanation", () => {
+	const said = runtimeErrorOf("Anthropic error: insufficient_quota");
+	expect(said).not.toContain("OpenAI API 크레딧");
+	expect(said).toContain("insufficient_quota");
+});
+
 let root: string;
 let env: Record<string, string | undefined>;
 beforeEach(() => {

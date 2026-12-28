@@ -17,6 +17,7 @@ import {
 /** One sound at a time from a list: a press plays it, a second press stops it, and leaving the panel stops it. */
 export function useListen(setError: (error: string | null) => void) {
 	const [playing, setPlaying] = useState<string | null>(null);
+	const [loading, setLoading] = useState<string | null>(null);
 	const player = useRef<HTMLAudioElement | null>(null);
 	useEffect(
 		() => () => {
@@ -27,21 +28,46 @@ export function useListen(setError: (error: string | null) => void) {
 	const listen = (key: string, url: string) => {
 		player.current?.pause();
 		if (playing === key) {
+			player.current = null;
 			setPlaying(null);
+			setLoading(null);
 			return;
 		}
-		const ended = () => setPlaying((p) => (p === key ? null : p));
+		const ended = () => {
+			if (player.current === audio) player.current = null;
+			setPlaying((p) => (p === key ? null : p));
+			setLoading((p) => (p === key ? null : p));
+		};
 		const audio = new Audio(url);
 		audio.onended = ended;
+		audio.onplaying = () => {
+			if (player.current === audio) setLoading(null);
+		};
+		audio.onwaiting = () => {
+			if (player.current === audio) setLoading(key);
+		};
+		audio.onstalled = () => {
+			if (player.current === audio) setLoading(key);
+		};
+		audio.onerror = () => {
+			ended();
+			if (player.current === audio) setLoading(null);
+		};
 		player.current = audio;
 		setPlaying(key);
+		setLoading(key);
 		setError(null);
-		audio.play().catch((e) => {
-			ended();
-			if (player.current === audio) setError(playFailure(e));
-		});
+		void audio.play().then(
+			() => {
+				if (player.current === audio) setLoading(null);
+			},
+			(e) => {
+				ended();
+				if (player.current === audio) setError(playFailure(e));
+			},
+		);
 	};
-	return { playing, listen };
+	return { playing, loading, listen };
 }
 
 /** A sound of a list: press its name to hear it, + puts it at the playhead; `children` stand between the two. */
@@ -52,6 +78,7 @@ export function SoundRow({
 	by,
 	us,
 	playing,
+	loading = false,
 	onListen,
 	busy,
 	onAdd,
@@ -67,6 +94,8 @@ export function SoundRow({
 	by: string;
 	us: number;
 	playing: boolean;
+	/** The preview file is still being fetched or buffering. */
+	loading?: boolean;
 	onListen(): void;
 	/** The sound that is being fetched; only one at a time. */
 	busy: string | null;
@@ -92,12 +121,25 @@ export function SoundRow({
 				className="library-row-main"
 				data-testid={`${list}-listen-${id}`}
 				aria-pressed={playing}
+				aria-busy={loading}
 				disabled={!available}
-				title={available ? press : "이 기기에 파일이 없습니다"}
+				title={
+					!available
+						? "이 기기에 파일이 없습니다"
+						: loading
+							? "미리듣기 불러오는 중"
+							: press
+				}
 				onClick={onListen}
 			>
 				<span className="library-cover">
-					{playing ? <PauseIcon /> : <Cover />}
+					{loading ? (
+						<LoaderIcon spinning />
+					) : playing ? (
+						<PauseIcon />
+					) : (
+						<Cover />
+					)}
 				</span>
 				<span className="bin-card-text">
 					<b>{name}</b>

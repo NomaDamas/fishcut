@@ -515,7 +515,7 @@ describe("the routes", () => {
 		}
 		const canceled = await window("DELETE");
 		expect(canceled.body.sign_in?.needs_code).toBeUndefined();
-		expect(fetch(opened)).rejects.toThrow();
+		await expect(fetch(opened)).rejects.toThrow();
 		expectNoAddress(started, canceled);
 	});
 
@@ -540,7 +540,7 @@ describe("the routes", () => {
 		expect(again).toBe(page as string);
 		expect(await (await fetch(page as string)).text()).toContain(CODE);
 		await socket("DELETE");
-		expect(fetch(page as string)).rejects.toThrow();
+		await expect(fetch(page as string)).rejects.toThrow();
 		expectNoAddress(...asked);
 	});
 

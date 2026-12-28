@@ -5,6 +5,7 @@ import type { Asset, Segment } from "@fishcut/core/document";
 import { useEffect, useRef, useState } from "react";
 import { loadPeaks, type Peaks } from "@/shared/lib";
 import { whileLive } from "@/shared/lib/while-live.ts";
+import { LoaderIcon } from "@/shared/ui";
 import { waveColumns } from "../lib/waveform.ts";
 
 /** Visible range of the lanes in lane px (0 = time 0), as the timeline scroll shows it. */
@@ -39,16 +40,21 @@ export function Waveform({
 	strip?: boolean;
 }) {
 	const [peaks, setPeaks] = useState<Peaks | null>(null);
+	const [peakState, setPeakState] = useState<"loading" | "ready" | "empty">(
+		"loading",
+	);
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const sha = asset.source?.sha256;
-	useEffect(
-		() =>
-			whileLive(loadPeaks(projectId, asset.id, sha), (p) =>
-				// a file without a sound stream answers no peaks: nothing to draw
-				setPeaks(p && p.values.length > 0 ? p : null),
-			),
-		[projectId, asset.id, sha],
-	);
+	useEffect(() => {
+		setPeaks(null);
+		setPeakState("loading");
+		return whileLive(loadPeaks(projectId, asset.id, sha), (p) => {
+			// a file without a sound stream answers no peaks: nothing to draw
+			const next = p && p.values.length > 0 ? p : null;
+			setPeaks(next);
+			setPeakState(next ? "ready" : "empty");
+		});
+	}, [projectId, asset.id, sha]);
 
 	const margin = view.to - view.from;
 	const from = Math.max(
@@ -82,7 +88,20 @@ export function Waveform({
 		}
 	}, [peaks, segment, pxPerSecond, from, span, strip]);
 
-	if (!peaks || span <= 0) return null;
+	if (span <= 0) return null;
+	if (!peaks) {
+		return peakState === "loading" ? (
+			<span
+				className={`tl-wave-loading${strip ? " is-strip" : ""}`}
+				role="status"
+				aria-label="파형 불러오는 중"
+				data-testid="waveform-loading"
+				style={{ left: from, width: span }}
+			>
+				<LoaderIcon spinning inline size={12} />
+			</span>
+		) : null;
+	}
 	return (
 		<canvas
 			ref={canvas}

@@ -62,7 +62,7 @@ bun apps/web/build.ts
 
 에이전트는 [fishcut 스킬](.agents/skills/fishcut/SKILL.md)에서 시작합니다. 전할 메시지를 먼저 제안하고, 사람이 대본을 승인한 뒤에 음성과 편집을 만듭니다. CLI도 이 순서를 지킵니다. `speech synthesize`, `export`, `publish upload`는 필요한 승인이 기록될 때까지 멈춥니다.
 
-Pi를 바탕으로 한 내장 에이전트도 있습니다. 쓸 모델은 앱 설정의 「모델과 연결」에서 연결합니다. ChatGPT, GitHub Copilot, Grok, Kimi, Meta 구독으로 로그인하거나, API 키를 넣거나, Ollama처럼 내 컴퓨터에서 도는 서버를 고르세요. Pi에 이미 설정한 모델도 그대로 나옵니다. 그다음 인자 없이 `./fishcut`을 실행하거나 편집기의 AI 작업실을 여세요.
+Pi를 바탕으로 한 내장 에이전트도 있습니다. 쓸 모델은 앱 설정의 「모델과 연결」에서 연결합니다. ChatGPT, GitHub Copilot, Grok, Kimi, Meta 구독으로 로그인하거나, API 키를 별도 연결로 넣거나, Ollama처럼 내 컴퓨터에서 도는 서버를 고르세요. ChatGPT 구독과 OpenAI API 연결은 함께 둘 수 있습니다. Pi에 이미 설정한 모델도 그대로 나옵니다. 그다음 인자 없이 `./fishcut`을 실행하거나 편집기의 AI 작업실을 여세요.
 
 ## 모든 편집은 명령입니다
 

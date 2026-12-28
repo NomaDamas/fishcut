@@ -32,6 +32,7 @@ import {
 	Button,
 	Collection,
 	KeyMissingRow,
+	LoaderIcon,
 	PlusIcon,
 	SearchIcon,
 	Tabs,
@@ -71,6 +72,8 @@ const seconds = (ms: number) =>
 
 const keyOf = (item: VisualItem) => `${item.source}/${item.id}`;
 
+type PreviewState = "idle" | "loading" | "playing" | "error";
+
 export function VisualSearch({
 	projectId,
 	doc,
@@ -92,6 +95,9 @@ export function VisualSearch({
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const [adding, setAdding] = useState<{ [key: string]: string }>({});
+	const [previewStates, setPreviewStates] = useState<{
+		[key: string]: PreviewState;
+	}>({});
 	const [waiting, setWaiting] = useState<string[]>([]);
 	const alive = useRef(true);
 	useEffect(
@@ -135,6 +141,7 @@ export function VisualSearch({
 		setItems([]);
 		setPage(0);
 		setSearched("");
+		setPreviewStates({});
 	};
 	const pickKind = (k: VisualKind) => {
 		setKind(k);
@@ -216,6 +223,10 @@ export function VisualSearch({
 				`[data-testid="visual-search-results"] [data-result-key="${key}"]`,
 			)
 			?.focus();
+	};
+	const setPreviewState = (key: string, state: PreviewState) => {
+		if (!alive.current) return;
+		setPreviewStates((current) => ({ ...current, [key]: state }));
 	};
 
 	const onResultsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -342,6 +353,7 @@ export function VisualSearch({
 				{items.map((item, index) => {
 					const key = keyOf(item);
 					const state = adding[key];
+					const previewState = previewStates[key] ?? "idle";
 					const nc = !item.license_commercial;
 					const optionProps = {
 						role: "option" as const,
@@ -360,7 +372,11 @@ export function VisualSearch({
 							{...optionProps}
 							onFocus={() => setActiveItemKey(key)}
 						>
-							<span className={s.thumb}>
+							<span
+								className={s.thumb}
+								data-preview-state={previewState}
+								aria-busy={previewState === "loading"}
+							>
 								<img
 									src={item.preview}
 									alt=""
@@ -375,11 +391,37 @@ export function VisualSearch({
 										loop
 										playsInline
 										preload="none"
-										onMouseEnter={(e) =>
-											void e.currentTarget.play().catch(() => {})
-										}
-										onMouseLeave={(e) => e.currentTarget.pause()}
+										onMouseEnter={(e) => {
+											const video = e.currentTarget;
+											setPreviewState(key, "loading");
+											void video.play().then(
+												() =>
+													setPreviewState(
+														key,
+														video.paused ? "idle" : "playing",
+													),
+												() => setPreviewState(key, "error"),
+											);
+										}}
+										onMouseLeave={(e) => {
+											e.currentTarget.pause();
+											setPreviewState(key, "idle");
+										}}
+										onPlaying={() => setPreviewState(key, "playing")}
+										onWaiting={() => setPreviewState(key, "loading")}
+										onStalled={() => setPreviewState(key, "loading")}
+										onError={() => setPreviewState(key, "error")}
 									/>
+								) : null}
+								{previewState === "loading" ? (
+									<span className={s.previewStatus} role="status">
+										<LoaderIcon spinning inline size={12} /> 미리보기 불러오는
+										중
+									</span>
+								) : previewState === "error" ? (
+									<span className={s.previewStatus} role="status">
+										<WarningIcon /> 미리보기를 재생하지 못했습니다
+									</span>
 								) : null}
 								{item.duration_ms ? (
 									<i className={s.duration}>{seconds(item.duration_ms)}</i>
@@ -411,7 +453,7 @@ export function VisualSearch({
 										className={s.state}
 										data-testid={`visual-result-${item.id}-state`}
 									>
-										{state}
+										<LoaderIcon spinning inline size={10} /> {state}
 									</i>
 								) : null}
 							</span>

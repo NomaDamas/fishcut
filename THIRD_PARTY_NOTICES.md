@@ -828,6 +828,14 @@ library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.
 ```
 
+### uv (uv, uvx)
+
+`fishcut.app`은 uv 0.14.0 공식 배포 파일의 `uv`, `uvx`를 고치지 않고 `Contents/Resources/fishcut/uv/libexec/`에 함께 넣습니다(#2809). 라이선스는 MIT OR Apache-2.0입니다. 저장소에는 들어 있지 않고, 앱을 묶을 때 받습니다.
+
+- 버전, 배포 파일 주소, sha256의 정본은 `apps/desktop/uv.json`입니다. 배포 파일: https://files.pythonhosted.org/packages/4f/b6/53273f03693939d28b735d44d37dadd578187efefab8f91e1b3fdfb5dbfe/uv-0.14.0-py3-none-macosx_11_0_arm64.whl
+- 라이선스 원문과 uv에 연결된 Rust 패키지의 목록(이름, 버전, 라이선스, 소스 주소)은 배포 파일에 든 것을 `Contents/Resources/fishcut/uv/licenses/`에 그대로 넣습니다.
+- 소스: https://github.com/astral-sh/uv/tree/0.14.0
+
 ## 배포하지 않고 부르는 프로그램과 모델
 
 이 저장소는 아래 프로그램과 모델을 포함하거나 배포하지 않습니다. 사용자가 설치하거나 스크립트가 처음 쓸 때 받고, 저장소 스크립트는 따로 실행합니다.
@@ -835,7 +843,7 @@ Public License instead of this License.
 | 이름 | 쓰는 곳 | 받는 방법 | 라이선스 |
 |---|---|---|---|
 | rsvg-convert (librsvg) | 로고 SVG를 PNG로 바꾸기(`packages/core/templates/guides/frames/canvas/design.md`) | `brew install librsvg` | LGPL-2.1-or-later |
-| uv | Python 스크립트 실행과 의존성 설치 | `brew install uv` | MIT OR Apache-2.0 |
+| uv | Python 스크립트 실행과 의존성 설치 | 체크아웃에서는 `brew install uv`. 앱에는 들어 있음(위 「uv (uv, uvx)」) | MIT OR Apache-2.0 |
 | Python, RAQM-capable Pillow | list-card 카드, 3D 글자 그림(`list_card.py`, `stage3d/kit/labels.py`) | 외부 `PATH`에 직접 준비 (`brew install python pillow`는 설치 예; 실제 빌드는 `./fishcut check`로 확인) | PSF-2.0, MIT-CMU |
 | Bun | HyperFrames 설치, 아이콘 내보내기 | `brew install oven-sh/bun/bun` | MIT |
 | Node.js | HyperFrames 실행 | `brew install node` | MIT |

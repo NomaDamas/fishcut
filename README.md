@@ -62,7 +62,7 @@ To use it from any other folder, or with only `fishcut.app` installed, connect t
 
 The agent starts from the [fishcut skill](.agents/skills/fishcut/SKILL.md). It proposes the message first and waits for you to approve the script before it makes the voice and the cut. The CLI holds it to that: `speech synthesize`, `export` and `publish upload` stop until the approvals they need are on record.
 
-fishcut also has a built-in agent, based on Pi. Connect a model in the app's settings under 「모델과 연결」: sign in with your ChatGPT, GitHub Copilot, Grok, Kimi or Meta subscription, paste an API key, or pick a local server such as Ollama. Models you already set up in Pi are there too. Then run `./fishcut` with no arguments, or open the AI panel in the editor.
+fishcut also has a built-in agent, based on Pi. Connect a model in the app's settings under 「모델과 연결」: sign in with your ChatGPT, GitHub Copilot, Grok, Kimi or Meta subscription, add an API key as a separate connection, or pick a local server such as Ollama. ChatGPT subscription and OpenAI API connections can coexist. Models you already set up in Pi are there too. Then run `./fishcut` with no arguments, or open the AI panel in the editor.
 
 ## Every edit is a command
 

@@ -113,6 +113,8 @@ import {
 	type Snapshot,
 	uploadDoneLines,
 	uploadProblem,
+	type VideoChannelAnswer,
+	videoChannelLines,
 	withUploadOutcome,
 } from "./publish.ts";
 import { REPORT_LIMIT } from "./publish-report.ts";
@@ -133,7 +135,7 @@ import { proposalLines } from "./template-proposal.ts";
 import { cleanErrors, terminalLines } from "./terminal.ts";
 import { runTextCombos, runTextStyles } from "./text-styles.ts";
 import { run3d, threeDArgv } from "./three-d.ts";
-import { runVoicePresets } from "./voice-presets.ts";
+import { narrationVoiceText, runVoicePresets } from "./voice-presets.ts";
 import { runWorkspace } from "./workspace.ts";
 
 const ids = (list: readonly { readonly id: string }[]) =>
@@ -193,7 +195,7 @@ Commands
   phone revoke <id> [--workspace] disconnect a phone from the selected scope
   export-folder-grant <dir>      a one-time grant that lets the screen's export (the port) write into folder <dir>
                                  (the desktop app runs it after its folder picker; the CLI's own export takes --folder)
-  create [<dir>] [--name N] [--frame F] [--style S] [--aspect A]
+  create [<dir>] [--name N] [--frame F] [--style S] [--aspect A] [--channel C]
                                  create a project (document.json) in <dir> and open it; --frame adds that frame's
                                  tracks in the same call (= apply frame.apply, one undo entry) and takes its canvas;
                                  --style records the script style (it must fit the frame) as the document's style,
@@ -208,7 +210,8 @@ Commands
                                  daemon makes a new folder <projects-dir>/<yymmdd>-<name> (without --name:
                                  <yymmdd>-<hhmm>, and the document is named for that date and time; -2, -3...
                                  when taken; projects-dir is the daemon's $FISHCUT_PROJECTS_DIR or
-                                 ~/.fishcut/projects) and prints its path
+                                 ~/.fishcut/projects) and prints its path. --channel names the channel its video goes
+                                 to, by id or name (publish channel); every way to create a video takes it
   production-file list            list this project's production notes and their SHA-256 values
   production-file read <name> [--offset CHARS]
                                   read a note and its SHA-256; use --offset for pages
@@ -299,14 +302,14 @@ Commands
                                  run by python3 (3.11 or later) on PATH, as the daemon's 3D provider runs it. render
                                  also needs what the cuts' backend draws with: blender and uv, or for toon3d node and
                                  the HyperFrames addon. Everything after 3d is the kit's own (3d --help). No daemon
-  create [<dir>] --from <project> --lang <ko|en> [--name N]
+  create [<dir>] --from <project> --lang <ko|en> [--name N] [--channel C]
                                  make the project's language version (glossary 언어판, #682) as a NEW project: same
                                  frame, pictures, title and segment layout; narration, subtitles, word times and
                                  notes emptied; the script lines stay as the draft to translate (script.set with the
                                  same line ids keeps every bound segment). The source is not changed; the new
                                  document records its id, folder and revision. Prints what is not yet in <lang>
-  create [<dir>] --from <project> --edition [--name N] [--without-draft-changes]
-  create [<dir>] --edition --post <post> [--name N] [--without-draft-changes]
+  create [<dir>] --from <project> --edition [--name N] [--channel C] [--without-draft-changes]
+  create [<dir>] --edition --post <post> [--name N] [--channel C] [--without-draft-changes]
                                  make a new edition (glossary 새 판, #2673) of the project, to change and post again, as
                                  a NEW project: the whole folder is cloned (narration, subtitles, fonts, analysis and
                                  work notes stay) without results, review sheets, approvals, undo history or CapCut draft
@@ -345,7 +348,7 @@ Commands
   voice-presets save <id> --params JSON [--label L]
                                  save my voice preset <id> (my.<name>): {language, model, voice, rate?, voice_mode?,
                                  instruct?}; a rate left out is the model's shared preset rate, else the language estimate
-  voice-presets remove <id>      delete one of mine
+  voice-presets remove <id>      delete one of mine; refused while a channel uses it as its default voice
   readings [show]                읽기 (glossary): per script line the text, the spoken text the voice model is given
                                  (the synthesis's own rule), each stretch read differently with its source and the
                                  Latin-letter words that have no reading
@@ -616,7 +619,12 @@ Commands
                                  narration jobs (= job speech.synthesize / speech.align / speech.sample). sample reads
                                  one script line with a voice to listen to; it changes neither the document nor its
                                  history (an API voice needs "confirm_paid": true). "preset" names a 목소리 프리셋 (voice-presets
-                                 list): its model, voice, instruct and rate, which the other params replace one by one
+                                 list): its model, voice, instruct and rate, which the other params replace one by one.
+                                 Without a voice in the params the default voice of the channel this video goes to reads it
+                                 (publish channel, publish defaults), when it speaks the script's language; else the style's.
+                                 When that voice is a paid one, synthesize needs "confirm_paid": true too
+  speech voice [--params JSON]   which voice synthesize would read with, and why: the same params, and "channel" asks about
+                                 another channel. Makes nothing
   style check [--style S]        check the document against a script style's numeric rules and its frame (title first,
                                  length, first change, screen state, subtitles, card, narration, BGM, timing).
                                  Without --style: the one style that fits the document's frame
@@ -758,6 +766,11 @@ Commands
                                  pinned_template names a saved pinned comment template (publish pinned list): the video then
                                  uses the template's words for each channel (below). Words written in pinned_comment win over it;
                                  "" clears the template, a name that is not saved is refused
+    publish channel [<channel> | none]
+                                 the channel this video goes to (올릴 채널) and the ones to pick from, each with its description and
+                                 default voice; with a channel (id or name) or none it is changed. That channel's default voice
+                                 reads the video's narration. A new edition goes where its original goes, a language version
+                                 starts without one, and an upload keeps its channel for a video that has none
     publish pinned [list]          the saved pinned comment templates (고정 댓글 템플릿): a name and one text for each variant key
                                  (for example ko, en). Services cannot pin a comment through their APIs, so Fishcut never sends one:
                                  it shows the words to post and pin by hand (publish review, and after publish upload --wait)
@@ -769,7 +782,8 @@ Commands
                                  the channel's settings (채널 기본값): description and tags that follow every video, category_id,
                                  privacy_status, and for pinned comments pinned_variant (which variant of a template this
                                  channel uses, chosen by you, never guessed from the video's language) and pinned_overrides
-                                 ({"<template>":"<this channel's own text>"}, null removes one). No params shows them; params is a
+                                 ({"<template>":"<this channel's own text>"}, null removes one), and voice_preset, the default voice
+                                 (기본 목소리) of the videos that go there: an id of voice-presets list. No params shows them; params is a
                                  merge-style patch: a field left out stays, null clears it, an unknown field is refused. A review
                                  shows the pinned comment the channel gets; a template, variant or text that is missing is a problem
     publish exposure <channel> [done]
@@ -1773,6 +1787,26 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				].join("\n") || "No templates",
 			);
 		}
+		const toChannel = command === "create" ? values.channel : undefined;
+		// a channel that is not there stops before a folder is made
+		if (toChannel !== undefined && values.analysis === undefined)
+			await client.requestOk(
+				"GET",
+				`/api/publishing/channels/${encodeURIComponent(toChannel)}/defaults`,
+			);
+		/** The answer of a project just made, once `--channel` is kept as the channel its video goes to (올릴 채널). */
+		const made = async (a: Awaited<ReturnType<typeof openProject>>) => {
+			if (toChannel === undefined) return a;
+			const { id } = a.project as { id: string };
+			const { channel } = await client.requestOk(
+				"POST",
+				`/api/projects/${encodeURIComponent(id)}/publishing/channel`,
+				{ channel: toChannel },
+			);
+			return { ...a, video_channel: channel };
+		};
+		const goesTo =
+			toChannel === undefined ? "" : `; goes to ${terminalText(toChannel)}`;
 		if (
 			command === "create" &&
 			!values.edition &&
@@ -1825,10 +1859,12 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				const { id } = source.project as { id: string };
 				route = `/api/projects/${encodeURIComponent(id)}/edition`;
 			}
-			const a = await client.requestOk(
-				"POST",
-				route,
-				post === undefined ? request : { post, ...request },
+			const a = await made(
+				await client.requestOk(
+					"POST",
+					route,
+					post === undefined ? request : { post, ...request },
+				),
 			);
 			const p = a.project as { id: string; path: string };
 			const r = a.edition as {
@@ -1841,7 +1877,7 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				json,
 				a,
 				[
-					`created a new edition ${p.path} (id ${p.id}) from ${r.of}: ${r.files} files copied; approvals start empty`,
+					`created a new edition ${p.path} (id ${p.id}) from ${r.of}: ${r.files} files copied; approvals start empty${goesTo}`,
 					...r.left_out_links.map(
 						(l) =>
 							`left out the link ${terminalText(l)} (it leads out of the project, or nowhere)`,
@@ -1865,14 +1901,16 @@ export async function run(argv: string[], output: Io): Promise<number> {
 			});
 			const sourceId = (source.project as { id: string }).id;
 			const dir = args[0];
-			const a = await client.requestOk(
-				"POST",
-				`/api/projects/${encodeURIComponent(sourceId)}/language-version`,
-				{
-					language: values.lang,
-					...(dir ? { into: cliPath(io, dir) } : {}),
-					...(values.name ? { name: values.name } : {}),
-				},
+			const a = await made(
+				await client.requestOk(
+					"POST",
+					`/api/projects/${encodeURIComponent(sourceId)}/language-version`,
+					{
+						language: values.lang,
+						...(dir ? { into: cliPath(io, dir) } : {}),
+						...(values.name ? { name: values.name } : {}),
+					},
+				),
 			);
 			const p = a.project as { id: string; path: string };
 			const r = a.language_version as {
@@ -1887,7 +1925,7 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				json,
 				a,
 				[
-					`created the ${values.lang} version ${p.path} (id ${p.id}) from ${(source.project as { path: string }).path}: ${r.removed.narration.length} narration and ${r.removed.subtitles.length} subtitle segments out, ${r.cleared_word_times} word times cleared, ${r.lines} script lines to translate`,
+					`created the ${values.lang} version ${p.path} (id ${p.id}) from ${(source.project as { path: string }).path}: ${r.removed.narration.length} narration and ${r.removed.subtitles.length} subtitle segments out, ${r.cleared_word_times} word times cleared, ${r.lines} script lines to translate${goesTo}`,
 					...checkLines(r.check.items),
 				].join("\n"),
 			);
@@ -1968,7 +2006,16 @@ export async function run(argv: string[], output: Io): Promise<number> {
 		}
 		if (command === "create" && values.analysis !== undefined) {
 			const other = (
-				["frame", "style", "aspect", "from", "lang", "edition", "post"] as const
+				[
+					"frame",
+					"style",
+					"aspect",
+					"from",
+					"lang",
+					"edition",
+					"post",
+					"channel",
+				] as const
 			).find((name) => values[name] !== undefined);
 			if (other || args.length > 0)
 				throw failure(
@@ -2007,6 +2054,10 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				throw failure("usage", "--style goes with create", {
 					next: ["--help"],
 				});
+			if (values.channel !== undefined && command !== "create")
+				throw failure("usage", "--channel goes with create", {
+					next: ["publish", "channel"],
+				});
 			// `--style S` alone starts from the style's own frame; an unknown style stops before any project is made
 			let frame = values.frame;
 			if (command === "create" && values.style && !frame) {
@@ -2032,11 +2083,13 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				throw failure("usage", "--aspect goes with create --frame", {
 					next: ["--help"],
 				});
-			let a = await client.requestOk("POST", "/api/projects/open", {
-				...(dir ? { path: cliPath(io, dir) } : {}),
-				create: command === "create",
-				...(values.name ? { name: values.name } : {}),
-			});
+			let a = await made(
+				await client.requestOk("POST", "/api/projects/open", {
+					...(dir ? { path: cliPath(io, dir) } : {}),
+					create: command === "create",
+					...(values.name ? { name: values.name } : {}),
+				}),
+			);
 			let p = a.project as { id: string; path: string; revision: number };
 			if (frame) {
 				const applied = await client.requestOk(
@@ -2088,7 +2141,7 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				io,
 				json,
 				a,
-				`${command === "create" ? "created" : "opened"} ${p.path} (id ${p.id}, revision ${p.revision})${frame ? `, frame ${frame}${values.aspect ? ` ${values.aspect}` : ""}` : ""}${a.composition ? `, composition ${(a.composition as { dir: string }).dir}/` : ""}${styleReferencesLines(a.style_references)}`,
+				`${command === "create" ? "created" : "opened"} ${p.path} (id ${p.id}, revision ${p.revision})${frame ? `, frame ${frame}${values.aspect ? ` ${values.aspect}` : ""}` : ""}${a.composition ? `, composition ${(a.composition as { dir: string }).dir}/` : ""}${goesTo}${styleReferencesLines(a.style_references)}`,
 			);
 		}
 		if (command === "job-cancel") {
@@ -2169,6 +2222,22 @@ export async function run(argv: string[], output: Io): Promise<number> {
 								)
 								.join("\n")
 						: "no saved words yet",
+				);
+			}
+			if (out.job.type === "publish.channel") {
+				const names = Object.keys(out.job.params).length > 0;
+				const a = await client.requestOk(
+					names ? "POST" : "GET",
+					`${pbase}/publishing/channel`,
+					...(names ? [out.job.params] : []),
+				);
+				return emit(
+					io,
+					json,
+					a,
+					terminalLines(
+						videoChannelLines(a as unknown as VideoChannelAnswer).join("\n"),
+					),
 				);
 			}
 			if (out.job.type === "publish.copy") {
@@ -3388,15 +3457,42 @@ Available selection: ${answer.model == null ? "none" : terminalText(String(answe
 		}
 		if (command === "job" || command === "speech") {
 			const sub = args[0];
+			if (command === "speech" && sub === "voice") {
+				const asked = values.params ? parseJson(values.params, "--params") : {};
+				const query = new URLSearchParams(
+					Object.entries(asked as object).map(([k, v]): [string, string] => [
+						k,
+						String(v),
+					]),
+				);
+				const a = await client.requestOk(
+					"GET",
+					`${base}/speech/voice?${query}`,
+				);
+				return emit(
+					io,
+					json,
+					a,
+					terminalLines(
+						narrationVoiceText(
+							a as unknown as Parameters<typeof narrationVoiceText>[0],
+						),
+					),
+				);
+			}
 			if (
 				command === "speech" &&
 				sub !== "synthesize" &&
 				sub !== "align" &&
 				sub !== "sample"
 			)
-				throw failure("usage", "speech needs synthesize, align or sample", {
-					next: ["jobs", "--types"],
-				});
+				throw failure(
+					"usage",
+					"speech needs voice, synthesize, align or sample",
+					{
+						next: ["jobs", "--types"],
+					},
+				);
 			const type = command === "speech" ? `speech.${sub}` : sub;
 			if (!type)
 				throw failure("usage", "job needs a job type", {
@@ -3670,6 +3766,7 @@ function emitJob(
 				loudness_delta_lu?: unknown;
 				loudness_warning?: unknown;
 				true_peak_dbtp?: unknown;
+				voice_note?: unknown;
 		  }
 		| null
 		| undefined;
@@ -3690,6 +3787,8 @@ function emitJob(
 			`${job.id} ${job.type} ${job.status} ${Math.round(job.progress * 100)}%${typeof result?.path === "string" ? ` ${result.path}` : ""}${audioMetrics}${jobError ? ` error: ${jobError}` : ""}`,
 		),
 	);
+	if (typeof result?.voice_note === "string")
+		io.out(terminalLines(result.voice_note));
 	const why = job.status === "failed" ? asFailure(job.failure) : undefined;
 	if (why) {
 		for (const line of causeLines(why.details)) io.err(line);

@@ -27,7 +27,7 @@ import {
 	type ScenarioReport,
 } from "../../../scripts/proof/e2e/scenario.ts";
 import { ERROR_SENTENCES } from "../src/shared/lib/error-sentences.ts";
-import { createProject, snapshot } from "./edit-helpers.ts";
+import { createProject, pickChannel, snapshot } from "./edit-helpers.ts";
 import { CLIP_SOURCE } from "./fixture-project.ts";
 
 export interface PublishPanelScenarioOptions {
@@ -455,14 +455,13 @@ export async function runPublishPanelScenario(
 							`https://www.facebook.com/connect/login_success.html#access_token=${CANARY.igUser}&state=${state}`,
 						);
 					await page.getByTestId("publish-ig-complete").click();
-					const select = page.getByTestId("publish-channel");
-					const igOption = select
-						.locator("option")
-						.filter({ hasText: "Instagram" });
-					await igOption.waitFor({ state: "attached", timeout: 6000 });
-					await select.selectOption(
-						(await igOption.getAttribute("value")) ?? "",
-					);
+					const instagram = await until(async () => {
+						const { channels } = (await o.daemon.json("/api/publishing")) as {
+							channels: { id: string; platform: string }[];
+						};
+						return channels.find((c) => c.platform === "instagram")?.id;
+					}, "the Instagram channel");
+					await pickChannel(page, instagram);
 					assert.equal(await timing.inputValue(), "now");
 					await page.getByTestId("publish-ig-trial").selectOption("MANUAL");
 					await page.getByTestId("publish-ig-offset").fill("0");

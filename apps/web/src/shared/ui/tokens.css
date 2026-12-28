@@ -210,6 +210,12 @@
 	   the theme */
 	--swatch-dark: #000000;
 	--swatch-light: #ffffff;
+	/* a service's tile (ServiceTile): a plain glyph on the service's colour, the same in both themes */
+	--tile-ink: #ffffff;
+	--tile-other: #6b6b70;
+	--tile-youtube: #e5322d;
+	--tile-instagram: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
+	--tile-tiktok: #111114;
 	/* the coral, deepened in light to pass 3:1 on the white panel (dark keeps #f37882). In light a white ring
 	   carries it over the dark fixed-colour clips, where no one line colour reaches 3:1 on both */
 	--playhead: #d93d52;
@@ -596,12 +602,6 @@
 	--fill-1: rgb(29 29 31 / 0.04);
 	--fill-2: rgb(29 29 31 / 0.05);
 	--fill-3: rgb(29 29 31 / 0.06);
-	/* the 게시 section's service tiles: a plain glyph on each service's colour, the same in both themes */
-	--tile-ink: #ffffff;
-	--tile-other: #6b6b70;
-	--tile-youtube: #e5322d;
-	--tile-instagram: linear-gradient(135deg, #f58529, #dd2a7b 55%, #8134af);
-	--tile-tiktok: #111114;
 }
 
 :root[data-theme="dark"] :is(.settings-view, .settings-dialog) {

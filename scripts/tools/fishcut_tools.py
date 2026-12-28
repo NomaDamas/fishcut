@@ -550,7 +550,7 @@ SOFTWARE."""
 
 NOT_SHIPPED = [
     ("rsvg-convert (librsvg)", "로고 SVG를 PNG로 바꾸기(`packages/core/templates/guides/frames/canvas/design.md`)", "`brew install librsvg`", "LGPL-2.1-or-later"),
-    ("uv", "Python 스크립트 실행과 의존성 설치", "`brew install uv`", "MIT OR Apache-2.0"),
+    ("uv", "Python 스크립트 실행과 의존성 설치", "체크아웃에서는 `brew install uv`. 앱에는 들어 있음(위 「uv (uv, uvx)」)", "MIT OR Apache-2.0"),
     ("Python, RAQM-capable Pillow", "list-card 카드, 3D 글자 그림(`list_card.py`, `stage3d/kit/labels.py`)",
      "외부 `PATH`에 직접 준비 (`brew install python pillow`는 설치 예; 실제 빌드는 `./fishcut check`로 확인)", "PSF-2.0, MIT-CMU"),
     ("Bun", "HyperFrames 설치, 아이콘 내보내기", "`brew install oven-sh/bun/bun`", "MIT"),
@@ -761,13 +761,17 @@ def lock_packages(text: str, shipped: frozenset[str] = frozenset(),
         out.add((name, version, platform))
     return sorted(out)
 
-def script_dependencies(text: str) -> list[str]:
-    """The dependencies a PEP 723 header declares."""
+def script_header(text: str) -> dict:
+    """The fields a PEP 723 header declares, or {} without one."""
     m = PEP723.search(text)
     if not m:
-        return []
+        return {}
     body = "\n".join(line[2:] if line.startswith("# ") else line.lstrip("#") for line in m.group(1).splitlines())
-    return list(tomllib.loads(body).get("dependencies", []))
+    return tomllib.loads(body)
+
+def script_dependencies(text: str) -> list[str]:
+    """The dependencies a PEP 723 header declares."""
+    return list(script_header(text).get("dependencies", []))
 
 def python_dependencies(root: Path, files: list[str]) -> dict[str, dict[str, set[str]]]:
     """Normalized package name -> the requirement strings that name it and the files that declare it."""
@@ -873,6 +877,24 @@ def bundled_ffmpeg_notice(root: Path, files: list[str]) -> list[str]:
                 f"`{gpl}`(FFmpeg 소스의 `COPYING.GPLv2`)와 같은 글입니다.", "",
                 "```text", *(root / gpl).read_text(encoding="utf-8").rstrip("\n").split("\n"), "```", ""]
     return out
+
+
+UV_PIN = "apps/desktop/uv.json"
+
+
+def bundled_uv_notice(root: Path, files: list[str]) -> list[str]:
+    """The notice of the uv release fishcut.app carries (#2809), from its pin. Its license texts and the list of the
+    packages linked into it are in the release file, and stage.ts puts them beside the programs."""
+    if UV_PIN not in files:
+        return []
+    pin = json.loads((root / UV_PIN).read_text(encoding="utf-8"))
+    return ["### uv (uv, uvx)", "",
+            f"`fishcut.app`은 uv {pin['version']} 공식 배포 파일의 `uv`, `uvx`를 고치지 않고 `Contents/Resources/fishcut/uv/libexec/`에 "
+            f"함께 넣습니다(#2809). 라이선스는 {pin['license']}입니다. 저장소에는 들어 있지 않고, 앱을 묶을 때 받습니다.", "",
+            f"- 버전, 배포 파일 주소, sha256의 정본은 `{UV_PIN}`입니다. 배포 파일: {pin['url']}",
+            "- 라이선스 원문과 uv에 연결된 Rust 패키지의 목록(이름, 버전, 라이선스, 소스 주소)은 배포 파일에 든 것을 "
+            "`Contents/Resources/fishcut/uv/licenses/`에 그대로 넣습니다.",
+            f"- 소스: https://github.com/astral-sh/uv/tree/{pin['version']}", ""]
 
 
 def notices_text(root: Path, cache: dict,
@@ -1087,6 +1109,7 @@ def notices_text(root: Path, cache: dict,
             f"날짜({PIN[:10]}) 전에 올라온 가장 높은 버전에서 라이선스를 봤습니다.", "", *md_table(PY_HEAD, rows), ""]
 
     out += bundled_ffmpeg_notice(root, files)
+    out += bundled_uv_notice(root, files)
     out += ["## 배포하지 않고 부르는 프로그램과 모델", "",
             "이 저장소는 아래 프로그램과 모델을 포함하거나 배포하지 않습니다. 사용자가 설치하거나 스크립트가 처음 쓸 때 "
             "받고, 저장소 스크립트는 따로 실행합니다.", "",

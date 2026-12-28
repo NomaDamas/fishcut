@@ -27,6 +27,7 @@ import { daemon } from "@/shared/api";
 import { thumbnail } from "@/shared/lib";
 import { Button, LoaderIcon } from "@/shared/ui";
 import { FileInput } from "@/shared/ui/FileInput.tsx";
+import { Select } from "@/shared/ui/Select.tsx";
 import { Section } from "./Section.tsx";
 
 /** The picture of a clip at segment-local `t` (the timeline thumbnail), as stats; undefined when it cannot be read. */
@@ -229,13 +230,13 @@ export function AdjustTab({
 			</Section>
 			<Section title="색상 맞춤" testId="inspector-adjust-match">
 				<div className="insp-action-row">
-					<select
+					<Select
 						className="insp-input"
 						aria-label="맞출 조각"
 						data-testid="adjust-match-ref"
 						value={ref?.id ?? ""}
 						disabled={others.length === 0}
-						onChange={(e) => setReference(e.target.value)}
+						onPick={setReference}
 					>
 						{others.length === 0 ? (
 							<option value="">다른 조각 없음</option>
@@ -248,7 +249,7 @@ export function AdjustTab({
 								</option>
 							);
 						})}
-					</select>
+					</Select>
 					{action(
 						"adjust-match",
 						"맞추기",

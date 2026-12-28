@@ -19,6 +19,7 @@ export const DEFAULTS_FIELDS = [
 	"privacy_status",
 	"pinned_variant",
 	"pinned_overrides",
+	"voice_preset",
 ] as const;
 
 /** YouTube's description limit in characters (a longer one is refused by `problems` in any case). */
@@ -34,11 +35,13 @@ const has = (patch: object, key: (typeof DEFAULTS_FIELDS)[number]): boolean =>
 /**
  * The settings after the patch. `undefined` means the channel has no settings left (the stored `defaults` is then removed).
  * `templates` are the saved pinned comment templates: a channel's own text can only be for a template that exists.
+ * `voicePresets` are the ids of the voice presets this computer has, for the same reason.
  */
 export function applyDefaultsPatch(
 	current: ChannelDefaults | undefined,
 	patch: unknown,
 	templates: readonly PinnedTemplate[],
+	voicePresets: readonly string[] = [],
 ): ChannelDefaults | undefined {
 	if (typeof patch !== "object" || patch === null || Array.isArray(patch))
 		throw bad(
@@ -130,6 +133,15 @@ export function applyDefaultsPatch(
 			if (Object.keys(merged).length === 0) delete next.pinnedOverrides;
 			else next.pinnedOverrides = merged;
 		}
+	}
+	if (has(p, "voice_preset")) {
+		const v = p.voice_preset;
+		if (v === null || v === "") delete next.voicePreset;
+		else if (typeof v !== "string" || !voicePresets.includes(v))
+			throw bad(
+				`voice_preset is the id of a voice preset of this computer (${voicePresets.join(", ")}), or null to clear it`,
+			);
+		else next.voicePreset = v;
 	}
 	return Object.keys(next).length > 0 ? next : undefined;
 }

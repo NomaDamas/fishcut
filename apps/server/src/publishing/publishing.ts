@@ -21,12 +21,15 @@
 //   POST /api/publishing/drive/disconnect         forgets the Google Drive connection (#1591): the token is deleted, Google is not asked to revoke
 //   /api/publishing/tiktok-business               separate Accounts and Discovery grants (tiktok-business.ts)
 //   GET|POST /api/projects/:id/publishing/copy   the saved words of the project (`pinned_template` names a pinned comment template)
+//   GET|POST /api/projects/:id/publishing/channel   the channel the video goes to (glossary 올릴 채널, #2290) and the ones to pick from;
+//                                                POST {channel: id or name, or null for none}. Reads the state file, never the keychain
 //   POST /api/publishing/videos                  {action: join | apart | regroup, posts}  which posts the 지표 page counts
 //                                                as one video (#2686); a post is its id or its address
 //   GET|POST /api/publishing/pinned-templates    the saved pinned comment templates (glossary 고정 댓글 템플릿, #1867); POST {name, variants}
 //                                                creates or replaces one; DELETE .../pinned-templates/:name removes it
 //   GET|POST /api/publishing/channels/:ref/defaults   the channel's settings (glossary 채널 기본값): description, tags, category_id,
-//                                                privacy_status, pinned_variant, pinned_overrides; POST is a merge-style patch (null clears)
+//                                                privacy_status, pinned_variant, pinned_overrides, voice_preset (its 기본 목소리, #2290); POST is a
+//                                                merge-style patch (null clears)
 //   POST /api/publishing/channels/:ref/exposure-check   keeps that the person went through the service's exposure settings now
 //                                                (glossary 노출 점검, #2203); asks the service nothing
 //
@@ -421,6 +424,8 @@ export async function publishingRoute(
 	openProjects: () => readonly Pick<Project, "dir" | "id">[] = () => [],
 	/** A window or the socket of this computer asks, to which a folder that is gone means something. */
 	thisComputer = local,
+	/** The ids a channel's `voice_preset` may name. */
+	voicePresets: () => readonly string[] = () => [],
 ): Promise<Json | undefined> {
 	const only = () => {
 		if (!local)
@@ -810,7 +815,9 @@ export async function publishingRoute(
 			return answer(channel);
 		}
 		try {
-			return answer(publisher.setChannelDefaults(ref, await body()));
+			return answer(
+				publisher.setChannelDefaults(ref, await body(), voicePresets()),
+			);
 		} catch (error) {
 			throw publishFailure(error);
 		}
@@ -1158,28 +1165,49 @@ export function publishJobTypes(publisher: Publisher): JobType[] {
 					true,
 					request.scheduled === true,
 				);
+				/** The worker's result is the record of this very upload, and the service has it. */
+				const isSent = (result: Json): boolean => {
+					const record =
+						result &&
+						typeof result === "object" &&
+						"record" in result &&
+						result.record;
+					return (
+						!!record &&
+						typeof record === "object" &&
+						"status" in record &&
+						record.status === "complete" &&
+						typeof record.id === "string" &&
+						record.id.length > 0 &&
+						record.project === worker.project &&
+						record.channelId === worker.channel_id &&
+						record.approval === worker.approval
+					);
+				};
 				return {
 					worker,
 					requiresOpenProject: false,
-					keepResultOnCancel(result) {
-						const record =
-							result &&
-							typeof result === "object" &&
-							"record" in result &&
-							result.record;
-						return (
-							!!record &&
-							typeof record === "object" &&
-							"status" in record &&
-							record.status === "complete" &&
-							typeof record.id === "string" &&
-							record.id.length > 0 &&
-							record.project === worker.project &&
-							record.channelId === worker.channel_id &&
-							record.approval === worker.approval
-						);
+					keepResultOnCancel: isSent,
+					finish(_p, result, job) {
+						// the first channel a video was sent to is the one it goes to, unless one was picked (#2290)
+						try {
+							if (
+								isSent(result) &&
+								!publisher.store.videoChannel(project.dir).picked
+							)
+								pickVideoChannel(
+									project,
+									publisher.store,
+									String(worker.channel_id),
+								);
+						} catch (error) {
+							// the video is out: what is only kept for next time never makes the upload look failed
+							job.notes.push(
+								`could not keep the channel for this video: ${error instanceof Error ? error.message : String(error)}`,
+							);
+						}
+						return result;
 					},
-					finish: (_p, result) => result,
 				};
 			},
 		},
@@ -1252,6 +1280,55 @@ const copyValue = (copy: PublishCopy | undefined, field: CopyField): Json =>
 		: field === "overrides"
 			? ((copy?.overrides ?? {}) as unknown as Json)
 			: (copy?.[field] ?? "");
+
+/** Keeps the channel a video goes to (undefined: none) and tells the windows that have the video open. */
+function pickVideoChannel(
+	project: Pick<Project, "dir" | "emit">,
+	store: PublishingStore,
+	id: string | undefined,
+): void {
+	store.pickVideoChannel(project.dir, id);
+	project.emit("video_channel", { channel: id ?? null });
+}
+
+/**
+ * 올릴 채널 of a project, by the project folder (#2290). `channels` are the ones to pick from, each with what its service
+ * says about it: an agent picks by that description, never by the language alone (docs/decisions.md 2026-11-19).
+ */
+export async function videoChannelRoute(
+	method: string,
+	project: Pick<Project, "dir" | "emit">,
+	body: () => Promise<Body>,
+	store: PublishingStore,
+): Promise<{ [key: string]: Json }> {
+	if (method === "POST") {
+		const { channel: ref } = await body();
+		const channel =
+			typeof ref === "string" ? store.findChannel(ref) : undefined;
+		if (!channel && ref !== null)
+			throw typeof ref === "string"
+				? apiError(
+						404,
+						"no_channel",
+						`no channel "${ref}" (\`publish channels\`)`,
+					)
+				: badParams("channel is a channel id or name, or null for none");
+		pickVideoChannel(project, store, channel?.id);
+	}
+	const { picked, channel, suggested } = store.videoChannel(project.dir);
+	return {
+		picked,
+		channel: channel?.id ?? null,
+		suggested: suggested?.id ?? null,
+		channels: store.state().channels.map((c) => ({
+			id: c.id,
+			platform: c.platform,
+			name: c.name,
+			description: c.profile?.description ?? null,
+			voice_preset: c.defaults?.voicePreset ?? null,
+		})),
+	};
+}
 
 /** Saved words (게시 글) of a project, by the project folder. */
 export async function copyRoute(

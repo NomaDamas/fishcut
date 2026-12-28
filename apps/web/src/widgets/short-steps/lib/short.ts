@@ -16,7 +16,9 @@ import {
 	spokenText,
 } from "@fishcut/core/providers/readings";
 import {
+	type VoiceFrom,
 	type VoiceRecord,
+	voiceFromOf,
 	voiceHistoryOf,
 	voiceRecordOf,
 	voicesMadeOf,
@@ -28,6 +30,7 @@ import {
 	regionTransform,
 	type Style,
 	styleOfDocument,
+	styleVoice,
 	trackOf,
 } from "@fishcut/core/templates";
 import { findAsset } from "@/entities/project";
@@ -59,6 +62,10 @@ export function styleFor(doc: VideoDocument, frame: Frame): Style | undefined {
 		findStyle(frame.default_style, frame.id)
 	);
 }
+
+/** The language the script is in: the document's (a language version keeps its source's style, #682), else the style's. */
+export const scriptLanguage = (doc: VideoDocument, style: Style): string =>
+	doc.language ?? style.language;
 
 function trackId(frame: Frame, role: Parameters<typeof trackOf>[1]) {
 	const t = trackOf(frame, role);
@@ -95,12 +102,13 @@ export const assetOf = (doc: VideoDocument, s: Segment | undefined) =>
 
 /** Planned times for bound segments while nothing is measured (#690). Empty once the narration is aligned. */
 function estimate(doc: VideoDocument, style: Style): CommandJson[] {
+	const language = scriptLanguage(doc, style);
 	return hasMeasuredWords(doc)
 		? []
 		: [
 				cmd("script.estimate", {
-					language: style.language,
-					rate: style.voice.rate,
+					language,
+					rate: styleVoice(style, language).rate,
 				}),
 			];
 }
@@ -326,25 +334,65 @@ export interface VoiceOptions {
 	/** `clone` or `design` (a voice the lists cannot name): sent with the voice so the run speaks as the record did. */
 	voiceMode?: string;
 	instruct?: string;
+	/** Only where the speed is known already: 시험 듣기 of the voice the rule gives. A run leaves it to the daemon. */
+	rate?: number;
 	alignModel?: string;
 }
 
+/** What the narration that is there was read with. */
+export interface NarrationVoices {
+	/** The voice it was made with; undefined without a finished narration. */
+	now: VoiceRecord | undefined;
+	/** What gave it that voice; undefined for one made before #2290. */
+	from: VoiceFrom | undefined;
+	/** Its speed, in syllables per second. */
+	rate: number | undefined;
+	/** `now` first, then the voices made before it, newest first, each once. */
+	made: VoiceRecord[];
+}
+
+export const NO_VOICES: NarrationVoices = {
+	now: undefined,
+	from: undefined,
+	rate: undefined,
+	made: [],
+};
+
 /**
  * The voice the narration was made with and the voices made before it (나레이션 목소리 기록: the asset's provenance,
- * `@fishcut/core/providers/voice-record`). `made` is `now` first, then the earlier ones, newest first, each once.
- * A narration that is still a placeholder (making it again did not finish) has no voice now, but the voices it
- * carried stay listed to go back to.
+ * `@fishcut/core/providers/voice-record`). A narration that is still a placeholder (making it again did not finish) has
+ * no voice now, but the voices it carried stay listed to go back to.
  */
 export function narrationVoices(
 	doc: VideoDocument,
 	frame: Frame,
-): { now: VoiceRecord | undefined; made: VoiceRecord[] } {
+): NarrationVoices {
 	const asset = assetOf(doc, segmentsOfRole(doc, frame, "narration")[0]);
+	const params = asset?.provenance?.params;
 	if (asset?.kind === "placeholder")
-		return { now: undefined, made: voiceHistoryOf(asset.provenance?.params) };
-	if (asset?.kind !== "audio") return { now: undefined, made: [] };
-	const params = asset.provenance?.params;
-	return { now: voiceRecordOf(params), made: voicesMadeOf(params) };
+		return { ...NO_VOICES, made: voiceHistoryOf(params) };
+	if (asset?.kind !== "audio") return NO_VOICES;
+	return {
+		now: voiceRecordOf(params),
+		from: voiceFromOf(params),
+		rate: typeof params?.rate === "number" ? params.rate : undefined,
+		made: voicesMadeOf(params),
+	};
+}
+
+/** What there is to say of a video's narration outside its step; undefined for a video that is not narrated. */
+export function narrationOf(doc: VideoDocument):
+	| {
+			language: string;
+			voice: VoiceRecord | undefined;
+			rate: number | undefined;
+	  }
+	| undefined {
+	const frame = frameOf(doc);
+	const style = frame && styleFor(doc, frame);
+	if (!style || !trackOf(frame, "narration")) return undefined;
+	const { now, rate } = narrationVoices(doc, frame);
+	return { language: scriptLanguage(doc, style), voice: now, rate };
 }
 
 /** The options of a run that speaks as a record did: model and voice together, with the mode when it is not a preset. */
@@ -364,6 +412,7 @@ const voiceParams = (o: VoiceOptions): { [key: string]: Json } => ({
 	...(o.voice ? { voice: o.voice } : {}),
 	...(o.voiceMode ? { voice_mode: o.voiceMode } : {}),
 	...(o.instruct ? { instruct: o.instruct } : {}),
+	...(o.rate ? { rate: o.rate } : {}),
 });
 
 export function synthesizeParams(
@@ -380,7 +429,7 @@ export function synthesizeParams(
 		// the style, and of the model's own shared preset when the model is not the style's (a rate sent here would keep
 		// the style's speed on another model, #1675)
 		style: style.id,
-		language: style.language,
+		language: scriptLanguage(doc, style),
 		...(existing ? { segment_id: existing.id } : {}),
 		...voiceParams(o),
 	};
@@ -401,6 +450,7 @@ export function sampleLine(doc: VideoDocument): ScriptLine | undefined {
  * line. `confirmPaid` for an API model.
  */
 export function sampleParams(
+	doc: VideoDocument,
 	style: Style,
 	line: ScriptLine,
 	o: VoiceOptions,
@@ -408,7 +458,7 @@ export function sampleParams(
 ): { [key: string]: Json } {
 	return {
 		style: style.id,
-		language: style.language,
+		language: scriptLanguage(doc, style),
 		line_ids: [line.id],
 		...voiceParams(o),
 		...(confirmPaid ? { confirm_paid: true } : {}),

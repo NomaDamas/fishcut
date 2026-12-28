@@ -6,6 +6,7 @@ import { useState } from "react";
 import { type ModelSummary, runJob, useLoadModels } from "@/shared/api";
 import { errorMessage } from "@/shared/lib";
 import { Button, ModelOptions } from "@/shared/ui";
+import { Select } from "@/shared/ui/Select.tsx";
 
 const CAPABILITY = "video_restyle";
 
@@ -64,14 +65,14 @@ export function RestyleTab({
 							<label htmlFor="fld-restyle-model">모델</label>
 						</dt>
 						<dd className="insp-edit-cell">
-							<select
+							<Select
 								id="fld-restyle-model"
 								className="insp-input"
 								value={model}
-								onChange={(e) => setModel(e.target.value)}
+								onPick={setModel}
 							>
 								<ModelOptions models={models} />
-							</select>
+							</Select>
 						</dd>
 					</div>
 				) : null}

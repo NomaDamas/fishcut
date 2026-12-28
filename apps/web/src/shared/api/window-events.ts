@@ -407,6 +407,7 @@ function legacyProject(
 						"updated",
 						"gesture_canceled",
 						"phone_permissions",
+						"video_channel",
 						"job",
 						"closed",
 					])

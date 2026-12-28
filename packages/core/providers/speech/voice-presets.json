@@ -1,7 +1,7 @@
 {
 	"schema": "fishcut.voice-presets",
 	"version": 1,
-	"_about": "목소리 프리셋 (glossary, #1675): the shared voice presets of the repository, the one source of a narration voice's language, model, voice, speed and speaking instruction. A script style names a preset by id (`voice.preset`, `by_language.<lang>.preset`, speakers) instead of repeating these fields, and a style may still give `rate` itself. A model without a preset here is made at the language's planning estimate (rules.json `estimate_rate`). Rules: one preset per (model, language), because a model changed by params looks its rate up by that pair (narrationRate); no registered clone voice (a person's own voice lives in the device presets, 내 목소리 프리셋, and a style's `if_registered` names the voice a machine must have); `source` cites where the decision is written. Checked by voice-presets.test.ts.",
+	"_about": "목소리 프리셋 (glossary, #1675): the shared voice presets of the repository, the one source of a narration voice's language, model, voice, speed and speaking instruction. A script style names a preset by id (`voice.preset`, `by_language.<lang>.preset`, speakers) instead of repeating these fields, and a style may still give `rate` itself. A model without a preset here is made at the language's planning estimate (rules.json `estimate_rate`). Rules: one preset per (model, language), because a model changed by params looks its rate up by that pair (narrationRate); no registered clone voice (a person's own voice lives in the device presets, 내 목소리 프리셋, and reads where a channel's 기본 목소리 or a video names it); `source` cites where the decision is written. Checked by voice-presets.test.ts.",
 	"presets": [
 		{
 			"id": "ko-supertonic-m1",

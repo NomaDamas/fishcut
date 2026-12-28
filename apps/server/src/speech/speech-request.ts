@@ -1,7 +1,4 @@
 // Resolve script lines, voices, and rate before dispatching a speech job to its worker.
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { programCliName } from "@fishcut/core/addons";
 import type { ScriptLine } from "@fishcut/core/document";
 import { defined, type Json, truthy } from "@fishcut/core/kernel";
@@ -18,12 +15,13 @@ import {
 	rateForModel,
 	summarizeUnread,
 	type Voice,
+	type VoiceFrom,
 	type VoiceMode,
 	type VoicePreset,
 } from "@fishcut/core/providers";
+import type { Channel } from "@fishcut/core/publishing";
 import {
 	findStyle,
-	preferRegistered,
 	type ResolvedStyleVoice,
 	STYLES,
 	type Style,
@@ -31,7 +29,7 @@ import {
 	styleVoice,
 	type VoicePick,
 } from "@fishcut/core/templates";
-import { apiError, badParams, notFound } from "../errors.ts";
+import { ApiError, apiError, badParams, notFound } from "../errors.ts";
 import {
 	catalogModel,
 	type P,
@@ -103,20 +101,11 @@ export function scriptLines(
 	return lines;
 }
 
-/**
- * Is a clone voice registered on this machine? The voice store of the Qwen3-TTS clone provider (python/tts.py
- * voice_store): $TTS_VOICE_DIR or ~/.local/share/tts/voices, one folder per name with ref.wav and ref.txt. A style's
- * `voice.if_registered` (letterbox `voice_if_registered`) uses the clone only when this holds.
- */
-export function cloneVoiceRegistered(
-	name: string,
-	store: string = process.env.TTS_VOICE_DIR ||
-		join(homedir(), ".local/share/tts/voices"),
-): boolean {
-	if (!/^\w[\w.-]*$/.test(name)) return false;
-	const dir = join(store.replace(/^~(?=\/|$)/, homedir()), name);
-	return existsSync(join(dir, "ref.wav")) && existsSync(join(dir, "ref.txt"));
-}
+/** The style a narration names: the document's own copy of it, else the frame's, else any of that id. */
+export const styleNamed = (doc: Project["doc"], id: string) =>
+	id === doc.style
+		? styleOfDocument(doc)
+		: (findStyle(id, doc.frame) ?? findStyle(id));
 
 /** A voice pick and the speed it is spoken at: what a voice preset or a style gives a narration to start from. */
 type Base = VoicePick & { readonly rate?: number };
@@ -287,30 +276,86 @@ export function speakerVoices(
 	return out;
 }
 
+/** Why the default voice of the video's channel is not the one that reads. */
+export type ChannelVoiceUnused =
+	/** The channel has none. */
+	| "unset"
+	/** The caller named a voice. */
+	| "named"
+	/** It speaks another language than the script. */
+	| "language";
+
+/** The channel's default voice for a script in `lang`, or why it does not read it. */
+function channelVoice(
+	channel: Channel,
+	lang: string,
+	presets: VoicePresetStore,
+): VoicePreset | ChannelVoiceUnused {
+	const id = channel.defaults?.voicePreset;
+	if (id === undefined) return "unset";
+	const preset = namedVoicePreset(presets, id);
+	// its language is not known any more, so nothing says that another voice should read instead
+	if (!preset)
+		throw apiError(
+			409,
+			"voice_preset_missing",
+			`the default voice of the channel "${channel.name}" is the voice preset "${id}", which this computer does not have any more; choose another for the channel, or name a voice for this video`,
+			{ next: ["publish", "defaults", channel.id] },
+		);
+	return preset.language === lang ? preset : "language";
+}
+
+/** A failure of a voice nobody named here says which channel it came from. */
+export function blameChannel<T>(channel: Channel | undefined, use: () => T): T {
+	try {
+		return use();
+	} catch (error) {
+		if (!channel || !(error instanceof ApiError)) throw error;
+		throw new ApiError(error.status, {
+			...error.body,
+			message: `the default voice of the channel "${channel.name}" cannot read this: ${error.body.message}`,
+		});
+	}
+}
+
+const presetBase = (preset: VoicePreset): Base => ({
+	...presetPick(preset),
+	rate: preset.rate,
+});
+
+export interface NarratorRequest {
+	readonly style: Style | undefined;
+	readonly lang: string;
+	readonly fromStyle: ResolvedStyleVoice | undefined;
+	readonly narrator: { model: ModelEntry; provider: string; voice: Voice };
+	readonly rate: number;
+	readonly from: VoiceFrom;
+	/** The voice preset that reads, when it is one: the named one or the channel's. */
+	readonly preset: VoicePreset | undefined;
+	/** Why the default voice of the channel asked about does not read; undefined when it does, or without a channel. */
+	readonly unused: ChannelVoiceUnused | undefined;
+}
+
 /**
- * What `speech.synthesize` and `speech.sample` ask the same way: the style (its voice is the default), the language,
- * the narrator's model and voice checked against the catalog, and the speed in syllables per second. The sample must
- * name the same voice and speed as the real run, since the cached raw clips are keyed by them.
+ * What `speech.synthesize` and `speech.sample` ask the same way: the style (its voice is a default), the language, the
+ * narrator's model and voice checked against the catalog, and the speed in syllables per second. The sample must name
+ * the same voice and speed as the real run, since the cached raw clips are keyed by them.
+ *
+ * 목소리를 고르는 순서 (glossary, #2290), the one place it is decided: the voice the params name, then the default voice
+ * of `channel` (the one the video goes to) when it speaks the script's language, then the style's, then the model
+ * list's. Before all of them a style's speakers read their own lines (`speakerVoices`). A channel's voice that cannot
+ * read is an error, never another voice in its place.
  */
 export function narratorRequest(
 	set: ProviderSet,
-	project: Project,
+	project: Pick<Project, "doc">,
 	params: P,
 	presets: VoicePresetStore,
-): {
-	style: Style | undefined;
-	lang: string;
-	fromStyle: ResolvedStyleVoice | undefined;
-	narrator: { model: ModelEntry; provider: string; voice: Voice };
-	rate: number;
-} {
+	channel: Channel | undefined,
+): NarratorRequest {
 	const styleId = str(params, "style");
 	const style =
-		styleId !== undefined
-			? styleId === project.doc.style
-				? styleOfDocument(project.doc)
-				: (findStyle(styleId, project.doc.frame) ?? findStyle(styleId))
-			: undefined;
+		styleId !== undefined ? styleNamed(project.doc, styleId) : undefined;
 	if (styleId !== undefined && !style)
 		throw badParams(
 			`unknown style "${styleId}" (${STYLES.map((s) => s.id).join(", ")})`,
@@ -327,19 +372,53 @@ export function narratorRequest(
 	);
 	const modelParam = str(params, "model");
 	if (preset) checkPreset(preset, lang, modelParam, "params.preset");
-	const fromStyle = style
-		? preferRegistered(styleVoice(style, lang), cloneVoiceRegistered)
-		: undefined;
-	// what the narrator's model, voice, instruction and rate start from: the named preset (it replaces the style's
-	// pick; the style's speakers and effects stay), else the style's pick. The job's own fields replace either.
-	const base: Base | undefined = preset
-		? { ...presetPick(preset), rate: preset.rate }
+	const fromStyle = style ? styleVoice(style, lang) : undefined;
+	const channelsOwn = channel?.defaults?.voicePreset;
+	const named =
+		preset !== undefined ||
+		["voice", "voice_mode", "instruct"].some((k) => params[k] !== undefined) ||
+		// a model beside a channel's voice that is gone: nothing is left to compare it with, so it was named for this video
+		(modelParam !== undefined &&
+			channelsOwn !== undefined &&
+			!namedVoicePreset(presets, channelsOwn));
+	const ofChannel =
+		channel &&
+		(named && channelsOwn !== undefined
+			? "named"
+			: channelVoice(channel, lang, presets));
+	const channelPreset = typeof ofChannel === "object" ? ofChannel : undefined;
+	const unnamed: Base | undefined = channelPreset
+		? {
+				...presetBase(channelPreset),
+				// a narration has one speed: beside a style's speakers it stays the one their lines were set for
+				...(Object.keys(fromStyle?.speakers ?? {}).length > 0
+					? { rate: fromStyle?.rate }
+					: {}),
+			}
 		: fromStyle;
-	const narrator = resolveVoice(
-		set,
-		lang,
-		narratorPick(params, base),
-		"params",
+	// a model that is the one read with anyway names no other voice (the AI workroom pins the model it checked)
+	const video =
+		named ||
+		(modelParam !== undefined &&
+			modelParam !==
+				(unnamed?.model ??
+					set.catalog.defaultFor(CAPABILITIES.textToSpeech, lang)?.id));
+	// what the narrator's model, voice, instruction and rate start from: the named preset (it replaces the style's
+	// pick; the style's speakers and effects stay), else the rule's pick. The job's own fields replace either.
+	const base: Base | undefined = preset
+		? presetBase(preset)
+		: video
+			? fromStyle
+			: unnamed;
+	const from: VoiceFrom = video
+		? "video"
+		: channelPreset
+			? "channel"
+			: (fromStyle?.model ?? fromStyle?.voice)
+				? "style"
+				: "model";
+	const narrator = blameChannel(from === "channel" ? channel : undefined, () =>
+		resolveVoice(set, lang, narratorPick(params, base), "params"),
 	);
 	// the speed, voice-and-timing.md 1절: the job's `rate`, the base's when the job kept its model, the shared preset of
 	// the narrator's model and language, the language's planning estimate
@@ -349,7 +428,21 @@ export function narratorRequest(
 		rateForModel(narrator.model.id, lang);
 	if (typeof rate !== "number" || !(rate > 0) || rate > 30)
 		throw badParams("params.rate must be syllables per second (0..30]");
-	return { style, lang, fromStyle, narrator, rate };
+	return {
+		style,
+		lang,
+		fromStyle,
+		narrator,
+		rate,
+		from,
+		preset: preset ?? (from === "channel" ? channelPreset : undefined),
+		unused:
+			typeof ofChannel === "string"
+				? ofChannel
+				: channelPreset && video
+					? "named"
+					: undefined,
+	};
 }
 
 /**

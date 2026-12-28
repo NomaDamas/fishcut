@@ -46,6 +46,13 @@ async function repository(files: Record<string, string> = {}) {
 		copyFileSync(join(REPO_ROOT, path), join(dir, path));
 	}
 	chmodSync(join(dir, "fishcut"), 0o755);
+	// The real keychain is not asked: these tests also run where it cannot be read.
+	mkdirSync(join(root, "bin"));
+	const keychain = (script: string) => {
+		writeFiles(join(root, "bin"), { security: `#!/bin/sh\n${script}\n` });
+		chmodSync(join(root, "bin/security"), 0o755);
+	};
+	keychain("exit 0");
 	const git = async (...args: string[]) => {
 		const r = await sh(["git", "-C", dir, ...args], GIT);
 		expect(r.code, `git ${args.join(" ")}: ${r.stderr}`).toBe(0);
@@ -63,10 +70,11 @@ async function repository(files: Record<string, string> = {}) {
 	const premerge = (...args: string[]) =>
 		sh(["bash", join(dir, "scripts/premerge.sh"), ...args], {
 			...GIT,
+			PATH: `${join(root, "bin")}:${process.env.PATH}`,
 			TMPDIR: root,
 			FISHCUT_HEAVY_LOCK: join(root, "lock"),
 		});
-	return { dir, git, premerge };
+	return { dir, git, keychain, premerge };
 }
 /** The result lines without their seconds. */
 const lines = (stdout: string) =>
@@ -161,6 +169,19 @@ describe("premerge.sh", () => {
 		expect(conflict.stderr).toContain("conflicts left: new.txt");
 		for (const out of [dirty, behind, conflict])
 			expect(lines(out.stdout)).toEqual([]);
+	});
+
+	test("does not start where the login keychain cannot be read, and says why", async () => {
+		const r = await repository();
+		r.keychain(
+			'[ "$*" = show-keychain-info ] || exit 0\necho "security: SecKeychainCopySettings <NULL>: User interaction is not allowed." >&2\nexit 36',
+		);
+		const out = await r.premerge();
+		expect(out.code).toBe(2);
+		expect(out.stderr).toContain(
+			"the login keychain cannot be read (User interaction is not allowed.)",
+		);
+		expect(lines(out.stdout)).toEqual([]);
 	});
 
 	test("says that a change to the app's own files is still to be checked in a packed app", async () => {

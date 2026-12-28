@@ -14,6 +14,7 @@
 		"test:fast": "bash scripts/test-fast.sh",
 		"test:e2e": "bun test --isolate ./apps/*/test/*.e2e.test.* ./scripts/proof/tests/*.e2e.test.*",
 		"test:portable": "bash scripts/test-portable.sh",
+		"test:categories": "bash scripts/test-categories.sh",
 		"pretest:proof": "bun run deps:bench",
 		"test:proof": "bun test scripts/proof",
 		"test:apps": "bun test apps",

@@ -10,6 +10,9 @@ export * from "./agent-stage.ts";
 
 export const PI_AGENT_MAX_PROMPT_LENGTH = 16_000;
 export const PI_AGENT_MAX_MODEL_LENGTH = 256;
+/** The separate OpenAI API profile that can coexist with ChatGPT subscription login. */
+export const OPENAI_API_PROVIDER_ID = "openai-api";
+export const OPENAI_API_BASE_URL = "https://api.openai.com/v1";
 /** The most photos and videos that may wait for the project of one new video (#2718). */
 export const PI_REQUEST_FILES_MAX = 10;
 
@@ -143,6 +146,7 @@ export const PI_CLI_ACTIVITY_LABELS = {
 	publish: "게시",
 	publish_report: "지표 읽기",
 	publish_videos: "게시물 잇기와 떼기",
+	video_channel: "올릴 채널 정하기",
 	reference_shelf: "레퍼런스 보관함 읽기",
 	reference_browse: "둘러보기 읽기",
 	language_version: "언어판 만들기",
@@ -208,6 +212,7 @@ const SUBCOMMAND_ACTIVITY: Readonly<Record<string, PiCliActivity>> = {
 	"publish join": "publish_videos",
 	"publish apart": "publish_videos",
 	"publish regroup": "publish_videos",
+	"publish channel": "video_channel",
 };
 
 /** The production CLI tool's original argv, before it binds a project or adds flags. */

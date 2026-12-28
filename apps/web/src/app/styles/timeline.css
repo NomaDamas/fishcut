@@ -415,6 +415,21 @@
 	pointer-events: none;
 }
 
+.tl-wave-loading {
+	position: absolute;
+	top: 50%;
+	display: grid;
+	place-items: center;
+	height: 18px;
+	transform: translateY(-50%);
+	color: var(--clip-wave);
+	pointer-events: none;
+}
+
+.tl-wave-loading.is-strip {
+	top: 50%;
+}
+
 .tl-wave.is-strip {
 	top: 0;
 	height: 100%;

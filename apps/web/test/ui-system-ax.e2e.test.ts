@@ -624,7 +624,8 @@ describe("Fishcut editor UI system AX harness", () => {
 						document.documentElement.dataset.motion =
 							current === "reduced-motion" ? "reduced" : "normal";
 					}, mode);
-					const image = await page.screenshot();
+					// at the end of what fades: the select boxes' colours take --dur to reach the other theme's (#2930)
+					const image = await page.screenshot({ animations: "disabled" });
 					const baseline = join(BASELINE_DIR, `${mode}.png`);
 					if (process.env.UI_SYSTEM_AX_UPDATE_BASELINE === "1") {
 						mkdirSync(BASELINE_DIR, { recursive: true });

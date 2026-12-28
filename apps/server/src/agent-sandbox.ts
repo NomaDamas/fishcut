@@ -429,6 +429,7 @@ interface ProcessRow {
 	readonly ppid: number;
 	readonly pgid: number;
 	readonly uid: number;
+	/** In UTC, with its zone. */
 	readonly started: string;
 }
 
@@ -436,7 +437,8 @@ function processes(): ProcessRow[] {
 	const { stdout } = spawnSync(
 		"/bin/ps",
 		["-axo", "pid=,ppid=,pgid=,uid=,lstart="],
-		{ encoding: "utf8", env: { LC_ALL: "C" } },
+		// `lstart` names no zone, and this process may have another one (`TZ`) than the computer
+		{ encoding: "utf8", env: { LC_ALL: "C", TZ: "UTC" } },
 	);
 	return (stdout ?? "").split("\n").flatMap((line) => {
 		const [pid, ppid, pgid, uid, ...started] = line.trim().split(/\s+/);
@@ -447,7 +449,7 @@ function processes(): ProcessRow[] {
 						ppid: Number(ppid),
 						pgid: Number(pgid),
 						uid: Number(uid),
-						started: started.join(" "),
+						started: `${started.join(" ")} UTC`,
 					},
 				]
 			: [];

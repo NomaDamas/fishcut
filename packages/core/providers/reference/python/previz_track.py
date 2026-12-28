@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.14"  # same interpreter as scene_detect.py and sfx_embed_job.py
+# requires-python = ">=3.14,<3.15"  # same interpreter as scene_detect.py and sfx_embed_job.py
 # dependencies = ["mediapipe==1.2.3", "torch", "torchvision", "transformers>=4.40", "numpy", "pillow"]
 #
 # [tool.uv]

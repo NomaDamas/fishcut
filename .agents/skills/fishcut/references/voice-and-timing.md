@@ -25,39 +25,44 @@ bun apps/cli/main.ts --project <폴더> speech sample --params '{"voice": "<목�
 목소리(모델, 목소리, 발화 지시)는 아래 순서로 정한다. 앞의 것이 있으면 뒤의 것을 쓰지 않는다.
 
 1. 작업 매개변수: `model`, `voice`, `voice_mode`, `instruct`, `rate`. `preset`(목소리 프리셋 id, 공용 또는 내 것)을 주면 그 프리셋의 모델, 목소리, 발화 지시, 속도로 시작하고 같이 준 칸이 그 칸만 바꾼다
-2. 대본 스타일: `style`을 주면 `packages/core/templates/styles/<id>.json`의 `voice`(언어별 모델, 목소리, 속도, 화자, 효과)를 읽는다. 스타일은 값을 적거나 `preset`으로 목소리 프리셋 id를 가리킨다(아래). `preset`을 준 작업에서는 프리셋이 스타일의 나레이션 목소리를 대신하고 스타일의 화자와 효과는 그대로다
-3. 모델 목록(`packages/core/providers/models.json`)의 언어별 기본 모델과 그 `default_voice`
+2. 이 영상을 올릴 채널의 기본 목소리(단어장): 채널에 정해 둔 목소리 프리셋이 대본과 같은 언어면 그 모델, 목소리, 발화 지시, 속도로 읽는다(아래 「올릴 채널의 기본 목소리로 읽는다」)
+3. 대본 스타일: `style`을 주면 `packages/core/templates/styles/<id>.json`의 `voice`(언어별 모델, 목소리, 속도, 화자, 효과)를 읽는다. 스타일은 값을 적거나 `preset`으로 목소리 프리셋 id를 가리킨다(아래). `preset`을 준 작업과 채널의 목소리로 읽는 작업에서는 그 프리셋이 스타일의 나레이션 목소리를 대신하고 스타일의 화자와 효과는 그대로다
+4. 모델 목록(`packages/core/providers/models.json`)의 언어별 기본 모델과 그 `default_voice`
 
-모델에 묶인 칸(목소리, 발화 지시, 속도)은 그 모델에만 맞는다. 매개변수로 프리셋이나 스타일과 다른 모델을 고르면 그 모델의 기본 목소리부터 시작하고, 프리셋과 스타일의 목소리, 발화 지시, 속도는 따라오지 않는다.
+모델에 묶인 칸(목소리, 발화 지시, 속도)은 그 모델에만 맞는다. 매개변수로 프리셋, 채널, 스타일과 다른 모델을 고르면 그 모델의 기본 목소리부터 시작하고, 그것들의 목소리, 발화 지시, 속도는 따라오지 않는다.
 
-### 내 목소리 프리셋을 먼저 쓴다
+### 올릴 채널의 기본 목소리로 읽는다
 
-새 영상의 나레이션을 만들기 전에 `./fishcut voice-presets list`를 읽는다. `mine`에 나레이션 언어의 프리셋이 있으면 그 id를 `preset`으로 `style`과 함께 준다. 사용자가 이미 고른 목소리와 속도이므로 다시 묻지 않는다.
+나레이션을 만들기 전에 이 영상을 올릴 채널을 정한다. 사용자는 채널마다 기본 목소리를 정해 두고, 데몬이 그 목소리로 읽는다(#2290). 사용자가 이미 고른 목소리와 속도이므로 다시 묻지 않고 `preset`을 따로 붙이지 않는다.
 
 ```sh
+./fishcut --project <폴더> publish channel             # 정한 채널과 고를 채널들(채널 설명, 기본 목소리)
+./fishcut --project <폴더> publish channel <채널>
+./fishcut --project <폴더> speech voice --params '{"style": "<스타일>"}'    # 어느 목소리가 왜 읽는지. 만들지 않는다
 ./fishcut --project <폴더> speech synthesize --wait --json \
-    --params '{"style": "<스타일>", "preset": "my.<이름>", "track_id": "trk_narration", "at_us": 0}'
+    --params '{"style": "<스타일>", "track_id": "trk_narration", "at_us": 0}'
 ```
 
-데몬은 내 목소리 프리셋을 스스로 고르지 않는다(#2290). `style`만 주면 스타일의 목소리로 읽어, 사용자의 목소리를 기대한 영상이 공용 목소리로 나온다. 기본 목소리는 기기마다 다르므로 이 프리셋이 정하고, 스킬과 스타일에 개인 목소리의 이름을 더 적지 않는다.
-
-- 사용자가 이 영상의 목소리를 말했으면 그 목소리를 쓴다.
-- 같은 언어의 내 목소리 프리셋이 둘 이상이면 어느 것을 쓸지 묻는다.
-- 모델이 API 모델인 프리셋(`./fishcut models`의 `api`)은 사용자가 그 목소리를 쓰자고 말하고 유료 비용을 승인했을 때만 쓴다. id만 적어도 유료 호출이 나간다. 그 밖에는 스타일의 목소리를 쓴다.
-- 화자가 있는 스타일(`voice.speakers`, 예: `hey-claude`)에는 주지 않는다. 프리셋의 속도가 대사의 속도를 바꾼다.
-- 이미 나레이션이 있는 영상은 그 목소리를 지킨다. 프리셋으로 만든 나레이션을 다시 만들 때는 같은 `preset`을 다시 준다. `segment_id`는 앞서 쓴 목소리를 물려주지 않는다.
-- 그 언어의 내 목소리 프리셋이 없으면 스타일의 목소리를 쓴다.
+- 채널은 사용자가 말한 것을 쓴다. 말하지 않았으면 채널 설명과 이 영상의 시청자를 보고 고르고, 가르지 못하면 묻는다([업로드 문구](upload-copy.md)의 채널 고르기). 언어만 보고 고르지 않는다. 앱이 먼저 보이는 지난번 채널은 고른 것이 아니다.
+- 채널을 고르지 않으면 채널의 목소리로 읽지 않는다. 결과의 `voice_note`가 채널의 목소리로 읽지 않은 까닭을 알린다. 사용자의 목소리를 기대한 영상이 공용 목소리로 나오지 않게 만들기 전에 `speech voice`로 본다.
+- 사용자가 이 영상의 목소리를 말했으면 `preset`이나 `model`과 `voice`로 그 목소리를 준다. 채널의 기본 목소리보다 먼저다.
+- 채널에 기본 목소리가 없거나 대본과 언어가 다르면 스타일의 목소리로 읽는다. 그 언어의 내 목소리 프리셋(`./fishcut voice-presets list`의 `mine`)이 있으면 그 채널의 기본으로 정할지, 이 영상에만 쓸지 묻는다. 기본 목소리는 그 채널의 다음 영상 모두에 걸리므로 사용자가 정하라고 했을 때만 `./fishcut publish defaults <채널> --params '{"voice_preset": "<프리셋 id>"}'`를 부른다.
+- 채널의 기본 목소리가 API 모델이면 `"confirm_paid": true` 없이는 `paid_confirmation_required`로 멈춘다. 이 나레이션의 비용을 사용자가 승인한 뒤에만 준다. 앱의 대화에서는 확인 카드가 묻는다.
+- 채널에 정해 둔 프리셋이나 그 모델이 이 컴퓨터에 없으면 다른 목소리로 대신하지 않고 채널의 이름을 밝히며 멈춘다. 사용자에게 알리고 채널의 목소리를 다시 정하거나 이 영상의 목소리를 고른다.
+- 화자가 있는 스타일(`voice.speakers`, 예: `hey-claude`)의 화자는 자기 목소리로 읽는다. 채널의 목소리는 화자가 없는 줄만 읽고 속도는 스타일의 것을 쓴다. 이런 스타일에 `preset`을 주지 않는다. 프리셋의 속도가 대사의 속도를 바꾼다.
+- 이미 만든 나레이션은 채널이나 채널의 목소리를 바꿔도 그대로다. 다시 만들면 그때의 순서를 다시 따른다. 이 영상에만 고른 목소리로 만든 나레이션(에셋 출처의 `voice_from`이 `video`)을 다시 만들 때는 같은 `preset`이나 `voice`를 다시 준다. `voice_from`이 없는 옛 나레이션은 출처의 목소리가 채널 없이 물은 답(`speech voice --params '{"style": "<스타일>", "channel": ""}'`)과 다르면 똑같이 한다. `segment_id`는 앞서 쓴 목소리를 물려주지 않는다.
+- 스킬과 스타일에 개인 목소리의 이름을 적지 않는다. 누구의 목소리인지는 채널이 정한다.
 
 ### 목소리 프리셋
 
 목소리 프리셋(단어장)은 언어와 모델마다 속도, 목소리, 발화 지시를 한 곳에 저장한 묶음이다. 공용 프리셋의 정본은 `packages/core/providers/speech/voice-presets.json` 하나이고, 값과 근거(`source`)는 그 파일을 본다. 이 문서는 값을 복사하지 않는다. 공용 프리셋은 저장소의 결정으로만 바꾼다(#1722). 한 사람의 목소리(개인 복제 음성)는 공용 프리셋에 넣지 않고 이 기기의 내 목소리 프리셋(`./fishcut voice-presets save my.<이름> --params '{...}'`, 화면의 음성 설정)에 둔다. 쓰는 법은 `speech synthesize --params '{"preset": "<id>"}'`다.
 
-대본 스타일은 `voice.preset`, `voice.by_language.<언어>.preset`, 화자의 `preset`으로 프리셋을 가리키고, 같이 적은 칸(예: `rate`)이 프리셋의 그 칸을 바꾼다. 풀린 값은 프리셋을 적지 않고 칸을 그대로 적었을 때와 같다(`packages/core/templates/voice-resolution.test.ts`가 지킨다). 복제 음성을 쓰는 `if_registered`는 프리셋 없이 칸을 적는다.
+대본 스타일은 `voice.preset`, `voice.by_language.<언어>.preset`, 화자의 `preset`으로 프리셋을 가리키고, 같이 적은 칸(예: `rate`)이 프리셋의 그 칸을 바꾼다. 풀린 값은 프리셋을 적지 않고 칸을 그대로 적었을 때와 같다(`packages/core/templates/voice-resolution.test.ts`가 지킨다). 복제 음성은 스타일에 적지 않는다.
 
 속도(`rate`)는 아래 순서로 정한다.
 
 1. 작업 매개변수 `rate`
-2. 작업이 프리셋이나 스타일의 모델을 그대로 쓰면 그 프리셋 또는 스타일의 `rate`
+2. 작업이 프리셋, 채널의 기본 목소리, 스타일 가운데 읽는 것의 모델을 그대로 쓰면 그것의 `rate`(화자가 있는 스타일에서 채널의 목소리는 스타일의 `rate`)
 3. 모델을 매개변수로 바꾸었거나 프리셋과 스타일이 속도를 안 적었으면 `voice-presets.json`에서 그 모델과 언어의 공용 프리셋 속도(모델과 언어마다 하나뿐이다)
 4. 그 모델의 공용 프리셋도 없으면 `packages/core/providers/speech/rules.json`의 언어별 `estimate_rate`
 
@@ -65,7 +70,7 @@ bun apps/cli/main.ts --project <폴더> speech sample --params '{"voice": "<목�
 
 | 언어 | 공용 프리셋 | 비고 |
 |---|---|---|
-| 한국어 | `ko-supertonic-m1`(Supertonic 3 `M1`, 로컬 CPU) | 무료 제품 기본값. 내 목소리 프리셋이 없는 기기에서 쓴다 |
+| 한국어 | `ko-supertonic-m1`(Supertonic 3 `M1`, 로컬 CPU) | 무료 제품 기본값. 채널에 정한 기본 목소리가 없을 때 읽는다 |
 | 영어 | `en-ryan-narrator`(Qwen3-TTS CustomVoice `ryan`, mlx) | 승인한 발화 지시를 함께 쓴다. 영어에는 개인 복제 음성을 쓰지 않는다 |
 
 속도 값과 그 근거(결정의 날짜)는 프리셋 파일의 `rate`와 `source`가 말한다. 위 표에 속도를 다시 적지 않는다.
@@ -74,7 +79,7 @@ bun apps/cli/main.ts --project <폴더> speech sample --params '{"voice": "<목�
 - 요청한 목소리가 없으면 다른 목소리로 대신하지 않는다. 모델에 없는 프리셋 이름은 시작할 때 `bad_params`(그 모델의 목소리 목록을 적는다)로, 이 기기에 없는 모델은 시작할 때 `model_missing`으로 거절되고 `next`에 받는 명령이 온다. 모델은 `./fishcut models download <모델 id> --wait`나 화면의 `모델 받기`로 준비하며 합성 중에는 내려받지 않는다. 크기가 수백 MB에서 수 GB이므로 받기 전에 사람에게 알린다. 단어 시각 모델만 첫 `speech align`이 스스로 받는다(처음 한 번 몇 분).
 - Supertonic 3은 Hugging Face 캐시(`$HF_HUB_CACHE`, `$HF_HOME/hub`, `~/.cache/huggingface/hub`)에 고정 리비전 `Supertone/supertonic-3@3cadd1ee6394adea1bd021217a0e650ede09a323`의 스냅숏(`onnx/`, `voice_styles/`)이 있어야 돈다. 가중치는 OpenRAIL-M이라 생성한 음성은 AI 생성이라고 알린다(`upload-copy.md`의 AI 음성 고지). 실행 코드는 Supertone의 MIT 코드다(`THIRD_PARTY_NOTICES.md`).
 - 대본 스타일도 `preset`도 `rate`도 없으면 속도는 위 순서 3, 4번이다. 스타일로 만드는 영상은 `style`을 주거나 스타일의 `rate`를 그대로 준다.
-- 대본 스타일의 `voice.if_registered`는 이 기기에 그 복제 음성이 등록되어 있을 때만 쓰는 목소리다(#1040). letterbox의 `fact-narration`, `post-story`, `twist-tale`은 한국어에서 `aiden`(`qwen3-tts-base-1.7b`, `voice_mode` `clone`, 속도 8.5)이 이 기기에 등록되어 있으면 그것으로, 아니면 Supertonic 3 `M1`로 읽는다. 등록은 `$TTS_VOICE_DIR` 또는 `~/.local/share/tts/voices/<이름>/`의 `ref.wav`와 `ref.txt`로 본다. 2번의 스타일 목소리 단계에서 고르고, 작업 매개변수(`preset` 포함)가 있으면 매개변수가 이긴다. 다른 스타일에서 복제 음성을 쓰려면 내 목소리 프리셋으로 저장해 `preset`으로 주거나, 등록한 이름을 직접 적는다(`"model": "qwen3-tts-base-1.7b", "voice": "<등록한 이름>"`).
+- 이 기기에 복제 음성이 등록되어 있어도 저절로 쓰이지 않는다. 내 목소리 프리셋으로 저장해 채널의 기본 목소리로 정하거나, 이 영상에만 쓸 때는 `preset`으로 주거나 등록한 이름을 직접 적는다(`"model": "qwen3-tts-base-1.7b", "voice": "<등록한 이름>"`).
 - 레퍼런스의 속도에 맞출 때는 양쪽을 같은 방식으로 잰 값끼리 비교한다. 레퍼런스 `stats.json`의 `syllables_per_sec`는 한글 음절 수를 첫 전사 줄 시작부터 마지막 줄 끝까지의 시간(줄 사이 쉼 포함, 앞뒤 무음 제외)으로 나눈 값이다(`packages/core/providers/reference/python/analyze_ref.py`). 내 영상도 `총 음절 / 첫 줄 시작부터 마지막 줄 끝까지의 시간`으로 재야 한다.
     - 줄마다 맞추는 `rate`는 쉼이 빠진 값이라 이 전체 값보다 높아야 한다. 전체 값 = `총 음절 / (총 음절 / 줄 속도 + 줄 사이 쉼의 합)`이고, 줄 속도 = `총 음절 / (목표 전체 시간 - 쉼의 합)`이다. 쉼은 줄 사이 0.15초, 숫자 카드 앞 0.4초를 쓴다.
     - 레퍼런스의 전체 값을 줄 속도로 그대로 쓰지 않는다. 내레이션 줄 속도의 기본은 스타일이 가리키는 목소리 프리셋의 `rate`(`packages/core/providers/speech/voice-presets.json`)이고, 스타일이 `voice.rate`나 `voice.by_language.<언어>.rate`를 적었으면 그 값이 프리셋을 바꾼다(`packages/core/templates/styles/<id>.json`). 대사 중심 꽁트(`hey-claude`)의 낮은 속도는 내레이션에 쓰지 않는다.
@@ -92,9 +97,9 @@ bun apps/cli/main.ts --project <폴더> speech sample --params '{"voice": "<목�
     ./fishcut voice-presets save my.<이름> --params '{"language": "<언어>", "model": "<모델>", "voice": "<목소리>", "rate": <속도>}'
     ```
 
-4. 그 프리셋으로 전체를 만들고(`speech synthesize --params '{"preset": "my.<이름>", ...}'`), 다음 영상부터 그대로 쓴다.
+4. 앞으로도 그 채널에서 쓸 목소리면 사용자에게 확인하고 채널의 기본 목소리로 정한다(`publish defaults <채널> --params '{"voice_preset": "my.<이름>"}'`). 다음 영상부터는 아무것도 붙이지 않아도 그 목소리로 읽는다. 이 영상에만 쓰면 `preset`으로 준다(`speech synthesize --params '{"preset": "my.<이름>", ...}'`).
 
-내 목소리 프리셋에는 API 모델의 목소리도 저장된다. 그 프리셋은 `speech synthesize`에 id만 적어도 유료 호출이 나간다(시험 듣기는 `confirm_paid: true`가 따로 있어야 한다). 유료 비용 승인을 받은 작업에서만 쓴다.
+내 목소리 프리셋에는 API 모델의 목소리도 저장된다. 그 프리셋은 `speech synthesize`에 id만 적어도 유료 호출이 나간다(시험 듣기와, 채널의 기본 목소리로 읽는 나레이션은 `confirm_paid: true`가 따로 있어야 한다). 유료 비용 승인을 받은 작업에서만 쓴다.
 
 ## 2. 나레이션 만들기
 

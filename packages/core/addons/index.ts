@@ -254,10 +254,11 @@ export function libraryAudioFile(
 	audioDir: string,
 	rel: string,
 	env: NodeJS.ProcessEnv = process.env,
+	packDir?: string,
 ): string | undefined {
 	const candidates: (string | undefined)[] = [];
 	const pack = rel.startsWith("audio/")
-		? audioPackDir(audioDir, env)
+		? (packDir ?? audioPackDir(audioDir, env))
 		: undefined;
 	if (pack) candidates.push(within(pack, rel.slice("audio/".length)));
 	candidates.push(within(dirname(audioDir), rel));

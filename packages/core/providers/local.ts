@@ -326,7 +326,7 @@ export function missingWeights(
 export const UV_MISSING =
 	"uv가 없습니다. 터미널에서 `brew install uv`로 설치하세요 (https://docs.astral.sh/uv)";
 
-/** Absolute path of a program on PATH, or undefined. */
+/** Absolute path of a program on PATH, or undefined. Bun alone would look in the PATH this process started with. */
 export function onPath(name: string): string | undefined {
-	return Bun.which(name) ?? undefined;
+	return Bun.which(name, { PATH: process.env.PATH ?? "" }) ?? undefined;
 }

@@ -372,6 +372,24 @@ def test_gsap_notice_tracks_target_pin_and_preserves_older_pinless_snapshots(tmp
     assert cli.notices_problems(root) == []
 
 
+def test_the_app_uv_notice_follows_its_pin(tmp_path):
+    root = make_repo(tmp_path)
+    pin_path = root / cli.UV_PIN
+    pin_path.parent.mkdir(parents=True)
+    pin = {"version": "1.2.3", "url": "https://files.example.test/uv-1.2.3.whl", "sha256": "0" * 64, "license": "MIT OR Apache-2.0"}
+    pin_path.write_text(json.dumps(pin), encoding="utf-8")
+    untracked, _, _, _ = cli.notices_text(root, CACHE)
+    assert "### uv (uv, uvx)" not in untracked
+    track(root)
+
+    text = write_notice(root)
+    section = text.split("### uv (uv, uvx)")[1].split("\n## ")[0]
+    assert "uv 1.2.3" in section and pin["url"] in section and pin["license"] in section
+    pin_path.write_text(json.dumps({**pin, "version": "1.3.0"}), encoding="utf-8")
+    track(root)
+    assert any("THIRD_PARTY_NOTICES.md is stale" in p for p in cli.notices_problems(root))
+
+
 # ddb568d02: public checkout audio instructions depend on the tracked index, independent of untracked audio data.
 @pytest.mark.parametrize("on_disk, tracked", [(False, False), (True, False), (True, True)])
 @pytest.mark.parametrize("wave", [False, True])

@@ -16,6 +16,14 @@ export interface VoiceRecord {
 	readonly api_model?: string;
 }
 
+/**
+ * What gave a narration its voice (glossary 목소리를 고르는 순서, #2290): it was named for this video, it is the default
+ * voice of the channel the video goes to, the script style's, or the model list's default for the language. A narration
+ * keeps it as `voice_from`; one made before #2290 has none.
+ */
+export const VOICE_FROM = ["video", "channel", "style", "model"] as const;
+export type VoiceFrom = (typeof VOICE_FROM)[number];
+
 /** How many earlier voices a narration remembers. The newest come first and the oldest fall off. */
 export const VOICE_HISTORY_LIMIT = 8;
 
@@ -57,6 +65,13 @@ export function voiceRecordOf(
 	params: { readonly [key: string]: Json } | undefined,
 ): VoiceRecord | undefined {
 	return params ? recordOf(params) : undefined;
+}
+
+/** What gave a narration its voice, read from its asset's provenance `params`. */
+export function voiceFromOf(
+	params: { readonly [key: string]: Json } | undefined,
+): VoiceFrom | undefined {
+	return VOICE_FROM.find((from) => from === params?.voice_from);
 }
 
 /** Two records name the same voice when model, mode, name and instruction all match. */

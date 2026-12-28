@@ -20,12 +20,13 @@
 //                                                merges one channel's rows of a saved GET /api/publishing/metrics answer into the channel
 //   publish drive [status|disconnect]            the Google Drive connection; disconnect deletes its token here
 //   publish copy [--params {...}]                the project's saved words (title, description, tags, pinned_comment, pinned_template)
+//   publish channel [<channel> | none]           the channel the project's video goes to (glossary 올릴 채널, #2290) and the ones to pick from
 //   publish pinned [list]                        the saved pinned comment templates (glossary 고정 댓글 템플릿, #1867)
 //   publish pinned set <name> --params {"variants":{"ko":"...","en":"..."}}    create or replace one (all its variants)
 //   publish pinned remove <name>                 remove one and every channel's own text for it
 //   publish defaults <channel> [--params {...}]  the channel's settings (glossary 채널 기본값): no params shows them, params is a
 //                                                merge-style patch (description, tags, category_id, privacy_status, pinned_variant,
-//                                                pinned_overrides; null clears a field)
+//                                                pinned_overrides, voice_preset: its 기본 목소리, #2290; null clears a field)
 //   publish exposure <channel> [done]            the account settings that can keep posts from being found or shared (glossary
 //                                                노출 점검, #2203) and when they were last looked at; done keeps today
 //   publish review <channel> [--file P] [--params JSON]       job publish.review (sends nothing); a --file outside the project is
@@ -439,6 +440,7 @@ interface DefaultsAnswer {
 		privacyStatus?: string;
 		pinnedVariant?: string;
 		pinnedOverrides?: { [name: string]: string };
+		voicePreset?: string;
 	};
 }
 
@@ -463,6 +465,42 @@ export function defaultsLines(a: DefaultsAnswer): string[] {
 					]),
 				]
 			: ["  pinned_overrides: (none)"]),
+		`  voice_preset: ${d.voicePreset ? printable(d.voicePreset) : "(none: the script style's voice reads this channel's videos)"}`,
+	];
+}
+
+/** 올릴 채널 of a project as the daemon answers it (#2290): the picked channel and the ones to pick from. */
+export interface VideoChannelAnswer {
+	picked: boolean;
+	channel: string | null;
+	suggested: string | null;
+	channels: {
+		id: string;
+		platform: string;
+		name: string;
+		/** What the service says about the channel: the words to pick by. */
+		description: string | null;
+		voice_preset: string | null;
+	}[];
+}
+
+export function videoChannelLines(a: VideoChannelAnswer): string[] {
+	const named = (id: string | null) => {
+		const c = a.channels.find((x) => x.id === id);
+		return c && `${printable(c.name)} (${c.platform}, ${c.id})`;
+	};
+	const last = named(a.suggested);
+	return [
+		a.picked
+			? `this video goes to: ${named(a.channel) ?? "no channel"}`
+			: `no channel is picked for this video yet (publish channel <channel>)${last ? `; the app shows ${last} first` : ""}`,
+		...(a.channels.length ? ["channels:"] : ["no channels (publish connect)"]),
+		...a.channels.flatMap((c) => [
+			`  ${named(c.id)}  default voice: ${c.voice_preset ? printable(c.voice_preset) : "none"}`,
+			...(c.description
+				? textLines(shortened(c.description.trim()), "    ")
+				: []),
+		]),
 	];
 }
 
@@ -1390,6 +1428,13 @@ export async function runPublish(
 	if (sub === "history")
 		return { job: { type: "publish.history", params: {} } };
 	if (sub === "copy") return { job: { type: "publish.copy", params } };
+	if (sub === "channel")
+		return {
+			job: {
+				type: "publish.channel",
+				params: target ? { channel: target === "none" ? null : target } : {},
+			},
+		};
 	if (sub === "review" || sub === "upload") {
 		if (!target)
 			throw publishUsage(

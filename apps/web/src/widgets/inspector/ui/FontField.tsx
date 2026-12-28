@@ -22,6 +22,7 @@ import {
 import { daemon } from "@/shared/api";
 import { useWork } from "@/shared/lib/use-work.ts";
 import { LoaderIcon } from "@/shared/ui";
+import { Select } from "@/shared/ui/Select.tsx";
 
 /** The online font a family is, unless the library has that family. */
 export function onlineFont(
@@ -102,19 +103,17 @@ export function FontField({
 		: [];
 	return (
 		<>
-			<select
+			<Select
 				id="fld-font_family"
 				className="insp-select"
 				data-testid="field-font_family"
 				{...near.props}
 				value={family}
 				disabled={online.busy}
-				onChange={(e) => {
-					const picked = e.currentTarget.value;
+				onPick={(picked) => {
 					const source = onlineFont(picked, libraryFamilies);
 					if (source) void online.load(source, "글꼴 바꾸기");
 					else onLocal(picked);
-					e.currentTarget.blur();
 				}}
 			>
 				{local.map((f) => {
@@ -142,7 +141,7 @@ export function FontField({
 							))}
 					</optgroup>
 				))}
-			</select>
+			</Select>
 			{online.busy ? (
 				<small className="dim" data-testid="font-status">
 					<LoaderIcon spinning inline size={12} /> 불러오는 중
