@@ -1,10 +1,13 @@
 import { rmSync } from "node:fs";
 import type { ToolDefinition } from "@earendil-works/pi-coding-agent";
 import {
+	CLAUDE_CODE,
+	isClaudeCodeModel,
 	isPiAgentSteerMode,
 	isPiThinkingLevel,
 	PI_AGENT_MAX_MODEL_LENGTH,
 	PI_AGENT_MAX_PROMPT_LENGTH,
+	type PiAgentCatalog,
 	type PiAgentState,
 	type PiAgentSteerMode,
 	type PiProjectActivity,
@@ -80,9 +83,21 @@ const piTools: Record<
 };
 // The one new project of the turn a project's conversation runs now (#2725). Its tools are kept across turns.
 const turnNewProject = new WeakMap<Project, NewProject>();
+/**
+ * What a caller elsewhere can pick from: this computer's Claude Code answers only here (#2826). A model of it that is
+ * the default or the conversation's own stays named, so that the screen can say why nothing is sent.
+ */
+export const modelsElsewhere = <T extends PiAgentCatalog>(catalog: T): T => {
+	const { [CLAUDE_CODE]: _here, ...providers } = catalog.providers ?? {};
+	return {
+		...catalog,
+		models: catalog.models.filter(({ id }) => !isClaudeCodeModel(id)),
+		...(catalog.providers ? { providers } : {}),
+	};
+};
 /** Journal rows are shared across callers. Only this Mac may see which installed skills were read. */
-const withoutSkillReads = (agent: PiAgentState): PiAgentState => ({
-	...agent,
+const elsewhere = (agent: PiAgentState): PiAgentState => ({
+	...modelsElsewhere(agent),
 	messages: agent.messages.map(
 		({ skills_read: _private, ...message }) => message,
 	),
@@ -290,7 +305,7 @@ function projectAgentTools(
 /**
  * The Pi session a project's conversation runs in. Where `noBuiltinTools` says so it is the session #2565 keeps for
  * remote callers (no built-in tools, skill files or context files, cwd "/"); the Fishcut tools stay the caller's. That
- * session has no permission mode either (#2572).
+ * session has no permission mode either (#2572). This computer's Claude Code may answer there too (#2826).
  */
 function projectSession(
 	ctx: Pick<RouteContext, "analysis" | "projects" | "socketPath">,
@@ -299,6 +314,7 @@ function projectSession(
 ) {
 	return {
 		onThisComputer: onThisComputer && !noBuiltinTools(ctx.analysis, project.id),
+		claudeCode: onThisComputer,
 		cwd: project.dir,
 		socketPath: ctx.socketPath,
 		usable: () => ctx.projects.list().includes(project),
@@ -359,7 +375,7 @@ export async function projectAgentRoute(
 		agent: PiAgentState,
 		pending?: PiAgentState["pending_approval"],
 	) => {
-		const told = skillDataDir ? agent : withoutSkillReads(agent);
+		const told = skillDataDir ? agent : elsewhere(agent);
 		if (!onThisComputer) return agentResponse(told, pending);
 		return agentResponse(
 			withPermission(ctx.agent(), project.id, told, {
@@ -561,7 +577,7 @@ export const refuseAnsweringWorkspace = (
 /** Why a 새 판 has not the words it was made with, in words that fit where no project is open. */
 const NOT_TAKEN: Readonly<Record<string, string>> = {
 	pi_conversation_not_found: "옮길 대화를 찾지 못했습니다.",
-	pi_agent_busy: "그 대화에 Pi가 응답 중이었습니다.",
+	pi_agent_busy: "그 대화가 아직 응답 중이었습니다.",
 	pi_project_talked: "새 판의 대화에 이미 말이 있습니다.",
 };
 
@@ -606,7 +622,7 @@ export async function talkAboutEdition(
 }
 
 /**
- * `GET /api/agent/activity`: in which open projects Pi works now, what it does there and the approval it waits for
+ * `GET /api/agent/activity`: in which open projects an agent works now, what it does there and the approval it waits for
  * (#2520). It answers from memory and only reads.
  */
 export function agentActivityRoute(
@@ -618,10 +634,11 @@ export function agentActivityRoute(
 		.activity()
 		.filter((turn) => open.has(turn.id))
 		.map(
-			({ id, conversation, action }): PiProjectActivity => ({
+			({ id, conversation, by, action }): PiProjectActivity => ({
 				project_id: id,
 				conversation_id: conversation,
 				...truthy({
+					by,
 					action,
 					pending_approval: ctx.productionApprovals.pending(id),
 				}),
@@ -670,7 +687,7 @@ export async function workspaceAgentRoute(
 	const host = ctx.agent();
 	const key = { id: WORKSPACE_AGENT, conversation };
 	const reply = (agent: PiAgentState) => {
-		const told = grant ? withoutSkillReads(agent) : agent;
+		const told = onThisComputer ? agent : elsewhere(agent);
 		return agentResponse(
 			onThisComputer
 				? withPermission(host, WORKSPACE_AGENT, told, { settable: true })
@@ -847,6 +864,7 @@ export async function workspaceAgentRoute(
 				continuation,
 				{
 					onThisComputer,
+					claudeCode: onThisComputer,
 					cwd: ctx.jobs.dataDir,
 					socketPath: ctx.socketPath,
 					unattended: prompt.unattended,

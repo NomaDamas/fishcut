@@ -1,8 +1,9 @@
 // proof: heavy browser
-// 모델과 연결 (#2590, #2794) in a real page against a daemon in this process, whose account sign-ins and OpenAI are
-// stand-ins. A browser tab signs in to a subscription and shows the CLI command for every other change; the app's window
-// makes them through its bridge, here the same functions of apps/desktop/bridge.cjs with the real CLI. Pi's folder is a
-// temporary one, the person's browser is a program that notes addresses, and the clipboard is a stand-in in the page.
+// 모델과 연결 (#2590, #2794, #2826) in a real page against a daemon in this process, whose account sign-ins, OpenAI and
+// Claude Code are stand-ins. A browser tab signs in to a subscription and shows the CLI command for every other change;
+// the app's window makes them through its bridge, here the same functions of apps/desktop/bridge.cjs with the real CLI.
+// Pi's folder is a temporary one, the person's browser is a program that notes addresses, and the clipboard is a stand-in
+// in the page.
 import { afterAll, beforeAll, beforeEach, expect } from "bun:test";
 import { execFile } from "node:child_process";
 import {
@@ -28,7 +29,9 @@ import {
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { Daemon } from "../../server/src/daemon.ts";
 import type { PiSignInLogin } from "../../server/src/pi-sign-in.ts";
+import { installFakeClaude } from "../../server/test/fake-claude.ts";
 import { buildWeb } from "../build.ts";
+import { accessible } from "./accessible.ts";
 
 const {
 	providerSaveHandler,
@@ -106,6 +109,9 @@ const login: PiSignInLogin = ({ provider, signal, onAddress }) =>
 /** The person's own server: its models, and the key it wants. */
 const llm = { models: ["qwen3:8b"], key: "" };
 let openAIAnswers = true;
+const claude = installFakeClaude(root);
+/** Whether this build runs Claude Code. */
+let runsClaude = true;
 
 let daemon: Daemon;
 let server: ReturnType<typeof Bun.serve>;
@@ -130,6 +136,12 @@ beforeAll(async () => {
 		channelSync: { auto: false },
 		piConnections: {
 			login,
+			claudeCode: {
+				get offered() {
+					return runsClaude;
+				},
+				env: claude.env,
+			},
 			fetch: async (url, init) => {
 				if (url.startsWith("http://127.0.0.1:")) return fetch(url, init);
 				if (!openAIAnswers) throw new Error("offline");
@@ -160,12 +172,18 @@ beforeAll(async () => {
 beforeEach(async () => {
 	rmSync(pi, { recursive: true, force: true });
 	mkdirSync(pi);
-	const cleared = await fetch("http://localhost/api/agent/models/default", {
-		method: "PUT",
-		body: JSON.stringify({ model: null }),
-		unix: daemon.socketPath,
-	});
-	expect(cleared.status).toBe(200);
+	for (const [method, path, body] of [
+		["PUT", "models/default", { model: null }],
+		["DELETE", "providers/claude-code"],
+	] as const) {
+		const cleared = await fetch(`http://localhost/api/agent/${path}`, {
+			method,
+			...(body ? { body: JSON.stringify(body) } : {}),
+			unix: daemon.socketPath,
+		});
+		expect(cleared.status).toBe(200);
+	}
+	claude.set({});
 	signIn = undefined;
 	openAIAnswers = true;
 	Object.assign(llm, { models: ["qwen3:8b"], key: "" });
@@ -191,6 +209,28 @@ const cli = () => ({
 	cwd: PROGRAM_ROOT,
 	env: { ...process.env, FISHCUT_SOCKET: daemon.socketPath },
 });
+/** Runs a command the page showed, as the person's shell reads it. */
+async function run(command: string) {
+	const ran = Bun.spawn(
+		[
+			"/bin/sh",
+			"-c",
+			command.replace(/\S+(?= agent providers )/, "bun apps/cli/main.ts"),
+		],
+		{
+			cwd: PROGRAM_ROOT,
+			env: {
+				...process.env,
+				PATH: `${join(root, "bin")}:${process.env.PATH}`,
+				FISHCUT_SOCKET: daemon.socketPath,
+			},
+			stdout: "ignore",
+			stderr: "pipe",
+			timeout: 20_000,
+		},
+	);
+	expect(await ran.exited, await new Response(ran.stderr).text()).toBe(0);
+}
 const window_ = { isDestroyed: () => false };
 const save = providerSaveHandler({
 	ownWindow: () => window_,
@@ -444,28 +484,6 @@ browserTest(
 	"a tab shows the command for every other change, and the port refuses to make it",
 	async () => {
 		const { page, at, row, add, menu } = await open("tab");
-		/** A command of the page, as the person's shell reads it. */
-		const run = async (command: string) => {
-			const ran = Bun.spawn(
-				[
-					"/bin/sh",
-					"-c",
-					command.replace(/\S+(?= agent providers )/, "bun apps/cli/main.ts"),
-				],
-				{
-					cwd: PROGRAM_ROOT,
-					env: {
-						...process.env,
-						PATH: `${join(root, "bin")}:${process.env.PATH}`,
-						FISHCUT_SOCKET: daemon.socketPath,
-					},
-					stdout: "ignore",
-					stderr: "pipe",
-					timeout: 20_000,
-				},
-			);
-			expect(await ran.exited, await new Response(ran.stderr).text()).toBe(0);
-		};
 		await add("key:google");
 		await see(at("model-key-input")).toHaveCount(0);
 		await at("model-key-command-box").getByRole("button").click();
@@ -506,11 +524,201 @@ browserTest(
 		browser.errors.length = 0;
 		await page.keyboard.press("Escape");
 
-		// Claude's plan is not signed in to here: the two ways to use Claude
+		// a build that does not run Claude Code: Claude's plan is not signed in to here, and there are two ways to use it
+		runsClaude = false;
+		try {
+			await page.reload();
+			await add("claude");
+			await at("model-claude-agents").click();
+			await at("external-agent-claude-code").waitFor();
+			expect(new URL(page.url()).hash).toContain("settings=agents");
+		} finally {
+			runsClaude = true;
+		}
+		await close(page);
+	},
+	60_000,
+);
+
+/** Pi signed in to a Claude account, with its model as Pi's default: what a person had before #2826. */
+const piOnClaude = () => {
+	writeFileSync(
+		AUTH,
+		JSON.stringify({ anthropic: { ...chatgpt, clientId: undefined } }),
+	);
+	writeFileSync(
+		join(pi, "settings.json"),
+		JSON.stringify({
+			defaultProvider: "anthropic",
+			defaultModel: "claude-opus-4-8",
+		}),
+	);
+};
+
+browserTest(
+	"Claude Code takes the place of Pi's Claude sign-in: a tab says what is missing step by step, then shows the command",
+	async () => {
+		piOnClaude();
+		const { page, at, row } = await open("tab");
+		const settings = page.url();
+		// what the person meets first: the prompt says why nothing goes, and where to change it
+		await page.goto(settings.replace(/#.*/, "#/"));
+		await see(at("ai-hero")).toContainText(
+			"Pi의 Claude 로그인은 쓰지 않습니다. 설정에서 Claude를 연결하거나 다른 모델을 고르세요.",
+		);
+		await page.goto(settings);
+		await see(row("anthropic")).toContainText(
+			"Pi의 Claude 로그인은 쓰지 않습니다",
+		);
+		const change = row("anthropic").getByRole("button", {
+			name: "Claude Code로 바꾸기",
+		});
+		const dialog = at("model-claude-code-dialog");
+		const command = at("model-claude-code-command");
+		// not installed: the page that tells how
+		const status = "**/api/agent/claude-code";
+		await page.route(status, (route) =>
+			route.fulfill({
+				json: {
+					ok: true,
+					claude_code: {
+						state: "missing",
+						needs: "2.1.295",
+						connected: false,
+					},
+				},
+			}),
+		);
+		await change.click();
+		await see(at("model-claude-code-setup")).toBeFocused();
+		await see(at("model-claude-code-setup")).toHaveAttribute(
+			"href",
+			/^https:\/\/code\.claude\.com\//,
+		);
+		await see(at("model-claude-code-waiting")).toContainText("설치를 마치면");
+		const readable = () =>
+			accessible(page, '[data-testid="model-claude-code-dialog"]');
+		await readable();
+		// each step comes by itself once the one before it is done, and takes the focus: Escape closes at any of them
+		claude.set({ version: "2.1.210" });
+		await page.unroute(status);
+		await see(command).toHaveText("claude update");
+		await see(dialog).toContainText("오래됐습니다(2.1.210)");
+		await see(dialog.getByRole("button", { name: "복사" })).toBeFocused();
+		await readable();
+		claude.set({ auth: { loggedIn: false } });
+		await see(command).toHaveText("claude auth login");
+		await dialog.getByRole("button", { name: "복사" }).click();
+		expect(await page.evaluate(() => Reflect.get(window, "copied"))).toBe(
+			"claude auth login",
+		);
+		await page.keyboard.press("Escape");
+		await see(dialog).toHaveCount(0);
+		await change.click();
+		await see(command).toHaveText("claude auth login");
+		claude.set({});
+		await see(dialog).toContainText("로그인돼 있습니다(Claude Max)");
+		await see(at("model-claude-code-terms")).toContainText(
+			"기본 모델을 Claude Opus로 바꿉니다. 지금 기본 모델은 Pi의 Claude 로그인으로 쓰던 것이라 쓸 수 없습니다.",
+		);
+		await readable();
+		await see(command).toContainText("agent providers login claude-code");
+		await see(dialog.getByRole("button", { name: "복사" })).toBeFocused();
+		await at("model-reread").click();
+		await see(dialog.getByRole("alert")).toContainText(
+			"아직 바뀌지 않았습니다",
+		);
+		await run(await command.innerText());
+		await at("model-reread").click();
+		await see(row("claude-code")).toContainText(
+			"연결했습니다. 이 컴퓨터의 Claude Code로 실행, Claude Max",
+		);
+		// the sign-in that is not used has no row any more, and its line of models goes on
+		await see(row("anthropic")).toHaveCount(0);
+		await see(at("agent-default-model")).toHaveAttribute(
+			"data-model-id",
+			"claude-code/opus",
+		);
+		await at("agent-default-model").click();
+		const models = page.getByRole("group", {
+			name: "Claude, 이 컴퓨터의 Claude Code로 실행",
+		});
+		await see(models.getByRole("option")).toHaveCount(4);
+		await page.keyboard.press("Escape");
+		// Pi's own sign-in stayed where it was
+		expect(readJson(AUTH).anthropic.type).toBe("oauth");
+		expect(claude.runs()).toEqual([]);
+		await close(page);
+	},
+	60_000,
+);
+
+browserTest(
+	"the app connects Claude Code after its own question, says when it is signed out and goes on by itself",
+	async () => {
+		const { page, at, row, add, menu, focus } = await open("app");
+		const dialog = at("model-claude-code-dialog");
 		await add("claude");
-		await at("model-claude-agents").click();
+		await see(at("model-claude-code-terms")).toContainText(
+			"Claude Code가 Anthropic에 보냅니다",
+		);
+		await see(at("model-claude-code-connect")).toBeFocused();
+		// the other ways read as links: without a style of their own they are the browser's grey buttons
+		for (const name of [
+			"API 키로 쓰기",
+			"터미널의 Claude Code에서 Fishcut 쓰기",
+		])
+			await see(dialog.getByRole("button", { name })).toHaveCSS(
+				"border-top-width",
+				"0px",
+			);
+		answer = 1;
+		await at("model-claude-code-connect").click();
+		await until(() => asked.length === 1);
+		expect(asked[0]?.message).toBe("이 컴퓨터의 Claude Code를 연결할까요?");
+		await see(at("model-claude-code-connect")).toBeEnabled();
+		await see(row("claude-code")).toHaveCount(0);
+		// signed out between the look and the press: the daemon's own reason
+		answer = 0;
+		claude.set({ auth: { loggedIn: false } });
+		await at("model-claude-code-connect").click();
+		await see(dialog.getByRole("alert")).toContainText("claude auth login");
+		claude.set({});
+		await at("model-claude-code-connect").click();
+		await see(row("claude-code")).toContainText("연결했습니다");
+		expect(asked).toHaveLength(3);
+
+		// signed out later: the row says so, and its button leads to the step that is missing
+		claude.set({ auth: { loggedIn: false } });
+		await page.reload();
+		await see(row("claude-code")).toContainText("로그인되어 있지 않습니다");
+		await row("claude-code").getByRole("button", { name: "다시 연결" }).click();
+		await see(at("model-claude-code-command")).toHaveText("claude auth login");
+		claude.set({});
+		await see(dialog).toHaveCount(0);
+		await see(row("claude-code")).toContainText("Claude Max");
+		expect(asked).toHaveLength(3);
+
+		// the two other ways to Claude
+		await menu("claude-code", "연결 해제");
+		await see(at("model-leave-dialog")).toContainText(
+			"Claude Code의 로그인은 그대로 둡니다",
+		);
+		await at("model-leave").click();
+		await see(row("claude-code")).toHaveCount(0);
+		await add("claude");
+		await dialog.getByRole("button", { name: "API 키로 쓰기" }).click();
+		await see(at("model-key-dialog")).toContainText("Anthropic 연결");
+		await page.keyboard.press("Escape");
+		await add("claude");
+		await dialog
+			.getByRole("button", { name: "터미널의 Claude Code에서 Fishcut 쓰기" })
+			.click();
 		await at("external-agent-claude-code").waitFor();
-		expect(new URL(page.url()).hash).toContain("settings=agents");
+		await focus();
+		expect(claude.runs()).toEqual([]);
+		// the browser notes the refusal too
+		browser.errors.length = 0;
 		await close(page);
 	},
 	60_000,
@@ -578,7 +786,9 @@ browserTest(
 		};
 		writeFileSync(AUTH, JSON.stringify({ ...readJson(AUTH), ...made }));
 		await focus();
-		await see(row("anthropic")).toContainText("Claude 구독, Pi에서 로그인함");
+		await see(row("anthropic")).toContainText(
+			"Pi의 Claude 로그인은 쓰지 않습니다",
+		);
 		await see(row("groq")).toContainText("API 키");
 		await at("agent-default-model").click();
 		await see(page.getByRole("group", { name: "Groq" })).toBeVisible();

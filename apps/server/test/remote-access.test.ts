@@ -142,6 +142,7 @@ const ROUTES = [
 	"GET /api/agent/conversations",
 	"GET /api/agent/activity",
 	"GET /api/agent/models",
+	"GET /api/agent/claude-code",
 	"GET /api/agent/providers",
 	"POST /api/agent/providers",
 	"DELETE /api/agent/providers/:id",
@@ -1339,10 +1340,12 @@ describe("a request from the same tailnet (the identity header Tailscale Serve a
 				headers: { ...init.headers, ...headers },
 			});
 			expect(res.status).toBe(200);
-			// nor has any other the shell and the files of this Mac (#2565)
-			expect(promptOptions?.onThisComputer).toBe(
-				via === local && !headers["x-forwarded-for"],
-			);
+			// nor has any other the shell and the files of this Mac (#2565), nor its Claude Code (#2826)
+			const here = via === local && !headers["x-forwarded-for"];
+			expect(promptOptions).toMatchObject({
+				onThisComputer: here,
+				claudeCode: here,
+			});
 			const cli = (promptTools as readonly ToolDefinition[]).find(
 				(t) => t.name === "fishcut_cli",
 			);
@@ -1473,8 +1476,11 @@ describe("a request from the same tailnet (the identity header Tailscale Serve a
 		expect(
 			await run(promptTools, "fishcut_guide", { skill: "local-story" }),
 		).toMatchObject({ ok: false, code: "guide_unavailable" });
-		// the turn has no shell and no files of this Mac (#2565)
-		expect(promptOptions?.onThisComputer).toBe(false);
+		// the turn has no shell and no files of this Mac (#2565), and its Claude Code does not answer it (#2826)
+		expect(promptOptions).toMatchObject({
+			onThisComputer: false,
+			claudeCode: false,
+		});
 		const continuation = promptContinuation;
 		// the answer belongs to the device: the Mac's switch ends it
 		const signal = promptSignals.at(-1);
@@ -1491,7 +1497,7 @@ describe("a request from the same tailnet (the identity header Tailscale Serve a
 			// the request goes on there with what a prompt of the same device in a project has: no kit render
 			const next = continuation?.(id);
 			if (!next || !("tools" in next)) throw new Error("no project turn");
-			expect(next.onThisComputer).toBe(false);
+			expect(next).toMatchObject({ onThisComputer: false, claudeCode: false });
 			for (const localOnly of [
 				"bash_background",
 				"bash_status",

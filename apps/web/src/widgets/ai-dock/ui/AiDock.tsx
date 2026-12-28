@@ -1,5 +1,6 @@
 // A project editor always talks to its own Pi session. The dashboard also supports a local conversation before there is a project.
 import {
+	agentName,
 	isPaidApproval,
 	PI_AGENT_MAX_PROMPT_LENGTH,
 	type PiAgentAction,
@@ -55,6 +56,7 @@ import { AgentModelPicker } from "@/shared/ui/AgentModelPicker.tsx";
 import { AgentThinkingPicker } from "@/shared/ui/AgentThinkingPicker.tsx";
 import { PermissionModePicker } from "@/shared/ui/PermissionModePicker.tsx";
 import { Select } from "@/shared/ui/Select.tsx";
+import { modelNote } from "../lib/model-note.ts";
 import { EDIT_STARTERS, hasFootage, PLAN_STARTERS } from "../lib/starters.ts";
 import type { AgentActivity } from "../model/agent-activity.ts";
 import { type StartWords, sendFirstWords } from "../model/start-words.ts";
@@ -319,6 +321,7 @@ function OpenDock({
 		otherRunning,
 		models,
 		explicit,
+		selectedModel,
 		modelId,
 		defaultLabel,
 		availableThinking,
@@ -521,7 +524,10 @@ function OpenDock({
 	};
 
 	const sendName = starting && view.starts(draft) ? "분석 시작" : "전송";
-	const modelUnavailable = !!explicit && !!models && !modelId;
+	const modelHint = modelNote(
+		{ models, explicit, selectedModel, modelId },
+		!workspacePhone && !remote,
+	);
 	const selected =
 		project?.project ?? projects?.find((item) => item.id === projectId);
 	const editorHref = projectId ? `#/p/${encodeURIComponent(projectId)}` : "";
@@ -585,16 +591,9 @@ function OpenDock({
 					자까지 보낼 수 있습니다.
 				</p>
 			)}
-			{modelUnavailable && (
+			{modelHint && (
 				<p role="status" className={noteClass(s.modelHint)}>
-					선택한 모델을 사용할 수 없습니다. 모델을 다시 선택하세요.
-				</p>
-			)}
-			{models && !explicit && !modelId && models.models.length > 0 && (
-				<p role="status" className={noteClass(s.modelHint)}>
-					{workspacePhone || remote
-						? "이 대화에 쓸 모델을 고르세요."
-						: "기본 모델을 설정하거나 이 대화에 쓸 모델을 고르세요."}
+					{modelHint}
 				</p>
 			)}
 			<div className={`${s.composeBox} ${glass}`}>
@@ -697,7 +696,7 @@ function OpenDock({
 					) : (
 						<span className={s.status} role="status">
 							{models ? (
-								"Pi에서 연결한 모델이 없습니다"
+								"연결한 모델이 없습니다"
 							) : agentError ? (
 								"모델을 읽지 못했습니다"
 							) : (
@@ -819,7 +818,7 @@ function OpenDock({
 									"나"
 								) : (
 									<>
-										<SparklesIcon size={13} /> Pi
+										<SparklesIcon size={13} /> {agentName(message.by)}
 									</>
 								)}
 							</strong>
@@ -917,7 +916,7 @@ function OpenDock({
 						{working && (
 							<p role="status" className={s.working}>
 								<span aria-hidden="true" />
-								Pi 작업 중
+								{agentName(agent?.by)} 작업 중
 							</p>
 						)}
 					</div>
@@ -1165,8 +1164,8 @@ function OpenDock({
 					<p className={s.working} role="status">
 						<span aria-hidden="true" />
 						{recentAction?.status === "running"
-							? `Pi 작업 중 · ${piAgentActionLabel(recentAction)}`
-							: "Pi 작업 중"}
+							? `${agentName(agent?.by)} 작업 중 · ${piAgentActionLabel(recentAction)}`
+							: `${agentName(agent?.by)} 작업 중`}
 					</p>
 				)}
 				{actions.length > 0 && !view && (

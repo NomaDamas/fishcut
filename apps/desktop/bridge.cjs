@@ -757,8 +757,21 @@ function onThisComputer(url) {
 	);
 }
 
+/** The Claude Code of this computer in the list of providers (packages/core/protocol/agent.ts `CLAUDE_CODE`, #2826). */
+const CLAUDE_CODE = "claude-code";
+
 /** The confirmation dialog of a provider save (#2464): what will be stored, never the key's value. */
 function providerSaveDialog(id, body) {
+	if (id === CLAUDE_CODE)
+		return {
+			type: "question",
+			message: "이 컴퓨터의 Claude Code를 연결할까요?",
+			detail:
+				"AI 작업실에서 Claude를 고르면 Claude Code가 그 대화의 일을 합니다. 로그인 정보는 읽거나 저장하지 않습니다.",
+			buttons: ["연결", "취소"],
+			defaultId: 1,
+			cancelId: 1,
+		};
 	const { kind, names } = providerKeyKind(body);
 	const { url } = checkProviderBaseUrl(body.base_url);
 	const line = (label, value) => `${label}: ${value}`;
@@ -844,6 +857,9 @@ function providerSaveHandler({ ownWindow, cliOf, execFile, showMessageBox }) {
 		if (!id) return { ok: false, error: "bad provider id" };
 		const cli = cliOf();
 		if (cli.error) return { ok: false, error: cli.error };
+		// connecting it stores no address and no key, so its dialog names none
+		if (id === CLAUDE_CODE && Object.keys(fields).length > 1)
+			return { ok: false, error: "bad provider body" };
 		const address = checkProviderBaseUrl(fields.base_url);
 		if (address.error) return { ok: false, error: address.error };
 		if (looksAgain(fields))

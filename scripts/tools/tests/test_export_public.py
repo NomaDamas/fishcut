@@ -600,6 +600,8 @@ def test_the_exceptions_in_the_real_policy_stay_in_the_export():
         "apps/web/.run/a.json",
         "packages/core/providers/visual/hyperframes/.run/b.log",
         "goal-evidence/v1-cleanup-20261104/logs/385/run.log",
+        # with this file a build runs the person's Claude Code, which no build for other people does yet (#2826)
+        "apps/server/src/claude-code-enabled.json",
     ):
         assert [p for p, _, rx in rules if rx.match(left_out)], left_out
 

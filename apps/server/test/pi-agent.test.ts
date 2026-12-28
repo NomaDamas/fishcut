@@ -54,7 +54,7 @@ test("unconfigured Pi returns a local actionable error without starting a provid
 			running: false,
 			model: null,
 			models: [],
-			error: expect.stringContaining("Pi"),
+			error: expect.stringContaining("「모델과 연결」"),
 		});
 		expect(host.runningCount).toBe(0);
 	} finally {

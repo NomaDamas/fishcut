@@ -149,6 +149,12 @@ browserTest(
 			await settings.getByTestId("providers-empty").waitFor();
 			await browser.shot("settings-empty.png");
 			await settings.getByPlaceholder("공급자, 모델, 기능").fill("");
+			// the box is as wide as its longest choice, so another one moves nothing beside it (#2951)
+			const task = settings.getByLabel("기능", { exact: true });
+			const wide = (await task.boundingBox())?.width;
+			await task.selectOption({ index: 1 });
+			expect((await task.boundingBox())?.width).toBe(wide);
+			await task.selectOption("");
 			await settings.getByRole("button", { name: /Voice A/ }).click();
 			await settings.getByRole("button", { name: "목록 새로고침" }).click();
 			await settings

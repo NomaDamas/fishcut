@@ -3,11 +3,14 @@
 
 import { createInterface } from "node:readline/promises";
 import {
+	CLAUDE_CODE,
 	isPaidApproval,
 	isPiThinkingLevel,
+	PI_CLAUDE_NOT_USED,
 	PI_THINKING_LEVELS,
 	type PiAgentAction,
 	type PiAgentCatalog,
+	type PiAgentProvider,
 	type PiAgentState,
 	type PiThinkingLevel,
 	piAgentActionLabel,
@@ -33,20 +36,39 @@ function printable(value: string) {
 	return value.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, " ");
 }
 
-/** How to connect a model from this terminal: an account, a key, or a server of one's own. */
-function noModels(): string {
-	const providers = (...args: string[]) =>
-		cliCommand(["agent", "providers", ...args]).next_command;
+const providersCommand = (...args: string[]) =>
+	cliCommand(["agent", "providers", ...args]).next_command;
+
+/** The command that connects this computer's Claude Code (#2826), in a build that runs it. */
+async function claudeCommand(
+	client: DaemonClient,
+): Promise<string | undefined> {
+	const { providers } = await client.requestOk("GET", "/api/agent/providers");
+	return (providers as PiAgentProvider[]).some((p) =>
+		p.connect.includes("claude_code"),
+	)
+		? `${providersCommand("login", CLAUDE_CODE, "--wait")} (이 컴퓨터의 Claude Code로 실행)`
+		: undefined;
+}
+
+/** How to connect a model from this terminal: an account, a key, a server of one's own, or this computer's Claude Code. */
+async function noModels(
+	client: DaemonClient,
+	hadClaude: boolean,
+): Promise<string> {
+	const claude = await claudeCommand(client);
 	const server = JSON.stringify({
 		base_url: "http://127.0.0.1:11434",
 		discover_models: true,
 	});
 	return [
-		"사용 가능한 Pi 모델이 없습니다. 아래 명령 하나로 모델을 연결한 뒤 다시 여세요.",
-		`  구독 계정: ${providers("login", "openai", "--wait")} (openai는 ChatGPT, 그 밖에 github-copilot, xai, kimi-coding, meta)`,
-		`  API 키: ${providers("register", "<공급자 ID>", "--params", "-")} (표준 입력에 {"api_key":"..."})`,
-		`  내 컴퓨터의 서버: ${providers("register", "my-server", "--params", server)}`,
-		`연결할 수 있는 공급자 ID: ${providers("list", "--json")}`,
+		...(hadClaude ? [PI_CLAUDE_NOT_USED] : []),
+		"사용 가능한 모델이 없습니다. 아래 명령 하나로 모델을 연결한 뒤 다시 여세요.",
+		`  구독 계정: ${providersCommand("login", "openai", "--wait")} (openai는 ChatGPT, 그 밖에 github-copilot, xai, kimi-coding, meta)`,
+		...(claude ? [`  Claude: ${claude}`] : []),
+		`  API 키: ${providersCommand("register", "<공급자 ID>", "--params", "-")} (표준 입력에 {"api_key":"..."})`,
+		`  내 컴퓨터의 서버: ${providersCommand("register", "my-server", "--params", server)}`,
+		`연결할 수 있는 공급자 ID: ${providersCommand("list", "--json")}`,
 	].join("\n");
 }
 
@@ -64,8 +86,9 @@ export async function chat(options: { yolo?: boolean } = {}): Promise<number> {
 	try {
 		await client.ensure({ start: true, notice: (line) => console.error(line) });
 		const catalog = await client.requestOk("GET", "/api/agent/models");
+		const hadClaude = catalog.claude_sign_in_not_used === true;
 		if (!Array.isArray(catalog.models) || !catalog.models.length) {
-			console.error(noModels());
+			console.error(await noModels(client, hadClaude));
 			return 1;
 		}
 		rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -99,6 +122,11 @@ export async function chat(options: { yolo?: boolean } = {}): Promise<number> {
 		const models = catalog.models as PiAgentCatalog["models"];
 		let selected: string | undefined;
 		if (!catalog.model) {
+			if (hadClaude) {
+				const claude = await claudeCommand(client);
+				console.log(PI_CLAUDE_NOT_USED);
+				if (claude) console.log(`Claude를 쓰려면: ${claude}`);
+			}
 			for (const [index, m] of models.entries())
 				console.log(`${index + 1}. ${printable(m.label)} (${printable(m.id)})`);
 			console.log("사용할 모델 번호 또는 ID를 입력하세요.");

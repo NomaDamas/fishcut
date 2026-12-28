@@ -14,6 +14,7 @@ import { runInNewContext } from "node:vm";
 import addons from "../../../packages/core/addons/addons.json" with {
 	type: "json",
 };
+import { CLAUDE_CODE } from "../../../packages/core/protocol/agent.ts";
 import { SIGN_IN_PROVIDERS } from "../../server/src/pi-provider-connect.ts";
 
 const bridge = require("../bridge.cjs") as {
@@ -1154,6 +1155,67 @@ describe("desktop bridge checks", () => {
 		}
 		for (const id of ["anthropic", "openai-codex", "gateway"])
 			expect(lines(id, { api_key: "sk-FAKE" })).not.toContain(ends);
+	});
+
+	test("connecting this computer's Claude Code asks in its own words, and takes nothing but its name (#2826)", async () => {
+		const dialog = bridge.providerSaveDialog(CLAUDE_CODE, { id: CLAUDE_CODE });
+		expect(dialog.message).toBe("이 컴퓨터의 Claude Code를 연결할까요?");
+		expect(dialog.detail).toContain("로그인 정보는 읽거나 저장하지 않습니다");
+		expect(dialog).toMatchObject({
+			buttons: ["연결", "취소"],
+			defaultId: 1,
+			cancelId: 1,
+		});
+		const asked: object[] = [];
+		const runs: string[][] = [];
+		const win = { isDestroyed: () => false };
+		const handler = bridge.providerSaveHandler({
+			ownWindow: () => win,
+			cliOf: () => ({ bun: "b", main: "m", cwd: "/", env: {} }),
+			execFile: (
+				_file: string,
+				args: string[],
+				_options: object,
+				done: (e: Error | null, out: string, err: string) => void,
+			) => {
+				const stdin: string[] = [];
+				setTimeout(() => {
+					runs.push([...args, ...stdin]);
+					done(null, '{"ok":true,"providers":[]}', "");
+				}, 0);
+				return { stdin: { end: (v: string) => stdin.push(v) } };
+			},
+			showMessageBox: async (_win, options) => {
+				asked.push(options);
+				return { response: 0 };
+			},
+		});
+		// a dialog that names neither must not cover for one
+		for (const more of [
+			{ api_key: "sk-FAKE" },
+			{ base_url: "http://127.0.0.1:9/a" },
+			{ discover_models: true },
+		])
+			expect(await handler({}, { id: CLAUDE_CODE, ...more })).toEqual({
+				ok: false,
+				error: "bad provider body",
+			});
+		expect(asked).toEqual([]);
+		expect((await handler({}, { id: CLAUDE_CODE })).ok).toBe(true);
+		expect(asked).toEqual([dialog]);
+		expect(runs).toEqual([
+			[
+				"m",
+				"agent",
+				"providers",
+				"register",
+				CLAUDE_CODE,
+				"--params",
+				"-",
+				"--json",
+				"{}",
+			],
+		]);
 	});
 
 	test("a provider save asks first: 취소 runs nothing, 저장 runs the CLI with the body on stdin, a stranger gets no dialog", async () => {

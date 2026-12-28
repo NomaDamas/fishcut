@@ -68,7 +68,7 @@
 	gap: 4px;
 }
 
-.captions-field select {
+.captions-field .select-root {
 	min-width: 0;
 	width: 100%;
 	font: inherit;

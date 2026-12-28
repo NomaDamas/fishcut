@@ -3,13 +3,14 @@
 // one's name, and what the 서비스 연결 menu holds. The daemon decides which services there are and how each can be
 // connected (`connect`).
 import {
+	CLAUDE_CODE,
+	type ClaudeCodeStatus,
 	OPENAI_API_PROVIDER_ID,
+	PI_CLAUDE_NOT_USED,
 	type PiAgentProvider,
 } from "@fishcut/core/agent";
 import type { ReactNode } from "react";
 import {
-	AnthropicIcon,
-	ClaudeIcon,
 	CopilotIcon,
 	DeepSeekIcon,
 	GeminiIcon,
@@ -26,6 +27,7 @@ import {
 	PlugIcon,
 	ServerIcon,
 	separator,
+	TerminalIcon,
 } from "@/shared/ui";
 
 type Logo = (p: { size?: number }) => ReactNode;
@@ -41,8 +43,9 @@ interface ModelService {
 }
 
 const SERVICES: Readonly<Record<string, ModelService>> = {
+	[CLAUDE_CODE]: { name: "Claude", logo: TerminalIcon },
 	anthropic: {
-		logo: AnthropicIcon,
+		logo: PlugIcon,
 		keyPage: "https://platform.claude.com/settings/keys",
 	},
 	openai: {
@@ -135,10 +138,10 @@ export const SUBSCRIPTIONS: Readonly<Record<string, Subscription>> = {
 	},
 };
 
-/** The accounts of the menu. Anthropic lets no other app sign in to one: Claude's item leads to the two ways there are. */
+/** The accounts of the menu. No other app may sign in to one of Anthropic's: Claude's item is this computer's Claude Code. */
 const ACCOUNTS = [
 	"openai",
-	"anthropic",
+	CLAUDE_CODE,
 	"github-copilot",
 	"xai",
 	"kimi-coding",
@@ -196,6 +199,10 @@ const localServer = (p: PiAgentProvider) =>
 export const serviceName = (p: PiAgentProvider): string =>
 	(p.built_in && SERVICES[p.id]?.name) || p.name;
 
+/** The name of its row. Pi's sign-in to Claude is Claude's; a key for the same provider is Anthropic's. */
+export const rowName = (p: PiAgentProvider): string =>
+	p.not_used ? "Claude" : serviceName(p);
+
 export const serviceLogo = (p: PiAgentProvider): Logo =>
 	p.built_in
 		? (SERVICES[p.id]?.logo ?? PlugIcon)
@@ -212,9 +219,26 @@ export const signedIn = (p: PiAgentProvider): boolean =>
 export const fromEnvironment = (p: PiAgentProvider): boolean =>
 	p.configured && p.auth_source === "environment";
 
+/** This computer's Claude Code (#2826); undefined in a build that does not run it. */
+export const claudeCode = (
+	providers: readonly PiAgentProvider[],
+): PiAgentProvider | undefined => providers.find((p) => p.id === CLAUDE_CODE);
+
 /** The services that get a row: the connected ones, and every server the person added. */
 export const isConnection = (p: PiAgentProvider): boolean =>
 	p.configured || !p.built_in;
+
+/**
+ * The rows. A Claude sign-in that Pi has and Fishcut does not use keeps its own, which says so, until the person has
+ * connected Claude Code in its place.
+ */
+export const connections = (
+	providers: readonly PiAgentProvider[],
+): PiAgentProvider[] =>
+	providers.filter(
+		(p) =>
+			isConnection(p) && !(p.not_used && claudeCode(providers)?.configured),
+	);
 
 /** Whether there is something here to take away: a server the person added, or a credential Pi keeps for a service. */
 export const canLeave = (p: PiAgentProvider): boolean =>
@@ -230,8 +254,24 @@ const IN_PI: Readonly<Record<string, string>> = {
 	"openai-codex": "ChatGPT 구독",
 };
 
+/** Why a connected service gives no answers, and what the person can do. The row says it as a warning. */
+export function connectionProblem(p: PiAgentProvider): string | undefined {
+	if (p.not_used) return PI_CLAUDE_NOT_USED;
+	const state = p.claude_code?.state;
+	if (state === undefined || state === "ready") return undefined;
+	return {
+		missing: "이 컴퓨터에서 Claude Code를 찾지 못했습니다.",
+		old: "설치된 Claude Code가 오래됐습니다.",
+		signed_out: "Claude Code에 로그인되어 있지 않습니다.",
+	}[state];
+}
+
 /** The line under a service's name: what it is connected with. */
 export function connectionText(p: PiAgentProvider): string {
+	if (p.id === CLAUDE_CODE)
+		return ["이 컴퓨터의 Claude Code로 실행", p.claude_code?.account?.name]
+			.filter(Boolean)
+			.join(", ");
 	if (!p.built_in)
 		return [
 			p.base_url,
@@ -251,6 +291,33 @@ export function connectionText(p: PiAgentProvider): string {
 	return p.customized === "address"
 		? `${paid}, Pi 설정에서 바꾼 주소로 보냄`
 		: paid;
+}
+
+/** What connecting this computer's Claude Code means: where the words go, what pays, and what changes. */
+export function claudeTerms({
+	account,
+	becomes_default: becomes,
+}: ClaudeCodeStatus): string[] {
+	const { kind, name } = account ?? { kind: "subscription", name: "" };
+	return [
+		`대화와 답에 쓴 내용(읽은 파일, 명령 결과)은 Claude Code가 ${kind === "cloud" ? name : "Anthropic"}에 보냅니다.`,
+		{
+			subscription: "쓴 만큼 이 Claude 계정의 남은 사용량이 줄어듭니다.",
+			api_key: "쓴 만큼 이 API 키에 요금이 붙습니다.",
+			cloud: `쓴 만큼 ${name} 계정에 요금이 붙습니다.`,
+		}[kind],
+		"Claude의 답은 틀릴 수 있습니다. 사실은 따로 확인하세요.",
+		...(becomes
+			? [
+					// Sonnet ends in a consonant; Fable, Opus and Haiku do not
+					`기본 모델을 ${becomes.model}${becomes.model.endsWith("t") ? "으로" : "로"} 바꿉니다. ${
+						becomes.instead_of === "pi_sign_in"
+							? "지금 기본 모델은 Pi의 Claude 로그인으로 쓰던 것이라 쓸 수 없습니다."
+							: "지금은 쓸 수 있는 기본 모델이 없습니다."
+					}`,
+				]
+			: []),
+	];
 }
 
 /** What the row says right after a sign-in. */
@@ -315,6 +382,27 @@ export function connectionActions(p: PiAgentProvider): MenuEntry[] {
 
 const icon = (Logo: Logo) => Logo({ size: 15 });
 
+/** A service Pi ships that nothing here uses yet. */
+const isFree = (p: PiAgentProvider): boolean =>
+	p.built_in && (!p.configured || p.not_used === true);
+
+/** Claude's item. Where this build does not run Claude Code, it leads to the two other ways to use Claude. */
+function claudeEntry(providers: readonly PiAgentProvider[]): MenuEntry[] {
+	const own = claudeCode(providers);
+	const free = own ?? providers.find((p) => p.id === "anthropic");
+	return free && isFree(free)
+		? [
+				{
+					kind: "item",
+					id: "claude",
+					label: "Claude",
+					hint: own ? "이 컴퓨터의 Claude Code로 실행" : "Claude Code로 쓰기",
+					icon: icon(TerminalIcon),
+				},
+			]
+		: [];
+}
+
 /**
  * What 서비스 연결 offers: accounts, the first services that take a key, this computer's servers. A service that is
  * connected already is left out; its own row changes it.
@@ -322,37 +410,22 @@ const icon = (Logo: Logo) => Logo({ size: 15 });
 export function connectEntries(
 	providers: readonly PiAgentProvider[],
 ): MenuEntry[] {
-	const free = (id: string) =>
-		providers.find((p) => p.id === id && p.built_in && !p.configured);
 	const keyed = providers.filter(
-		(p) =>
-			p.built_in &&
-			!p.configured &&
-			p.connect.includes("api_key") &&
-			p.id !== "openai",
+		(p) => isFree(p) && p.connect.includes("api_key") && p.id !== "openai",
 	);
 	const first = FIRST.flatMap((id) => keyed.find((p) => p.id === id) ?? []);
 	const rest = keyed.filter((p) => !first.includes(p));
 	const accounts = ACCOUNTS.flatMap((id): MenuEntry[] => {
-		const service = free(id);
+		if (id === CLAUDE_CODE) return claudeEntry(providers);
+		const service = providers.find((p) => p.id === id && isFree(p));
 		const own = service && subscription(service);
-		if (own)
-			return [
-				{
-					kind: "item",
-					id: `sign-in:${id}`,
-					label: own.name,
-					icon: icon(own.logo),
-				},
-			];
-		return service && id === "anthropic"
+		return own
 			? [
 					{
 						kind: "item",
-						id: "claude",
-						label: "Claude",
-						hint: "Claude Code로 쓰기",
-						icon: icon(ClaudeIcon),
+						id: `sign-in:${id}`,
+						label: own.name,
+						icon: icon(own.logo),
 					},
 				]
 			: [];
@@ -447,7 +520,7 @@ export function serverId(
 		.replace(/^[^a-z]+|-+$/g, "")
 		.slice(0, 40);
 	const id = ascii.length > 1 ? ascii : "server";
-	const taken = new Set(providers.map((p) => p.id));
+	const taken = new Set([CLAUDE_CODE, ...providers.map((p) => p.id)]);
 	for (let n = 1; ; n++) {
 		const next = n === 1 ? id : `${id}-${n}`;
 		if (!taken.has(next)) return next;

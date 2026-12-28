@@ -4,6 +4,7 @@
 // The list is laid out from its end (column-reverse): the keyboard moves nothing a person is reading, and the newest line
 // needs no scrolling to. A picture may lie over its first lines (`--room`, set by the page) and fold away.
 import {
+	agentName,
 	isPaidApproval,
 	type PiAgentAction,
 	type PiAgentState,
@@ -316,7 +317,9 @@ export function PhoneConversation({
 									>
 										{message.role === "assistant" ? (
 											<>
-												<strong className={s.hidden}>Pi</strong>
+												<strong className={s.hidden}>
+													{agentName(message.by)}
+												</strong>
 												<AssistantReply text={message.text} />
 											</>
 										) : (
@@ -634,18 +637,19 @@ function Work({
 	const now = actions.at(-1);
 	const doing =
 		live && now?.status === "running" ? piAgentActionLabel(now) : undefined;
+	const works = `${agentName(agent?.by)} 작업 중`;
 	if (!live && actions.length === 0)
 		return steps > 0 ? <p className={s.steps}>작업 {steps}단계</p> : null;
 	return (
 		<div className={s.work}>
 			{live && (
 				<p role="status" className={s.hidden}>
-					{doing ? `Pi 작업 중, ${doing}` : "Pi 작업 중"}
+					{doing ? `${works}, ${doing}` : works}
 				</p>
 			)}
 			{actions.length === 0 ? (
 				<p className={s.steps} aria-hidden="true">
-					<span className={s.live}>Pi 작업 중</span>
+					<span className={s.live}>{works}</span>
 				</p>
 			) : (
 				<button
@@ -657,7 +661,7 @@ function Work({
 				>
 					{live ? (
 						<>
-							<span className={s.live}>{doing ?? "Pi 작업 중"}</span>
+							<span className={s.live}>{doing ?? works}</span>
 							<span>{steps}단계째</span>
 						</>
 					) : (

@@ -58,6 +58,7 @@ import {
 	FilmIcon,
 	LoaderIcon,
 	rangeFill,
+	Switch,
 } from "@/shared/ui";
 import { exportSelection } from "../model/export-selection.ts";
 
@@ -288,15 +289,15 @@ function SectionHead({
 }) {
 	return (
 		<div className="export-section-head">
-			<label className="export-check">
-				<input
-					type="checkbox"
+			<div className="export-check">
+				<Switch
 					data-testid={`export-${id}-on`}
+					aria-label={label}
 					checked={checked}
-					onChange={(e) => onCheck(e.currentTarget.checked)}
+					onCheckedChange={onCheck}
 				/>
-				{label}
-			</label>
+				<span>{label}</span>
+			</div>
 			<button
 				type="button"
 				className={`export-fold${open ? " is-open" : ""}`}

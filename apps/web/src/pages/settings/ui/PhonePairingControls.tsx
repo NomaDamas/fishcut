@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { daemon } from "@/shared/api";
 import { errorMessage } from "@/shared/lib";
 import { useWork } from "@/shared/lib/use-work.ts";
-import { Button } from "@/shared/ui";
+import { Button, Switch } from "@/shared/ui";
 import { SettingCard, SettingRow } from "./SettingRow.tsx";
 
 /** The workspace's phone connection (#2166: the screen has no one-project sharing; the CLI's `phone pair --project` does).
@@ -121,19 +121,17 @@ export function PhonePairingControls({ issue }: { issue: boolean }) {
 			) : null}
 			{devices?.map((device) => (
 				<SettingRow key={device.id} name={device.name}>
-					<label className="check">
-						<input
-							type="checkbox"
+					<div className="check">
+						<Switch
 							aria-label={`${device.name} AI 작업실 허용`}
 							checked={device.ai_enabled === true}
 							disabled={busy}
-							onChange={(event) => {
-								const enabled = event.currentTarget.checked;
+							onCheckedChange={(enabled) => {
 								void change(() => setAiAccess(device.id, enabled));
 							}}
 						/>
-						AI 작업실 허용
-					</label>
+						<span>AI 작업실 허용</span>
+					</div>
 					<Button
 						variant="ghost"
 						disabled={busy}

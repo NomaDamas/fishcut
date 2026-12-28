@@ -34,6 +34,7 @@ import {
 	Skeleton,
 	SkeletonBlock,
 	SkeletonLine,
+	Switch,
 } from "@/shared/ui";
 import { Check } from "@/shared/ui/Check.tsx";
 import { Select } from "@/shared/ui/Select.tsx";
@@ -795,11 +796,7 @@ export function GenerationPanel({
 									{model.options
 										.filter((o) => o.id !== "voice")
 										.map((option) => (
-											<label
-												className="step-field"
-												key={option.id}
-												htmlFor={`generation-${kind}-${option.id}`}
-											>
+											<div className="step-field" key={option.id}>
 												<span>
 													{(
 														{
@@ -828,14 +825,11 @@ export function GenerationPanel({
 														]}
 													/>
 												) : option.type === "boolean" ? (
-													<input
-														type="checkbox"
-														id={`generation-${kind}-${option.id}`}
+													<Switch
+														aria-label={option.label}
 														checked={options[option.id] === true}
 														disabled={!option.executable}
-														onChange={(e) =>
-															setOption(option.id, e.target.checked)
-														}
+														onCheckedChange={(on) => setOption(option.id, on)}
 													/>
 												) : (
 													<input
@@ -843,6 +837,7 @@ export function GenerationPanel({
 														step="any"
 														id={`generation-${kind}-${option.id}`}
 														className="insp-input"
+														aria-label={option.label}
 														min={option.min}
 														max={option.max}
 														disabled={!option.executable}
@@ -861,7 +856,7 @@ export function GenerationPanel({
 														}
 													/>
 												)}
-											</label>
+											</div>
 										))}
 									{provider?.runs === "local" && model.folder_configurable ? (
 										<div className="step-field">

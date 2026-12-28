@@ -40,7 +40,7 @@
 	font-size: 12px;
 }
 
-.options label {
+.options > div {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;

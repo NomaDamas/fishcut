@@ -217,7 +217,7 @@ browserTest(
 			expect(await aimed()).toStartWith("두 번째 영상");
 			await words.fill("");
 			const api = new URL(`/api/projects/${a.id}/agent`, url).href;
-			const grant = settings.getByRole("checkbox", {
+			const grant = settings.getByRole("switch", {
 				name: "아이폰 시험 AI 작업실 허용",
 			});
 			// a phone starts with the AI 작업실 on (#2249)

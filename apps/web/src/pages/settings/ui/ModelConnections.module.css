@@ -8,6 +8,39 @@
 	font-size: 12.5px;
 }
 
+/* what a connection means: one short line each */
+.terms {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding-left: 16px;
+	color: var(--text-2);
+	font-size: 12.5px;
+	line-height: 1.5;
+	list-style: disc;
+}
+
+/* the other ways to what the dialog connects: buttons that read as links */
+.others {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	font-size: 12.5px;
+}
+
+.others button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--accent-text);
+	font: inherit;
+	cursor: default;
+}
+
+.others button:hover {
+	text-decoration: underline;
+}
+
 .waiting {
 	display: flex;
 	align-items: center;

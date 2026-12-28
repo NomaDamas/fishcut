@@ -1,9 +1,10 @@
 // The model and the 추론 강도 a conversation has while nobody has chosen one in it (`GET /api/agent/models` and the two
 // defaults): the settings on the Mac and on a phone read and change the same ones.
-import type {
-	PiAgentCatalog,
-	PiPermissionMode,
-	PiThinkingLevel,
+import {
+	isClaudeCodeModel,
+	type PiAgentCatalog,
+	type PiPermissionMode,
+	type PiThinkingLevel,
 } from "@fishcut/core/agent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { daemon } from "@/shared/api";
@@ -24,6 +25,12 @@ export interface DefaultsSaid {
 /** The line under 기본 모델, and whether the person has to do something about it. */
 function modelText(catalog: PiAgentCatalog): { text: string; warn?: boolean } {
 	const { models, model, default_model: preferred } = catalog;
+	// only the computer Fishcut runs on is told the 권한 모드, and there alone Claude Code answers (#2826)
+	if (isClaudeCodeModel(preferred) && !catalog.default_permission_mode)
+		return {
+			text: "Claude는 Fishcut을 켠 컴퓨터에서만 쓸 수 있습니다. 여기서는 대화마다 다른 모델을 고르세요. 기본 모델을 바꾸면 그 컴퓨터에서도 바뀝니다.",
+			warn: true,
+		};
 	if (preferred && !models.some((m) => m.id === preferred))
 		return {
 			text: "저장한 모델을 사용할 수 없습니다. 다른 모델을 고르세요.",

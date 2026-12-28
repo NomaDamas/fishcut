@@ -93,6 +93,10 @@ describe("the line under a video", () => {
 			videoStatus({ activity: { action: running }, talk }, NOW),
 		).toMatchObject({ kind: "work" });
 		expect(videoStatus({ activity: {}, talk }, NOW).text).toBe("Pi 작업 중");
+		// a turn the person started on the Mac can be Claude's (#2826)
+		expect(videoStatus({ activity: { by: "claude-code" } }, NOW).text).toBe(
+			"Claude 작업 중",
+		);
 		expect(videoStatus({ talk, answered: true }, NOW)).toEqual({
 			kind: "answer",
 			text: "새 답, 자막을 키웠습니다.",

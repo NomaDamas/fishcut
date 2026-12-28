@@ -1,30 +1,19 @@
+/* What a select draws. The box is the field: base.css gives `.select-root` the look every field has, and a caller sizes or hides
+   the box. The face in it draws the value and the arrow. The real select lies unseen over the box, for the keyboard, forms
+   and automation, so a rule for `select` changes nothing a person sees (#2951). */
 .root {
 	position: relative;
 	display: inline-flex;
-	min-width: 0;
 	max-width: 100%;
 }
 
-.face.select-face {
-	display: inline-flex;
+.face {
+	display: flex;
+	flex: 1;
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	box-sizing: border-box;
 	min-width: 0;
-	min-height: var(--ctl);
-	padding: 0 8px;
-	border: 1px solid var(--field-line);
-	border-radius: var(--r-sm);
-	background: var(--picker);
-	color: var(--text);
-	font-size: 12px;
-	line-height: 1;
-	white-space: nowrap;
-	transition:
-		background-color var(--dur) var(--ease),
-		border-color var(--dur) var(--ease),
-		color var(--dur) var(--ease);
 }
 
 .faceValue {
@@ -34,15 +23,22 @@
 	white-space: nowrap;
 }
 
-.nativeOverlay,
+/* the box is as wide as its longest option, as a bare select is: choosing another one moves nothing beside it */
+.faceValue::after {
+	display: block;
+	height: 0;
+	content: attr(data-options);
+	white-space: pre;
+	visibility: hidden;
+}
+
+/* over the box's edge too: all of what is drawn takes the press, 44px of it for a finger */
 :global(select.select-control.select-overlay).nativeOverlay {
 	position: absolute;
-	inset: 0;
+	inset: -1px;
 	z-index: 2;
-	width: 100%;
-	max-width: none;
-	height: 100%;
-	min-width: 0;
+	width: calc(100% + 2px);
+	height: calc(100% + 2px);
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -50,17 +46,7 @@
 	cursor: pointer;
 }
 
-.nativeOverlay:disabled {
-	cursor: not-allowed;
-}
-
-.root:focus-within .face {
-	border-color: var(--field-edge);
-	background: color-mix(in oklab, var(--picker), var(--text) 4%);
-}
-
-.root:has(.nativeOverlay:disabled) .face {
-	color: var(--text-3);
+:global(select.select-control.select-overlay).nativeOverlay:disabled {
 	cursor: not-allowed;
 }
 
@@ -134,7 +120,7 @@
 }
 
 @media (pointer: coarse) {
-	.face,
+	.root,
 	.option {
 		min-height: 44px;
 	}

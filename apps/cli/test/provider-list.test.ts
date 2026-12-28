@@ -72,6 +72,54 @@ test("a line for each connected service and each server of the person's own; the
 	expect(text).toContain("--json");
 });
 
+test("Claude is this computer's Claude Code: what it is signed in with or still needs, and Pi's own sign-in as one that is not used", () => {
+	const claude = (more: Partial<PiAgentProvider>) =>
+		provider(
+			"claude-code",
+			{ name: "Claude Code", connect: ["claude_code"], ...more },
+			4,
+		);
+	const status = { needs: "2.1.295", version: "2.1.358", connected: true };
+	const row = (claude_code: PiAgentProvider["claude_code"]) =>
+		rows(providerLines([claude({ configured: true, claude_code })]))[0];
+	expect(
+		row({
+			...status,
+			state: "ready",
+			account: { kind: "subscription", name: "Claude Max" },
+		}),
+	).toBe(
+		"  claude-code: Claude Code, answered on this computer, Claude Max, 4 models",
+	);
+	expect(row({ ...status, state: "signed_out" })).toContain(
+		"claude auth login",
+	);
+	expect(row({ ...status, state: "old", version: "2.1.210" })).toMatch(
+		/2\.1\.295 or newer.*2\.1\.210.*claude update/,
+	);
+	expect(row({ ...status, state: "missing" })).toContain("install Claude Code");
+
+	const text = providerLines([
+		provider(
+			"anthropic",
+			{
+				name: "Anthropic",
+				configured: true,
+				auth_kind: "account",
+				not_used: true,
+			},
+			0,
+		),
+		claude({}),
+	]);
+	expect(rows(text)).toEqual([
+		"  anthropic: Anthropic, a Claude account of Pi's, which Fishcut does not use, 0 models",
+	]);
+	expect(text).toMatch(/agent providers login claude-code {2}\(Claude, /);
+	// a build that does not run it has no such line
+	expect(providerLines([provider("openai")])).not.toContain("claude");
+});
+
 test("nothing connected: says so, and how to connect", () => {
 	const text = providerLines([provider("openai"), provider("google")]);
 	expect(rows(text)).toEqual([]);

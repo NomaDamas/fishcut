@@ -665,12 +665,11 @@ UI_ICON_SETS = {  # react-icons/<id> -> (set, home, license of its artwork)
     "tb": ("Tabler Icons", "https://tabler.io/icons", "MIT (Paweł Kuna)."),
 }
 UI_BRAND_ICONS = {  # a brand mark's component -> (brand, trademark owner)
+    # none of Anthropic's: its marks need its approval first, so the screens write the name (#2826)
     "SiYoutube": ("YouTube", "Google"),
     "SiYoutubeshorts": ("YouTube Shorts", "Google"),
     "SiInstagram": ("Instagram", "Meta"),
     "SiTiktok": ("TikTok", "ByteDance"),
-    "SiAnthropic": ("Anthropic", "Anthropic"),
-    "SiClaude": ("Claude", "Anthropic"),
     "SiCursor": ("Cursor", "Anysphere"),
     "SiDeepseek": ("DeepSeek", "DeepSeek"),
     "SiGithubcopilot": ("GitHub Copilot", "GitHub"),

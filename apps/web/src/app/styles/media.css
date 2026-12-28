@@ -136,11 +136,16 @@ button.bin-tool {
 }
 
 /* order and kind lists take their words' width (the cut-off "가져온 순" read as another word) */
-select.bin-tool {
+.select-root.bin-tool {
 	flex-shrink: 0;
 	max-width: none;
 	padding: 0 4px 0 6px;
-	field-sizing: content;
+}
+.select-root.bin-tool .select-face {
+	gap: 2px;
+}
+.select-root.bin-tool .select-face > span::after {
+	content: none;
 }
 
 .bin-tool:hover {

@@ -215,7 +215,7 @@ browserTest(
 			};
 			expect(before.projects).toEqual([]);
 			await heroField.fill("안녕");
-			await hero.getByText("Pi에서 연결한 모델이 없습니다").waitFor();
+			await hero.getByText("연결한 모델이 없습니다").waitFor();
 			expect(
 				await hero
 					.getByRole("button", { name: "전송", exact: true })

@@ -1,6 +1,6 @@
 # 기여 안내
 
-공개 [Fishcut](https://github.com/NomaDamas/fishcut)과 비공개 개발 저장소 [fishcut-dev](https://github.com/NomaDamas/fishcut-dev)의 기여 안내입니다. `fishcut` 스킬 정본은 `.agents/skills/fishcut/`, 제작 절차는 `.agents/skills/fishcut/references/WORKFLOW.md`, 설치 안내는 `README.md`에 있습니다. 공개본의 제외 범위는 `PUBLIC_EXPORT.md`를 따릅니다. 어떤 문서가 무엇의 정본인지는 [문서 지도](docs/document-map.md), 결정의 날짜와 이유는 [결정 로그](docs/decisions.md)에 있습니다. 문서를 더하거나 옮기면 문서 지도를 같이 고칩니다. 새 사용자의 깨끗한 HOME과 공개 체크아웃을 기준으로 검증하고 개발자의 개인 스킬, 음성, 비공개 에셋을 필수로 만들지 않습니다.
+공개 [Fishcut](https://github.com/NomaDamas/fishcut)과 비공개 개발 저장소 `NomaDamas/fishcut-dev`의 기여 안내입니다. `fishcut` 스킬 정본은 `.agents/skills/fishcut/`, 제작 절차는 `.agents/skills/fishcut/references/WORKFLOW.md`, 설치 안내는 `README.md`에 있습니다. 공개본의 제외 범위는 `PUBLIC_EXPORT.md`를 따릅니다. 어떤 문서가 무엇의 정본인지는 [문서 지도](docs/document-map.md), 결정의 날짜와 이유는 [결정 로그](docs/decisions.md)에 있습니다. 문서를 더하거나 옮기면 문서 지도를 같이 고칩니다. 새 사용자의 깨끗한 HOME과 공개 체크아웃을 기준으로 검증하고 개발자의 개인 스킬, 음성, 비공개 에셋을 필수로 만들지 않습니다.
 
 ## 준비
 

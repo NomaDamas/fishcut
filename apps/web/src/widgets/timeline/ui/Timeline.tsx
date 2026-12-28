@@ -120,6 +120,7 @@ import {
 	SelectModeIcon,
 	SnapIcon,
 	SplitModeIcon,
+	Switch,
 	TextIcon,
 	Toolbar,
 	TrackRowsIcon,
@@ -325,15 +326,15 @@ function TrackSettings({ wave = true }: { wave?: boolean }) {
 			) : null}
 			<fieldset className="app-settings-section">
 				<legend>트랙 머리</legend>
-				<label className="app-setting-row">
-					<input
-						type="checkbox"
+				<div className="app-setting-row">
+					<Switch
 						data-testid="track-names"
+						aria-label="트랙 이름 보이기"
 						checked={trackNames}
-						onChange={(e) => setTrackNames(e.target.checked)}
+						onCheckedChange={setTrackNames}
 					/>
-					트랙 이름 보이기
-				</label>
+					<span>트랙 이름 보이기</span>
+				</div>
 			</fieldset>
 		</div>
 	);

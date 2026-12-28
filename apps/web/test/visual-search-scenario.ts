@@ -115,7 +115,7 @@ export async function runVisualSearchScenario(
 						/^CC0 1\.0$/,
 					);
 					// 세로만 off: all four
-					await page.getByTestId("visual-search-portrait").uncheck();
+					await page.getByTestId("visual-search-portrait").click();
 					assert.equal(await search(page, "street"), 4);
 					const foot = page.getByTestId("visual-search-provider");
 					assert.equal(
@@ -181,7 +181,7 @@ export async function runVisualSearchScenario(
 				id: "visual-search-video-credit",
 				async run(ctx) {
 					const { page } = ctx;
-					await page.getByTestId("visual-search-portrait").check();
+					await page.getByTestId("visual-search-portrait").click();
 					await page.getByTestId("visual-kind-video").click();
 					const tabs = await page
 						.getByTestId("visual-sources")

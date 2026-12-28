@@ -3,6 +3,7 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { programCliName, terminalMenuNote } from "@fishcut/core/addons";
 import {
+	CLAUDE_CODE,
 	OPENAI_API_BASE_URL,
 	OPENAI_API_PROVIDER_ID,
 	type PiAgentProvider,
@@ -13,6 +14,7 @@ import { apiError } from "./errors.ts";
 import { piProviderEntries } from "./pi-provider-registry.ts";
 
 type Provider = ReturnType<ModelRuntime["getProviders"]>[number];
+type Model = ReturnType<ModelRuntime["getAvailableSnapshot"]>[number];
 type Entries = ReturnType<typeof piProviderEntries>;
 
 /**
@@ -30,9 +32,9 @@ export const SIGN_IN_PROVIDERS: ReadonlySet<string> = new Set([
 
 /**
  * Subscriptions that Pi signs in to and Fishcut does not. Anthropic does not let other products offer a Claude.ai sign-in
- * or keep its tokens, so `anthropic` must never move to the list above. `openai-codex` is the ChatGPT plan again, through
- * the Codex CLI's client; `openai` is the way OpenAI opened to apps like this one, and it has every model of the other. A
- * sign-in the person already has in Pi stays usable.
+ * or keep its tokens, so `anthropic` must never move to the list above; not even a sign-in the person already has in Pi
+ * is used (`usableModels`). `openai-codex` is the ChatGPT plan again, through the Codex CLI's client; `openai` is the way
+ * OpenAI opened to apps like this one, and it has every model of the other. That one, once in Pi, stays usable.
  */
 export const NO_SIGN_IN: ReadonlySet<string> = new Set([
 	"anthropic",
@@ -161,6 +163,50 @@ function authKind(
 	return runtime.isUsingOAuth(id) ? "account" : "api_key";
 }
 
+const ANTHROPIC = "anthropic";
+/** The start of a Claude account's token, which Pi also takes in the place of an API key. */
+const CLAUDE_TOKEN = "sk-ant-oat";
+const claudeAccounts = new WeakMap<ModelRuntime, Promise<boolean>>();
+/**
+ * Whether Pi would send Anthropic's requests with a Claude account: a sign-in of its own, or a token of one. Looked at
+ * once a runtime, because a credential that changes makes a new one.
+ */
+export function usesClaudeAccount(runtime: ModelRuntime): Promise<boolean> {
+	const known = claudeAccounts.get(runtime);
+	if (known) return known;
+	const look = async () => {
+		if (runtime.isUsingOAuth(ANTHROPIC)) return true;
+		if (!runtime.hasConfiguredAuth(ANTHROPIC)) return false;
+		// a key that cannot be read is none of an account, and a request with it fails for itself
+		const { auth } = (await runtime
+			.getAuth(ANTHROPIC)
+			.catch(() => undefined)) ?? { auth: undefined };
+		return [auth?.apiKey, ...Object.values(auth?.headers ?? {})].some((value) =>
+			value?.includes(CLAUDE_TOKEN),
+		);
+	};
+	const looking = look();
+	claudeAccounts.set(runtime, looking);
+	return looking;
+}
+
+/**
+ * The models of Pi that a conversation can be answered with. Those Pi reaches with a Claude account are not among them:
+ * Anthropic lets no other app send requests with one (#2826). Nor is a provider of the person's own that has the name of
+ * this computer's Claude Code.
+ */
+export async function usableModels(
+	runtime: ModelRuntime,
+): Promise<readonly Model[]> {
+	const unused = new Set([
+		CLAUDE_CODE,
+		...((await usesClaudeAccount(runtime)) ? [ANTHROPIC] : []),
+	]);
+	return runtime
+		.getAvailableSnapshot()
+		.filter(({ provider }) => !unused.has(provider));
+}
+
 /** Every provider of a runtime as the connection list shows it. Never a credential. */
 export async function providerSummary(
 	runtime: ModelRuntime,
@@ -169,8 +215,12 @@ export async function providerSummary(
 	const builtIn = await shippedProviders();
 	const entries = piProviderEntries(modelsPath);
 	// a GitHub Copilot account can use some of the models Pi knows, or none
-	const usable = runtime.getAvailableSnapshot();
-	const summaries = runtime.getProviders().map((provider) => {
+	const usable = await usableModels(runtime);
+	const claudeAccount = await usesClaudeAccount(runtime);
+	const providers = runtime
+		.getProviders()
+		.filter(({ id }) => id !== CLAUDE_CODE);
+	const summaries = providers.map((provider): PiAgentProvider => {
 		const auth = runtime.getProviderAuthStatus(provider.id);
 		const own = builtIn.get(provider.id);
 		const isOpenAiApi =
@@ -188,6 +238,9 @@ export async function providerSummary(
 			...(auth.configured ? { auth_kind: authKind(runtime, provider.id) } : {}),
 			connect: connectWays(provider.id, own !== undefined || isOpenAiApi),
 			...(changed ? { customized: changed } : {}),
+			...(provider.id === ANTHROPIC && claudeAccount
+				? { not_used: true as const }
+				: {}),
 			models: (auth.configured
 				? usable.filter((model) => model.provider === provider.id)
 				: provider.getModels()
@@ -225,8 +278,10 @@ export function catalogProviders(
 			id,
 			{
 				name:
-					runtime.getProvider(id)?.name ??
-					(id === OPENAI_API_PROVIDER_ID ? "OpenAI API" : id),
+					id === CLAUDE_CODE
+						? "Claude, 이 컴퓨터의 Claude Code로 실행"
+						: (runtime.getProvider(id)?.name ??
+							(id === OPENAI_API_PROVIDER_ID ? "OpenAI API" : id)),
 				...(id === "openai" && runtime.isUsingOAuth(id)
 					? { chatgpt_plan: true as const }
 					: {}),

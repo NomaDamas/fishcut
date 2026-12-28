@@ -36,6 +36,6 @@
 
 ## 편집기와 언어
 
-현재 개발 정본은 [NomaDamas/fishcut-dev](https://github.com/NomaDamas/fishcut-dev)다. 사용 명령은 `./fishcut`이다. 에이전트의 편집 순서와 명령은 [CLI 안내](../../apps/cli/README.md)를 따른다.
+현재 개발 정본은 비공개 저장소 `NomaDamas/fishcut-dev`다. 사용 명령은 `./fishcut`이다. 에이전트의 편집 순서와 명령은 [CLI 안내](../../apps/cli/README.md)를 따른다.
 
 화면 언어는 `apps/web`의 설정이 정한다. 공개본에는 `PUBLIC_EXPORT.md`에 따라 프로젝트, 연구 기록과 레퍼런스 원자료를 포함하지 않는다.

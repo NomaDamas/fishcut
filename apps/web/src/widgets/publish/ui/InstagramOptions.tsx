@@ -3,7 +3,7 @@ import { useState } from "react";
 import { daemon } from "@/shared/api";
 import { tr } from "@/shared/lib/page-language.ts";
 import { useWork } from "@/shared/lib/use-work.ts";
-import { Button, LoaderIcon } from "@/shared/ui";
+import { Button, LoaderIcon, Radio, RadioGroup } from "@/shared/ui";
 import { Check } from "@/shared/ui/Check.tsx";
 import { Field, Pick } from "./fields.tsx";
 
@@ -140,17 +140,23 @@ function AudioSearch({
 					{tr("일치하는 음원이 없습니다.", "No matching audio.")}
 				</small>
 			)}
-			{results?.map((track) => (
-				<label className="reference-check" key={track.audio_id}>
-					<input
-						type="radio"
-						name="publish-instagram-audio"
-						checked={value.audio?.audio_id === track.audio_id}
-						onChange={() => change({ audio: track })}
-					/>
-					{track.title} {track.display_artist ?? track.ig_username}
-				</label>
-			))}
+			{results?.length ? (
+				<RadioGroup
+					value={value.audio?.audio_id ?? ""}
+					onValueChange={(audioId) => {
+						const track = results.find((item) => item.audio_id === audioId);
+						if (track) change({ audio: track });
+					}}
+					aria-label={tr("음원 검색 결과", "Audio search results")}
+				>
+					{results.map((track) => (
+						<label className="reference-check" key={track.audio_id}>
+							<Radio value={track.audio_id} disabled={loading} />
+							{track.title} {track.display_artist ?? track.ig_username}
+						</label>
+					))}
+				</RadioGroup>
+			) : null}
 			{value.audio && (
 				<>
 					<div className="publish-row">

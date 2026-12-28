@@ -21,7 +21,7 @@ export const ERROR_SENTENCES = {
 	project_id_conflict:
 		"같은 문서 id의 프로젝트가 이미 열려 있습니다. 그 프로젝트를 먼저 닫으세요.",
 	document_invalid: "프로젝트 문서가 올바르지 않아 열 수 없습니다.",
-	pi_agent_busy: "Pi가 앞의 요청에 응답 중입니다. 끝난 뒤 다시 해 주세요.",
+	pi_agent_busy: "앞의 요청에 아직 응답하고 있습니다. 끝난 뒤 다시 해 주세요.",
 	prompt_files_full:
 		"이 대화에는 사진과 영상을 더 붙일 수 없습니다. 새 영상으로 시작하세요.",
 	path_not_absolute: "절대 경로나 ~/로 시작하는 경로를 적으세요.",

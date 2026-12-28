@@ -27,6 +27,7 @@
 | `packages/core/library/logos/*.svg` | 남의 상표입니다. 받은 곳마다 이용 조건이 다르고(브랜드 가이드, 정부 상징 규정, 운영체제 아이콘), 이 저장소가 다른 사람에게 사용 권리를 줄 수 없습니다. `source.json`은 남겨 쓰는 사람이 직접 받게 합니다. |
 | `packages/core/library/logos/*.png` | 위 `*.svg`와 같습니다. |
 | `packages/core/library/logos/*.jpg` | 위 `*.svg`와 같습니다. |
+| `apps/server/src/claude-code-enabled.json` | 이 파일이 있는 빌드에서만 AI 작업실이 이 컴퓨터의 Claude Code를 실행합니다. 다른 사람에게 주는 빌드(공개본, 릴리스 DMG)에서는 Anthropic의 확인을 받기 전까지 끕니다(#2826). |
 | `packages/core/providers/visual/stage3d/kit/examples/variations.json` | 바리에이션 32컷을 옮긴 검증 자료입니다. 특정 영상의 문구, 앱 화면 문구, AutoRAG 마크 좌표가 들어 있습니다. 모듈은 이 파일 없이 돌고, 공개 예시는 같은 폴더의 `combos.json`입니다. |
 
 ## 공개본에 남겨 두는 예외

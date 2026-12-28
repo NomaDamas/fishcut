@@ -252,6 +252,47 @@ export interface PiAgentCatalog {
 	available_thinking_levels?: PiThinkingLevel[];
 	/** 권한 모드 a new conversation starts in. Told only to callers on this computer, who can set it. */
 	default_permission_mode?: PiPermissionMode;
+	/** Pi is signed in to a Claude account, whose models are not among `models`, and Claude Code is not connected instead. */
+	claude_sign_in_not_used?: true;
+}
+
+/**
+ * The provider ID of this computer's Claude Code (#2826): its models are `claude-code/<name>`. Claude Code answers a
+ * conversation with such a model itself, in place of Pi, so only this computer can use one.
+ */
+export const CLAUDE_CODE = "claude-code";
+export const isClaudeCodeModel = (id: string | null | undefined): boolean =>
+	id?.startsWith(`${CLAUDE_CODE}/`) === true;
+/** Who answers or works, by the `by` of a message, a turn or an activity. */
+export const agentName = (by: string | undefined): "Claude" | "Pi" =>
+	by === CLAUDE_CODE ? "Claude" : "Pi";
+/** Said where a person looks for the Claude that Pi is signed in to: the settings, a terminal, a refused request. */
+export const PI_CLAUDE_NOT_USED =
+	"Pi의 Claude 로그인은 쓰지 않습니다. Anthropic이 다른 앱에 허용하지 않습니다.";
+
+/** What stands between the AI 작업실 and this computer's Claude Code, the first thing first; `ready` for nothing. */
+export const CLAUDE_CODE_STATES = [
+	"missing",
+	"old",
+	"signed_out",
+	"ready",
+] as const;
+/** The Claude Code installed on this computer as Fishcut finds it. Never an address, an organization or a token. */
+export interface ClaudeCodeStatus {
+	state: (typeof CLAUDE_CODE_STATES)[number];
+	/** The installed version, once there is one. */
+	version?: string;
+	/** The oldest version Fishcut starts. */
+	needs: string;
+	/** What it is signed in with, only while `ready`: the plan's or the cloud provider's name, in words for a person. */
+	account?: { kind: "subscription" | "api_key" | "cloud"; name: string };
+	/** The person connected it to the AI 작업실. */
+	connected: boolean;
+	/**
+	 * Connecting it also makes this model the default one, because the default there is cannot be used. `pi_sign_in`: that
+	 * one belongs to Pi's own Claude sign-in.
+	 */
+	becomes_default?: { model: string; instead_of: "none" | "pi_sign_in" };
 }
 
 /** What a model picker says about a provider. */
@@ -272,8 +313,18 @@ export interface PiAgentProvider {
 	built_in: boolean;
 	/** What the credential in use is. Absent while the provider is not configured. */
 	auth_kind?: "subscription" | "account" | "api_key";
-	/** How Fishcut can connect it: an account sign-in it starts itself, or one API key the person types. */
-	connect: ("sign_in" | "api_key")[];
+	/**
+	 * How Fishcut can connect it: an account sign-in it starts itself, one API key the person types, or the Claude Code of
+	 * this computer, which has its own sign-in.
+	 */
+	connect: ("sign_in" | "api_key" | "claude_code")[];
+	/** Only of `CLAUDE_CODE`. */
+	claude_code?: ClaudeCodeStatus;
+	/**
+	 * A sign-in Pi has and Fishcut never uses, so its models are not offered: Anthropic lets no other app use a Claude
+	 * account (#2826).
+	 */
+	not_used?: true;
 	/**
 	 * What the person's models.json changes about a provider Pi ships: "address" when its requests, or those of one of its
 	 * models, go to another address than Pi's, else "settings" for anything else. Absent when there is nothing.
@@ -388,6 +439,8 @@ export interface PiConversationSummary {
 export interface PiProjectActivity {
 	project_id: string;
 	conversation_id: string;
+	/** Who works, when it is not Pi. */
+	by?: typeof CLAUDE_CODE;
 	/** The newest thing the turn did or does; absent until its first tool runs. */
 	action?: PiAgentAction;
 	pending_approval?: PiProductionApproval;
@@ -436,6 +489,8 @@ export interface PiAgentState extends PiAgentCatalog {
 	messages: {
 		role: "user" | "assistant";
 		text: string;
+		/** Who gave this answer, when it was not Pi. */
+		by?: typeof CLAUDE_CODE;
 		/** Successful local skill reads for this user request, including its continuation. */
 		skills_read?: string[];
 		/** The 컷 whose pictures the agent was given after this message; only in an 분석 프로젝트 (#2542). */
@@ -448,6 +503,8 @@ export interface PiAgentState extends PiAgentCatalog {
 	/** Provider-reported usage from completed messages, when the session has usage records. */
 	usage?: PiAgentUsageSummary;
 	running: boolean;
+	/** Who works on the running turn, when it is not Pi. */
+	by?: typeof CLAUDE_CODE;
 	error: string | null;
 	actions?: PiAgentAction[];
 	/**

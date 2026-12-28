@@ -117,7 +117,7 @@
 }
 
 .project-settings-row input,
-.project-settings-row select {
+.project-settings-row .select-root {
 	min-width: 0;
 }
 

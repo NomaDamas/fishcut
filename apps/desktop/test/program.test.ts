@@ -421,6 +421,9 @@ describe("packing (package.json, stage.ts, electron/locations.ts agree)", () => 
 			"packages/core/addons/addons.py",
 		])
 			expect(staged(pin)).toBe(true);
+		// the version the daemon names to a program it starts (#2826)
+		expect(STAGED_PATHS).toContain("apps/desktop/package.json");
+		expect(staged("apps/desktop/package.json")).toBe(true);
 		for (const out of [
 			"apps/server/test/daemon.test.ts",
 			"apps/server/README.md",

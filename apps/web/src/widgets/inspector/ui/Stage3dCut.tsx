@@ -24,7 +24,7 @@ import { daemon, type JobRecord, jobStatusText, runJob } from "@/shared/api";
 import { errorMessage, jobErrorMessage } from "@/shared/lib";
 import { useWork } from "@/shared/lib/use-work.ts";
 import { whileLive } from "@/shared/lib/while-live.ts";
-import { LoaderIcon } from "@/shared/ui";
+import { LoaderIcon, Switch } from "@/shared/ui";
 import { Select } from "@/shared/ui/Select.tsx";
 import { useDraftField } from "./inputs.tsx";
 
@@ -153,12 +153,11 @@ export function Stage3dCutFields({
 			);
 		else if (spec.type === "boolean")
 			input = (
-				<input
-					type="checkbox"
+				<Switch
 					data-testid={id}
 					aria-label={field.label}
 					checked={value === true}
-					onChange={(e) => commit(e.currentTarget.checked)}
+					onCheckedChange={(on) => commit(on)}
 				/>
 			);
 		else if (spec.type === "enum")

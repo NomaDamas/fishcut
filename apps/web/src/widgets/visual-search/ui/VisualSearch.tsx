@@ -35,6 +35,7 @@ import {
 	LoaderIcon,
 	PlusIcon,
 	SearchIcon,
+	Switch,
 	Tabs,
 	WarningIcon,
 } from "@/shared/ui";
@@ -309,15 +310,15 @@ export function VisualSearch({
 				/>
 			</form>
 			<div className={s.options}>
-				<label>
-					<input
-						type="checkbox"
+				<div>
+					<Switch
+						aria-label="세로만"
 						checked={portrait}
-						onChange={(e) => setPortrait(e.target.checked)}
+						onCheckedChange={setPortrait}
 						data-testid="visual-search-portrait"
 					/>
-					세로만
-				</label>
+					<span>세로만</span>
+				</div>
 			</div>
 			{needsKey && source ? (
 				<KeyMissingRow

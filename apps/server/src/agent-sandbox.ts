@@ -95,11 +95,32 @@ export interface SandboxPolicy {
 	readonly guarded?: readonly GuardedPlace[];
 	/** Two files that only this policy tells apart, to know its processes from every other one. */
 	readonly marks: { readonly open: string; readonly shut: string };
+	/** Unix sockets a command may connect to. There is no other way out. */
+	readonly sockets?: readonly string[];
 }
+
+/** The `fishcut` command of a turn whose agent has no other way to Fishcut's tools (claude-tools.ts). */
+export interface ShellDoor {
+	/** The folder with the command, first in PATH. */
+	readonly bin: string;
+	/** Where the command asks. Of this turn alone, so nothing of another conversation is behind it. */
+	readonly socket: string;
+	/** What the command's answers name, to be read by the turn's commands too. */
+	readonly answers: string;
+}
+/** The variable that tells the command its socket. */
+export const DOOR_ENV = "FISHCUT_DOOR";
 
 export function sandboxPolicy(
 	scope: PermissionScope,
-	run: { readonly temp: string; readonly marks: SandboxPolicy["marks"] },
+	{
+		door,
+		...run
+	}: {
+		readonly temp: string;
+		readonly marks: SandboxPolicy["marks"];
+		readonly door?: ShellDoor | undefined;
+	},
 	path = process.env.PATH ?? "",
 ): SandboxPolicy {
 	const home = realTarget(homedir());
@@ -116,9 +137,11 @@ export function sandboxPolicy(
 	for (const folder of [...scope.skills, ...scope.guides]) add(folder);
 	add(FFMPEG_HOME);
 	add(dirname(process.execPath));
+	if (door) for (const folder of [door.bin, door.answers]) add(folder);
 	return {
 		...(scope.project ? { project: scope.project } : {}),
 		...run,
+		...(door ? { sockets: [door.socket] } : {}),
 		readable: [...readable],
 		closed: [
 			home,
@@ -317,13 +340,17 @@ export function sandboxProfile(policy: SandboxPolicy): {
 			"(deny file-write-create (vnode-type SYMLINK))",
 			// Names, sizes and dates of files whose path is known: path resolution and libraries need them.
 			"(allow file-read-metadata)",
+			...(policy.sockets ?? []).map(
+				(path) => `(allow network-outbound ${at("literal", path)})`,
+			),
 			`(allow file-read* ${at("literal", policy.marks.open)})`,
 			`(deny file-read-data ${at("literal", policy.marks.shut)})`,
 		].join("\n"),
 	};
 }
 
-const word = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
+/** One word of a shell command. */
+export const word = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
 
 /** The words that start `command` inside the policy. */
 function sandboxed(
@@ -588,8 +615,22 @@ export class AgentShell {
 			readonly socketPath?: string | undefined;
 			/** Another program than `/usr/bin/sandbox-exec` (tests). */
 			readonly program?: string | undefined;
+			readonly door?: ShellDoor | undefined;
 		},
 	) {}
+
+	/** The environment of a command (`shellEnv`), with the turn's own `fishcut` before every other one. */
+	#env(where: Parameters<typeof shellEnv>[1]): NodeJS.ProcessEnv {
+		const env = shellEnv(process.env, where);
+		const { door } = this.options;
+		return door
+			? {
+					...env,
+					PATH: [door.bin, env.PATH].join(delimiter),
+					[DOOR_ENV]: door.socket,
+				}
+			: env;
+	}
 
 	/** Whether a command can run in the sandbox: it starts, it refuses, and its processes can be told apart. */
 	ready(): Promise<boolean> {
@@ -612,7 +653,11 @@ export class AgentShell {
 		for (const mark of Object.values(marks)) writeFileSync(mark, "");
 		const temp = join(folder, "tmp");
 		mkdirSync(temp);
-		const policy = sandboxPolicy(this.options.scope, { temp, marks });
+		const policy = sandboxPolicy(this.options.scope, {
+			temp,
+			marks,
+			door: this.options.door,
+		});
 		this.#run = { folder, policy };
 		const [open, shut] = [word(marks.open), word(marks.shut)];
 		const [program = "", ...args] = sandboxed(
@@ -654,7 +699,10 @@ export class AgentShell {
 		return where === "sandbox" ? this.#inside() : this.#freely();
 	}
 
-	/** Launch specification for `bash_background` using the same sandbox, protected places and filtered env as `bash`. */
+	/**
+	 * How a command is started by somebody else than Pi's `bash` (`bash_background`, Claude Code), with the same sandbox,
+	 * protected places and filtered env.
+	 */
 	async backgroundLaunch(
 		where: "sandbox" | "outside",
 		command: string,
@@ -677,7 +725,7 @@ export class AgentShell {
 				program,
 				args,
 				cwd: effectiveCwd,
-				env: shellEnv(process.env, { temp: policy.temp }),
+				env: this.#env({ temp: policy.temp }),
 				onFailureOutput: (output) =>
 					STOPPED.test(output) ? BG_HINT : undefined,
 			};
@@ -688,14 +736,17 @@ export class AgentShell {
 			program: SHELL,
 			args: [...SHELL_ARGS, command],
 			cwd: effectiveCwd,
-			env: shellEnv(process.env, {
+			env: this.#env({
 				dataDir: this.options.dataDir,
 				socketPath: this.options.socketPath,
 			}),
 		};
 	}
 
-	/** Records an approved background process started outside the sandbox so cancelling the turn ends its family too. */
+	/**
+	 * Records an approved process, or a process group, started outside the sandbox, so that a person who stops the turn
+	 * ends its family too.
+	 */
 	trackOutsidePid(pid: number): void {
 		if (pid > 0) this.#outside.set(pid, family(pid));
 	}

@@ -1,6 +1,7 @@
 // A phone's home (#2520): the prompt in the thumb's reach, and over it the videos to go on with, each with what Pi does in it.
 // The words are for a new video, or for one chosen under the field; sending goes to the page where the answer comes. On a
 // paired phone's port a new video cannot start, so the prompt is for the first video of the home there.
+import { agentName } from "@fishcut/core/agent";
 import { type ReactNode, useRef, useState } from "react";
 import type { ProjectList } from "@/entities/project";
 import type { ProjectSummary } from "@/shared/api";
@@ -283,7 +284,7 @@ function waitOf({
 		id === undefined && planning
 			? "Pi가 앞의 새 영상을 구상하고 있습니다."
 			: working
-				? "Pi가 이 영상에서 작업 중입니다."
+				? `${agentName(working.by)}가 이 영상에서 작업 중입니다.`
 				: filesAhead &&
 					`${id === undefined ? "앞의 새 영상에" : "이 영상에"} 첨부를 보내는 중입니다.`;
 	return busy

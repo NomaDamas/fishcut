@@ -93,7 +93,9 @@
 	color: var(--text-body);
 }
 
-.form :is(input, textarea, select) {
+/* the picker's by its label: `.settings-dialog .select-root` (base.css) comes later in the bundle and would win a tie */
+.form :is(input, textarea),
+.form label :global(.select-root) {
 	min-width: 0;
 	width: 100%;
 	font-size: var(--font-size);
@@ -102,10 +104,6 @@
 	border: 1px solid var(--field-line);
 	border-radius: var(--r-md);
 	padding: 6px 8px;
-}
-
-.form select {
-	background: var(--picker);
 }
 
 .form textarea {

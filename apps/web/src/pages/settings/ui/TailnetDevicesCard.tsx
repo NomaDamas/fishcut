@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { daemon, type TailnetDeviceRow } from "@/shared/api";
 import { errorMessage } from "@/shared/lib";
+import { Switch } from "@/shared/ui";
 import { SettingCard, SettingRow } from "./SettingRow.tsx";
 
 const REFRESH_MS = 4000;
@@ -76,18 +77,15 @@ export function TailnetDevicesCard() {
 					}
 					data-testid="tailnet-device"
 				>
-					<label className="check">
-						<input
-							type="checkbox"
+					<div className="check">
+						<Switch
 							aria-label={`${device.name} AI 작업실 허용`}
 							checked={device.ai_enabled}
 							disabled={busy}
-							onChange={(event) =>
-								void setAi(device.id, event.currentTarget.checked)
-							}
+							onCheckedChange={(enabled) => void setAi(device.id, enabled)}
 						/>
-						AI 작업실 허용
-					</label>
+						<span>AI 작업실 허용</span>
+					</div>
 				</SettingRow>
 			))}
 			{devices?.length === 0 && (

@@ -195,7 +195,7 @@
 	justify-content: flex-start;
 }
 
-.reference-analysis select {
+.reference-analysis .select-root {
 	min-width: 0;
 	max-width: 70%;
 	font: inherit;

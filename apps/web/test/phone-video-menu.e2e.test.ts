@@ -164,7 +164,7 @@ browserTest(
 			await menu("목록에서 빼기");
 			const ask = phone.getByTestId("phone-remove");
 			const remove = ask.getByRole("button", { name: "목록에서 빼기" });
-			await ask.getByText("Pi가 이 영상에서 작업 중입니다.").waitFor();
+			await ask.getByText("아직 이 영상에서 작업 중입니다.").waitFor();
 			expect(await remove.isEnabled()).toBe(false);
 			pi.finish(sea, "다듬었습니다.");
 			await until(() => remove.isEnabled(), "Pi is done");

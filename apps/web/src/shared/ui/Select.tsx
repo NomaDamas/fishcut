@@ -4,8 +4,8 @@ import {
 	Fragment,
 	type KeyboardEvent,
 	type ReactNode,
-	useEffect,
 	useId,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
@@ -88,6 +88,7 @@ function PopoverSelect<T extends string>({
 	id,
 	...rest
 }: PopoverSelectProps<T>) {
+	const boxRef = useRef<HTMLDivElement>(null);
 	const selectRef = useRef<HTMLSelectElement>(null);
 	const listRef = useRef<HTMLDivElement>(null);
 	const [open, setOpen] = useState(false);
@@ -100,7 +101,8 @@ function PopoverSelect<T extends string>({
 	const found = items.findIndex((item) => item.value === highlight);
 	const active = Math.max(found, 0);
 
-	useEffect(() => {
+	// before the paint: until it has read the options, the face can only say the raw value
+	useLayoutEffect(() => {
 		const select = selectRef.current;
 		if (!select) return;
 		if (options !== undefined && children === undefined) {
@@ -181,18 +183,25 @@ function PopoverSelect<T extends string>({
 				else close(false);
 			}}
 		>
-			<div className={`${s.root} select-root`}>
+			{/* the caller's class goes on the box: it sizes, draws or hides the whole control, the real select with it (#2951) */}
+			<div
+				ref={boxRef}
+				className={[s.root, "select-root", className].filter(Boolean).join(" ")}
+			>
 				<Popover.Trigger
 					nativeButton={false}
 					tabIndex={-1}
 					render={
 						<div
-							className={[s.face, "select-face", className]
-								.filter(Boolean)
-								.join(" ")}
+							className={[s.face, "select-face"].filter(Boolean).join(" ")}
 							aria-hidden="true"
 						>
-							<span className={s.faceValue}>{selected?.label ?? value}</span>
+							<span
+								className={s.faceValue}
+								data-options={items.map((item) => item.label).join("\n")}
+							>
+								{selected?.label ?? value}
+							</span>
 							<ChevronDownIcon size={14} />
 						</div>
 					}
@@ -228,6 +237,7 @@ function PopoverSelect<T extends string>({
 			</div>
 			<Popover.Portal container={popupLayer(selectRef.current)}>
 				<Popover.Positioner
+					anchor={boxRef}
 					className={s.positioner}
 					align="start"
 					sideOffset={5}

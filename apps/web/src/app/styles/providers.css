@@ -18,10 +18,16 @@
 .provider-filters input:only-child {
 	grid-column: 1 / -1;
 }
+/* the search is as tall as the picker beside it, which grows for a finger (Select.module.css) */
+@media (pointer: coarse) {
+	.provider-filters input {
+		min-height: 44px;
+	}
+}
 .provider-filters input,
-.provider-filters select,
+.provider-filters .select-root,
 .provider-option input,
-.provider-option select,
+.provider-option .select-root,
 .provider-path input {
 	width: 100%;
 	min-width: 0;
@@ -34,7 +40,7 @@
 }
 
 /* the editor's pickers are raised (#1728) */
-:where(.studio-app) :is(.provider-filters, .provider-option) select {
+:where(.studio-app) :is(.provider-filters, .provider-option) .select-root {
 	background: var(--picker);
 }
 
@@ -158,7 +164,7 @@
 	margin: 0;
 	padding: 8px 14px;
 }
-.setting-rows .provider-filters > :is(input, select) {
+.setting-rows .provider-filters > :is(input, .select-root) {
 	height: var(--ctl);
 	padding-block: 0;
 	font-size: 12px;

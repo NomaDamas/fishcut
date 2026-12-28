@@ -11,7 +11,7 @@
 	flex-direction: column;
 	gap: 12px;
 }
-.generation-panel select,
+.generation-panel .select-root,
 .generation-panel input:not([type="checkbox"]),
 .generation-panel textarea {
 	width: 100%;
@@ -96,7 +96,7 @@
 	min-width: 0;
 	width: 100%;
 }
-.generation-voices > :is(input, select) {
+.generation-voices > :is(input, .select-root) {
 	min-width: 0;
 	width: 100%;
 }
@@ -182,9 +182,6 @@
 	background: var(--sidebar-solid);
 	display: grid;
 	gap: 9px;
-}
-.generation-paid input {
-	margin: 0;
 }
 .generation-paid-estimate {
 	margin-left: auto;

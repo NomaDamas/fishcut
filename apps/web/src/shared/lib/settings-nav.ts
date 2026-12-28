@@ -35,7 +35,7 @@ export const SETTINGS_SECTIONS = [
 		label: "모델과 연결",
 		group: "ai",
 		words:
-			"AI 작업실 기본 모델 추론 강도 서비스 연결 구독 요금제 공급자 Pi Claude Anthropic OpenAI ChatGPT Codex GitHub Copilot Grok xAI Kimi Meta Muse Gemini OpenRouter DeepSeek Mistral Ollama LM Studio 로컬 모델 서버",
+			"AI 작업실 기본 모델 추론 강도 서비스 연결 구독 요금제 공급자 Pi Claude Code Anthropic OpenAI ChatGPT Codex GitHub Copilot Grok xAI Kimi Meta Muse Gemini OpenRouter DeepSeek Mistral Ollama LM Studio 로컬 모델 서버",
 	},
 	{
 		id: "agents",

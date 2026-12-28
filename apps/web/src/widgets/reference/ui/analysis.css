@@ -61,7 +61,7 @@
 	font-size: 12px;
 	margin: 0 0 12px;
 }
-.reference-workspace :is(select, textarea, input[type="number"]) {
+.reference-workspace :is(.select-root, textarea, input[type="number"]) {
 	width: 100%;
 	min-width: 0;
 	border: 1px solid var(--field-line);
@@ -75,7 +75,7 @@
 }
 /* a picker keeps the editor's own control (base.css: --ctl high, no padding above or below): the padding of the typed
    fields left 10 px of a 24 px picker for its text and cut the letters' tails (#2293) */
-.reference-workspace select {
+.reference-workspace .select-root {
 	background: var(--picker);
 }
 .reference-workspace-left > h2:not(:first-child) {
@@ -96,7 +96,7 @@
 	margin-bottom: 12px;
 	font-size: 11px;
 }
-.reference-workspace-job > label select {
+.reference-workspace-job > label .select-root {
 	margin-top: 6px;
 }
 .reference-workspace-job > small {
@@ -414,10 +414,9 @@
 	padding: 50px;
 }
 /* the head line's selects keep their width (after the general field rules, which make fields full width) */
-.reference-workspace .reference-workspace-header select {
+.reference-workspace .reference-workspace-header .select-root {
 	width: auto;
 	max-width: 220px;
-	text-overflow: ellipsis;
 }
 .reference-open-analysis {
 	margin: 4px 12px 10px;

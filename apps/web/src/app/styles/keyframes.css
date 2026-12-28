@@ -537,7 +537,7 @@
 	align-items: center;
 }
 
-.insp-action-row select {
+.insp-action-row .select-root {
 	flex: 1;
 	min-width: 0;
 }

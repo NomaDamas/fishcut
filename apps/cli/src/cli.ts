@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
+	CLAUDE_CODE,
 	isPaidApproval,
 	isPiPermissionMode,
 	isPiThinkingLevel,
@@ -67,6 +68,7 @@ import {
 } from "./answer-failed.ts";
 import { CAPCUT_USAGE, isCapcutArgv, runCapcutArgv } from "./capcut.ts";
 import { runCaptions } from "./captions.ts";
+import { connectClaudeCode } from "./claude-code.ts";
 import { BOOLEAN_FLAGS, OPTIONS, type Values } from "./cli-options.ts";
 import {
 	asInvoked,
@@ -253,13 +255,17 @@ Commands
                                  ends and prints how it went. github-copilot, kimi-coding and meta are signed in to with
                                  the name of the company's own tool, so the company may cut the sign-in off or limit the
                                  account
+                                 claude-code is the Claude Code installed on this computer: it answers when Claude is the
+                                 model, with its own sign-in, and only what a person asks here (not a program or a phone).
+                                 --wait waits until it is installed, new enough and signed in
   agent providers register <ID> --params JSON|-
                                  connect or update a Pi provider in the shared Fishcut/Pi settings. "--params -" reads
                                  the JSON from stdin, so an api_key stays off the command line (the app does this).
                                  A provider Pi knows needs {"api_key":"..."}. A server of your own needs its address:
                                  {"base_url":"http://127.0.0.1:11434","discover_models":true} finds its models (add "api_key"
                                  when it wants one); {"discover_models":true} alone looks again
-  agent providers remove <ID>        remove the provider and its stored API key or sign-in
+  agent providers remove <ID>        remove the provider and its stored API key or sign-in; of claude-code only that
+                                 Fishcut uses it, not its sign-in
   agent [--workspace]             use --workspace for history/new/status/prompt/steer/cancel without a project
   agent history [--all]          list saved conversations in this project or all open projects
   agent new                      create a new conversation in the project
@@ -2666,10 +2672,14 @@ Available selection: ${answer.model == null ? "none" : terminalText(String(answe
 			if (sub === "list" && args.length === 2)
 				return show(await client.requestOk("GET", "/api/agent/providers"));
 			if (sub === "login" && id && args.length === 3) {
-				const login = await loginProvider(client, id, {
+				const how = {
 					wait: values.wait === true,
-					notice: (text) => io.err(text),
-				});
+					notice: (text: string) => io.err(text),
+				};
+				const login =
+					id === CLAUDE_CODE
+						? await connectClaudeCode(client, how)
+						: await loginProvider(client, id, how);
 				return emit(io, json, login.value, login.human);
 			}
 			if (sub === "register" && id && args.length === 3) {

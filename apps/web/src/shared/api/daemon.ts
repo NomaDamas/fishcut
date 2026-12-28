@@ -3,6 +3,7 @@
 // Tailscale Origin is admitted directly (apps/server README, "보안"). No token ever reaches the page. Failures carry
 // the daemon's machine-readable error body (#683).
 import type {
+	ClaudeCodeStatus,
 	PiAgentCatalog,
 	PiAgentProvider,
 	PiAgentSignIn,
@@ -1464,6 +1465,12 @@ export const daemon = {
 	agentModels: () => call<{ ok: true } & PiAgentCatalog>("/api/agent/models"),
 	agentProviders: () =>
 		call<{ ok: true; providers: PiAgentProvider[] }>("/api/agent/providers"),
+	/** How ready this computer's Claude Code is (#2826). The daemon looks at the program each time. */
+	claudeCode: () =>
+		call<{ ok: true; claude_code: ClaudeCodeStatus }>(
+			"/api/agent/claude-code",
+			{ cache: "no-store" },
+		),
 	/**
 	 * Starts an account sign-in for a model service (#2590). The daemon opens the browser itself and keeps the address:
 	 * the page reads how it goes with `agentSignIn`.

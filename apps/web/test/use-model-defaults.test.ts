@@ -116,3 +116,27 @@ test("a change that still waited for the one before it when the settings closed 
 	await until(() => closed.said.length > 1, "both words");
 	expect(closed.said).toEqual(["saved model", "lost: 고르지 못했습니다"]);
 });
+
+test("a default that only the computer itself can use is not called lost on a phone (#2826)", async () => {
+	const about = async (more: Partial<PiAgentCatalog>) => {
+		const read = spyOn(daemon, "agentModels").mockImplementation((async () => ({
+			...catalog("claude-code/opus"),
+			...more,
+		})) as unknown as typeof daemon.agentModels);
+		const { now, end } = runHook(() => useModelDefaults());
+		restores.push(end, () => read.mockRestore());
+		await until(() => now().catalog !== undefined, "the models");
+		const said = now().about;
+		for (const restore of restores.splice(0)) restore();
+		return said;
+	};
+	expect(await about({})).toEqual({
+		text: "Claude는 Fishcut을 켠 컴퓨터에서만 쓸 수 있습니다. 여기서는 대화마다 다른 모델을 고르세요. 기본 모델을 바꾸면 그 컴퓨터에서도 바뀝니다.",
+		warn: true,
+	});
+	// the computer itself is told the 권한 모드 too: a choice of Claude is gone there once it was disconnected
+	expect(await about({ default_permission_mode: "default" })).toEqual({
+		text: "저장한 모델을 사용할 수 없습니다. 다른 모델을 고르세요.",
+		warn: true,
+	});
+});

@@ -71,7 +71,8 @@ textarea {
    its pick as an accent outline of its own; its rule below puts the band and a second ring outside that outline.
    A control that draws its own box-shadow keeps it, and a control that hides this outline or draws its ring inset (a
    wrapper ring, a background change, an inset ring) sets box-shadow: none, or the band shows with no ring. */
-:where(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+:where(button, input, select, textarea, a, summary, [tabindex]):focus-visible,
+.select-root:has(select:focus-visible) {
 	outline: 2px solid var(--focus-ring);
 	outline-offset: 2px;
 	box-shadow: 0 0 0 6px var(--focus-band);
@@ -168,11 +169,11 @@ html[data-drag-cursor] * {
 .field-input,
 .insp-input,
 .insp-textarea,
-.select-control,
-.studio-app select,
-.mac-window select,
-.settings-view select,
-.settings-dialog select {
+.select-root,
+.studio-app .select-root,
+.mac-window .select-root,
+.settings-view .select-root,
+.settings-dialog .select-root {
 	min-width: 0;
 	height: var(--ctl);
 	padding: 0 8px;
@@ -183,31 +184,27 @@ html[data-drag-cursor] * {
 	font-size: 12px;
 }
 
-/* Native choice controls share one product-owned surface. The class is also used by controls that render outside the
-   main screen roots, so a new panel cannot silently fall back to the browser's default select styling. */
-.select-control {
+/* Choice controls share one product-owned surface, the box Select draws round its real select. The class is also used by
+   controls that render outside the main screen roots, so a new panel cannot silently fall back to a bare control. */
+.select-root {
 	transition-property: background-color, border-color, color;
 	transition-duration: var(--dur);
 	transition-timing-function: var(--ease);
 	cursor: pointer;
 }
 
-.select-control:hover:not(:disabled) {
+.select-root:hover:not(:has(select:disabled)) {
 	border-color: var(--field-edge);
 	background-color: color-mix(in oklab, var(--picker), var(--text) 4%);
 }
 
-.select-control:active:not(:disabled) {
+.select-root:active:not(:has(select:disabled)) {
 	background-color: color-mix(in oklab, var(--picker), var(--text) 8%);
 }
 
-.select-control:disabled {
-	cursor: not-allowed;
-}
-
 /* the editor's pickers stand up from the panel where typed entry is recessed (CapCut식, #1728) */
-.select-control,
-.studio-app select,
+.select-root,
+.studio-app .select-root,
 .ratio-picker-button {
 	background-color: var(--picker);
 }
@@ -226,7 +223,7 @@ input:disabled:not(
 	[type="range"],
 	[type="file"]
 ),
-select:disabled,
+.select-root:has(select:disabled),
 textarea:disabled {
 	cursor: not-allowed;
 	opacity: 0.6;

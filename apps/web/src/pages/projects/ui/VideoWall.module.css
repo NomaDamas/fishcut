@@ -14,7 +14,7 @@
 	margin: 0;
 }
 
-.bar select {
+.bar :global(.select-root) {
 	margin-left: auto;
 }
 

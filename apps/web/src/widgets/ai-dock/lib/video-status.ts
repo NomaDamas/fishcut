@@ -1,6 +1,7 @@
 // What a phone's list says under a video (#2520): one line, the most urgent thing first. The words carry the meaning; the
 // colour the row gives them (`kind`) only repeats it.
 import {
+	agentName,
 	type PiConversationSummary,
 	type PiProjectActivity,
 	piAgentActionLabel,
@@ -18,8 +19,10 @@ export interface VideoStatus {
 
 /** What the list knows of one video; every part may be missing. */
 export interface VideoFacts {
-	/** Pi's turn there now. */
-	activity?: Pick<PiProjectActivity, "action" | "pending_approval"> | undefined;
+	/** The turn there now. */
+	activity?:
+		| Pick<PiProjectActivity, "by" | "action" | "pending_approval">
+		| undefined;
 	/** The conversation that was used last. */
 	talk?:
 		| Partial<Pick<PiConversationSummary, "updated_at" | "last_message">>
@@ -48,14 +51,16 @@ export function videoStatus(
 			kind: "ask",
 			text: `승인 기다림, ${approvalCost(asks) ?? approvalWork(asks)}`,
 		};
-	if (activity)
+	if (activity) {
+		const works = `${agentName(activity.by)} 작업 중`;
 		return {
 			kind: "work",
 			text:
 				activity.action?.status === "running"
-					? `Pi 작업 중, ${piAgentActionLabel(activity.action)}`
-					: "Pi 작업 중",
+					? `${works}, ${piAgentActionLabel(activity.action)}`
+					: works,
 		};
+	}
 	const said = talk?.last_message;
 	const words = said && plainWords(said.text);
 	if (answered && said?.role === "assistant" && words)

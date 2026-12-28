@@ -83,44 +83,28 @@
 	align-items: center;
 	min-width: 0;
 }
-/* the page's select look (`.mac-window select`) is a form field; here the video is the head's title */
-.scope > :global(.select-root) {
-	box-sizing: border-box;
+/* the page's select look (`.mac-window .select-root`) is a form field; here the video is the head's title */
+.scope > :global(.select-root).project {
 	width: 100%;
-	min-width: 0;
-}
-.scope > :global(.select-root) :global(.select-face).project {
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
 	height: auto;
 	min-height: 32px;
-	padding: 4px 26px 4px 8px;
+	padding: 4px 8px;
 	border: 0;
 	border-radius: var(--r-md);
 	background: transparent;
-	color: var(--text);
 	font: inherit;
 	font-size: 13px;
 	font-weight: 650;
-	text-overflow: ellipsis;
-	appearance: none;
-	cursor: pointer;
 }
-.scope
-	> :global(.select-root)
-	:global(.select-face).project:hover:not(:disabled) {
+.scope > :global(.select-root).project:hover:not(:has(select:disabled)) {
 	background: var(--fill-2);
 }
-.scope
-	> :global(.select-root)
-	:global(.select-face).project:has(+ select:disabled) {
+.scope > :global(.select-root).project:has(select:disabled) {
 	color: var(--text-2);
 	opacity: 1;
 	cursor: default;
 }
-.scope > :global(.select-root):focus-within :global(.select-face).project {
-	outline: 2px solid var(--focus-ring);
+.scope > :global(.select-root).project:has(select:focus-visible) {
 	outline-offset: -2px;
 }
 .scopeNote {
@@ -825,7 +809,7 @@ dialog.drawerDialog[open] {
 		min-width: 44px;
 		min-height: 44px;
 	}
-	.scope > :global(.select-root) :global(.select-face).project {
+	.scope > :global(.select-root).project {
 		min-height: 44px;
 	}
 	.composerTools {

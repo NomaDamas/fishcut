@@ -267,6 +267,6 @@
 	opacity: 0.45;
 }
 
-.settings-content a {
+.settings-content a:not(.btn) {
 	color: var(--accent-text);
 }

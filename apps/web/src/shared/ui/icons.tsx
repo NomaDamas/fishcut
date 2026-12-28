@@ -127,8 +127,6 @@ import {
 	LuZoomOut,
 } from "react-icons/lu";
 import {
-	SiAnthropic,
-	SiClaude,
 	SiCursor,
 	SiDeepseek,
 	SiGithubcopilot,
@@ -331,14 +329,15 @@ export const MaskBrushIcon = named(LuBrush);
 export const MaskPenIcon = named(LuPenTool);
 /** The 외부 에이전트 연결 section, and an agent whose logo no icon set has. */
 export const TerminalIcon = named(LuSquareTerminal);
-/** Logos of agents and AI services, for identification only. Simple Icons has no OpenAI mark: Tabler's stands in. */
-export const ClaudeIcon = named(SiClaude);
+/**
+ * Logos of agents and AI services, for identification only. Simple Icons has no OpenAI mark: Tabler's stands in.
+ * Claude's and Anthropic's are left out: Anthropic gives no permission for them without asking (#2826).
+ */
 export const OpenAiIcon = named(TbBrandOpenai);
 export const CursorIcon = named(SiCursor);
 export const GeminiIcon = named(SiGooglegemini);
 export const CopilotIcon = named(SiGithubcopilot);
 export const OpenCodeIcon = named(SiOpencode);
-export const AnthropicIcon = named(SiAnthropic);
 export const OpenRouterIcon = named(SiOpenrouter);
 export const DeepSeekIcon = named(SiDeepseek);
 export const MistralIcon = named(SiMistralai);

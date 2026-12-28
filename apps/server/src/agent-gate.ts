@@ -35,9 +35,10 @@ import {
 	type ToolCall,
 } from "./agent-permission.ts";
 import { realTarget } from "./agent-places.ts";
-import { AgentShell } from "./agent-sandbox.ts";
+import { AgentShell, type ShellDoor } from "./agent-sandbox.ts";
 import { StageApprovals } from "./agent-stage-approval.ts";
 import type {
+	BackgroundShellLaunch,
 	BackgroundShellManager,
 	BackgroundShellStartInput,
 } from "./pi-background-shell.ts";
@@ -66,6 +67,32 @@ export interface GateOptions extends ConversationKey {
 	readonly usable?: (() => boolean) | undefined;
 	/** Local background shell manager so `bash_background` runs through this turn's sandbox and approvals. */
 	readonly backgroundShells?: BackgroundShellManager | undefined;
+	/** The `fishcut` command of the turn's shell, for an agent that has no other way to Fishcut's tools. */
+	readonly door?: ShellDoor | undefined;
+	/**
+	 * A conversation without a permission mode (an analysis project, #2541). Its shell stays in the sandbox and reaches the
+	 * door only, and what another conversation would ask a person about is refused, whatever mode is saved.
+	 */
+	readonly restricted?: boolean | undefined;
+}
+
+/** The turn's decisions for an agent that runs its own tools and asks before each call (claude-tools.ts). */
+export interface GatedCalls {
+	/** How the call may run, once no person is needed or one allowed it. Throws why it may not. */
+	decide(
+		id: string,
+		call: ToolCall,
+		signal: AbortSignal | undefined,
+	): Promise<Permit>;
+	/** How an allowed command is started. */
+	launch(
+		where: NonNullable<Permit["shell"]>,
+		command: string,
+	): Promise<BackgroundShellLaunch>;
+	/** The process group of a command that ran outside the sandbox: a person who stops the turn ends what is left of it. */
+	left(group: number): void;
+	/** A file that was made for this conversation to read. */
+	issue(path: string): void;
 }
 
 export interface TurnGate {
@@ -79,6 +106,7 @@ export interface TurnGate {
 	 * relative-path working folder (`cwd`). Never registers `bash_background`.
 	 */
 	extensionFor(cwd: string): (api: ExtensionAPI) => void;
+	readonly calls: GatedCalls;
 	/** Stops what the turn's shell left behind; `stopped` when a person ended the turn. */
 	end(stopped: boolean): void;
 }
@@ -89,7 +117,7 @@ export class AgentPermissions {
 	readonly requests = new PermissionRequests();
 	/** The script and the draft that wait for the person (#2791). Apart from `requests`: YOLO answers those. */
 	readonly stages = new StageApprovals();
-	/** The response that runs on this computer in each project. A restricted one has no gate, so it is not here. */
+	/** The response that runs on this computer in each project. A restricted one is not here. */
 	readonly #turns = new Map<string, GateOptions>();
 	/** Commands a person allowed for a conversation, by their exact text and folder. */
 	readonly #commands = new Set<string>();
@@ -116,7 +144,8 @@ export class AgentPermissions {
 	}
 
 	turn(options: GateOptions): TurnGate {
-		if (options.response) this.#turns.set(options.id, options);
+		if (options.response && !options.restricted)
+			this.#turns.set(options.id, options);
 		const key = JSON.stringify([options.id, options.conversation]);
 		const outputs = this.#outputs.get(key) ?? new Set<string>();
 		this.#outputs.set(key, outputs);
@@ -127,8 +156,12 @@ export class AgentPermissions {
 				dataDir: this.dataDir,
 				socketPath: options.socketPath,
 				program: this.sandboxProgram,
+				door: options.door,
 			});
 		const shell = newShell();
+		/** Read each time, so a change counts from the next decision. */
+		const mode = () =>
+			options.restricted ? "default" : this.modes.of(options);
 		const same = (decision: Extract<Decision, { action: "ask" }>) =>
 			JSON.stringify([
 				decision.request.kind,
@@ -139,71 +172,80 @@ export class AgentPermissions {
 
 		// One session's part: the calls a person allowed in it, until they run. Two sessions of a turn may number their
 		// calls alike, and a subagent may use a different working folder while keeping the parent's project boundary.
+		const decisions = (sessionCwd: string) => {
+			const realCwd = realTarget(sessionCwd);
+			const sessionScope: PermissionScope =
+				realCwd === scope.cwd
+					? scope
+					: { ...scope, cwd: realCwd, customCwd: true };
+
+			const look = async (call: ToolCall): Promise<Decision> => {
+				const sandbox =
+					(call.tool === "bash" || call.tool === "bash_background") &&
+					mode() !== "yolo" &&
+					(await shell.ready());
+				const decision = decide(call, mode(), sessionScope, {
+					sandbox,
+					issued: outputs,
+				});
+				return options.restricted && decision.action === "ask"
+					? {
+							action: "refuse",
+							message:
+								"This conversation has Fishcut's own tools only: no files of this computer and no command outside the sandbox. Do not try to reach them another way.",
+						}
+					: decision;
+			};
+
+			const allowed = new Map<string, string>();
+			/** Why the call may not run, or undefined. */
+			const admit = async (
+				id: string,
+				call: ToolCall,
+				signal: AbortSignal | undefined,
+			): Promise<string | undefined> => {
+				allowed.delete(id);
+				const decision = await look(call);
+				if (decision.action === "run") return;
+				if (decision.action === "refuse") return decision.message;
+				const folder = decision.permit.target ?? sessionScope.cwd;
+				const command =
+					decision.command === undefined
+						? undefined
+						: JSON.stringify([key, folder, decision.command]);
+				if (!command || !this.#commands.has(command)) {
+					if (options.unattended)
+						return `This needs the user's permission (${decision.request.why}) and nobody can answer here, so it was declined. Continue without it and tell the user what you could not do. They can answer in the Fishcut app or in \`fishcut\` in a terminal.`;
+					const answer = await this.requests.ask(
+						options.id,
+						decision.request,
+						signal,
+						options.usable,
+					);
+					if (answer === "decline")
+						return "The user did not allow this. Do not try it again or reach the same thing another way in this turn. Continue without it, or ask the user what they prefer.";
+					if (answer === "conversation" && command) this.#commands.add(command);
+				}
+				allowed.set(id, same(decision));
+			};
+
+			/** Decides again right before the call runs: the mode, a link or a file may have changed since. */
+			const permit = async (id: string, call: ToolCall): Promise<Permit> => {
+				const decision = await look(call);
+				if (decision.action === "run") return decision.permit;
+				if (decision.action === "refuse") throw new Error(decision.message);
+				if (allowed.get(id) === same(decision)) return decision.permit;
+				throw new Error(
+					"The permission mode or the file changed before this ran, so it did not run. Call the tool again.",
+				);
+			};
+			return { sessionScope, admit, permit };
+		};
+
 		const makeExtension =
 			(sessionCwd: string, includeBackground: boolean) =>
 			(api: ExtensionAPI) => {
-				const realCwd = realTarget(sessionCwd);
-				const sessionScope: PermissionScope =
-					realCwd === scope.cwd
-						? scope
-						: { ...scope, cwd: realCwd, customCwd: true };
-
-				// The mode is read here each time, so a change counts from the next decision.
-				const look = async (call: ToolCall): Promise<Decision> => {
-					const sandbox =
-						(call.tool === "bash" || call.tool === "bash_background") &&
-						this.modes.of(options) !== "yolo" &&
-						(await shell.ready());
-					return decide(call, this.modes.of(options), sessionScope, {
-						sandbox,
-						issued: outputs,
-					});
-				};
-
-				const allowed = new Map<string, string>();
-				/** Why the call may not run, or undefined. */
-				const admit = async (
-					id: string,
-					call: ToolCall,
-					signal: AbortSignal | undefined,
-				): Promise<string | undefined> => {
-					allowed.delete(id);
-					const decision = await look(call);
-					if (decision.action === "run") return;
-					if (decision.action === "refuse") return decision.message;
-					const folder = decision.permit.target ?? sessionScope.cwd;
-					const command =
-						decision.command === undefined
-							? undefined
-							: JSON.stringify([key, folder, decision.command]);
-					if (!command || !this.#commands.has(command)) {
-						if (options.unattended)
-							return `This needs the user's permission (${decision.request.why}) and nobody can answer here, so it was declined. Continue without it and tell the user what you could not do. They can answer in the Fishcut app or in \`fishcut\` in a terminal.`;
-						const answer = await this.requests.ask(
-							options.id,
-							decision.request,
-							signal,
-							options.usable,
-						);
-						if (answer === "decline")
-							return "The user did not allow this. Do not try it again or reach the same thing another way in this turn. Continue without it, or ask the user what they prefer.";
-						if (answer === "conversation" && command)
-							this.#commands.add(command);
-					}
-					allowed.set(id, same(decision));
-				};
-
-				/** Decides again right before the call runs: the mode, a link or a file may have changed since. */
-				const permit = async (id: string, call: ToolCall): Promise<Permit> => {
-					const decision = await look(call);
-					if (decision.action === "run") return decision.permit;
-					if (decision.action === "refuse") throw new Error(decision.message);
-					if (allowed.get(id) === same(decision)) return decision.permit;
-					throw new Error(
-						"The permission mode or the file changed before this ran, so it did not run. Call the tool again.",
-					);
-				};
-
+				const { sessionScope, admit, permit } = decisions(sessionCwd);
 				api.on("tool_call", async (event, ctx) => {
 					const reason = await admit(
 						event.toolCallId,
@@ -230,9 +272,20 @@ export class AgentPermissions {
 					api.registerTool(tool);
 			};
 
+		const own = decisions(options.cwd);
 		return {
 			extension: makeExtension(options.cwd, true),
 			extensionFor: (cwd) => makeExtension(cwd, false),
+			calls: {
+				decide: async (id, call, signal) => {
+					const reason = await own.admit(id, call, signal);
+					if (reason !== undefined) throw new Error(reason);
+					return own.permit(id, call);
+				},
+				launch: (where, command) => shell.backgroundLaunch(where, command),
+				left: (group) => shell.trackOutsidePid(group),
+				issue: (path) => void outputs.add(realTarget(path)),
+			},
 			end: (stopped) => {
 				// only what this gate put there: another gate of the project may end while a person is asked
 				if (this.#turns.get(options.id) === options) {

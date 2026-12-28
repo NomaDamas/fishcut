@@ -445,7 +445,7 @@ export async function runTimelineTracksScenario(
 						.locator('[data-testid^="track-label-"]')
 						.allTextContents();
 					await ctx.page.getByTestId("track-settings").click();
-					await ctx.page.getByTestId("track-names").uncheck();
+					await ctx.page.getByTestId("track-names").click();
 					await ctx.page.keyboard.press("Escape");
 					assert.equal(
 						await timeline(ctx).getAttribute("data-track-names"),
@@ -476,7 +476,7 @@ export async function runTimelineTracksScenario(
 						names,
 					);
 					await ctx.page.getByTestId("track-settings").click();
-					await ctx.page.getByTestId("track-names").check();
+					await ctx.page.getByTestId("track-names").click();
 					await ctx.page.keyboard.press("Escape");
 					assert.equal(
 						await timeline(ctx).getAttribute("data-track-names"),

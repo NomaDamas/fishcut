@@ -16,7 +16,7 @@ import { toneWav } from "../../../packages/core/providers/test/fake-audio-search
 import chrome from "../../../packages/core/window-chrome.json" with {
 	type: "json",
 };
-import { openBrowser } from "../../../scripts/proof/e2e/browser.ts";
+import { openBrowser, until } from "../../../scripts/proof/e2e/browser.ts";
 import { startDaemon } from "../../../scripts/proof/e2e/daemon.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { buildWeb } from "../build.ts";
@@ -338,7 +338,7 @@ browserTest(
 			await row("첫 번째 영상").click();
 			await phone.getByTestId("mobile-project").waitFor();
 			await phone.getByTestId("preview-canvas").waitFor();
-			const grant = wifi.getByRole("checkbox", {
+			const grant = wifi.getByRole("switch", {
 				name: "작업 공간 시험 폰 AI 작업실 허용",
 			});
 			await grant.waitFor();
@@ -354,9 +354,10 @@ browserTest(
 				);
 				await grant.click();
 				expect((await reply).ok()).toBe(true);
-				await wifi
-					.locator(enabled ? "input:checked" : "input:not(:checked)")
-					.waitFor();
+				await until(
+					async () => (await grant.isChecked()) === enabled,
+					"workspace phone switch reflected in the page",
+				);
 				const { devices } = (await daemon.socketJson("/api/phone-pairing")) as {
 					devices: { name: string; ai_enabled: boolean }[];
 				};

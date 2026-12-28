@@ -4,7 +4,10 @@ import { expect } from "bun:test";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
+import { Select } from "../src/shared/ui/Select.tsx";
 import { cardFocus } from "./card-focus-helpers.ts";
 import { contrastSamples, fieldEdgeContrast } from "./text-contrast-helpers.ts";
 
@@ -318,12 +321,22 @@ browserTest(
 	async () => {
 		const browser = await chromium.launch();
 		try {
-			const page = await browser.newPage();
+			// no fade: the box's edge takes --dur to reach the other theme's colour
+			const page = await browser.newPage({ reducedMotion: "reduce" });
+			// the app's own control: a bare select kept its edge here while the box a person sees had lost it (#2951)
+			const select = renderToStaticMarkup(
+				createElement(Select<"a">, {
+					className: "insp-select",
+					value: "a",
+					options: [["a", "가"]],
+					onPick: () => {},
+				}),
+			);
 			await page.setContent(
-				'<main class="studio-app"><div class="workspace-right"><div class="inspector" style="display:grid;padding:16px;gap:12px"><input class="insp-input" data-field/><select class="insp-select" data-field></select><textarea class="insp-textarea" data-field></textarea></div></div><div class="workspace-left"><div class="generation-panel"><textarea data-field></textarea></div></div></main>',
+				`<main class="studio-app"><div class="workspace-right"><div class="inspector" style="display:grid;padding:16px;gap:12px"><input class="insp-input" data-field/>${select}<textarea class="insp-textarea" data-field></textarea></div></div><div class="workspace-left"><div class="generation-panel"><textarea data-field></textarea></div></div></main>`,
 			);
 			await page.addStyleTag({ content: await widgetStyles() });
-			const fields = page.locator("[data-field]");
+			const fields = page.locator("[data-field], .select-root");
 			for (const theme of ["light", "dark"]) {
 				await page.evaluate((t) => {
 					document.documentElement.dataset.theme = t;

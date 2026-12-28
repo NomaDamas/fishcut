@@ -167,9 +167,10 @@ describe("설정 찾기 (#2589)", () => {
 		expect(ids("단축키")).toEqual(["shortcuts"]);
 		expect(ids("유튜브")).toEqual(["publishing"]);
 		expect(ids("chatgpt")).toEqual(["providers"]);
-		// an account or key to use as the 작업실's model, and the agent that uses Fishcut from outside
+		// what answers in the 작업실 (#2826), and the agent that uses Fishcut from outside
 		expect(ids("claude")).toEqual(["providers", "agents"]);
-		expect(ids("claude code")).toEqual(["agents"]);
+		expect(ids("claude code")).toEqual(["providers", "agents"]);
+		expect(ids("codex")).toEqual(["providers", "agents"]);
 		expect(ids("API키")).toEqual(["keys"]);
 		expect(ids("실행취소")).toEqual(["shortcuts"]);
 		expect(ids("스킬".normalize("NFD"))).toEqual(["skills"]);

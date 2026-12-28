@@ -83,6 +83,8 @@ export const STAGED_PATHS = [
 	"apps/cli",
 	"packages/core",
 	"apps/desktop/electron/locations.ts",
+	// the app's version, which the daemon names to a program it starts (apps/server/src/claude-code.ts)
+	"apps/desktop/package.json",
 	"bun.lock",
 	"package.json",
 	...PRODUCTION_GUIDE_PATHS,

@@ -47,11 +47,14 @@ export function SettingDialog({
 export function TerminalCommand({
 	help,
 	command,
+	foreign,
 	autoFocus,
 	"data-testid": testId,
 }: {
 	help: string;
 	command: string;
+	/** Another program's command: the note on where Fishcut's own comes from does not belong to it. */
+	foreign?: boolean;
 	/** 복사 gets the focus when the dialog opens. */
 	autoFocus?: boolean;
 	/** On the command; its box has `-box` after it. */
@@ -60,7 +63,7 @@ export function TerminalCommand({
 	const cli = useCli();
 	return (
 		<div className="key-command" data-testid={`${testId}-box`}>
-			<p>{cli.withMenuNote(help)}</p>
+			<p>{foreign ? help : cli.withMenuNote(help)}</p>
 			<code data-testid={testId}>{command}</code>
 			<Button
 				{...(autoFocus ? { "data-autofocus": true } : {})}

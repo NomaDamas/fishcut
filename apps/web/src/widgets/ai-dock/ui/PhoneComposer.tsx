@@ -22,6 +22,7 @@ import {
 	StopIcon,
 	thickGlass,
 } from "@/shared/ui";
+import { modelNote } from "../lib/model-note.ts";
 import type { Conversation } from "../model/use-conversation.ts";
 import s from "./PhoneComposer.module.css";
 
@@ -97,13 +98,14 @@ export function PhonePromptNotes({
 }: {
 	talk: Pick<
 		Conversation,
-		"problem" | "tooLong" | "models" | "explicit" | "modelId"
+		"problem" | "tooLong" | "models" | "explicit" | "selectedModel" | "modelId"
 	>;
 	problem?: string | null | undefined;
 	/** Why the page itself holds the prompt back. */
 	wait?: ReactNode;
 }) {
-	const { tooLong, models, explicit, modelId } = talk;
+	const { tooLong } = talk;
+	const note = modelNote(talk, false);
 	return (
 		<div className={s.notes}>
 			{problem && (
@@ -117,13 +119,9 @@ export function PhonePromptNotes({
 					자까지 보낼 수 있습니다.
 				</p>
 			)}
-			{models && !modelId && (
+			{note && (
 				<p role="status" className={thickGlass}>
-					{models.models.length === 0
-						? "Pi에서 연결한 모델이 없습니다. Mac의 Fishcut 설정에서 모델을 연결하세요."
-						: explicit
-							? "선택한 모델을 사용할 수 없습니다. 모델을 다시 선택하세요."
-							: "이 대화에 쓸 모델을 고르세요."}
+					{note}
 				</p>
 			)}
 			{wait && (

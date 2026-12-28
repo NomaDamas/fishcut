@@ -265,6 +265,15 @@ browserTest(
 			expect(calls).toBe(4);
 			expect(await voiceOptions()).toContain("민지");
 			expect(selected).toBeUndefined();
+			// every word the pickers draw from here on: a raw ID must not pass even for a moment (#2951)
+			await page.addInitScript(() => {
+				const drawn = new Set<string>();
+				Object.assign(window, { drawn });
+				new MutationObserver(() => {
+					for (const face of document.querySelectorAll(".select-face"))
+						drawn.add(face.textContent ?? "");
+				}).observe(document, { childList: true, subtree: true });
+			});
 			await page.goto(`${server.url}?narration`);
 			await page.locator('[data-testid="voice-settings"] > summary').click();
 			const narration = page.getByTestId("voice-settings");
@@ -358,6 +367,11 @@ browserTest(
 				.waitFor({ state: "detached" });
 			expect(calls).toBeGreaterThan(before);
 			await browser.shot("narration-named-voices.png");
+			const drawn = await page.evaluate(() => [
+				...(window as unknown as { drawn: Set<string> }).drawn,
+			]);
+			expect(drawn).toContain("민지");
+			expect(drawn.filter((words) => words.startsWith("voice-"))).toEqual([]);
 			key = "account-a";
 			delay = true;
 			started = new Promise<void>((resolve) => {

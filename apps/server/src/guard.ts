@@ -128,7 +128,9 @@ export interface BrowserRequestOptions {
 //     (`POST`, `DELETE /api/agent/providers`) answers on the socket only (`socket_only`), since re-pointing a provider's
 //     `base_url` makes Pi send a stored key, a `headers` secret or an environment key to the new address. The settings
 //     screen of the app asks main, which runs the bundled CLI; `GET /api/agent/providers` (no credentials) answers the
-//     socket and this computer's window (`isThisComputer`) and nothing else (`remote_route_forbidden`).
+//     socket and this computer's window (`isThisComputer`) and nothing else (`remote_route_forbidden`). Connecting this
+//     computer's Claude Code (#2826) is one of those registrations: from then on a conversation may start that program.
+//     `GET /api/agent/claude-code`, which says how ready it is and names its plan, has the callers of the list.
 //     An account sign-in for a model (`/api/agent/sign-in`, #2590) takes the same two callers and the publishing rule: a
 //     window may start and cancel one, and the address with its state, or the code a service gives instead (#2794), goes
 //     to the default browser, never to the port.

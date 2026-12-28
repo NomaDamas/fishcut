@@ -80,8 +80,6 @@
 
 | 아이콘 | 상표 | 받은 곳 | 메모 |
 |---|---|---|---|
-| `SiAnthropic` | Anthropic | https://simpleicons.org | Trademark of Anthropic. Simple Icons (CC0) SVG via react-icons. Identification use only. |
-| `SiClaude` | Claude | https://simpleicons.org | Trademark of Anthropic. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiCursor` | Cursor | https://simpleicons.org | Trademark of Anysphere. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiDeepseek` | DeepSeek | https://simpleicons.org | Trademark of DeepSeek. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiGithubcopilot` | GitHub Copilot | https://simpleicons.org | Trademark of GitHub. Simple Icons (CC0) SVG via react-icons. Identification use only. |

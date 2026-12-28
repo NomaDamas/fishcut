@@ -65,7 +65,7 @@
 .step.is-done .step-n {
 	background: var(--selection);
 	box-shadow: none;
-	color: #fff;
+	color: var(--selection-ink);
 }
 
 /* a step that waits for an earlier one: its number and name are dimmer */
@@ -100,7 +100,7 @@
 	min-height: 88px;
 }
 
-.step select {
+.step .select-root {
 	width: 100%;
 }
 
@@ -365,7 +365,7 @@
 	color: var(--text-2);
 }
 
-.step-field select,
+.step-field .select-root,
 .step-field input {
 	width: 100%;
 }

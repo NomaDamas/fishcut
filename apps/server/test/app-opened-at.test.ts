@@ -376,7 +376,7 @@ describe("app_opened_at (#2656)", () => {
 						undefined,
 						undefined as never,
 					);
-					return { messages: [], running: false };
+					return { messages: [], running: false, models: [] };
 				},
 			}),
 		} as unknown as RouteContext;

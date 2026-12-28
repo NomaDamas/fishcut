@@ -15,7 +15,6 @@ import {
 import { join } from "node:path";
 import type { PiAgentState } from "@fishcut/core/agent";
 import { FFMPEG, ffmpegCache } from "@fishcut/core/ffmpeg";
-import axe from "axe-core";
 import type { Locator, Page } from "playwright";
 import {
 	type BrowserSession,
@@ -28,6 +27,7 @@ import {
 } from "../../../scripts/proof/e2e/daemon.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
 import { buildWeb } from "../build.ts";
+import { accessible } from "./accessible.ts";
 import { openEditorPage } from "./edit-helpers.ts";
 
 // the sandbox is macOS's: elsewhere every command is asked for another reason
@@ -213,31 +213,6 @@ const focused = (page: Page) =>
 		tag: document.activeElement?.tagName,
 		text: document.activeElement?.textContent ?? "",
 	}));
-
-async function accessible(page: Page, selector: string) {
-	await page.route("**/permission-axe.js", (route) =>
-		route.fulfill({ body: axe.source, contentType: "application/javascript" }),
-	);
-	await page.addScriptTag({ url: "/permission-axe.js" });
-	for (const colorScheme of ["light", "dark"] as const) {
-		await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-		const found = await page.evaluate(async (root) => {
-			const scan = (globalThis as typeof globalThis & { axe: typeof axe }).axe;
-			const { violations } = await scan.run(root, {
-				runOnly: {
-					type: "tag",
-					values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
-				},
-			});
-			return violations.map(({ id, nodes }) => ({
-				id,
-				nodes: nodes.map((node) => node.failureSummary),
-			}));
-		}, selector);
-		expect({ colorScheme, found }).toEqual({ colorScheme, found: [] });
-	}
-	await page.emulateMedia({ colorScheme: null, reducedMotion: null });
-}
 
 macTest(
 	"a person answers the agent's requests in the conversation, and the mode decides what is asked",

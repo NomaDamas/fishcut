@@ -548,10 +548,6 @@ html[data-desktop="mac"] .editor-topbar {
 	font-weight: 600;
 }
 
-.export-check input {
-	accent-color: var(--selection);
-}
-
 .export-fold {
 	display: inline-grid;
 	place-items: center;

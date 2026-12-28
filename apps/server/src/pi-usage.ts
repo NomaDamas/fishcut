@@ -1,8 +1,9 @@
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
-import type {
-	PiAgentModelUsage,
-	PiAgentUsageSummary,
-	PiAgentUsageTotals,
+import {
+	CLAUDE_CODE,
+	type PiAgentModelUsage,
+	type PiAgentUsageSummary,
+	type PiAgentUsageTotals,
 } from "@fishcut/core/agent";
 
 type Usage = {
@@ -13,6 +14,21 @@ type Usage = {
 	totalTokens?: unknown;
 	cost?: { total?: unknown };
 };
+
+/**
+ * The usage of an answer that was not a request of Pi's: none. Pi reads the last answer's usage before a turn to decide
+ * whether the conversation is full. Another conversation's or program's counts hold system prompts and tool results that
+ * are not in this one: a long conversation was summarized before the new project's first answer (#2778). At 0 Pi counts
+ * the words.
+ */
+export const noUsage = () => ({
+	input: 0,
+	output: 0,
+	cacheRead: 0,
+	cacheWrite: 0,
+	totalTokens: 0,
+	cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+});
 
 const numberOf = (value: unknown) =>
 	typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
@@ -66,6 +82,11 @@ export function summarizePiUsage(
 	const totals = emptyTotals();
 	const byModel = new Map<string, PiAgentModelUsage>();
 	for (const entry of entries) {
+		// a turn of Claude Code has one count for all its answers (claude-journal.ts)
+		if (entry.type === "usage" && entry.provider === CLAUDE_CODE) {
+			add(totals, entry.usage);
+			modelUsage(byModel, entry.provider, entry.model, entry.usage);
+		}
 		if (entry.type !== "message") continue;
 		const message = entry.message as {
 			role?: unknown;

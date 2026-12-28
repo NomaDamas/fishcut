@@ -206,7 +206,7 @@ export function PhoneRemoveSheet({
 	video: ProjectSummary;
 	title: string;
 	lists: PhoneLists;
-	/** Pi works in the page's project: the daemon would refuse. */
+	/** A turn runs in the page's project: the daemon would refuse. */
 	working: boolean;
 	/** The video is on its way out: the page is about to lose it. */
 	onBusy(busy: boolean): void;
@@ -218,7 +218,7 @@ export function PhoneRemoveSheet({
 	// only the list says which versions go with the video
 	const { rows } = lists;
 	const why = working
-		? "Pi가 이 영상에서 작업 중입니다. 끝난 뒤에 뺄 수 있습니다."
+		? "아직 이 영상에서 작업 중입니다. 끝난 뒤에 뺄 수 있습니다."
 		: video.saved_revision !== video.revision || video.last_save_error
 			? "저장하지 못한 변경이 있어 목록에서 뺄 수 없습니다."
 			: (rows === null && lists.error) || undefined;

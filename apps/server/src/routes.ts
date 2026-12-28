@@ -69,6 +69,7 @@ import {
 import {
 	agentActivityRoute,
 	createWorkspaceProject,
+	modelsElsewhere,
 	projectAgentRoute,
 	refuseAnsweringWorkspace,
 	talkAboutEdition,
@@ -840,14 +841,24 @@ async function dispatch(
 		if (remote || !thisComputer) throw remoteForbidden("a model sign-in");
 		return signInRoute(req, ctx.agent().signIn, local);
 	}
+	if (is("GET", "api", "agent", "claude-code")) {
+		// the state of a program on this computer: read by the dialog that connects it (#2826), as the list of providers is
+		if (remote || !thisComputer) throw remoteForbidden("Claude Code");
+		return Response.json(
+			{ ok: true, claude_code: await ctx.agent().claudeCode() },
+			{ headers: { "cache-control": "no-store" } },
+		);
+	}
 	const catalogReply = (catalog: PiAgentCatalog) =>
 		Response.json(
 			{
 				ok: true,
-				...catalog,
 				...(thisComputer && !remote
-					? { default_permission_mode: ctx.agent().permissions.modes.default }
-					: {}),
+					? {
+							...catalog,
+							default_permission_mode: ctx.agent().permissions.modes.default,
+						}
+					: modelsElsewhere(catalog)),
 			},
 			{ headers: { "cache-control": "no-store" } },
 		);

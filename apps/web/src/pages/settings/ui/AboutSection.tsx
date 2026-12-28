@@ -232,6 +232,12 @@ export function AboutSection() {
 								"For a phone paired by QR code, this Mac stores its name, its expiry time and the Wi-Fi it paired on (this Mac’s address and a network identifier). Disconnecting the phone deletes its record; the details of the Wi-Fi in use when you last showed a QR code remain. For a Tailscale device with the same login, it stores the device ID, name, login, and when it first and last connected.",
 							)}
 						</li>
+						<li>
+							{tr(
+								"이 컴퓨터에 설치된 Claude Code를 연결하면, Claude를 고른 대화에서 Fishcut이 Claude Code를 실행합니다. 대화와 답에 쓴 내용은 Claude Code가 자기가 로그인한 계정으로 Anthropic에 보내고, 클라우드 공급자로 설정했으면 그 공급자에 보냅니다. Claude Code에는 앱 이름과 버전도 알립니다. Fishcut은 Claude Code의 로그인 정보를 읽거나 저장하지 않고, 설치된 버전과 로그인 방식(구독 이름)만 확인합니다. Claude Code는 이 기기의 자기 폴더에 대화 기록을 따로 남깁니다.",
+								"When you connect the Claude Code installed on this computer, Fishcut runs it for the conversations where you choose Claude. Claude Code sends your conversation and what it uses to answer to Anthropic with the account it is signed in to, or to the cloud provider it is set up with. Fishcut also tells Claude Code the app’s name and version. Fishcut never reads or stores Claude Code’s sign-in: it checks only the installed version and how it is signed in (the plan’s name). Claude Code keeps its own record of the conversation in its folder on this device.",
+							)}
+						</li>
 					</ul>
 
 					<h4>{tr("기기에 저장하는 정보", "Data on this device")}</h4>
@@ -283,15 +289,15 @@ export function AboutSection() {
 						</li>
 						<li>
 							{tr(
-								"AI 작업실의 모델 연결은 설정 > 모델과 연결에서 해제합니다. 해제하면 이 기기에서 지웁니다. ChatGPT로 로그인한 연결이면 OpenAI에도 권한 취소를 요청합니다. 그 밖의 서비스의 권한은 그 서비스의 계정 설정에서 직접 취소하세요.",
-								"Disconnect AI workspace models in Settings > Models and connections. This deletes the connection from this device. If the connection was made by signing in with ChatGPT, Fishcut also asks OpenAI to revoke access. For other services, revoke access in that service’s account settings.",
+								"AI 작업실의 모델 연결은 설정 > 모델과 연결에서 해제합니다. 해제하면 이 기기에서 지웁니다. ChatGPT로 로그인한 연결이면 OpenAI에도 권한 취소를 요청합니다. 그 밖의 서비스의 권한은 그 서비스의 계정 설정에서 직접 취소하세요. Claude Code의 연결을 해제하면 Fishcut은 Claude Code를 더 실행하지 않고, Claude Code의 로그인과 대화 기록은 그대로 둡니다.",
+								"Disconnect AI workspace models in Settings > Models and connections. This deletes the connection from this device. If the connection was made by signing in with ChatGPT, Fishcut also asks OpenAI to revoke access. For other services, revoke access in that service’s account settings. Disconnecting Claude Code stops Fishcut from running it and leaves its sign-in and records as they are.",
 							)}
 						</li>
 						<li data-testid="policy-delete-conversations">
 							{cli.withMenuNote(
 								tr(
-									`AI 작업실의 대화는 자동으로 지우지 않습니다. 지우려면 앱을 닫고 터미널에서 ${cli.command("stop")}을 실행한 뒤 Fishcut 데이터 폴더(기본 ~/.fishcut)의 pi-sessions 폴더를 지우세요. 모델의 서비스로 이미 보낸 대화는 그 서비스에서 관리합니다.`,
-									`Fishcut does not delete AI workspace conversations by itself. To delete them, quit the app, run ${cli.command("stop")} in Terminal and delete the pi-sessions folder in the Fishcut data folder (~/.fishcut by default). Conversations already sent to a model’s service are managed by that service.`,
+									`AI 작업실의 대화는 자동으로 지우지 않습니다. 지우려면 앱을 닫고 터미널에서 ${cli.command("stop")}을 실행한 뒤 Fishcut 데이터 폴더(기본 ~/.fishcut)의 pi-sessions 폴더를 지우세요. Claude Code가 답한 대화는 Claude Code의 폴더(기본 ~/.claude/projects)에도 남으므로 거기서도 지워야 합니다. 모델의 서비스로 이미 보낸 대화는 그 서비스에서 관리합니다.`,
+									`Fishcut does not delete AI workspace conversations by itself. To delete them, quit the app, run ${cli.command("stop")} in Terminal and delete the pi-sessions folder in the Fishcut data folder (~/.fishcut by default). Conversations that Claude Code answered are also kept in its own folder (~/.claude/projects by default), so delete them there too. Conversations already sent to a model’s service are managed by that service.`,
 								),
 							)}
 						</li>

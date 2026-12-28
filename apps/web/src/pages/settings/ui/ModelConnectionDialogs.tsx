@@ -4,7 +4,11 @@
 //     it works in the app and in a browser tab
 //   - every other change is taken on the daemon's socket only (#2464): the app's main process asks the person and runs the
 //     CLI, a browser tab shows the command. A typed key leaves its field at once and no answer carries it back
-import type { PiAgentProvider, PiAgentSignIn } from "@fishcut/core/agent";
+import {
+	CLAUDE_CODE,
+	type PiAgentProvider,
+	type PiAgentSignIn,
+} from "@fishcut/core/agent";
 import {
 	type KeyboardEvent,
 	type ReactNode,
@@ -32,6 +36,7 @@ import {
 	keyCost,
 	keyPage,
 	type LocalServer,
+	rowName,
 	serverAddress,
 	serverId,
 	serviceName,
@@ -98,20 +103,21 @@ export function useChange() {
 	};
 }
 
-interface Props {
+export interface ConnectionDialogProps {
 	change: ReturnType<typeof useChange>;
 	onClose(): void;
 	onDone(made: ConnectionChange): void;
 }
 
 /** The icon of a button that is off while its own press works. */
-const working = (busy: boolean) => (busy ? <LoaderIcon spinning /> : undefined);
+export const working = (busy: boolean) =>
+	busy ? <LoaderIcon spinning /> : undefined;
 
 /** The button that closes a dialog. It takes nothing back once the change is under way. */
-const closeLabel = (busy: boolean) =>
+export const closeLabel = (busy: boolean) =>
 	canManageProviders() && !busy ? "취소" : "닫기";
 
-function Failure({ children }: { children: string | null }) {
+export function Failure({ children }: { children: string | null }) {
 	return children ? (
 		<p className="warn setting-error" role="alert">
 			{children}
@@ -180,7 +186,7 @@ export function ServiceKeyDialog({
 	change,
 	onClose,
 	onDone,
-}: Props & { service: PiAgentProvider }) {
+}: ConnectionDialogProps & { service: PiAgentProvider }) {
 	const desktop = canManageProviders();
 	const cli = useCli();
 	const field = useRef<HTMLInputElement>(null);
@@ -295,7 +301,7 @@ export function ServerDialog({
 	change,
 	onClose,
 	onDone,
-}: Omit<Props, "onDone"> & {
+}: Omit<ConnectionDialogProps, "onDone"> & {
 	preset?: LocalServer | undefined;
 	providers: readonly PiAgentProvider[];
 	/** `id`: the server's, a new one or the one that was there at this address. */
@@ -603,7 +609,7 @@ export function SignInDialog({
 	);
 }
 
-/** Why Claude's plan is not signed in to here, and the two ways to use Claude. */
+/** Why Claude's plan is not signed in to here, and the two ways to use Claude: for a build that runs no Claude Code. */
 export function ClaudeDialog({
 	onClose,
 	onKey,
@@ -646,7 +652,7 @@ export function LookAgainDialog({
 	change,
 	onClose,
 	onDone,
-}: Props & { service: PiAgentProvider }) {
+}: ConnectionDialogProps & { service: PiAgentProvider }) {
 	const cli = useCli();
 	const { busy, error, reread } = change;
 	return (
@@ -684,6 +690,8 @@ export function LookAgainDialog({
 
 /** What goes away with a connection, and who else used it: Pi's own programs read the same files. */
 function leavingText(service: PiAgentProvider): string {
+	if (service.id === CLAUDE_CODE)
+		return "AI 작업실에서 Claude를 더 쓰지 않습니다. Claude Code의 로그인은 그대로 둡니다.";
 	const shared = `${
 		service.customized ? " 이 서비스에 따로 적어 둔 Pi 설정도 지웁니다." : ""
 	} Pi도 같은 연결을 쓰므로 Pi에서도 끊깁니다.`;
@@ -703,13 +711,13 @@ export function LeaveServiceDialog({
 	change,
 	onClose,
 	onDone,
-}: Props & { service: PiAgentProvider }) {
+}: ConnectionDialogProps & { service: PiAgentProvider }) {
 	const desktop = canManageProviders();
 	const cli = useCli();
 	const { busy, error, send, reread } = change;
 	return (
 		<SettingDialog
-			title={`${serviceName(service)} 연결 해제`}
+			title={`${rowName(service)} 연결 해제`}
 			description={leavingText(service)}
 			onClose={onClose}
 			data-testid="model-leave-dialog"

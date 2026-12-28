@@ -504,6 +504,8 @@ export function useConversation({
 		models,
 		/** The model chosen for this conversation; null follows the default. */
 		explicit,
+		/** The one the person or the default names, also when it cannot be used. */
+		selectedModel,
 		/** The model the next prompt goes to; undefined while none can be used. */
 		modelId,
 		defaultLabel,

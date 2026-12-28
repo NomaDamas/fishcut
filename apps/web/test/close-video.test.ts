@@ -26,6 +26,7 @@ const spies: { mockRestore(): void }[] = [];
 function daemonWith(
 	working: readonly string[],
 	refuse: (id: string) => string | undefined = () => undefined,
+	by?: "claude-code",
 ) {
 	const asked: string[] = [];
 	const activity = spyOn(daemon, "agentActivity").mockResolvedValue({
@@ -33,6 +34,7 @@ function daemonWith(
 		activity: working.map((project_id) => ({
 			project_id,
 			conversation_id: "default",
+			...(by ? { by } : {}),
 		})),
 	});
 	const close = spyOn(daemon, "closeProject").mockImplementation(async (id) => {
@@ -63,6 +65,10 @@ test("while Pi works in the video or in one of its versions nothing goes", async
 		);
 		expect({ working, asked }).toEqual({ working, asked: [] });
 	}
+	daemonWith(["first"], undefined, "claude-code");
+	await expect(closeVideo(rows, video)).rejects.toThrow(
+		"Claude가 이 영상이나 이 영상의 버전에서 작업 중입니다.",
+	);
 });
 
 test("one that is out already is no failure: the answer to an earlier press was lost", async () => {

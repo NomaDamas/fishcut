@@ -17,6 +17,7 @@ import type {
 	SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import {
+	CLAUDE_CODE,
 	type PiAgentState,
 	type PiConversationSummary,
 	splitRequest,
@@ -54,7 +55,14 @@ export function visibleMessage(
 					.filter((part) => part.type === "text")
 					.map((part) => part.text)
 					.join("");
-	if (text) return { role: message.role, text };
+	const byClaude =
+		message.role === "assistant" && message.provider === CLAUDE_CODE;
+	if (text)
+		return {
+			role: message.role,
+			text,
+			...(byClaude ? { by: CLAUDE_CODE } : {}),
+		};
 }
 
 const oneLine = (text: string, length: number) =>

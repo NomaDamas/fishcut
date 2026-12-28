@@ -28,7 +28,6 @@ import {
 import { useFocusRevision } from "@/shared/lib/use-focus-revision.ts";
 import {
 	Button,
-	ClaudeIcon,
 	CopilotIcon,
 	CursorIcon,
 	GeminiIcon,
@@ -44,7 +43,6 @@ import { SettingDialog, TerminalCommand } from "./SettingDialog.tsx";
 import { LogoTile, RowMenu, SettingCard, SettingRow } from "./SettingRow.tsx";
 
 const LOGO: Record<string, (p: { size?: number }) => ReactNode> = {
-	"claude-code": ClaudeIcon,
 	codex: OpenAiIcon,
 	cursor: CursorIcon,
 	"gemini-cli": GeminiIcon,

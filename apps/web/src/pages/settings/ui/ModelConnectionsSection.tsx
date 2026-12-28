@@ -2,14 +2,21 @@
 // more line whose menu connects another. Services that are not connected have no line. The daemon names the services and
 // how each can be connected; a dialog (ModelConnectionDialogs) makes each change. Pi's own programs use the same
 // connections, so the list is read again when the window gets the focus back.
-import type { PiAgentProvider } from "@fishcut/core/agent";
+import { CLAUDE_CODE, type PiAgentProvider } from "@fishcut/core/agent";
 import { useCallback, useEffect, useState } from "react";
 import { daemon } from "@/shared/api";
 import { canManageProviders, errorMessage, saveProvider } from "@/shared/lib";
 import { notifyAgentModelsChanged } from "@/shared/lib/agent-models.ts";
 import { useFocusRevision } from "@/shared/lib/use-focus-revision.ts";
 import { whileLive } from "@/shared/lib/while-live.ts";
-import { Button, LoaderIcon, Skeleton, SkeletonRows } from "@/shared/ui";
+import {
+	Button,
+	LoaderIcon,
+	Skeleton,
+	SkeletonRows,
+	TerminalIcon,
+} from "@/shared/ui";
+import { ClaudeCodeDialog } from "./ClaudeCodeDialog.tsx";
 import {
 	ClaudeDialog,
 	type ConnectionChange,
@@ -22,14 +29,17 @@ import {
 } from "./ModelConnectionDialogs.tsx";
 import {
 	type ConnectionAction,
+	claudeCode,
 	connectEntries,
 	connectionActions,
+	connectionProblem,
+	connections,
 	connectionText,
 	isConnection,
 	LOCAL_SERVERS,
 	type LocalServer,
+	rowName,
 	serviceLogo,
-	serviceName,
 	signedInText,
 } from "./model-services.ts";
 import {
@@ -63,6 +73,8 @@ const keySaved = () =>
 	`${canManageProviders() ? "키를 저장했습니다" : "저장된 키가 있습니다"}. 맞는 키인지는 첫 대화에서 알 수 있습니다.`;
 const modelsFound = (service: PiAgentProvider) =>
 	`모델 ${service.models.length}개를 찾았습니다.`;
+const connectedNow = (service: PiAgentProvider) =>
+	`연결했습니다. ${connectionText(service)}`;
 
 const noteText = ({ text, busy }: Note) =>
 	busy ? (
@@ -73,21 +85,43 @@ const noteText = ({ text, busy }: Note) =>
 		text
 	);
 
+/** What a row can ask for: what its menu holds, or the way to Claude. */
+type RowAsk = ConnectionAction | "claude";
+
+/** The button of a service that gives no answers as it is. */
+function rowButton(
+	service: PiAgentProvider,
+	runsClaude: boolean,
+): { what: RowAsk; label: string } | undefined {
+	if (service.not_used)
+		return {
+			what: "claude",
+			label: runsClaude ? "Claude Code로 바꾸기" : "Claude 쓰기",
+		};
+	if (connectionProblem(service)) return { what: "claude", label: "다시 연결" };
+	return service.configured ? undefined : { what: "key", label: "API 키 넣기" };
+}
+
 function ConnectionRow({
 	service,
 	note,
+	runsClaude,
 	busy,
 	onPick,
 }: {
 	service: PiAgentProvider;
 	note: Note | null;
+	/** This build can run the computer's Claude Code. */
+	runsClaude: boolean;
 	/** Some service is being changed: nothing else can be. */
 	busy: boolean;
-	onPick(what: ConnectionAction): void;
+	onPick(what: RowAsk): void;
 }) {
-	const Logo = serviceLogo(service);
-	const name = serviceName(service);
+	const Logo = service.not_used ? TerminalIcon : serviceLogo(service);
+	const name = rowName(service);
 	const actions = connectionActions(service);
+	const problem = connectionProblem(service);
+	const button = rowButton(service, runsClaude);
 	const id = `model-service-${service.id}`;
 	return (
 		<SettingRow
@@ -106,22 +140,24 @@ function ConnectionRow({
 					>
 						{noteText(note)}
 					</span>
+				) : problem ? (
+					<span className="warn">{problem}</span>
 				) : (
 					connectionText(service)
 				)
 			}
 			data-testid={id}
-			data-state={service.configured ? "connected" : "missing"}
+			data-state={button ? "missing" : "connected"}
 		>
-			{service.configured ? null : (
+			{button ? (
 				<Button
 					disabled={busy}
-					onClick={() => onPick("key")}
-					data-testid={`${id}-key`}
+					onClick={() => onPick(button.what)}
+					data-testid={`${id}-${button.what}`}
 				>
-					API 키 넣기
+					{button.label}
 				</Button>
-			)}
+			) : null}
 			{actions.length ? (
 				<RowMenu
 					label={name}
@@ -188,9 +224,10 @@ export function ModelConnectionsSection() {
 			},
 		);
 	};
-	const ask = (what: ConnectionAction, service: PiAgentProvider) => {
+	const ask = (what: RowAsk, service: PiAgentProvider) => {
 		setNote(null);
-		if (what === "models" && canManageProviders())
+		if (what === "claude") open({ what });
+		else if (what === "models" && canManageProviders())
 			change.send(
 				{ id: service.id, doing: "모델 찾는 중…" },
 				() => saveProvider({ id: service.id, discover_models: true }),
@@ -211,7 +248,12 @@ export function ModelConnectionsSection() {
 		else if (service)
 			open({ what: kind === "sign-in" ? "sign-in" : "key", service });
 	};
-	const rows = providers?.filter(isConnection);
+	const rows = providers && connections(providers);
+	const runsClaude = !!providers && claudeCode(providers) !== undefined;
+	const withKey = () => {
+		const service = providers?.find((p) => p.id === "anthropic");
+		open(service ? { what: "key", service } : null);
+	};
 	// a change tells its dialog how it goes, and its row when it has no dialog or outlived it
 	const told: Note | null = asking
 		? null
@@ -246,6 +288,7 @@ export function ModelConnectionsSection() {
 						key={service.id}
 						service={service}
 						note={told?.id === service.id ? told : null}
+						runsClaude={runsClaude}
 						busy={change.busy}
 						onPick={(what) => ask(what, service)}
 					/>
@@ -307,13 +350,16 @@ export function ModelConnectionsSection() {
 					onDone={(made) => changed(made, asking.service.id)}
 				/>
 			) : asking?.what === "claude" ? (
-				<ClaudeDialog
-					onClose={close}
-					onKey={() => {
-						const service = providers?.find((p) => p.id === "anthropic");
-						open(service ? { what: "key", service } : null);
-					}}
-				/>
+				runsClaude ? (
+					<ClaudeCodeDialog
+						change={change}
+						onClose={close}
+						onKey={withKey}
+						onDone={(made) => changed(made, CLAUDE_CODE, connectedNow)}
+					/>
+				) : (
+					<ClaudeDialog onClose={close} onKey={withKey} />
+				)
 			) : null}
 		</>
 	);

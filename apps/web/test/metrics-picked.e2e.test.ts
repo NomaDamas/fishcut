@@ -1411,7 +1411,7 @@ browserTest(
 		try {
 			await s.row(chosen(s.answer).several).click();
 			await s.card.waitFor();
-			await s.dock.getByText("Pi에서 연결한 모델이 없습니다").waitFor();
+			await s.dock.getByText("연결한 모델이 없습니다").waitFor();
 			expect(s.started).toEqual([]);
 			expect(s.errors).toEqual([]);
 		} finally {

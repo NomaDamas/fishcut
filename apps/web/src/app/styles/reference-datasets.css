@@ -6,7 +6,7 @@
 	display: none;
 }
 
-.dataset-controls select {
+.dataset-controls .select-root {
 	max-width: 220px;
 }
 

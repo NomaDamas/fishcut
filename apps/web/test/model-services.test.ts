@@ -2,19 +2,27 @@
 // menu, a new server's ID, and the summary of the folded 만들기와 분석 모델 groups. The screen is
 // model-connections.e2e.test.ts.
 import { describe, expect, test } from "bun:test";
-import type { PiAgentProvider } from "@fishcut/core/agent";
+import {
+	CLAUDE_CODE,
+	type ClaudeCodeStatus,
+	type PiAgentProvider,
+} from "@fishcut/core/agent";
 import type { ProviderDiscovery } from "@fishcut/core/providers";
 import apiKeys from "../../../packages/core/providers/api-keys.json" with {
 	type: "json",
 };
 import { SIGN_IN_PROVIDERS } from "../../server/src/pi-provider-connect.ts";
 import {
+	claudeTerms,
 	connectEntries,
 	connectionActions,
+	connectionProblem,
+	connections,
 	connectionText,
 	isConnection,
 	keyCost,
 	keyPage,
+	rowName,
 	SUBSCRIPTIONS,
 	serverAddress,
 	serverId,
@@ -23,7 +31,11 @@ import {
 	signedInText,
 } from "../src/pages/settings/ui/model-services.ts";
 import type { MenuEntry } from "../src/shared/ui/ContextMenu.tsx";
-import { OllamaIcon, ServerIcon } from "../src/shared/ui/icons.tsx";
+import {
+	OllamaIcon,
+	ServerIcon,
+	TerminalIcon,
+} from "../src/shared/ui/icons.tsx";
 import { groupSummary } from "../src/shared/ui/ProviderBrowser.tsx";
 
 const service = (
@@ -66,6 +78,32 @@ const account: Partial<PiAgentProvider> = {
 const signedIn = (id: string, over: Partial<PiAgentProvider> = {}) =>
 	service(id, { ...account, connect: ["sign_in", "api_key"], ...over });
 
+/** This computer's Claude Code (#2826), connected when it has a state. */
+const claude = (state?: Partial<ClaudeCodeStatus>) =>
+	service(CLAUDE_CODE, {
+		name: "Claude Code",
+		configured: state !== undefined,
+		connect: ["claude_code"],
+		...(state
+			? {
+					claude_code: {
+						state: "ready",
+						needs: "2.1.295",
+						connected: true,
+						...state,
+					},
+				}
+			: {}),
+	});
+const MAX = { kind: "subscription", name: "Claude Max" } as const;
+/** Pi's own sign-in to a Claude account, as the daemon lists it. */
+const unused = service("anthropic", {
+	...account,
+	name: "Anthropic",
+	not_used: true,
+	models: [],
+});
+
 /** The menu as a person reads it: headings, then the items' IDs. */
 const read = (entries: readonly MenuEntry[]) =>
 	entries.map((e) =>
@@ -96,8 +134,8 @@ describe("connected services", () => {
 				}),
 			),
 		).toBe("API 키");
-		expect(connectionText(service("anthropic", account))).toBe(
-			"Claude 구독, Pi에서 로그인함",
+		expect(connectionText(service("openai-codex", account))).toBe(
+			"ChatGPT 구독, Pi에서 로그인함",
 		);
 		expect(
 			connectionText(
@@ -193,8 +231,103 @@ describe("connected services", () => {
 	});
 });
 
+describe("Claude, through this computer's Claude Code (#2826)", () => {
+	test("its row says how it runs and with which plan, or what is wrong with it", () => {
+		const ready = claude({ account: MAX });
+		expect(serviceName(ready)).toBe("Claude");
+		expect(serviceLogo(ready)).toBe(TerminalIcon);
+		expect(connectionText(ready)).toBe(
+			"이 컴퓨터의 Claude Code로 실행, Claude Max",
+		);
+		expect(connectionProblem(ready)).toBeUndefined();
+		expect(connectionProblem(claude({ state: "missing" }))).toContain(
+			"찾지 못했습니다",
+		);
+		expect(connectionProblem(claude({ state: "old" }))).toContain(
+			"오래됐습니다",
+		);
+		expect(connectionProblem(claude({ state: "signed_out" }))).toContain(
+			"로그인되어 있지 않습니다",
+		);
+		// its sign-in is not Fishcut's to change
+		expect(labels(connectionActions(ready))).toEqual(["연결 해제"]);
+	});
+	test("Pi's own Claude sign-in has a row that says it is not used, until Claude Code is there", () => {
+		expect(connectionProblem(unused)).toContain(
+			"Pi의 Claude 로그인은 쓰지 않습니다",
+		);
+		const ids = (list: PiAgentProvider[]) => connections(list).map((p) => p.id);
+		expect(ids([unused, service("groq", key), claude()])).toEqual([
+			"anthropic",
+			"groq",
+		]);
+		expect(ids([unused, claude({ account: MAX })])).toEqual([CLAUDE_CODE]);
+		expect(rowName(unused)).toBe("Claude");
+		expect(
+			rowName(service("anthropic", { ...stored, name: "Anthropic" })),
+		).toBe("Anthropic");
+		// a key is another connection and stays beside it
+		expect(ids([service("anthropic", stored), claude({})])).toEqual([
+			"anthropic",
+			CLAUDE_CODE,
+		]);
+		// the key can still take that sign-in's place, from its row and from the menu once the row is gone
+		expect(labels(connectionActions(unused))).toContain("API 키로 바꾸기");
+		expect(read(connectEntries([unused, claude({})]))).toContain(
+			"key:anthropic",
+		);
+	});
+	test("the menu offers it until it is connected, and never a sign-in", () => {
+		const hint = (list: PiAgentProvider[]) =>
+			connectEntries(list).flatMap((e) =>
+				e.kind === "item" && e.id === "claude" ? [e.hint] : [],
+			);
+		expect(hint([unused, claude()])).toEqual([
+			"이 컴퓨터의 Claude Code로 실행",
+		]);
+		expect(hint([claude({ state: "signed_out" })])).toEqual([]);
+		// a build that does not run it leads to the other two ways
+		expect(hint([service("anthropic")])).toEqual(["Claude Code로 쓰기"]);
+	});
+	test("connecting it says where the words go, what pays and what becomes the default", () => {
+		const terms = (over: Partial<ClaudeCodeStatus>) =>
+			claudeTerms({
+				state: "ready",
+				needs: "2.1.295",
+				connected: false,
+				account: MAX,
+				...over,
+			}).join("\n");
+		expect(terms({})).toContain("Claude Code가 Anthropic에 보냅니다");
+		expect(terms({})).toContain("Claude 계정의 남은 사용량이 줄어듭니다");
+		expect(terms({})).not.toContain("기본 모델");
+		expect(terms({ account: { kind: "api_key", name: "API 키" } })).toContain(
+			"이 API 키에 요금이 붙습니다",
+		);
+		const cloud = terms({ account: { kind: "cloud", name: "Amazon Bedrock" } });
+		expect(cloud).toContain("Claude Code가 Amazon Bedrock에 보냅니다");
+		expect(cloud).toContain("Amazon Bedrock 계정에 요금이 붙습니다");
+		expect(cloud).not.toContain("Anthropic");
+		expect(
+			terms({
+				becomes_default: { model: "Claude Fable", instead_of: "pi_sign_in" },
+			}),
+		).toContain(
+			"기본 모델을 Claude Fable로 바꿉니다. 지금 기본 모델은 Pi의 Claude 로그인으로 쓰던 것이라 쓸 수 없습니다.",
+		);
+		expect(
+			terms({
+				becomes_default: { model: "Claude Sonnet", instead_of: "none" },
+			}),
+		).toContain(
+			"기본 모델을 Claude Sonnet으로 바꿉니다. 지금은 쓸 수 있는 기본 모델이 없습니다.",
+		);
+	});
+});
+
 describe("서비스 연결", () => {
 	const all = [
+		claude(),
 		service("xai", { connect: ["sign_in", "api_key"] }),
 		service("github-copilot", { connect: ["sign_in", "api_key"] }),
 		service("anthropic"),
@@ -258,6 +391,7 @@ describe("서비스 연결", () => {
 			connectEntries([
 				openai(account),
 				service("anthropic", stored),
+				claude({}),
 				service("groq", { ...key, auth_source: "environment" }),
 				server(),
 			]),
@@ -319,6 +453,8 @@ describe("a server of the person's own", () => {
 			expect(id("Ollama", same)).toBe("home");
 		// another path of the same machine is another server
 		expect(id("Ollama", "http://127.0.0.1:11434/openai/v1")).toBe("ollama");
+		// the name of this computer's Claude Code is taken, also in a build that does not run it
+		expect(id("Claude Code", "http://10.0.0.2:8000")).toBe("claude-code-2");
 		for (const name of ["x", "9", "-", "a".repeat(90)])
 			expect(id(name, "http://10.0.0.9")).toMatch(/^[a-z][a-z0-9_-]{1,63}$/);
 	});

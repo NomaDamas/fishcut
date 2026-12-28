@@ -527,10 +527,12 @@ html[data-desktop="mac"] .settings-drag {
 		display: none;
 	}
 
+	/* as tall as 돌아가기 beside it: at a finger's 44px it would fill the bar from edge to edge */
 	.settings-topbar .settings-mobile-nav {
-		display: block;
+		display: flex;
 		flex: 0 1 190px;
 		min-width: 0;
+		min-height: 0;
 	}
 
 	.settings-content {
@@ -546,7 +548,7 @@ html[data-desktop="mac"] .settings-drag {
 		padding: 20px 16px 32px;
 	}
 
-	.settings-content :is(input, select, textarea) {
+	.settings-content :is(input, .select-root, textarea) {
 		max-width: 100%;
 	}
 

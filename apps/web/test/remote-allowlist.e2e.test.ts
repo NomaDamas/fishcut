@@ -563,9 +563,11 @@ browserTest(
 			const card = mac.getByTestId("tailnet-devices");
 			const row = card.getByTestId("tailnet-device");
 			await row.getByText(DEVICE.name).waitFor();
-			const switchOf = card.getByLabel(`${DEVICE.name} AI 작업실 허용`);
+			const switchOf = card.getByRole("switch", {
+				name: `${DEVICE.name} AI 작업실 허용`,
+			});
 			expect(await switchOf.isChecked()).toBe(true);
-			// a checkbox the page sets after the daemon answered: a click, not Playwright's check()
+			// a switch the page sets after the daemon answered: a click, not Playwright's check()
 			await switchOf.click();
 			await until(
 				async () => !daemon.tailnetDevices.aiEnabled(DEVICE.id),

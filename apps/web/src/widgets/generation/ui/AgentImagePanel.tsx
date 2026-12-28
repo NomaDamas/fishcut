@@ -7,7 +7,7 @@ import { daemon, runJob } from "@/shared/api";
 import { errorMessage, onThisMac } from "@/shared/lib";
 import { useWork } from "@/shared/lib/use-work.ts";
 import { whileLive } from "@/shared/lib/while-live.ts";
-import { Button, ImageStylePicker, LoaderIcon } from "@/shared/ui";
+import { Button, ImageStylePicker, LoaderIcon, Switch } from "@/shared/ui";
 import { Select } from "@/shared/ui/Select.tsx";
 import {
 	AGENT_IMAGES,
@@ -165,17 +165,15 @@ export function AgentImagePanel({
 						options={ASPECTS}
 					/>
 					{agent.transparent ? (
-						<label className="generation-paid">
-							<input
-								type="checkbox"
+						<div className="generation-paid">
+							<Switch
+								aria-label="투명 배경 요청"
 								checked={transparent}
 								disabled={locked}
-								onChange={(event) =>
-									setTransparent(event.currentTarget.checked)
-								}
+								onCheckedChange={setTransparent}
 							/>
-							투명 배경 요청
-						</label>
+							<span>투명 배경 요청</span>
+						</div>
 					) : null}
 					<label className="step-field">
 						<span>보관함 이름</span>
