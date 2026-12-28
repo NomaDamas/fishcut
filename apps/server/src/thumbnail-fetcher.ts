@@ -125,7 +125,7 @@ export interface ThumbnailItem {
 	reason?: string;
 	/** For `failed` and `paused`: until when this card (or its platform) is not asked again. */
 	until?: string;
-	/** For a dataset row that has its picture: the same-origin address of the file (a candidate's comes with its `preview`). */
+	/** For a card whose picture is a file here: the same-origin address of that file. */
 	picture?: string;
 }
 

@@ -710,7 +710,7 @@ browserTest(
 			expect(await page.getByTestId("discovery-key-setting").count()).toBe(0);
 
 			// 찾은 후보: the downloaded reference's own frame is the card's picture (its media route is on the list);
-			// the picture file the daemon keeps is not (its route is not), so that card says it has none
+			// the picture file the daemon keeps is not (only an allowed device reads it, #2936), so that card says it has none
 			await tab("found").click();
 			const card = (name: string) =>
 				page.locator(".discovery-card").filter({ hasText: name });

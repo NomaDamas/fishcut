@@ -172,6 +172,19 @@ describe("asking for the cards on screen", () => {
 		requester.stop();
 	});
 
+	test("when more cards wait than a batch holds, each of them is asked about in its turn", async () => {
+		const { requester, sent } = setup((ids) => ({
+			items: ids.map((id) => ({ id, state: "queued" })),
+		}));
+		for (const id of ["a", "b", "c", "d", "e"]) requester.ask(id);
+		await until(() => sent.length >= 5);
+		requester.stop();
+		// the first two brought the five; "d" and "e" are not left behind the three that came before them
+		expect(new Set(sent.slice(2).flat())).toEqual(
+			new Set(["a", "b", "c", "d", "e"]),
+		);
+	});
+
 	test("a card the daemon will not fetch is not asked again; one on a paused platform is, after the pause", async () => {
 		let clock = 1_000_000;
 		const { requester, sent } = setup(

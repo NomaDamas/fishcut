@@ -1,8 +1,9 @@
-// What a tailnet device the Mac allowed may ask of four general routes: in 레퍼런스 찾기 (#2717) one link as a candidate, and
-// for 가져가 분석 a new project by its name alone and the download of one public video; on its 지표 page (#2719) the sync of
-// every channel. This Mac gives the same routes much more (a finder's records with their numbers and an agent's words; the
-// link of a 분석 프로젝트; every job, with its files, models and paid confirmations; one channel by its name), so a device's
-// body is read here by what it may hold, and anything else in it refuses the whole request (remote-access.ts has the rows).
+// What a tailnet device the Mac allowed may ask of five general routes: in 레퍼런스 찾기 (#2717) one link as a candidate and
+// the pictures of its cards (#2936), and for 가져가 분석 a new project by its name alone and the download of one public video;
+// on its 지표 page (#2719) the sync of every channel. This Mac gives the same routes much more (a finder's records with their
+// numbers and an agent's words; a wait for the pictures; the link of a 분석 프로젝트; every job, with its files, models and paid
+// confirmations; one channel by its name), so a device's body is read here by what it may hold, and anything else in it
+// refuses the whole request (remote-access.ts has the rows).
 import { normalizeDiscoveryUrl } from "@fishcut/core/discovery";
 import { badParams } from "./errors.ts";
 import { remoteForbidden } from "./remote-access.ts";
@@ -22,6 +23,15 @@ function holdsOnly(value: unknown, keys: readonly string[]): value is Body {
 export function deviceImport(body: unknown): void {
 	if (!holdsOnly(body, ["url"]))
 		throw remoteForbidden("adding a candidate with more than its link");
+}
+
+/**
+ * `POST /api/discover/thumbnails` from a device: which cards. The answer is at once, and a card that is still queued is
+ * asked about again: a phone that slept would not hear an answer the daemon held for minutes.
+ */
+export function deviceThumbnails(body: unknown): void {
+	if (!holdsOnly(body, ["ids"]))
+		throw remoteForbidden("asking for card pictures with more than their ids");
 }
 
 /**

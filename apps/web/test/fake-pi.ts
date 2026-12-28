@@ -13,7 +13,7 @@ export function fakePi() {
 	type Talk = Pick<
 		PiAgentState,
 		"messages" | "running" | "template_proposal"
-	> & { id: string };
+	> & { id: string; updated_at: string };
 	const model = { id: "fake/review", label: "Fake review" };
 	const thinking = {
 		available_thinking_levels: ["low", "high"],
@@ -29,14 +29,17 @@ export function fakePi() {
 	}[] = [];
 	const resolved: { project: string; id: string; approved: boolean }[] = [];
 	const restores: (() => void)[] = [];
+	// the daemon sorts by these times (`GET /api/agent/conversations`): made up at each read, they could change the order of two rows
+	let used = Date.now();
 	const talkOf = (project: string, id = "default"): Talk => {
 		const known = talks.get(project)?.find((talk) => talk.id === id);
 		if (known) return known;
-		const talk = { id, messages: [], running: false };
+		const updated_at = new Date(used++).toISOString();
+		const talk = { id, messages: [], running: false, updated_at };
 		talks.set(project, [...(talks.get(project) ?? []), talk]);
 		return talk;
 	};
-	const answer = ({ id, ...said }: Talk): PiAgentState => ({
+	const answer = ({ id, updated_at: _, ...said }: Talk): PiAgentState => ({
 		...said,
 		conversation_id: id,
 		models: [model],
@@ -74,7 +77,7 @@ export function fakePi() {
 					id: talk.id,
 					project_id: project,
 					title: talk.messages[0]?.text ?? "",
-					updated_at: new Date().toISOString(),
+					updated_at: talk.updated_at,
 					...(said && { last_message: { role: said.role, text: said.text } }),
 				};
 			}),

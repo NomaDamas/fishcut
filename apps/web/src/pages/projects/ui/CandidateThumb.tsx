@@ -14,7 +14,7 @@ import {
 import { cardPicture } from "../lib/discovery-views.ts";
 import { wantsCandidatePicture } from "../lib/picture-requests.ts";
 
-/** How a card asks for its picture; null where nothing may be asked (the remote address, a page without the daemon). */
+/** How a card asks for its picture; null where it does not (the read-only page, and a phone's card: `PhoneThumb.tsx`). */
 export const PictureRequestContext = createContext<
 	((id: string) => void) | null
 >(null);
@@ -45,9 +45,12 @@ export function useAskOnScreen(
 
 export function CandidateThumb({
 	candidate,
+	onLost,
 }: {
 	candidate: Pick<DiscoveryCandidateView, "thumbnail_url" | "preview"> &
 		Partial<Pick<DiscoveryCandidateView, "id" | "platform" | "url">>;
+	/** The picture did not load from its address. */
+	onLost?: (() => void) | undefined;
 }) {
 	const picture = cardPicture(candidate);
 	const ask = useContext(PictureRequestContext);
@@ -92,7 +95,10 @@ export function CandidateThumb({
 			data-picture="image"
 			loading="lazy"
 			referrerPolicy="no-referrer"
-			onError={() => setFailed(picture.src)}
+			onError={() => {
+				setFailed(picture.src);
+				onLost?.();
+			}}
 		/>
 	);
 }

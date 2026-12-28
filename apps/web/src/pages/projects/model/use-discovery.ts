@@ -1,6 +1,6 @@
 // The state and the requests of 레퍼런스 찾기 (#2717): what the Mac's page (`ui/DiscoveryPage.tsx`) and an allowed phone's
-// (`ui/PhoneDiscovery.tsx`) both do with the daemon's `/api/discover`. Each page draws it its own way. Nothing here asks
-// for what a phone is refused (datasets, card pictures): the Mac's page asks for those itself.
+// (`ui/PhoneDiscovery.tsx`) both do with the daemon's `/api/discover`. Each page draws it its own way, and asks for its
+// card pictures itself. Nothing here reads a dataset, which a phone is refused.
 import {
 	type DiscoveryCandidateView as Candidate,
 	INSTAGRAM_HASHTAG_PROVIDER,

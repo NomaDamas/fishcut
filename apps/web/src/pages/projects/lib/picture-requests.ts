@@ -4,8 +4,9 @@
 // server's address, so the app's image policy is unchanged.
 //
 // What is asked: a TikTok or Instagram card that is on screen and has no picture, once. What is not: anything on the
-// remote address (the daemon refuses it there and the page does not try), a card the daemon already said it will not
-// fetch (failed lately, no link), and a card of a platform the daemon is leaving alone (asked again after its `until`).
+// read-only page of the remote address (the daemon answers an allowed phone alone there, `model/use-phone-pictures.ts`), a
+// card the daemon already said it will not fetch (failed lately, no link), and a card of a platform the daemon is leaving
+// alone (asked again after its `until`).
 
 import type { DiscoveryCandidateView } from "@fishcut/core/discovery";
 import {
@@ -28,7 +29,7 @@ export interface PictureItem {
 	state: string;
 	reason?: string;
 	until?: string;
-	/** For a dataset row that has its picture: the same-origin address of the file. */
+	/** For a card whose picture is a file of the daemon's: the same-origin address of that file. */
 	picture?: string;
 }
 export interface PictureAnswer {
@@ -112,6 +113,8 @@ export function createRequester(options: {
 	const take = (items: PictureItem[]) => {
 		for (const item of items) {
 			if (item.state === "queued") {
+				// behind the others that wait: when they are more than a batch, each has its turn
+				waiting.delete(item.id);
 				waiting.add(item.id);
 				settled.set(item.id, Number.POSITIVE_INFINITY);
 				continue;

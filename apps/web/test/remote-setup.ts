@@ -11,6 +11,7 @@ import { openBrowser } from "../../../scripts/proof/e2e/browser.ts";
 import { freePort } from "../../../scripts/test-port.ts";
 import { Daemon } from "../../server/src/daemon.ts";
 import type { TailnetDevice } from "../../server/src/tailnet-lookup.ts";
+import type { ThumbnailFetchOptions } from "../../server/src/thumbnail-fetcher.ts";
 import { buildWeb } from "../build.ts";
 import { writeFixtureProject } from "./fixture-project.ts";
 
@@ -85,6 +86,7 @@ export async function remoteSetup({
 	videos = [],
 	seed,
 	discovery,
+	thumbnailFetch,
 	env = {},
 }: {
 	videos?: readonly string[];
@@ -92,6 +94,8 @@ export async function remoteSetup({
 	seed?(dataDir: string): void;
 	/** The search providers, instead of the real ones. */
 	discovery?: DiscoveryRegistry;
+	/** What fetches the pictures of TikTok and Instagram cards; without it none is fetched. */
+	thumbnailFetch?: ThumbnailFetchOptions;
 	/** More of the daemon's environment, its workers' too, until close. */
 	env?: Readonly<Record<string, string>>;
 } = {}) {
@@ -135,6 +139,7 @@ export async function remoteSetup({
 		channelSync: { auto: false },
 		tailnet: fakeTailnet,
 		...(discovery && { discoveryRegistry: discovery }),
+		...(thumbnailFetch && { thumbnailFetch }),
 	});
 	const browser = await openBrowser({
 		outDir: tmp,

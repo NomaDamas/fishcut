@@ -29,6 +29,7 @@ span.picture > img {
 span.picture > div {
 	display: grid;
 	place-items: center;
+	background: none;
 	color: var(--text-2);
 	font-size: 11px;
 }

@@ -1,6 +1,6 @@
 // 레퍼런스 찾기 on a phone the Mac allowed (#2717): one field for a search or a video's link, the candidates in two columns,
 // the followed accounts, and a candidate's sheet. It does what the Mac's page does (`model/use-discovery.ts`), laid out
-// for a finger. Nothing here asks for a picture to be fetched or reads a dataset: a device is refused both.
+// for a finger. Nothing here reads a dataset: a device is refused.
 import type {
 	DiscoveryCandidateView as Candidate,
 	DiscoveryPlatform,
@@ -32,10 +32,11 @@ import {
 import type { PhoneVideo } from "../lib/phone-videos.ts";
 import { MAC_UNREACHABLE } from "../model/phone-takes.tsx";
 import { useDiscovery } from "../model/use-discovery.ts";
-import { CandidateThumb } from "./CandidateThumb.tsx";
+import { usePhonePictures } from "../model/use-phone-pictures.ts";
 import { accountReadLine, refreshButton } from "./FollowedAccounts.tsx";
 import { PhoneCandidateSheet } from "./PhoneCandidateSheet.tsx";
 import s from "./PhoneDiscovery.module.css";
+import { PhoneThumb } from "./PhoneThumb.tsx";
 
 const PLATFORMS: readonly [DiscoveryPlatform, string][] = [
 	["youtube", "YouTube"],
@@ -54,6 +55,7 @@ export function PhoneDiscovery({ videos }: { videos: readonly PhoneVideo[] }) {
 		offline: MAC_UNREACHABLE,
 		restMs: REST_MS,
 	});
+	const pictures = usePhonePictures();
 	const notify = usePhoneNotice();
 	const tab: Tab = d.tab === "datasets" ? "found" : d.tab;
 	/** The text of the search field has been sent (the last search comes back into it as sent) and nobody is at it again. */
@@ -142,25 +144,34 @@ export function PhoneDiscovery({ videos }: { videos: readonly PhoneVideo[] }) {
 	const account = d.accounts.find((a) => a.id === d.accountId);
 
 	const grid = (candidates: readonly Candidate[]) => (
-		<ul className={s.grid}>
-			{candidates.map((c) => (
-				<li key={c.id}>
-					<button
-						type="button"
-						className={s.card}
-						aria-haspopup="dialog"
-						data-candidate-id={c.id}
-						onClick={() => open(c)}
-					>
-						<span className={s.thumb}>
-							<CandidateThumb candidate={c} />
-						</span>
-						<strong>{c.title}</strong>
-						<small>{cardLine(c)}</small>
-					</button>
-				</li>
-			))}
-		</ul>
+		<>
+			{pictures.rests && (
+				<p className={s.line} role="status">
+					{pictures.rests}
+				</p>
+			)}
+			<ul className={s.grid}>
+				{candidates.map((c) => (
+					<li key={c.id}>
+						<button
+							type="button"
+							className={s.card}
+							aria-haspopup="dialog"
+							data-candidate-id={c.id}
+							onClick={() => open(c)}
+						>
+							<PhoneThumb
+								className={s.thumb}
+								candidate={c}
+								pictures={pictures}
+							/>
+							<strong>{c.title}</strong>
+							<small>{cardLine(c)}</small>
+						</button>
+					</li>
+				))}
+			</ul>
+		</>
 	);
 
 	return (
@@ -364,6 +375,7 @@ export function PhoneDiscovery({ videos }: { videos: readonly PhoneVideo[] }) {
 				<PhoneCandidateSheet
 					key={d.selected.id}
 					discovery={d}
+					pictures={pictures}
 					candidate={d.selected}
 					videos={videos}
 					onClose={() => d.setSelected(null)}

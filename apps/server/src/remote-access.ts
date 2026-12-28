@@ -15,12 +15,14 @@
 //   - `GET /api/discover/*` is the 레퍼런스 찾기 screen read-only (#2150): `saved` starts no refresh of API data there
 //     (discover-routes.ts), and a candidate's `preview` is only a downloaded reference's own media, never a file the
 //     daemon keeps for it. The writes (search, import, save, follow, refresh) are tailnet rows (#2717), without a
-//     `thumbnail` path. No `/api/discover/datasets` route is on either list, reads included (#2215): a reference dataset
-//     is a local file collection that only this Mac's screen and CLI browse (discover-routes.ts refuses them again by the
-//     address, as a second lock). Neither are `link` (it reads a project folder by its path) and the refresh of every
-//     account at once. `GET /api/discover/shelf` (#2827) stays off too: it tells this person's numbers and reads project
-//     folders. So do `/api/discover/browse` and `/api/discover/words` (#2837): they tell what the person searched and
-//     kept. Their files (reference-shelf.ts, reference-browse.ts) refuse them again.
+//     `thumbnail` path. The kept pictures are tailnet rows too (#2936): `thumbnails` takes the ids of cards and nothing
+//     else, and its answer tells where each file is read.
+//     No `/api/discover/datasets` route is on either list, reads included (#2215): a reference dataset is a local file
+//     collection that only this Mac's screen and CLI browse (discover-routes.ts refuses them again by the address, as a
+//     second lock). Neither are `link` (it reads a project folder by its path) and the refresh of every account at once.
+//     `GET /api/discover/shelf` (#2827) stays off too: it tells this person's numbers and reads project folders. So do
+//     `/api/discover/browse` and `/api/discover/words` (#2837): they tell what the person searched and kept. Their files
+//     (reference-shelf.ts, reference-browse.ts) refuse them again.
 //   - `POST /api/projects` (a tailnet row, #2717) takes a name alone: the daemon picks the folder, and the 분석 프로젝트 of
 //     a link stays the Mac's to make.
 //   - `POST /api/projects/:id/jobs` (a tailnet row, #2717) starts `reference.download` of one public video link and no
@@ -197,11 +199,12 @@ export const REMOTE_ROUTES: readonly RemoteRoute[] = [
  * What a request from the same tailnet may ask beyond REMOTE_ROUTES (#2135, #2520): the AI 작업실 and the photo or video
  * it attaches, the conversation that starts a new video, where Pi works now, the 지표 screen's reads, 완료로 옮기기 and
  * 목록에서 빼기 of a listed video (#2714; its files stay, and putting it back takes a folder path, so that is the Mac's),
- * and the writes of the 레퍼런스 찾기 screen up to a reference in a video (#2717). Pi runs its own tools inside the daemon
- * (pi-agent.ts, `noTools: "builtin"`; pi-tools.ts reaches the CLI over the socket), so the job row is for that download
- * alone. The daemon picks a new video's folder (agent-routes.ts), so no row takes a client path. The 지표 rows answer from
- * the files a sync stored and ask no service, but for the sync itself (#2719), which reads this Mac's own channels with the
- * tokens it has and publishes nothing; as on this Mac, reading drops the numbers past their 30 days.
+ * the writes of the 레퍼런스 찾기 screen up to a reference in a video (#2717) and the pictures of its cards (#2936). Pi runs
+ * its own tools inside the daemon (pi-agent.ts, `noTools: "builtin"`; pi-tools.ts reaches the CLI over the socket), so the
+ * job row is for that download alone. The daemon picks a new video's folder (agent-routes.ts), so no row takes a client
+ * path. The 지표 rows answer from the files a sync stored and ask no service, but for the sync itself (#2719), which reads
+ * this Mac's own channels with the tokens it has and publishes nothing; as on this Mac, reading drops the numbers past
+ * their 30 days.
  * The two defaults a device may set choose among the models that are connected here: no provider, key or address.
  * Left out on purpose: `GET /api/agent/workspace/conversations` (it would give a device the ids of conversations it did
  * not start), both `agent/steer` routes (a turn this Mac started holds its shell and files, so no word of a device may
@@ -324,8 +327,7 @@ export const TAILNET_ROUTES: readonly RemoteRoute[] = [
 		why: "목록에서 빼기, from the video's page: its files stay, and it is refused while Pi works there",
 	},
 	// 레퍼런스 찾기, its writes (#2717): the services are asked with this Mac's own keys, limits and queues, as from its window.
-	// Not the request for card pictures (`thumbnails`): the picture it would fetch has no row a device could read it by. Nor
-	// a candidate's script styles (`tag`, `untag`), which only the CLI sets
+	// Not a candidate's script styles (`tag`, `untag`), which only the CLI sets
 	{
 		method: "POST",
 		path: "/api/discover/search",
@@ -340,6 +342,16 @@ export const TAILNET_ROUTES: readonly RemoteRoute[] = [
 		method: "POST",
 		path: "/api/discover/import",
 		why: "a candidate from a video's link (no picture file of this Mac and no look-up at TikTok, discover-routes.ts)",
+	},
+	{
+		method: "POST",
+		path: "/api/discover/thumbnails",
+		why: "the pictures of the TikTok and Instagram cards on screen: where each is read, or the daemon fetches it (#2936)",
+	},
+	{
+		method: "GET",
+		path: "/api/discover/candidates/:id/thumbnail",
+		why: "one of those pictures, from the file the daemon keeps",
 	},
 	{
 		method: "POST",

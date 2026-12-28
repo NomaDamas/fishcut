@@ -176,9 +176,11 @@ span.thumb > * {
 span.thumb > img {
 	scale: 1.02;
 }
+/* the words of a card without a picture. The frame has the fill: a second one under them left 3.95:1 in the dark theme */
 span.thumb > div {
 	display: grid;
 	place-items: center;
+	background: none;
 }
 .card strong {
 	display: -webkit-box;

@@ -21,20 +21,23 @@ import { commaWords, dayWords } from "../lib/phone-references.ts";
 import type { PhoneVideo } from "../lib/phone-videos.ts";
 import { MAC_UNREACHABLE, usePhoneTakes } from "../model/phone-takes.tsx";
 import type { useDiscovery } from "../model/use-discovery.ts";
-import { CandidateThumb } from "./CandidateThumb.tsx";
+import type { usePhonePictures } from "../model/use-phone-pictures.ts";
 import { numbersFrom, sourceLabel } from "./FollowedAccounts.tsx";
 import s from "./PhoneCandidateSheet.module.css";
+import { PhoneThumb } from "./PhoneThumb.tsx";
 import { PhonePoster } from "./PhoneVideoParts.tsx";
 
 const UNKNOWN = "확인 안 됨";
 
 export function PhoneCandidateSheet({
 	discovery: d,
+	pictures,
 	candidate: c,
 	videos,
 	onClose,
 }: {
 	discovery: ReturnType<typeof useDiscovery>;
+	pictures: ReturnType<typeof usePhonePictures>;
 	candidate: Candidate;
 	videos: readonly PhoneVideo[];
 	onClose(): void;
@@ -105,7 +108,12 @@ export function PhoneCandidateSheet({
 			) : picking ? (
 				<Videos videos={videos} onPick={into} />
 			) : (
-				<Detail discovery={d} candidate={c} onTake={() => setPicking(true)} />
+				<Detail
+					discovery={d}
+					pictures={pictures}
+					candidate={c}
+					onTake={() => setPicking(true)}
+				/>
 			)}
 		</PhoneSheet>
 	);
@@ -162,10 +170,12 @@ function Videos({
 
 function Detail({
 	discovery: d,
+	pictures,
 	candidate: c,
 	onTake,
 }: {
 	discovery: ReturnType<typeof useDiscovery>;
+	pictures: ReturnType<typeof usePhonePictures>;
 	candidate: Candidate;
 	onTake(): void;
 }) {
@@ -188,9 +198,7 @@ function Detail({
 	return (
 		<>
 			<div className={s.facts}>
-				<span className={s.picture}>
-					<CandidateThumb candidate={c} />
-				</span>
+				<PhoneThumb className={s.picture} candidate={c} pictures={pictures} />
 				<dl>
 					{facts.map(([name, value]) => (
 						<div key={name}>

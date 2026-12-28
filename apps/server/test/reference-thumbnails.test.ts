@@ -130,9 +130,12 @@ describe("candidate cards, in the service", () => {
 		const a = s.import({ url: TT });
 		const b = s.import({ url: IG });
 		const answer = await s.requestThumbnails([a.id, b.id], true);
+		// each is told with the address its file is read at
+		const at = (id: string) =>
+			`/api/discover/candidates/${encodeURIComponent(id)}/thumbnail?f=${s.candidate(id).thumbnail_file}`;
 		expect(answer.items).toEqual([
-			{ id: a.id, state: "stored" },
-			{ id: b.id, state: "stored" },
+			{ id: a.id, state: "stored", picture: at(a.id) },
+			{ id: b.id, state: "stored", picture: at(b.id) },
 		]);
 		expect(answer.thumbnails).toEqual({
 			available: true,
@@ -188,7 +191,11 @@ describe("candidate cards, in the service", () => {
 			true,
 		);
 		expect(answer.items).toEqual([
-			{ id: withFile.id, state: "stored" },
+			{
+				id: withFile.id,
+				state: "stored",
+				picture: s.thumbnailUrl(withFile) ?? "",
+			},
 			{ id: youtube.id, state: "skipped", reason: "platform" },
 			{ id: withUrl.id, state: "stored" },
 			{ id: "tiktok:404", state: "not_found" },
@@ -405,10 +412,11 @@ describe("through the daemon: candidates, datasets, the routes, the CLI and the 
 			await window("/api/discover/thumbnails", { ids: [a.id], wait: true }),
 		);
 		expect(answer.ok).toBe(true);
-		expect(answer.items).toEqual([{ id: a.id, state: "stored" }]);
 		const after = (await json(await window("/api/discover/results")))
 			.candidates;
 		const card = after.find((c: Json) => c.id === a.id);
+		const stored = { id: a.id, state: "stored", picture: card.preview.url };
+		expect(answer.items).toEqual([stored]);
 		expect(card.preview.kind).toBe("image");
 		expect(card.preview.url).toMatch(
 			/^\/api\/discover\/candidates\/.+\/thumbnail\?f=[0-9a-f]{32}\.png$/,
@@ -429,7 +437,7 @@ describe("through the daemon: candidates, datasets, the routes, the CLI and the 
 		const again = await json(
 			await window("/api/discover/thumbnails", { ids: [a.id] }),
 		);
-		expect(again.items).toEqual([{ id: a.id, state: "stored" }]);
+		expect(again.items).toEqual([stored]);
 		expect(tool.calls()).toHaveLength(runs);
 	});
 
@@ -588,23 +596,24 @@ describe("through the daemon: candidates, datasets, the routes, the CLI and the 
 		await local(`${base}/dirty-set/remove`, {});
 	});
 
-	test("the remote address asks for nothing and is told nothing: every route of this is refused and none is on its list", async () => {
+	test("without the proof of a device the remote address asks for nothing and is told nothing; a dataset's pictures are no device's either", async () => {
 		await local(base, { path: source });
 		const ttPicture = `${base}/${SYNTHETIC_ID}/rows/${row(TT_ROW)}/picture?f=${"0".repeat(32)}.png`;
 		const runs = tool.calls().length;
-		for (const [method, path] of [
-			["POST", "/api/discover/thumbnails"],
-			["POST", `${base}/${SYNTHETIC_ID}/pictures`],
-			["GET", ttPicture],
+		for (const [method, path, device] of [
+			// what an allowed device may ask (#2936) is in device-references.test.ts
+			["POST", "/api/discover/thumbnails", true],
 			[
 				"GET",
 				"/api/discover/candidates/tiktok%3A7000000000000000001/thumbnail",
+				true,
 			],
+			["POST", `${base}/${SYNTHETIC_ID}/pictures`, false],
+			["GET", ttPicture, false],
 		] as const) {
-			expect(remoteRoute(method, path.split("?")[0] ?? path)).toBeUndefined();
-			expect(
-				remoteRoute(method, path.split("?")[0] ?? path, true),
-			).toBeUndefined();
+			const at = path.split("?")[0] ?? path;
+			expect(remoteRoute(method, at)).toBeUndefined();
+			expect(remoteRoute(method, at, true) !== undefined).toBe(device);
 			const refused = await remote(
 				path,
 				method === "POST" ? { ids: ["tiktok:1"], rows: [TT_ROW] } : undefined,
@@ -629,7 +638,7 @@ describe("through the daemon: candidates, datasets, the routes, the CLI and the 
 		const c = daemon.referenceDiscovery.import({ url: TT2 });
 		const done = await run(["discover", "thumbnail", c.id]);
 		expect(done.code, done.out + done.err).toBe(0);
-		expect(done.answer?.items).toEqual([{ id: c.id, state: "stored" }]);
+		expect(done.answer?.items).toMatchObject([{ id: c.id, state: "stored" }]);
 		expect(done.answer?.thumbnails?.available).toBe(true);
 
 		const installed = await run(["discover", "dataset", "install", source]);

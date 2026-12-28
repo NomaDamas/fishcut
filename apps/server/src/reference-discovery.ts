@@ -529,6 +529,12 @@ export class ReferenceDiscoveryService {
 	hasThumbnail(c: DiscoveryCandidate): boolean {
 		return !!c.thumbnail_file && !!this.thumbnails.fileOf(c.thumbnail_file);
 	}
+	/** The address on this daemon that a candidate's picture file is read at, or undefined when it holds none. */
+	thumbnailUrl(c: DiscoveryCandidate): string | undefined {
+		return this.hasThumbnail(c)
+			? `/api/discover/candidates/${encodeURIComponent(c.id)}/thumbnail?f=${c.thumbnail_file}`
+			: undefined;
+	}
 	/** The picture file of a candidate (glossary 후보 썸네일): its name and path, or undefined when it has none or the file is gone. */
 	thumbnailOf(id: string): { name: string; path: string } | undefined {
 		const name = this.candidate(id).thumbnail_file;
@@ -541,34 +547,47 @@ export class ReferenceDiscoveryService {
 	}
 	/**
 	 * Asks for the pictures of candidate cards that have none (glossary 후보 썸네일, #2229): the TikTok and Instagram ones
-	 * only, each by the link the daemon already holds (the request carries ids, never an address). A candidate that has a
-	 * picture, has no link, or is not on those platforms is skipped; one that failed lately or whose platform is paused
-	 * is told why. With `wait` the answer comes when each asked card is done (or after `WAIT_MS`), else at once.
+	 * only, each by the link the daemon already holds (the request carries ids, never an address). One whose picture is here
+	 * is told where to read it: a page on the remote address learns it only so, because the lists do not say it there
+	 * (`candidateViews`). A candidate that has no link, or is not on those platforms is skipped; one that failed lately or
+	 * whose platform is paused is told why. With `wait` the answer comes when each asked card is done (or after `WAIT_MS`),
+	 * else at once.
 	 */
 	async requestThumbnails(
 		ids: readonly string[],
 		wait: boolean,
 	): Promise<{ items: ThumbnailItem[]; thumbnails: ThumbnailStatus }> {
-		const items = await requestCards(ids, wait, (id) => {
-			const c = this.#candidates.get(id);
-			if (!c) return { state: "not_found" };
-			const { platform } = c;
-			if (!isThumbnailPlatform(platform))
-				return { state: "skipped", reason: "platform" };
-			if (c.thumbnail_url || this.hasThumbnail(c)) return { state: "stored" };
-			let link: string;
-			try {
-				link = normalizeDiscoveryUrl(c.url).url;
-			} catch {
-				return { state: "skipped", reason: "no_link" };
-			}
-			return this.fetcher.request({
-				key: `candidate:${id}`,
-				platform,
-				link,
-				store: (bytes, kind) => this.#storeFetched(id, bytes, kind),
-			});
-		});
+		const items = await requestCards(
+			ids,
+			wait,
+			(id) => {
+				const c = this.#candidates.get(id);
+				if (!c) return { state: "not_found" };
+				const { platform } = c;
+				if (!isThumbnailPlatform(platform))
+					return { state: "skipped", reason: "platform" };
+				const picture = this.thumbnailUrl(c);
+				if (picture) return { state: "stored", picture };
+				if (c.thumbnail_url) return { state: "stored" };
+				let link: string;
+				try {
+					link = normalizeDiscoveryUrl(c.url).url;
+				} catch {
+					return { state: "skipped", reason: "no_link" };
+				}
+				return this.fetcher.request({
+					key: `candidate:${id}`,
+					platform,
+					link,
+					store: (bytes, kind) => this.#storeFetched(id, bytes, kind),
+				});
+			},
+			(item) => {
+				const c = this.#candidates.get(item.id);
+				const picture = c && this.thumbnailUrl(c);
+				if (picture) item.picture = picture;
+			},
+		);
 		return { items, thumbnails: this.fetcher.status() };
 	}
 	/** Keeps a fetched picture for a candidate, unless it has one by now (a picture given or fetched earlier is never replaced). */

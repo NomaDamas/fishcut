@@ -6,7 +6,7 @@ import type {
 	DiscoveryPreview,
 } from "@fishcut/core/discovery";
 import { REFERENCE_KIND } from "@fishcut/core/document";
-import { deviceImport } from "./device-requests.ts";
+import { deviceImport, deviceThumbnails } from "./device-requests.ts";
 import { apiError, badParams, notFound } from "./errors.ts";
 import { fileResponse } from "./files.ts";
 import { clientPath } from "./paths.ts";
@@ -36,7 +36,8 @@ export const referenceMedia = (
  * The candidates as the API answers them (glossary 후보 썸네일): the stored record without the picture file's name, plus
  * the `preview` its card shows when the candidate has no `thumbnail_url`. The picture the daemon holds comes first, then the
  * first frame of the newest downloaded reference (받은 자리) whose project is open, as the project's own media (the
- * route the remote list already has). The remote address gets no stored picture (the file's route is not on its list).
+ * route the remote list already has). A list says no stored picture's address on the remote address, to a device either:
+ * everyone there reads the same lists, and only an allowed device may read the file, at the address `thumbnails` tells it.
  * Built on a copy: the store's records are never changed here.
  */
 export function candidateViews(
@@ -49,11 +50,8 @@ export function candidateViews(
 	return rows.map((c) => {
 		const { thumbnail_file: _file, ...rest } = c;
 		const preview = ((): DiscoveryPreview | undefined => {
-			if (!from.remote && service.hasThumbnail(c))
-				return {
-					kind: "image",
-					url: `/api/discover/candidates/${encodeURIComponent(c.id)}/thumbnail?f=${c.thumbnail_file}`,
-				};
+			const url = from.remote ? undefined : service.thumbnailUrl(c);
+			if (url) return { kind: "image", url };
 			for (const d of [...(c.downloads ?? [])].reverse()) {
 				const project = open.get(d.project_dir);
 				const asset = project?.doc.assets.find(
@@ -177,10 +175,10 @@ export async function discoverRoute(
 	}
 	if (is("POST", 3)) {
 		if (parts[2] === "search") return { search: service.start(await body()) };
-		// card pictures for TikTok and Instagram candidates (#2229): this Mac only, since it makes the daemon call out
+		// card pictures for TikTok and Instagram candidates (#2229)
 		if (parts[2] === "thumbnails") {
-			if (from.remote) throw remoteForbidden("POST /api/discover/thumbnails");
 			const b = await body();
+			if (from.remote) deviceThumbnails(b);
 			return {
 				...(await service.requestThumbnails(
 					idList(b.ids, "ids"),

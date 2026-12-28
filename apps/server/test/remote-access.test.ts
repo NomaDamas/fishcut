@@ -517,8 +517,9 @@ afterAll(async () => {
 	else process.env.FISHCUT_KEY_STORE = savedKeyStore;
 });
 
-/** The writes of 레퍼런스 찾기 an allowed device has (#2717). */
-const DISCOVER_WRITES = [
+/** What an allowed device has of 레퍼런스 찾기 beyond the reads: its writes (#2717) and the picture of a card (#2936). */
+const DISCOVER_DEVICE = [
+	"GET /api/discover/candidates/:id/thumbnail",
 	"POST /api/discover/accounts",
 	"POST /api/discover/accounts/:id/refresh",
 	"POST /api/discover/accounts/:id/unfollow",
@@ -528,6 +529,7 @@ const DISCOVER_WRITES = [
 	"POST /api/discover/import",
 	"POST /api/discover/search",
 	"POST /api/discover/searches/:id/cancel",
+	"POST /api/discover/thumbnails",
 ];
 
 describe("the remote list", () => {
@@ -592,7 +594,7 @@ describe("the remote list", () => {
 				"PUT /api/agent/models/default",
 				"PUT /api/agent/thinking/default",
 				// 레퍼런스 찾기 and 가져가 분석 (#2717): device-references.test.ts has what each one takes
-				...DISCOVER_WRITES,
+				...DISCOVER_DEVICE,
 				"POST /api/projects",
 				"POST /api/projects/:id/jobs",
 			].sort(),
@@ -674,12 +676,12 @@ describe("the reference screen on the remote address (#2150)", () => {
 				.map((r) => `${r.method} ${r.path}`)
 				.sort(),
 		).toEqual(READS);
-		// the writes are a device's (#2717): none of them is on this list
+		// the writes and the pictures are a device's (#2717, #2936): none of them is on this list
 		expect(
 			TAILNET_ROUTES.filter((r) => r.path.startsWith("/api/discover/"))
 				.map((r) => `${r.method} ${r.path}`)
 				.sort(),
-		).toEqual(DISCOVER_WRITES);
+		).toEqual(DISCOVER_DEVICE);
 	});
 
 	test("without a device's proof the reads are answered; every other discovery route, writes and the two reads left out, is refused", async () => {
@@ -1794,13 +1796,15 @@ describe("a request from the same tailnet (the identity header Tailscale Serve a
 			"GET /api/publishing/sync/insights/:channel",
 			"POST /api/publishing/channels/:id/disconnect",
 			"GET /api/agent/workspace/conversations",
-			// 레퍼런스 찾기: a project by its folder, every account at once, a picture file and the datasets (#2717)
+			// 레퍼런스 찾기: a project by its folder, every account at once, a candidate's styles and the datasets (#2717)
 			"POST /api/discover/link",
 			"POST /api/discover/accounts/refresh",
-			"POST /api/discover/thumbnails",
-			"GET /api/discover/candidates/:id/thumbnail",
+			"POST /api/discover/candidates/:id/tag",
+			"POST /api/discover/candidates/:id/untag",
 			"GET /api/discover/datasets",
+			"GET /api/discover/datasets/:id/rows/:row/picture",
 			"POST /api/discover/datasets",
+			"POST /api/discover/datasets/:id/pictures",
 		])
 			expect(outside).toContain(pattern);
 	});

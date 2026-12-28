@@ -15,6 +15,12 @@ import { DiscoveryRegistry, importedCandidate } from "@fishcut/core/discovery";
 import { Daemon } from "../src/daemon.ts";
 import type { Job } from "../src/jobs.ts";
 import { TAILNET_ROUTES } from "../src/remote-access.ts";
+import {
+	fakePictureServer,
+	fakeYtDlp,
+	PNG,
+	until,
+} from "./thumbnail-stand-ins.ts";
 import { turnedOffMidway } from "./turned-off-midway.ts";
 
 const CLIP = resolve(
@@ -35,10 +41,16 @@ const LOGIN = "user:pass";
 /** The fake downloader holds a link with "slow" in it, so a test sees the job while it runs. */
 const SLOW = "https://www.youtube.com/shorts/fillerslow0";
 const CANDIDATE = "youtube:abcdefghijk";
+const TIKTOK =
+	"https://www.tiktok.com/@fixture_account/video/7000000000000000001";
+const PICTURE =
+	"https://p16-common-sign.tiktokcdn.com/obj/fixture.jpg?x-sig=one";
 
 const root = realpathSync(mkdtempSync("/tmp/fc-device."));
 const projectsRoot = join(root, "projects");
 const saved: Record<string, string | undefined> = {};
+const tool = fakeYtDlp(join(root, "bin"));
+const pictures = fakePictureServer({ [PICTURE]: { body: PNG } });
 let daemon: Daemon;
 /** Ends the search that is running (the stand-in never answers by itself). */
 let searching: { query: string; signal: AbortSignal } | undefined;
@@ -78,6 +90,7 @@ const answer = async (res: Response) => ({
 		project?: { id: string; name: string; path: string };
 		job?: Job;
 		note_id?: string;
+		items?: { id: string; state: string; picture?: string }[];
 	},
 });
 const post = async (path: string, body: unknown = {}, proof = true) =>
@@ -111,6 +124,7 @@ beforeAll(() => {
 		gitSha: "test",
 		channelSync: { auto: false },
 		tailnet: { owner: async () => OWNER, whois: async () => DEVICE },
+		thumbnailFetch: { program: tool.program, fetch: pictures.fetch, gapMs: 0 },
 		discoveryRegistry: new DiscoveryRegistry().register({
 			id: "fixture",
 			name: "fixture",
@@ -197,7 +211,88 @@ describe("레퍼런스 찾기 from an allowed device", () => {
 		expect(daemon.referenceDiscovery.follow.list()).toEqual([]);
 	});
 
-	test("a picture file of this Mac, a look-up at TikTok, a project by its folder, every account at once, the card pictures, a candidate's styles and the datasets stay the Mac's", async () => {
+	test("the pictures of its cards (#2936): asked for by their ids alone, and read at the address the answer gives", async () => {
+		const path = "/api/discover/thumbnails";
+		const cover = join(root, "cover.png");
+		writeFileSync(cover, PNG);
+		const service = daemon.referenceDiscovery;
+		const held = service.import({
+			url: "https://www.instagram.com/reel/FixtureCard1/",
+			thumbnail: cover,
+		}).id;
+		const bare = service.import({ url: TIKTOK }).id;
+		tool.always({ out: PICTURE });
+		const at = (id: string) =>
+			`/api/discover/candidates/${encodeURIComponent(id)}/thumbnail`;
+
+		// without the proof of the device neither is answered, and nothing is fetched for it
+		expect(refusal(await post(path, { ids: [bare] }, false))).toEqual(
+			FORBIDDEN,
+		);
+		expect(
+			refusal(await answer(await ask(at(held), undefined, false))),
+		).toEqual(FORBIDDEN);
+		// a device names cards and nothing else: it does not hold the answer open, and gives no address to read
+		for (const more of [{ wait: true }, { wait: false }, { url: PICTURE }])
+			expect({
+				more,
+				...refusal(await post(path, { ids: [bare], ...more })),
+			}).toEqual({ more, ...FORBIDDEN });
+		expect(refusal(await post(path))).toEqual({
+			status: 400,
+			code: "bad_params",
+		});
+		expect(service.thumbnailStatus().pending).toBe(0);
+
+		// one the daemon holds is there at once, and one it has to fetch a little later
+		const asked = await post(path, { ids: [held, bare, "tiktok:gone"] });
+		expect(asked.body.items).toEqual([
+			{
+				id: held,
+				state: "stored",
+				picture: expect.stringMatching(/thumbnail\?f=[0-9a-f]{32}\.png$/),
+			},
+			{ id: bare, state: "queued" },
+			{ id: "tiktok:gone", state: "not_found" },
+		]);
+		const later = async () =>
+			(await post(path, { ids: [bare] })).body.items?.[0];
+		await until(
+			async () => (await later())?.state === "stored",
+			"the fetched picture",
+		);
+		for (const address of [
+			asked.body.items?.[0]?.picture ?? "",
+			(await later())?.picture ?? "",
+		]) {
+			const picture = await ask(address);
+			expect(picture.status).toBe(200);
+			expect(picture.headers.get("content-type")).toBe("image/png");
+			expect(picture.headers.get("content-security-policy")).toContain(
+				"sandbox",
+			);
+			expect([...new Uint8Array(await picture.arrayBuffer())]).toEqual([
+				...PNG,
+			]);
+			expect(
+				refusal(await answer(await ask(address, undefined, false))),
+			).toEqual(FORBIDDEN);
+		}
+		expect((await ask(at("tiktok:gone"))).status).toBe(404);
+
+		// the lists every page on the remote address reads are the same for a device: no address of a stored picture
+		for (const list of ["results", "saved"]) {
+			const [mine, plain] = await Promise.all(
+				[true, false].map(async (proof) =>
+					(await ask(`/api/discover/${list}`, undefined, proof)).text(),
+				),
+			);
+			expect(mine).toBe(plain);
+			expect(mine).not.toContain("/thumbnail");
+		}
+	});
+
+	test("a picture file of this Mac, a look-up at TikTok, a project by its folder, every account at once, a candidate's styles and the datasets stay the Mac's", async () => {
 		const secret = join(root, "secret.png");
 		writeFileSync(secret, "not for a phone");
 		expect(
@@ -232,7 +327,6 @@ describe("레퍼런스 찾기 from an allowed device", () => {
 		for (const [path, body] of [
 			["/api/discover/link", { project: root }],
 			["/api/discover/accounts/refresh", {}],
-			["/api/discover/thumbnails", { ids: [CANDIDATE] }],
 			[
 				`/api/discover/candidates/${encodeURIComponent(CANDIDATE)}/tag`,
 				{ style: "dev-demo" },
@@ -246,7 +340,6 @@ describe("레퍼런스 찾기 from an allowed device", () => {
 			});
 		for (const path of [
 			`/api/discover/candidates/${encodeURIComponent(CANDIDATE)}`,
-			`/api/discover/candidates/${encodeURIComponent(CANDIDATE)}/thumbnail`,
 			"/api/discover/datasets",
 		])
 			expect({ path, ...refusal(await answer(await ask(path))) }).toEqual({
@@ -422,11 +515,16 @@ describe("가져가 분석 from an allowed device", () => {
 			memo: daemon.referenceDiscovery.candidate(CANDIDATE).user_notes,
 			projects: daemon.projects.list().length,
 			jobs: daemon.jobs.list().length,
+			pictures: daemon.referenceDiscovery.thumbnailStatus().pending,
 		});
+		const late = daemon.referenceDiscovery.import({
+			url: "https://www.tiktok.com/@fixture_account/video/7000000000000000002",
+		}).id;
 		const before = state();
 		for (const [path, body] of [
 			["/api/discover/search", { query: "늦은 검색", platform: "youtube" }],
 			["/api/discover/import", { url: SLOW }],
+			["/api/discover/thumbnails", { ids: [late] }],
 			["/api/discover/accounts", { url: "https://www.youtube.com/@example" }],
 			[at("save"), { user_notes: "늦은 메모" }],
 			[at("attach"), { project_id: project.id }],
@@ -494,9 +592,10 @@ describe("가져가 분석 from an allowed device", () => {
 		expect(refusal(await post(`/api/jobs/${id}/cancel`))).toEqual(FORBIDDEN);
 	});
 
-	test("the rows are the tailnet's, one for each write the screen has", () => {
+	test("the rows are the tailnet's, one for each write the screen has and the picture of a card", () => {
 		const rows = TAILNET_ROUTES.map((r) => `${r.method} ${r.path}`);
 		expect(rows.filter((r) => r.includes(" /api/discover/")).sort()).toEqual([
+			"GET /api/discover/candidates/:id/thumbnail",
 			"POST /api/discover/accounts",
 			"POST /api/discover/accounts/:id/refresh",
 			"POST /api/discover/accounts/:id/unfollow",
@@ -506,6 +605,7 @@ describe("가져가 분석 from an allowed device", () => {
 			"POST /api/discover/import",
 			"POST /api/discover/search",
 			"POST /api/discover/searches/:id/cancel",
+			"POST /api/discover/thumbnails",
 		]);
 	});
 });

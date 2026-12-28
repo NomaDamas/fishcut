@@ -4,16 +4,23 @@
 // the downloader stand in, Pi is faked. No request of any page is refused by the daemon. Every account, channel and link
 // here is made up.
 import { expect } from "bun:test";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { DiscoveryRegistry, importedCandidate } from "@fishcut/core/discovery";
 import axe from "axe-core";
 import type { Locator, Page } from "playwright";
 import { FAKE_DOWNLOAD_FACTS } from "../../../packages/core/providers/test/fake-download.ts";
 import { until } from "../../../scripts/proof/e2e/browser.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
+import {
+	fakePictureServer,
+	fakeYtDlp,
+	PNG,
+} from "../../server/test/thumbnail-stand-ins.ts";
 import { fakePi } from "./fake-pi.ts";
 import {
 	PHONE,
+	REMOTE_NAME,
 	remoteSetup,
 	standInKeyboard,
 	TAILNET,
@@ -38,6 +45,7 @@ const REFERENCE = FAKE_DOWNLOAD_FACTS.title;
 const FIRST = "youtube:abcdefghijk";
 const TIKTOK =
 	"https://www.tiktok.com/@fixture_account/video/7000000000000000001";
+const reel = (n: number) => `https://www.instagram.com/reel/FixtureCard${n}/`;
 /** A day of this year, so that a card says it without the year. */
 const DAY = new Date(new Date().getFullYear(), 0, 5, 12).toISOString();
 
@@ -423,20 +431,177 @@ browserTest(
 );
 
 browserTest(
+	"a TikTok or Instagram card on screen has its picture: one the Mac holds at once, another when the Mac has fetched it",
+	async () => {
+		const pi = fakePi();
+		const tmp = mkdtempSync("/tmp/fishcut-phone-pictures.");
+		let close = async () => {};
+		try {
+			const address =
+				"https://p16-common-sign.tiktokcdn.com/obj/fixture.jpg?x-sig=one";
+			const tool = fakeYtDlp(tmp);
+			tool.perLink(
+				{
+					[reel(2)]: {
+						err: "ERROR: HTTP Error 429: Too Many Requests",
+						code: 1,
+					},
+				},
+				{ out: address },
+			);
+			const pictures = fakePictureServer({ [address]: { body: PNG } });
+			let answer = () => {};
+			const answered = new Promise<void>((done) => {
+				answer = done;
+			});
+			const setup = await remoteSetup({
+				discovery: search(),
+				thumbnailFetch: {
+					program: tool.program,
+					// the picture server keeps the Mac waiting until the test has seen a card that waits
+					fetch: async (...request) => {
+						await answered;
+						return pictures.fetch(...request);
+					},
+					gapMs: 40,
+					pauseAfter: 1,
+				},
+			});
+			close = setup.close;
+			const service = setup.daemon.referenceDiscovery;
+			// more cards than the screen shows
+			for (let n = 0; n < 16; n++)
+				service.import({
+					url: `https://www.tiktok.com/@fixture_account/video/${7_000_000_000_000_000_000n + BigInt(n)}`,
+					title: `지어낸 틱톡 ${n}`,
+				});
+			const cover = join(tmp, "cover.png");
+			writeFileSync(cover, PNG);
+			const held = service.import({
+				url: reel(1),
+				title: "지어낸 릴스",
+				thumbnail: cover,
+			}).id;
+
+			const { phone, page, sheet, card, find, refused } =
+				await onReferences(setup);
+			const asked: string[] = [];
+			const outside: string[] = [];
+			phone.on("request", (r) => {
+				const { hostname, pathname } = new URL(r.url());
+				if (hostname !== REMOTE_NAME) outside.push(r.url());
+				if (pathname === "/api/discover/thumbnails")
+					asked.push(...r.postDataJSON().ids);
+			});
+			const drawn = (where: Locator) =>
+				until(
+					async () =>
+						(
+							await where
+								.getByTestId("candidate-picture")
+								.evaluateAll((all) =>
+									all.map((img) => (img as HTMLImageElement).naturalWidth > 0),
+								)
+						).join() === "true",
+					"a picture that is drawn",
+					// it asks again every 3 seconds, and a request that was lost goes 3 seconds later
+					20_000,
+				);
+			const none = (where: Locator) => where.getByText("미리보기 없음");
+			const order = await page
+				.locator("[data-candidate-id]")
+				.evaluateAll((all) =>
+					all.map((el) => el.getAttribute("data-candidate-id") ?? ""),
+				);
+			const first = order.find((id) => id !== held) ?? "";
+			const last = order.findLast((id) => id !== held) ?? "";
+
+			await card(held).scrollIntoViewIfNeeded();
+			await drawn(card(held));
+			// on its way a picture has its shape, and is not said to be missing
+			await card(first).scrollIntoViewIfNeeded();
+			await card(first).locator("span > span:empty").waitFor();
+			expect(await none(card(first)).count()).toBe(0);
+			answer();
+			await drawn(card(first));
+			// the Mac's own file; nothing was run for the picture it held
+			expect(
+				await card(first).getByTestId("candidate-picture").getAttribute("src"),
+			).toMatch(
+				/^\/api\/discover\/candidates\/.+\/thumbnail\?f=[0-9a-f]{32}\.png$/,
+			);
+			expect(tool.calls().map((call) => call.args.at(-1))).not.toContain(
+				reel(1),
+			);
+
+			// a card that is not on screen has not asked; one whose request is lost asks again, and so does one whose file is
+			expect(asked).not.toContain(last);
+			let reads = 0;
+			await phone.route(
+				({ pathname }) => decodeURIComponent(pathname).includes(`/${last}/`),
+				(route) => (reads++ === 0 ? route.abort() : route.fallback()),
+			);
+			await phone.context().setOffline(true);
+			await card(last).scrollIntoViewIfNeeded();
+			await until(async () => asked.includes(last), "the request that is lost");
+			expect(await none(card(last)).count()).toBe(0);
+			await phone.context().setOffline(false);
+			await drawn(card(last));
+			expect(reads).toBe(2);
+
+			// a link that is brought asks from its sheet; the service refuses, and the page says so over the cards
+			await find(reel(2));
+			await sheet.getByRole("button", { name: "저장함" }).waitFor();
+			await none(sheet).waitFor();
+			await sheet.getByRole("button", { name: "닫기" }).tap();
+			await page.getByText(/^Instagram 그림 받기를 .+까지 쉽니다/).waitFor();
+			expect(await violations(phone, '[data-testid="projects-page"]')).toEqual(
+				[],
+			);
+			expect(outside).toEqual([]);
+			expect(refused).toEqual([]);
+		} finally {
+			pi.restore();
+			await close();
+			rmSync(tmp, { recursive: true, force: true });
+		}
+	},
+	90_000,
+);
+
+browserTest(
 	"a phone that may not use the AI 작업실 sees the page read only",
 	async () => {
 		let close = async () => {};
 		try {
 			const setup = await remoteSetup({ discovery: search() });
 			close = setup.close;
+			// the picture the Mac holds of a card is not for it either: the page neither asks nor is told
+			const cover = join(setup.daemon.dataDir, "cover.png");
+			writeFileSync(cover, PNG);
+			setup.daemon.referenceDiscovery.import({
+				url: reel(1),
+				title: "지어낸 릴스",
+				thumbnail: cover,
+			});
 			// without the proof of its device, as a request that did not come through Tailscale Serve's tailnet
 			const context = await setup.browser.browser.newContext(PHONE);
 			const refused: string[] = [];
 			watchRefused(context, refused);
 			const phone = await context.newPage();
 			phone.setDefaultTimeout(15_000);
+			const asked: string[] = [];
+			phone.on("request", (r) => {
+				if (r.url().includes("/thumbnail")) asked.push(r.url());
+			});
 			await phone.goto(`${setup.origin}/#/references`);
 			await phone.getByTestId("discovery-read-only").waitFor();
+			await phone.getByTestId("discovery-tab-found").tap();
+			await phone.getByText("지어낸 릴스").waitFor();
+			await phone.getByText("미리보기 없음").waitFor();
+			// longer than a page gathers its cards before it asks
+			await Bun.sleep(1000);
+			expect(asked).toEqual([]);
 			expect(
 				await phone
 					.getByRole("searchbox", { name: "검색어나 영상 링크" })
