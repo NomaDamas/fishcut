@@ -6,12 +6,12 @@
 //   #/references  the reference finder
 //   #/analysis    영상 분석 (#2542): a video link starts an analysis; #/analysis/<id> is one analysis and its conversation
 //   #/metrics     the 지표 page (publishing metrics and channel analysis)
-//   #/p/<id>      editor of an open project
+//   #/p/<id>      editor of an open project; `?at=<seconds>` opens it at that second, once (shared/lib/editor-at.ts)
 // The settings screen opens over any route with `?settings=<section>` after the page's hash (shared/lib/settings-nav.ts,
 // #1126, #2110), so the work page keeps its place and its state under it.
 import { useSyncExternalStore } from "react";
 import { analysisHash } from "@/entities/project";
-import { pageHash } from "@/shared/lib";
+import { hashAt, pageHash } from "@/shared/lib";
 
 export type Route =
 	| { page: "home" }
@@ -69,7 +69,10 @@ export function useRoute(): Route {
 	return parseRoute(page);
 }
 
-/** Goes to a page. The settings screen is not part of the page's address, so going anywhere closes it (#2110). */
-export function go(route: Route): void {
-	location.hash = routeHash(route);
+/**
+ * Goes to a page. The settings screen is not part of the page's address, so going anywhere closes it (#2110).
+ * `atSeconds` asks the editor gone to for that second (#2865).
+ */
+export function go(route: Route, atSeconds?: number): void {
+	location.hash = hashAt(routeHash(route), atSeconds);
 }

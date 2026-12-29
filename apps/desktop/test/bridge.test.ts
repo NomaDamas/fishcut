@@ -458,6 +458,62 @@ describe("desktop bridge checks", () => {
 		]);
 	});
 
+	test("preload passes the second an editor opens at, and the one a reopen brings (#2865)", async () => {
+		type Api = {
+			openEditor(id: unknown, atSeconds?: unknown): Promise<unknown>;
+			onReopenEditor(listener: (atSeconds?: unknown) => void): () => void;
+		};
+		let api: Api | undefined;
+		const calls: unknown[][] = [];
+		let reopen: ((event: object, atSeconds?: unknown) => void) | undefined;
+		runInNewContext(
+			readFileSync(join(import.meta.dir, "../preload.cjs"), "utf8"),
+			{
+				process: { platform: "darwin" },
+				...pageGlobals().globals,
+				require: (name: string) => {
+					if (name !== "electron") throw new Error("unexpected import");
+					return {
+						contextBridge: {
+							exposeInMainWorld: (_name: string, value: Api) => {
+								api = value;
+							},
+						},
+						webFrame: { getZoomFactor: () => 1 },
+						ipcRenderer: {
+							invoke: async (...args: unknown[]) => {
+								calls.push(args);
+								return true;
+							},
+							on: (_channel: string, handler: typeof reopen) => {
+								reopen = handler;
+							},
+							removeListener: () => {},
+						},
+					};
+				},
+			},
+		);
+		if (!api) throw new Error("preload did not expose bridge");
+		await api.openEditor("A", 49.5);
+		await api.openEditor("A", 0);
+		// without a time, and with one that is no number, the message is what it was before
+		await api.openEditor("A");
+		await api.openEditor("A", "5");
+		expect(calls).toEqual([
+			["fishcut:open-editor", "A", 49.5],
+			["fishcut:open-editor", "A", 0],
+			["fishcut:open-editor", "A"],
+			["fishcut:open-editor", "A"],
+		]);
+		const heard: unknown[] = [];
+		api.onReopenEditor((atSeconds) => heard.push(atSeconds));
+		reopen?.({}, 12);
+		reopen?.({});
+		reopen?.({}, "12");
+		expect(heard).toEqual([12, undefined, undefined]);
+	});
+
 	test("theme takes the three preferences only", () => {
 		expect(bridge.checkTheme("dark")).toBe("dark");
 		expect(bridge.checkTheme("blue")).toBeUndefined();

@@ -92,7 +92,7 @@ export interface ConversationOptions {
 	onReload?: (() => void) | undefined;
 	/** Pi made this project and the conversation goes on in it. */
 	onCreated?: ((id: string) => void) | undefined;
-	/** The video a conversation without a project is about, sent with each prompt (#2658). */
+	/** What a conversation without a project is about, sent with each prompt (#2658, #2660). */
 	about?: PromptAbout | undefined;
 	/** The start window's conversations known to be answering: while one other than this answers, this one cannot send. */
 	busyThreads?: readonly string[] | undefined;
@@ -125,7 +125,7 @@ export function useConversation({
 	const refresh = useCallback(() => setRefreshed((n) => n + 1), []);
 	const active = useRef(true);
 	const shown = useRef(inputKey);
-	const aboutVideo = about !== undefined;
+	const aboutPicked = about !== undefined;
 	// a request is in flight, even one sent before this panel was closed and opened again: of any conversation of the project,
 	// which takes no other prompt meanwhile, and of this very one
 	const claim = projectId ?? slot;
@@ -279,10 +279,10 @@ export function useConversation({
 					});
 			} catch (error) {
 				if (late()) return;
-				// A picked video's conversation (#2658, the only one with an `about`) that the daemon no longer has would
+				// A conversation about something picked (the ones with an `about`) that the daemon no longer has would
 				// leave its prompt off for good: the input lets go of the id, and the next words start a new one
 				if (
-					aboutVideo &&
+					aboutPicked &&
 					!projectId &&
 					thread &&
 					error instanceof DaemonError &&

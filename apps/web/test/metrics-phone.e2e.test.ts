@@ -6,8 +6,14 @@
 import { expect } from "bun:test";
 import type { Locator, Page } from "playwright";
 import { buildPublishingMetricsRead } from "../../../packages/core/publishing/index.ts";
+import { until } from "../../../scripts/proof/e2e/browser.ts";
 import { browserTest } from "../../../scripts/proof/tests/e2e-tools.ts";
-import { metricsFixture, pictureSvg, syncFixture } from "./metrics-fixture.ts";
+import {
+	metricsFixture,
+	pictureSvg,
+	syncFixture,
+	withCurves,
+} from "./metrics-fixture.ts";
 import { PHONE, remoteSetup, TAILNET } from "./remote-setup.ts";
 
 /** The controls of 지표 that a finger cannot take at 44px, each with what it does take. A graph's columns are not among them. */
@@ -87,7 +93,7 @@ browserTest(
 				if (channel.channelId === "tt-a")
 					for (const video of channel.videos)
 						for (const read of video.observations) read.values.reach = 120;
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: answer }),
 			);
 			await page.route("**/api/publishing/sync", (route) =>
@@ -281,7 +287,7 @@ browserTest(
 			});
 			const page = await context.newPage();
 			const answer = longAnswer(365);
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: answer }),
 			);
 			await page.route("**/api/publishing/sync", (route) =>
@@ -325,7 +331,7 @@ browserTest(
 				reducedMotion: "reduce",
 			});
 			const page = await context.newPage();
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({
 					status: 500,
 					json: { error: { code: "test", message: "시험 오류" } },
@@ -336,6 +342,200 @@ browserTest(
 			await page.getByTestId("nav-metrics").tap();
 			await page.getByRole("button", { name: "다시 읽기" }).waitFor();
 			expect(await tooSmall(page)).toEqual([]);
+		} finally {
+			await setup.close();
+		}
+	},
+	90_000,
+);
+
+browserTest(
+	"지표 on a phone: a tapped line of 시청 유지 opens its video at that second, with places a finger can take and nothing past the edge",
+	async () => {
+		const setup = await remoteSetup();
+		try {
+			const answer = withCurves(metricsFixture(), {
+				"post-007": {
+					seconds: 24,
+					corners: [
+						[0, 140],
+						[3, 135],
+						[8, 130],
+						[10, 100],
+						[14, 98],
+						[16, 60],
+						[24, 40],
+					],
+				},
+			});
+			// a video of this Mac's project: what it says and its editor are for the Mac's own window
+			for (const channel of answer.channel_analysis?.channels ?? [])
+				for (const video of channel.videos)
+					if (video.videoId === "post-007")
+						Object.assign(video, { project: { key: "one", id: "one" } });
+			for (const width of [390, 360]) {
+				const context = await setup.browser.browser.newContext({
+					...PHONE,
+					viewport: { width, height: 844 },
+					extraHTTPHeaders: TAILNET,
+					reducedMotion: "reduce",
+				});
+				const page = await context.newPage();
+				let asked = 0;
+				await page.route("**/api/publishing/captions*", (route) => {
+					asked++;
+					return route.abort();
+				});
+				await page.route("**/api/publishing/metrics*", (route) =>
+					route.fulfill({ json: answer }),
+				);
+				await page.route("**/api/publishing/sync", (route) =>
+					route.fulfill({ json: syncFixture() }),
+				);
+				await page.route("**/api/publishing/pictures/**", (route) =>
+					route.fulfill({
+						contentType: "image/svg+xml",
+						body: pictureSvg(new URL(route.request().url()).pathname),
+					}),
+				);
+				const overflow = () =>
+					page
+						.getByTestId("metrics-page")
+						.evaluate((el) => [
+							el.scrollWidth - el.clientWidth,
+							document.documentElement.scrollWidth - window.innerWidth,
+						]);
+				await page.goto(`${setup.origin}/`);
+				await page.getByTestId("phone-sidebar").tap();
+				await page.getByTestId("nav-metrics").tap();
+				await page.getByTestId("metrics-range-all").tap();
+				await page.getByTestId("metrics-channel-yt-a").tap();
+				await page.getByTestId("metrics-view-watch").tap();
+				const surface = page.getByTestId("metrics-watch-surface");
+				await surface.waitFor();
+				expect(await tooSmall(page)).toEqual([]);
+				expect(await overflow()).toEqual([0, 0]);
+
+				// every order a phone offers works in this shape too, whose table has fewer columns
+				const order = page.getByTestId("metrics-order");
+				await order.selectOption({ label: "좋아요 많은 순" });
+				expect(await order.inputValue()).toBe("likes");
+				const likes = (
+					await page
+						.locator('[data-testid^="metrics-video-"] > button')
+						.allInnerTexts()
+				).map((words) =>
+					Number(/좋아요 ([\d,]+)/.exec(words)?.[1]?.replaceAll(",", "")),
+				);
+				expect(likes.length).toBeGreaterThan(3);
+				expect(likes).toEqual([...likes].sort((a, b) => b - a));
+				expect(new Set(likes).size).toBeGreaterThan(1);
+				await order.selectOption({ label: "최근 게시 순" });
+
+				// at 8 seconds the line is at 130%, far over every other one
+				await surface.scrollIntoViewIfNeeded();
+				const plot = await surface.boundingBox();
+				if (!plot) throw new Error("no graph");
+				const seconds = Number(
+					(
+						await page
+							.getByTestId("metrics-graph-watch")
+							.locator("span[data-last]")
+							.innerText()
+					).replace("초", ""),
+				);
+				await page.touchscreen.tap(
+					plot.x + (8 / seconds) * plot.width,
+					plot.y + (1 - 130 / 150) * plot.height,
+				);
+				const detail = page.getByTestId("metrics-detail");
+				await detail.waitFor();
+				expect(
+					await page
+						.getByTestId("metrics-video-post-007")
+						.getByTestId("metrics-detail")
+						.count(),
+				).toBe(1);
+				const left = page.getByTestId("metrics-curve-left");
+				expect(await left.innerText()).toMatch(/^8초에 129% 남음/);
+				// the line's own head is on screen over its curve
+				expect(
+					await page
+						.getByTestId("metrics-video-post-007")
+						.locator("> button")
+						.evaluate((el) => {
+							const { left, top } = el.getBoundingClientRect();
+							return el.contains(document.elementFromPoint(left + 60, top + 8));
+						}),
+				).toBe(true);
+				expect(await tooSmall(page)).toEqual([]);
+				expect(await overflow()).toEqual([0, 0]);
+
+				// a tap on the curve and one on a place move the second
+				const slider = page.getByTestId("metrics-curve-slider");
+				await slider.scrollIntoViewIfNeeded();
+				const curve = await slider.boundingBox();
+				if (!curve) throw new Error("no slider");
+				expect(curve.height).toBeGreaterThanOrEqual(44);
+				await page.touchscreen.tap(
+					curve.x + curve.width / 2,
+					curve.y + curve.height / 2,
+				);
+				await left.filter({ hasText: /^12초에/ }).waitFor();
+				await page.getByTestId("metrics-drop-14").tap();
+				await left.filter({ hasText: /^14초에/ }).waitFor();
+				// a finger that goes sideways over the curve drags the second, one that goes up scrolls the page
+				const cdp = await context.newCDPSession(page);
+				const drag = async (by: { x: number; y: number }) => {
+					await slider.scrollIntoViewIfNeeded();
+					const box = await slider.boundingBox();
+					if (!box) throw new Error("no slider");
+					const at = (part: number) => [
+						{
+							x: box.x + box.width / 4 + by.x * box.width * part,
+							y: box.y + box.height / 2 + by.y * part,
+						},
+					];
+					await cdp.send("Input.dispatchTouchEvent", {
+						type: "touchStart",
+						touchPoints: at(0),
+					});
+					for (let step = 1; step <= 8; step++)
+						await cdp.send("Input.dispatchTouchEvent", {
+							type: "touchMove",
+							touchPoints: at(step / 8),
+						});
+					await cdp.send("Input.dispatchTouchEvent", {
+						type: "touchEnd",
+						touchPoints: [],
+					});
+					return box.y;
+				};
+				const stood = await drag({ x: 0.5, y: 0 });
+				await left.filter({ hasText: /^18초에/ }).waitFor();
+				expect((await slider.boundingBox())?.y).toBe(stood);
+				const from = await drag({ x: 0, y: -160 });
+				await until(
+					async () => ((await slider.boundingBox())?.y ?? from) < from - 60,
+					"the page goes with the finger",
+				);
+				expect(asked).toBe(0);
+				expect(await page.getByTestId("metrics-curve-caption").count()).toBe(0);
+				expect(await detail.innerText()).not.toContain("편집기에서");
+
+				// a channel whose service gives no curve: the same place says why
+				await page.getByTestId("metrics-channel-ig-a").tap();
+				await page
+					.locator('[data-testid^="metrics-video-"] > button')
+					.first()
+					.tap();
+				expect(await detail.innerText()).toMatch(
+					/^Instagram은 몇 초에 나갔는지를 주지 않습니다\./,
+				);
+				expect(await tooSmall(page)).toEqual([]);
+				expect(await overflow()).toEqual([0, 0]);
+				await context.close();
+			}
 		} finally {
 			await setup.close();
 		}

@@ -180,6 +180,7 @@ afterAll(async () => {
 });
 
 describe("an analysis project", () => {
+	// covers(command): reference-open-in-analysis
 	test("one project per video in any link form, with nothing downloaded", async () => {
 		const made = await ok(a, [
 			"create",

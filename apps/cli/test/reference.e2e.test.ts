@@ -278,7 +278,6 @@ describe("references from the CLI", () => {
 		});
 	});
 
-	// covers(command): reference-span-compare
 	test("reference compare puts the span next to the same length of the timeline and changes nothing", async () => {
 		const placed = await run([
 			"apply",

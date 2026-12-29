@@ -1,5 +1,5 @@
 // 레퍼런스 찾기 on a phone the Mac allowed (#2717): one field for a search or a video's link, the candidates in two columns,
-// the followed accounts, and a candidate's sheet. It does what the Mac's page does (`model/use-discovery.ts`), laid out
+// the followed accounts, and a candidate's sheet. It asks the daemon through `model/use-discovery.ts`, laid out
 // for a finger. Nothing here reads a dataset: a device is refused.
 import type {
 	DiscoveryCandidateView as Candidate,
@@ -7,6 +7,7 @@ import type {
 } from "@fishcut/core/discovery";
 import type { FollowedAccountView } from "@fishcut/core/discovery/follow";
 import { type FormEvent, useRef, useState } from "react";
+import { LISTS_REST_MS } from "@/entities/reference";
 import { errorMessage, serviceName, useStartsOver } from "@/shared/lib";
 import {
 	BackIcon,
@@ -46,18 +47,15 @@ const PLATFORMS: readonly [DiscoveryPlatform, string][] = [
 
 type Tab = "found" | "saved" | "accounts";
 
-/** One read of the lists can be 100 KB, and nothing changes here while no search runs but by the person's own hand. */
-const REST_MS = 15_000;
-
 export function PhoneDiscovery({ videos }: { videos: readonly PhoneVideo[] }) {
 	const d = useDiscovery({
-		readOnly: false,
 		offline: MAC_UNREACHABLE,
-		restMs: REST_MS,
+		// one read of the lists can be 100 KB: with no search running it is not read often
+		restMs: LISTS_REST_MS,
 	});
 	const pictures = usePhonePictures();
 	const notify = usePhoneNotice();
-	const tab: Tab = d.tab === "datasets" ? "found" : d.tab;
+	const tab: Tab = d.tab;
 	/** The text of the search field has been sent (the last search comes back into it as sent) and nobody is at it again. */
 	const [sent, setSent] = useState(true);
 	const [badLink, setBadLink] = useState(false);
@@ -88,7 +86,7 @@ export function PhoneDiscovery({ videos }: { videos: readonly PhoneVideo[] }) {
 		if (d.cannotSearch) return;
 		field.current?.blur();
 		setSent(true);
-		// the period the Mac's page starts with; a phone asks for none
+		// a phone picks no period: TikTok's trends need the week or the month
 		const period = d.platform === "tiktok" ? "week" : "all";
 		if (!(await d.start(typed.query, d.platform, period))) setSent(false);
 	}

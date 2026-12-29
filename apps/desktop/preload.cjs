@@ -26,14 +26,17 @@ const THEME_PREFERENCES = new Set(["light", "dark", "system"]);
 
 contextBridge.exposeInMainWorld("fishcutDesktop", {
 	platform: process.platform,
-	openEditor(projectId) {
-		return typeof projectId === "string"
-			? ipcRenderer.invoke("fishcut:open-editor", projectId)
-			: Promise.resolve(false);
+	openEditor(projectId, atSeconds) {
+		if (typeof projectId !== "string") return Promise.resolve(false);
+		// the second to open at goes only when there is one; windows.cjs checks its range
+		return typeof atSeconds === "number"
+			? ipcRenderer.invoke("fishcut:open-editor", projectId, atSeconds)
+			: ipcRenderer.invoke("fishcut:open-editor", projectId);
 	},
 	onReopenEditor(listener) {
 		if (typeof listener !== "function") return () => {};
-		const handler = () => listener();
+		const handler = (_event, atSeconds) =>
+			listener(typeof atSeconds === "number" ? atSeconds : undefined);
 		ipcRenderer.on("fishcut:reopen-editor", handler);
 		return () => ipcRenderer.removeListener("fishcut:reopen-editor", handler);
 	},

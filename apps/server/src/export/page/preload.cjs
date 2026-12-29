@@ -8,5 +8,13 @@ contextBridge.exposeInMainWorld("fishcutHost", {
 		ipcRenderer.invoke("readRange", path, from, to),
 	size: (path) => ipcRenderer.invoke("size", path),
 	frame: (rgba) => ipcRenderer.invoke("frame", rgba),
+	cacheReserve: (key) => ipcRenderer.invoke("cacheReserve", key),
+	cachePublish: (key, rgba) => ipcRenderer.invoke("cachePublish", key, rgba),
+	cacheCancel: (key) => ipcRenderer.invoke("cacheCancel", key),
+	renderSolid: (plan) => ipcRenderer.invoke("renderSolid", plan),
+	renderSolidFile: (plan) => ipcRenderer.invoke("renderSolidFile", plan),
+	frameFile: (file) => ipcRenderer.invoke("frameFile", file),
+	hashFile: (file) => ipcRenderer.invoke("hashFile", file),
+	discardFile: (file) => ipcRenderer.invoke("discardFile", file),
 	progress: (done, total) => ipcRenderer.send("progress", done, total),
 });

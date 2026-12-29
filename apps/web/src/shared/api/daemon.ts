@@ -15,12 +15,12 @@ import type {
 	PiProjectActivity,
 	PiThinkingLevel,
 } from "@fishcut/core/agent";
-import type { DiscoveryCandidateView } from "@fishcut/core/discovery";
+import type { SolidRasterPlan } from "@fishcut/core/compositor";
 import type { VideoDocument } from "@fishcut/core/document";
 import type { ExternalAgentState } from "@fishcut/core/external-agents";
 import type { Json } from "@fishcut/core/kernel";
 import type { TextTable } from "@fishcut/core/planner";
-import type { BundleOmission } from "@fishcut/core/project";
+import type { BundleOmission, PostCaptions } from "@fishcut/core/project";
 import type {
 	CreateProjectAnswer,
 	CreateProjectBody,
@@ -43,15 +43,30 @@ import type {
 	TikTokBusinessStatus,
 } from "@fishcut/core/publishing";
 import type { StoredFailure } from "@fishcut/core/publishing/failure";
-import type {
-	ChannelSyncAnswer,
-	ChannelSyncState,
-	GapReason,
-	MetricName,
-	PublishingMetricsRead,
+import {
+	type ChannelSyncAnswer,
+	type ChannelSyncState,
+	CURVES_NEWEST,
+	type GapReason,
+	type MetricName,
+	type PublishingMetricsRead,
 } from "@fishcut/core/publishing/metrics-read";
 import { jobErrorMessage } from "@/shared/lib/error-message.ts";
 import { call, DaemonError, post } from "./daemon-transport.ts";
+
+function encodeBase64(bytes: Uint8Array): string {
+	let binary = "";
+	for (let i = 0; i < bytes.length; i += 0x8000)
+		binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+	return btoa(binary);
+}
+
+function decodeBase64(value: string): Uint8Array {
+	const binary = atob(value);
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+	return bytes;
+}
 
 export { DaemonError, unanswered } from "./daemon-transport.ts";
 
@@ -75,14 +90,19 @@ export interface HistoryEntrySummary {
 	commands: string[];
 }
 
-/** The video a prompt is about (#2658), as the screen shows it: a post of it, and the range of the numbers. */
-export interface PromptAbout {
-	post: string;
-	/** Absent: every channel. */
-	channel?: string | undefined;
-	/** Absent: all time. */
-	days?: number | undefined;
-}
+/**
+ * What a prompt is about, as the screen shows it: a video picked on 지표 (#2658), by a post of it and the range of the
+ * numbers, or a post attached on 레퍼런스 찾기 (#2660), by its id in 둘러보기.
+ */
+export type PromptAbout =
+	| {
+			post: string;
+			/** Absent: every channel. */
+			channel?: string | undefined;
+			/** Absent: all time. */
+			days?: number | undefined;
+	  }
+	| { reference: string };
 
 /**
  * 완료 / 진행 중 (#2083): the daemon works it out from the project's 게시 기록 and the person's own value. `by` says
@@ -152,6 +172,47 @@ export interface ProjectSummary extends ProjectOriginFields {
 	 * moved to the Trash), and when it went there (ISO; null while it did not or was put back). Absent from older daemons.
 	 */
 	capcut_trash?: { published: boolean; trashed_at: string | null };
+}
+
+export interface RenderCacheKey {
+	document_revision: string;
+	plan_hash: string;
+	frame: number;
+	source_fingerprint: string;
+	font_fingerprint: string;
+	lut_fingerprint: string;
+	clip_fingerprint: string;
+	effect_fingerprint: string;
+	keyframe_fingerprint: string;
+	global_settings_fingerprint: string;
+	coverage_fingerprint: string;
+	draw_width: number;
+	draw_height: number;
+	fps: string;
+	color_mode: string;
+	alpha_mode: string;
+	renderer_version: string;
+	backend: string;
+}
+
+export interface RenderCacheRequest {
+	op: "reserve" | "publish" | "cancel";
+	key: RenderCacheKey;
+	payload?: Uint8Array;
+}
+
+export interface RenderSolidResponse {
+	enabled: boolean;
+	status: string;
+	cache_hit: boolean;
+	payload: Uint8Array | null;
+}
+
+export interface RenderCacheResponse {
+	enabled: boolean;
+	status: string;
+	cache_hit: boolean;
+	payload: Uint8Array | null;
 }
 
 /** One 영상 버전 (#2205): a CapCut draft the video is linked to (`GET .../versions`, apps/server/src/project-versions.ts). */
@@ -255,6 +316,9 @@ export interface StyleReport {
  * daemon does not send does not compile here.
  */
 export type MetricsAnswer = PublishingMetricsRead;
+/** What GET /api/publishing/captions answers (#2865): the post's caption lines, or why there are none. */
+export type PostCaptionsAnswer = { ok: true; post: string } & PostCaptions;
+export type { CaptionLine, PostCaptions } from "@fishcut/core/project";
 export type {
 	ChannelAnalysisRead,
 	ChannelMetricsRead,
@@ -1034,12 +1098,6 @@ export const daemon = {
 	/** The 3D kit's modules (module.json as written) for the 3D cut fields (#837). */
 	stage3dKit: () =>
 		call<{ kit: Stage3dKit }>("/api/stage3d/kit").then((r) => r.kit),
-	/** One 레퍼런스 후보 as the daemon keeps it now (404 `not_found` when it has none or it expired). Not on the remote
-	 * address's list. */
-	discoverCandidate: (id: string) =>
-		call<{ candidate: DiscoveryCandidateView }>(
-			`/api/discover/candidates/${encodeURIComponent(id)}`,
-		).then((r) => r.candidate),
 	models,
 	/** The API keys (glossary 연결 확인): name, state, source and the last free check of each; never a value. Saving and
 	 * removing a key are not here: the daemon takes them on its socket only (CLI `keys set`, or the desktop bridge). */
@@ -1181,7 +1239,14 @@ export const daemon = {
 			params,
 			approval,
 		}),
-	metrics: () => call<MetricsAnswer>("/api/publishing/metrics"),
+	/** With each video's newest curve only: the older ones are most of the answer and nothing draws them. */
+	metrics: () =>
+		call<MetricsAnswer>(`/api/publishing/metrics?curves=${CURVES_NEWEST}`),
+	/** The captions of the project a post was published from, with their seconds (#2865); this computer only. */
+	postCaptions: (postId: string) =>
+		call<PostCaptionsAnswer>(
+			`/api/publishing/captions?${new URLSearchParams({ post: postId })}`,
+		),
 	/** Every channel's sync state from the stored files (glossary 동기화, #1674): no service is called. */
 	channelSyncStatus: () => call<ChannelSyncState>("/api/publishing/sync"),
 	/**
@@ -1500,7 +1565,7 @@ export const daemon = {
 		thinkingLevel?: PiThinkingLevel | null,
 		/** Nobody answers a permission request of this turn (#2572): what would ask is declined at once. */
 		unattended?: boolean,
-		/** The video the words are about (#2658); only a conversation without a project takes one. */
+		/** What the words are about (#2658, #2660); only a conversation without a project takes one. */
 		about?: PromptAbout,
 	) =>
 		post<{ ok: true; agent: PiAgentState }>(
@@ -1568,17 +1633,47 @@ export const daemon = {
 	lutUrl: (path: string) =>
 		`/api/capcut-luts/file?path=${encodeURIComponent(path)}`,
 	importLut: (id: string, cube: string) =>
-		post<{ path: string }>(project(id) + "/luts/import", { cube }),
+		post<{ path: string }>(`${project(id)}/luts/import`, { cube }),
 	projectLutUrl: (id: string, path: string) =>
 		`${project(id)}/luts/file?path=${encodeURIComponent(path)}`,
 	mediaUrl: (id: string, assetId: string) =>
 		`${project(id)}/media/${encodeURIComponent(assetId)}`,
+	renderCache: async (
+		request: RenderCacheRequest,
+	): Promise<RenderCacheResponse> => {
+		const answer = await post<{
+			enabled: boolean;
+			status: string;
+			cache_hit: boolean;
+			payload: string | null;
+		}>("/api/render/cache", {
+			op: request.op,
+			key: request.key as unknown as Json,
+			...(request.payload ? { payload: encodeBase64(request.payload) } : {}),
+		});
+		return {
+			...answer,
+			payload: answer.payload ? decodeBase64(answer.payload) : null,
+		};
+	},
+	renderSolid: async (plan: SolidRasterPlan): Promise<RenderSolidResponse> => {
+		const answer = await post<{
+			enabled: boolean;
+			status: string;
+			cache_hit: boolean;
+			payload: string | null;
+		}>("/api/render/cache", {
+			op: "render_solid",
+			raster_plan: plan as unknown as Json,
+		});
+		return {
+			...answer,
+			payload: answer.payload ? decodeBase64(answer.payload) : null,
+		};
+	},
 	/** The audio of a 시험 듣기 (`speech.sample`'s `sample` name): a file under the data folder, not an asset. */
 	speechSampleUrl: (id: string, name: string) =>
 		`${project(id)}/speech-samples/${encodeURIComponent(name)}`,
-	/** One file of a reference's 소리 분리: `vocals` (말소리) or `background` (배경음). */
-	stemUrl: (id: string, assetId: string, stem: string) =>
-		`${project(id)}/media/${encodeURIComponent(assetId)}/stems/${encodeURIComponent(stem)}`,
 	/** Waveform peaks of an asset that sounds (#1005); `ready: false` while the daemon still decodes it. */
 	peaks: (id: string, assetId: string, waitMs?: number) =>
 		call<PeaksAnswer>(

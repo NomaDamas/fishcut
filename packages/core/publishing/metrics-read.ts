@@ -32,6 +32,7 @@ import {
 	type PublishRecord,
 } from "./types.ts";
 import { shownVideoGroups, type VideoGroups } from "./video-groups.ts";
+import { newestCurve } from "./watch-curve.ts";
 
 export type {
 	ChannelStat,
@@ -291,6 +292,11 @@ export type ChannelMetricVideo = MetricsVideoRead & {
 	latestValues: MetricSnapshot["values"];
 	/** Of the publish records of this post; absent when Fishcut did not publish it from a project. */
 	project?: MetricsProject;
+	/**
+	 * The post is gone from its channel's list, as a sync judged it (sync.ts, #2792). It stays in every number and only
+	 * carries this mark.
+	 */
+	removed?: true;
 };
 
 /** How a record's project folder is named in the answer; the daemon knows the folders, this module never shows one. */
@@ -398,7 +404,12 @@ export function channelMetricVideos(
 			latestValues: newestValues(observations),
 		});
 	}
-	return result;
+	const gone = new Set(analysis?.missingPosts);
+	return result.map((post) =>
+		post.missing === true || gone.has(post.videoId)
+			? { ...post, removed: true }
+			: post,
+	);
 }
 
 export function buildPublishingMetricsRead(
@@ -470,6 +481,33 @@ export function buildPublishingMetricsRead(
 			: null,
 	};
 	return withVideoGroups(model, groups);
+}
+
+/** `GET /api/publishing/metrics?curves=newest` answers with `withNewestCurves`. */
+export const CURVES_NEWEST = "newest";
+
+/**
+ * `model` with each video's newest curve that has points and none of the older ones: most of an answer's bytes are old
+ * curves, which nothing draws. The full answer is what a copy for 복구 is made of, so this is asked for, never the default.
+ */
+export function withNewestCurves(
+	model: PublishingMetricsRead,
+): PublishingMetricsRead {
+	const analysis = model.channel_analysis;
+	if (!analysis) return model;
+	return {
+		...model,
+		channel_analysis: {
+			...analysis,
+			channels: analysis.channels.map((channel) => ({
+				...channel,
+				videos: channel.videos.map((video) => {
+					const newest = newestCurve(video.retention);
+					return { ...video, retention: newest ? [newest] : [] };
+				}),
+			})),
+		},
+	};
 }
 
 /** The same read model narrowed to one channel; undefined when the channel is not there. */

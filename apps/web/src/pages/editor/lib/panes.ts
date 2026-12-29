@@ -50,39 +50,111 @@ const PREVIEW_CHROME = {
 	playbarWrapsBelow: 399,
 } as const;
 
-/**
- * The tall arrangement's default preview column: just wide enough for a picture of `ratio` (width over height) at the
- * column's full height. Worked out from the height alone, so the playbar wrapping cannot change the answer it came from.
- */
-export function tallPreviewWidth(height: number, ratio: number): number {
-	const { head, padding, playbar, playbarWrapped, playbarWrapsBelow } =
-		PREVIEW_CHROME;
-	const widthWith = (bar: number) =>
-		Math.ceil(Math.max(0, height - head - 2 * padding - bar) * ratio) +
-		2 * padding;
-	const oneLine = widthWith(playbar);
+/** The narrowest column whose picture is as tall as fits: `widthIn` is what it needs with this much height between the
+ *  head and the playbar. Worked out from the height alone, so the playbar wrapping cannot change the answer it came from. */
+function fittingWidth(height: number, widthIn: (room: number) => number) {
+	const { head, playbar, playbarWrapped, playbarWrapsBelow } = PREVIEW_CHROME;
+	const oneLine = widthIn(height - head - playbar);
 	return Math.max(
 		PLAYER_MIN,
-		oneLine >= playbarWrapsBelow ? oneLine : widthWith(playbarWrapped),
+		oneLine >= playbarWrapsBelow
+			? oneLine
+			: widthIn(height - head - playbarWrapped),
 	);
 }
 
-/** 같이 보기 (#2543): the name over each picture and the row under the two (px), as Beside.module.css draws them. */
-const PAIR_CHROME = { name: 32, row: 78 } as const;
+/**
+ * The tall arrangement's default preview column: just wide enough for a picture of `ratio` (width over height) at the
+ * column's full height.
+ */
+export function tallPreviewWidth(height: number, ratio: number): number {
+	const { padding } = PREVIEW_CHROME;
+	return fittingWidth(
+		height,
+		(room) => Math.ceil(Math.max(0, room - 2 * padding) * ratio) + 2 * padding,
+	);
+}
 
-/** The same for the two pictures of 같이 보기, both at the height that is left: the column takes the width of the two. */
-export function tallPairWidth(
+/** 같이 보기 (#2543, #2991): what stands around its pictures (px). The stylesheets that draw them (Beside.module.css and
+ *  Preview.module.css) read these from `besideLayout`'s `vars`. */
+const BESIDE = {
+	top: 8,
+	bottom: 6,
+	/** The line with the name over a picture, and the bar and the time under a reference's. */
+	head: 26,
+	foot: 40,
+	gap: 10,
+	rowGap: 8,
+} as const;
+
+export interface BesideLayout {
+	/** The tall arrangement's preview column: just wide enough for all the pictures. */
+	readonly width: number;
+	readonly vars: Record<string, string>;
+}
+
+/**
+ * How the references and the video share the preview. In one row they are all one size. `stacked` (안 B of #2991): the
+ * video is as tall as fits and the references stand two high beside it, each as wide as fills its height but at most
+ * half as wide as the video, so that a wide one does not take the video's place. Where a wide video leaves too little
+ * width for that, a reference keeps a third of the video's.
+ */
+export function besideLayout(
 	height: number,
 	ratio: number,
-	referenceRatio: number,
-): number {
-	return (
-		tallPreviewWidth(
-			height - PAIR_CHROME.name - PAIR_CHROME.row,
-			ratio + referenceRatio,
-		) +
-		2 * PREVIEW_CHROME.padding
-	);
+	referenceRatios: readonly number[],
+	stacked: boolean,
+): BesideLayout {
+	const { top, bottom, head, foot, gap, rowGap } = BESIDE;
+	const count = referenceRatios.length;
+	const columns = stacked ? Math.ceil(count / 2) : count;
+	const widths = (room: number) => {
+		const tall = Math.max(0, room - top - bottom);
+		if (!stacked) {
+			const picture = Math.max(0, tall - head - foot);
+			const all = referenceRatios.reduce((sum, r) => sum + r, 0);
+			return { video: picture * ratio, references: picture * all };
+		}
+		const video = Math.max(0, tall - head) * ratio;
+		const picture = Math.max(0, (tall - rowGap) / 2 - head - foot);
+		const widest = Math.max(...referenceRatios);
+		return {
+			video,
+			references: columns * Math.min(picture * widest, video / 2),
+		};
+	};
+	const share = widths(height - PREVIEW_CHROME.head - PREVIEW_CHROME.playbar);
+	return {
+		width: fittingWidth(height, (room) => {
+			const { video, references } = widths(room);
+			return (
+				Math.ceil(video + references) +
+				columns * gap +
+				2 * PREVIEW_CHROME.padding
+			);
+		}),
+		vars: {
+			"--beside-padding": `${top}px ${PREVIEW_CHROME.padding}px ${bottom}px`,
+			"--beside-gap": `${gap}px`,
+			"--beside-row-gap": `${rowGap}px`,
+			"--beside-head": `${head}px`,
+			"--beside-foot": `${foot}px`,
+			"--beside-columns": String(columns),
+			// in a row every picture has the same room; stacked, the room goes by the widths that fill the height
+			"--beside-references": String(
+				stacked
+					? Math.max(share.references, (columns * share.video) / 3)
+					: count,
+			),
+			// no wider than its pictures: what is over goes to the video
+			"--beside-references-max": stacked
+				? `${share.references + (columns - 1) * gap}px`
+				: "none",
+			"--beside-video": String(stacked ? share.video : 1),
+			// a row's pictures are one size, so the video leaves the room of the bars under the references
+			"--beside-video-foot": stacked ? "0px" : `${foot}px`,
+		},
+	};
 }
 
 /** The tall preview's width range: `row` is the room the columns share and `others` the minimums of the columns beside it. */

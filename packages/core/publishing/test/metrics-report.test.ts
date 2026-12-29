@@ -15,6 +15,7 @@ import {
 	metricsReport,
 	postingCadence,
 	type ReportVideo,
+	watchTop,
 } from "../metrics-report.ts";
 import type { Channel, Privacy, PublishRecord } from "../types.ts";
 
@@ -57,8 +58,15 @@ type Post = {
 	/** Days since it went up. */
 	age: number;
 	values?: Partial<Record<MetricName, number>>;
+	/** Readings of several days, oldest first, in place of `values`. */
+	readings?: readonly (readonly [
+		daysAgo: number,
+		values: Partial<Record<MetricName, number>>,
+	])[];
 	project?: string;
 	privacy?: Privacy;
+	/** The stored curve of the video, through these [second, percent left] corners, and its length. */
+	curve?: { seconds: number; corners: readonly (readonly [number, number])[] };
 };
 
 /** A metrics answer made of publish records; a post's id is `p<its place in the list>`. */
@@ -96,17 +104,15 @@ function answer(
 	const snapshots = Object.fromEntries(
 		posts.map((post, i) => [
 			`p${i}`,
-			post.values
-				? [
-						{
-							recordId: `p${i}`,
-							platform: PLATFORM[post.on],
-							fetchedAt: ago(0),
-							values: post.values,
-							gaps: [],
-						},
-					]
-				: [],
+			(post.readings ?? (post.values ? [[0, post.values] as const] : [])).map(
+				([daysAgo, values]) => ({
+					recordId: `p${i}`,
+					platform: PLATFORM[post.on],
+					fetchedAt: ago(daysAgo),
+					values,
+					gaps: [],
+				}),
+			),
 		]),
 	);
 	return buildPublishingMetricsRead(
@@ -115,16 +121,43 @@ function answer(
 		snapshots,
 		{
 			version: 1,
-			channels: Object.entries(stats).map(([channelId, rows]) => ({
+			channels: (["ig", "yt", "tt"] as const).map((channelId) => ({
 				channelId,
-				videos: [],
-				stats: rows,
+				videos: posts.flatMap((post, i) =>
+					post.on === channelId && post.curve ? [curved(post, i)] : [],
+				),
+				stats: stats[channelId] ?? [],
 				errors: [],
 			})),
 			unmapped: [],
 		},
 		(folder) => ({ key: folder }),
 	);
+}
+
+/** The channel analysis row of a post that has a curve. */
+function curved(post: Post, i: number) {
+	const { seconds, corners } = post.curve ?? { seconds: 0, corners: [] };
+	return {
+		id: `${PLATFORM[post.on]}:p${i}`,
+		platform: PLATFORM[post.on],
+		videoId: `p${i}`,
+		channelId: post.on,
+		title: post.title,
+		publishedAt: ago(post.age),
+		seenAt: ago(0),
+		durationSeconds: seconds,
+		observations: [],
+		retention: [
+			{
+				fetchedAt: ago(0),
+				points: corners.map(([second, left]) => ({
+					elapsed: second / seconds,
+					ratio: left / 100,
+				})),
+			},
+		],
+	};
 }
 
 /** The post ids of each video, as `p0+p2`. */
@@ -345,6 +378,218 @@ describe("the numbers of one video", () => {
 	});
 });
 
+describe("초반 넘김 and 끝까지 남음", () => {
+	const only1 = (posts: readonly Post[]) =>
+		only(
+			metricsReport(answer(posts.map((p) => ({ ...p, title: "same" }))), all)
+				.videos,
+		).values;
+	const yt = (values: Post["values"]): Post => ({
+		on: "yt",
+		title: "",
+		age: 3,
+		values,
+	});
+
+	test("초반 넘김 is what one report's views lost, not the public count", () => {
+		const values = only1([
+			yt({ views: 500, reportedViews: 200, engagedViews: 150 }),
+		]);
+		expect(values.earlySkipPercent).toEqual({ value: 25, posts: 1 });
+		expect(values).not.toHaveProperty("reportedViews");
+	});
+	// a reading is one report: the views of one and the engaged views of a later one make a ratio of neither
+	test("both numbers are of one reading, the newest that has the two", () => {
+		const read = (readings: Post["readings"]) =>
+			only1([{ ...yt(undefined), readings }]).earlySkipPercent;
+		expect(
+			read([
+				[3, { reportedViews: 1000, engagedViews: 700 }],
+				[1, { engagedViews: 990 }],
+			])?.value,
+		).toBeCloseTo(30);
+		expect(
+			read([
+				[3, { reportedViews: 1000, engagedViews: 700 }],
+				[1, { reportedViews: 2000, engagedViews: 1000 }],
+			])?.value,
+		).toBeCloseTo(50);
+		expect(
+			read([
+				[3, { reportedViews: 1000 }],
+				[1, { engagedViews: 700 }],
+			]),
+		).toBeUndefined();
+	});
+	test("several posts add up before they are divided", () => {
+		expect(
+			only1([
+				yt({ reportedViews: 200, engagedViews: 150 }),
+				yt({ reportedViews: 100, engagedViews: 40 }),
+			]).earlySkipPercent,
+		).toEqual({ value: 100 * (1 - 190 / 300), posts: 2 });
+	});
+	test("a post counts with both numbers, some views and no more engaged than viewed", () => {
+		for (const values of [
+			{ views: 500, engagedViews: 150 },
+			{ views: 500, reportedViews: 200 },
+			{ reportedViews: 0, engagedViews: 0 },
+			{ reportedViews: 100, engagedViews: 101 },
+		])
+			expect(only1([yt(values)]).earlySkipPercent).toBeUndefined();
+		expect(
+			only1([
+				yt({ reportedViews: 100, engagedViews: 100 }),
+				yt({ views: 900, engagedViews: 9 }),
+			]).earlySkipPercent,
+		).toEqual({ value: 0, posts: 1 });
+	});
+	const ending = (end: number, seconds = 20): Post["curve"] => ({
+		seconds,
+		corners: [
+			[0, 100],
+			[seconds, end],
+		],
+	});
+	test("끝까지 남음 is the end of the video's curve", () => {
+		const read = (curve: Post["curve"], views = 1000) =>
+			only1([{ ...yt({ views }), curve }]).leftAtEndPercent;
+		expect(read(ending(40))).toEqual({ value: 40, posts: 1 });
+		expect(
+			read({
+				seconds: 20,
+				corners: [
+					[0, 100],
+					[18, 40],
+				],
+			}),
+		).toBeUndefined();
+		expect(read(ending(40), 99)).toBeUndefined();
+	});
+	test("both are bad in the worse quarter: much skipped, few left at the end", () => {
+		const posts: Post[] = [90, 80, 70, 60, 20].map((engaged, i) => ({
+			on: "yt",
+			title: `video ${i}`,
+			age: 3,
+			values: { views: 1000, reportedViews: 100, engagedViews: engaged },
+			curve: ending([50, 40, 30, 20, 5][i] ?? 0),
+		}));
+		const { videos, usual } = metricsReport(answer(posts), all);
+		expect(usual.earlySkipPercent).toEqual({
+			median: expect.closeTo(30),
+			badQuarter: expect.closeTo(40),
+			videos: 5,
+		});
+		expect(usual.leftAtEndPercent).toEqual({
+			median: 30,
+			badQuarter: 20,
+			videos: 5,
+		});
+		const weak = (title: string) =>
+			videos.find((video) => video.title === title)?.weak;
+		expect(weak("video 4")).toEqual(["earlySkipPercent", "leftAtEndPercent"]);
+		expect(weak("video 3")).toEqual(["earlySkipPercent", "leftAtEndPercent"]);
+		expect(weak("video 0")).toEqual([]);
+	});
+});
+
+describe("the numbers of the 「시청 유지」 view", () => {
+	type Numbers = readonly [
+		views: number,
+		skipped: number,
+		at10: number,
+		end: number,
+		kept: number,
+		watched: number,
+	];
+	const video = (title: string, age: number, numbers: Numbers): Post => {
+		const [views, skipped, at10, end, kept, watched] = numbers;
+		return {
+			on: "yt",
+			title,
+			age,
+			values: {
+				views,
+				reportedViews: 100,
+				engagedViews: 100 - skipped,
+				retentionPercent: kept,
+				avgWatchSeconds: watched,
+			},
+			curve: {
+				seconds: 30,
+				corners: [
+					[0, 100],
+					[10, at10],
+					[30, end],
+				],
+			},
+		};
+	};
+	const posts: Post[] = [
+		...[60, 70, 80, 90].map((at10, i) =>
+			video(`old ${i}`, 100 + i, [100 * (i + 1), 10, at10, 30, 10, 5]),
+		),
+		video("a", 3, [1000, 20, 50, 20, 40, 10]),
+		video("b", 2, [2000, 40, 70, 40, 60, 20]),
+		video("today", 0.5, [9000, 90, 5, 1, 99, 99]),
+	];
+
+	test("the period's day-old videos, each beside 평소 of every date", () => {
+		const report = metricsReport(answer(posts), {
+			...last(7),
+			channelId: "yt",
+		});
+		const top = watchTop(report, NOW);
+		const rounded = Object.fromEntries(
+			Object.entries(top).map(([name, its]) => [
+				name,
+				[its.value, its.videos, its.usual].map((n) =>
+					n === undefined ? n : Math.round(n * 10) / 10,
+				),
+			]),
+		);
+		expect(rounded).toEqual({
+			medianViews: [1500, 2, 350],
+			earlySkipPercent: [30, 2, 10],
+			leftAt10: [60, 2, 70],
+			leftAtEndPercent: [30, 2, 30],
+			retentionPercent: [50, 2, 10],
+			avgWatchSeconds: [15, 2, 5],
+		});
+	});
+	// the graph and the table of every channel hold the videos on YouTube alone, and so do the numbers over them
+	test("of every channel are of the videos on YouTube only, the value and 평소 alike", () => {
+		const elsewhere: Post[] = [3, 4, 100, 101, 102].map((age, i) => ({
+			on: i % 2 ? "tt" : "ig",
+			title: `reel ${i}`,
+			age,
+			values: { views: 90000, avgWatchSeconds: 60 },
+		}));
+		const read = answer([...posts, ...elsewhere]);
+		const top = (channelId?: string) =>
+			watchTop(
+				metricsReport(read, {
+					...last(7),
+					...(channelId ? { channelId } : {}),
+				}),
+				NOW,
+			);
+		expect(top().medianViews).toEqual({ value: 1500, videos: 2, usual: 350 });
+		expect(top()).toEqual(top("yt"));
+	});
+	test("without curves there is nothing at 10 seconds", () => {
+		const report = metricsReport(
+			answer([{ on: "ig", title: "a", age: 3, values: { views: 500 } }]),
+			all,
+		);
+		expect(watchTop(report, NOW).leftAt10).toEqual({
+			value: undefined,
+			videos: 0,
+			usual: undefined,
+		});
+	});
+});
+
 describe("평소 and the judgement", () => {
 	test("평소 is the median of the chosen channels' videos over all time, grouped, with the bad quarter", () => {
 		const posts: Post[] = [
@@ -374,6 +619,22 @@ describe("평소 and the judgement", () => {
 			channelId: "yt",
 		});
 		expect(youtube.usual.views).toBeUndefined();
+	});
+	test("it says which videos 평소 is made of: every date, a day old, counted", () => {
+		const { usualVideos } = metricsReport(
+			answer([
+				{ on: "ig", title: "long ago", age: 100 },
+				{ on: "ig", title: "yesterday", age: 1 },
+				{ on: "ig", title: "today", age: 0.5 },
+				{ on: "ig", title: "mine", age: 3, privacy: "private" },
+				{ on: "yt", title: "another channel", age: 3 },
+			]),
+			{ ...last(7), channelId: "ig" },
+		);
+		expect(usualVideos.map((video) => video.title)).toEqual([
+			"long ago",
+			"yesterday",
+		]);
 	});
 	test("a quarter falls between two videos by linear interpolation", () => {
 		const { usual } = metricsReport(answer(past("ig", [10, 20, 30, 40])), all);
@@ -883,5 +1144,92 @@ describe("팔로워 순증", () => {
 			of: 3,
 			perVideo: 40 / 3,
 		});
+	});
+});
+
+// #2792: a post gone from its channel is marked and stays in every number
+describe("the mark of a post gone from its channel", () => {
+	const plain = answer(
+		[
+			{ on: "ig", title: "first", age: 9, values: { views: 100, likes: 4 } },
+			{ on: "yt", title: "first", age: 9, values: { views: 30, likes: 1 } },
+			{ on: "ig", title: "never listed", age: 8 },
+			{ on: "ig", title: "second", age: 6, values: { views: 500, shares: 3 } },
+			{ on: "ig", title: "third", age: 4, values: { views: 80, reach: 60 } },
+			{ on: "ig", title: "fourth", age: 3, values: { views: 90 } },
+		],
+		{ ig: [{ fetchedAt: ago(1), followers: 10 }] },
+	);
+	const listed = (postId: string, title: string, missing?: true) => ({
+		id: `instagram:${postId}`,
+		platform: "instagram" as const,
+		videoId: postId,
+		channelId: "ig",
+		title,
+		publishedAt: ago(9),
+		seenAt: ago(5),
+		visibility: "public" as const,
+		observations: [],
+		retention: [],
+		...(missing ? { missing } : {}),
+	});
+	/** `plain` with a row for each of two posts and the list of posts that have none. */
+	const withRows = (
+		missing: true | undefined,
+		missingPosts: string[],
+	): PublishingMetricsRead => ({
+		...plain,
+		channel_analysis: {
+			unmapped: [],
+			channels: (plain.channel_analysis?.channels ?? []).map((c) =>
+				c.channelId === "ig"
+					? {
+							...c,
+							videos: [listed("p0", "first", missing), listed("p3", "second")],
+							...(missingPosts.length ? { missingPosts } : {}),
+						}
+					: c,
+			),
+		},
+	});
+	const unmarked = (value: unknown): unknown =>
+		Array.isArray(value)
+			? value.map(unmarked)
+			: value && typeof value === "object"
+				? Object.fromEntries(
+						Object.entries(value).flatMap(([key, inner]) =>
+							key === "removed" || key === "missing"
+								? []
+								: [[key, unmarked(inner)]],
+						),
+					)
+				: value;
+
+	for (const days of [undefined, 7])
+		test(`changes no number, order or judgement (period ${days ?? "all"})`, () => {
+			const options = { now: NOW, ...(days ? { days } : {}) };
+			const before = metricsReport(withRows(undefined, []), options);
+			const after = metricsReport(withRows(true, ["p2"]), options);
+			expect(unmarked(after)).toEqual(unmarked(before));
+		});
+
+	test("stands on a row marked missing and on a listed id without a row, and on no other post", () => {
+		const report = metricsReport(withRows(true, ["p2"]), { now: NOW });
+		const posts = report.videos.flatMap((v) => v.posts);
+		expect(
+			posts
+				.filter((p) => p.removed)
+				.map((p) => p.videoId)
+				.sort(),
+		).toEqual(["p0", "p2"]);
+		// one video of two posts, one of them gone
+		expect(videoOf(report.videos, "p1").posts.map((p) => p.removed)).toEqual([
+			true,
+			undefined,
+		]);
+		const unmarkedReport = metricsReport(withRows(undefined, []), { now: NOW });
+		expect(
+			unmarkedReport.videos.flatMap((v) => v.posts).some((p) => p.removed),
+		).toBe(false);
 	});
 });

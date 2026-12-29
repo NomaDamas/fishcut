@@ -1,3 +1,4 @@
+import type { BrowseRow } from "@fishcut/core/discovery/browse";
 import { setSkillTemplates } from "@fishcut/core/templates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -8,10 +9,13 @@ import {
 import { EditorPage, PhonePage } from "@/pages/editor";
 import { MetricsPage, type MetricsPick } from "@/pages/metrics";
 import {
+	ANALYSIS_OPEN_SLOT,
 	AnalysisPage,
+	analysisStart,
 	ProjectsPage,
 	useProjectStarter,
 } from "@/pages/projects";
+import { ReferencesPage } from "@/pages/references";
 import { Settings } from "@/pages/settings";
 import { daemon, type ProjectSummary } from "@/shared/api";
 import { canViewSkills, SKILLS_CHANGED } from "@/shared/api/skills.ts";
@@ -35,11 +39,13 @@ import {
 	AiDockToggle,
 	hasDraft,
 	METRICS_AI_DOCK_KEY,
+	sendFirstWords,
 	useAgentActivity,
 	useAiDock,
 	useForgetRemovedProject,
 	usePageDock,
 	useRemoteDeviceSeen,
+	useUpdateInput,
 	withStartSkill,
 } from "@/widgets/ai-dock";
 import { type FindActions, WorkspaceWindow } from "@/widgets/workspace-nav";
@@ -55,7 +61,12 @@ import {
 } from "./project-windows.ts";
 import { go, useRoute } from "./router.ts";
 import { useMetricsDock } from "./use-metrics-dock.tsx";
+import { useReferenceDock } from "./use-reference-dock.tsx";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
+
+/** One link opens at a time, from whichever button. */
+const ANALYSIS_OPENING =
+	"앞서 연 링크의 분석을 만드는 중입니다. 끝난 뒤 다시 누르세요.";
 
 /**
  * Whether this editor has a dashboard window or tab of its own to go back to (#2166). The desktop app's dashboard window
@@ -148,6 +159,17 @@ function WorkspaceApp() {
 	const [picked, setPicked] = useState<MetricsPick>();
 	const onMetrics = route.page === "metrics";
 	if (!onMetrics && picked) setPicked(undefined);
+	// the post attached to the AI dock on 레퍼런스 찾기 (#2660), let go of the same way
+	const [attached, setAttached] = useState<BrowseRow>();
+	if (route.page !== "references" && attached) setAttached(undefined);
+	// a video 레퍼런스 보관함 sends to 지표 (#2660): picked once that page is on screen, over its whole period
+	const toPick = useRef<string | undefined>(undefined);
+	useEffect(() => {
+		const post = toPick.current;
+		if (!onMetrics || post === undefined) return;
+		toPick.current = undefined;
+		setPicked({ key: post, reveal: 1, whole: true });
+	}, [onMetrics]);
 	// The AI dock belongs to the start window (홈, 모든 영상, 레퍼런스 찾기), not to one of its views, so its state lives
 	// here: `#/assistant/<id>` asks it to open on that project (#1956). 영상 분석 is a conversation itself and has no column.
 	const dock = useAiDock(
@@ -168,6 +190,8 @@ function WorkspaceApp() {
 		() =>
 			onAssistantRequested((id) => {
 				setProjectId(id);
+				// the dock shows the project asked for, not an attached post
+				setAttached(undefined);
 				if (!onMetrics) return setOpen(true);
 				// asked while 지표 is on screen: its own dock shows the project, not a picked video
 				setPicked(undefined);
@@ -239,6 +263,36 @@ function WorkspaceApp() {
 		(projectId: string | undefined) => go({ page: "analysis", projectId }),
 		[],
 	);
+	// 「영상 분석에서 열기」 of 레퍼런스 찾기 (#2660): the link starts there as if typed into its prompt
+	const updateInput = useUpdateInput(setAgentInputs);
+	const routeNow = useRef(route);
+	routeNow.current = route;
+	const { conversationOf } = dock;
+	const analyseLink = useCallback(
+		(url: string) => {
+			const sent = sendFirstWords({
+				start: analysisStart({ conversationOf, onMade: reloadProjects }),
+				draft: url,
+				conversation: undefined,
+				slot: ANALYSIS_OPEN_SLOT,
+				model: undefined,
+				thinkingLevel: undefined,
+				updateInput,
+				activity,
+				conversationOf,
+				// a person who went elsewhere while it was made stays there
+				onProject: (id) => {
+					const at = routeNow.current;
+					if (at.page === "analysis" && !at.projectId) openAnalysis(id);
+				},
+			});
+			// one link opens at a time: a second one stays where it was pressed, with why
+			if (!sent) return ANALYSIS_OPENING;
+			go({ page: "analysis" });
+			return undefined;
+		},
+		[conversationOf, reloadProjects, updateInput, activity, openAnalysis],
+	);
 	const chooseProject = useCallback(
 		(projectId: string) => {
 			// 대화 기록 lists the conversations of an analysis too: they go on in 영상 분석
@@ -275,10 +329,13 @@ function WorkspaceApp() {
 		retry: () => void;
 	} | null>(null);
 	const windowRequest = useRef(0);
-	const openEditor = useCallback(function open(projectId: string) {
+	const openEditor = useCallback(function open(
+		projectId: string,
+		atSeconds?: number,
+	) {
 		const host = desktopWindows();
 		if (!host && !desktopBrowserWorkspace()) {
-			go({ page: "editor", projectId });
+			go({ page: "editor", projectId }, atSeconds);
 			return;
 		}
 		const request = ++windowRequest.current;
@@ -290,17 +347,17 @@ function WorkspaceApp() {
 					? "편집 창을 열지 못했습니다."
 					: "브라우저에서 편집 창을 열지 못했습니다.",
 				action: "편집기 열기",
-				retry: () => open(projectId),
+				retry: () => open(projectId, atSeconds),
 			});
 		if (!host) {
 			try {
-				if (!openBrowserEditor(projectId)) failed();
+				if (!openBrowserEditor(projectId, atSeconds)) failed();
 			} catch {
 				failed();
 			}
 			return;
 		}
-		void host.openEditor(projectId).then((ok) => {
+		void host.openEditor(projectId, atSeconds).then((ok) => {
 			if (!ok) failed();
 		}, failed);
 	}, []);
@@ -344,16 +401,17 @@ function WorkspaceApp() {
 		},
 		[rows, openProject, openEditor],
 	);
-	// a page opens the project it worked on, as 가져가 분석 does with the one it gave the reference to: that very project,
-	// not its newest version, and the daemon hears of the open (#2726). One made just now was counted when it was
-	// made, whether or not the list has it yet.
+	// a page opens the project it worked on, as 지표 does with a posted video's and the 보관함 with the one a reference was
+	// used in: that very project, not its newest version, and the daemon hears of the open (#2726). One made just now was
+	// counted when it was made, whether or not the list has it yet. `atSeconds` opens its editor at that second (#2865).
 	const openWorkedOn = useCallback(
-		(projectId: string) => {
+		(projectId: string, atSeconds?: number) => {
 			const project = rows?.find((p) => p.id === projectId);
 			if (project) void openInDaemon(rows ?? [], project);
-			finishStart(projectId);
+			openEditor(projectId, atSeconds);
+			reloadProjects();
 		},
-		[rows, finishStart],
+		[rows, openEditor, reloadProjects],
 	);
 	const dockProps = {
 		remote,
@@ -375,6 +433,14 @@ function WorkspaceApp() {
 		setPick: setPicked,
 		props: dockProps,
 		openWorkedOn,
+	});
+	const references = useReferenceDock({
+		here: route.page === "references" && !remote,
+		dock,
+		attached,
+		setAttached,
+		props: dockProps,
+		noteOf: metrics.noteOf,
 	});
 	// a start from 지표 or 영상 분석 shows its error on 모든 영상, which has the line for it
 	const toStartView = () => {
@@ -440,6 +506,34 @@ function WorkspaceApp() {
 			if (!ok) failed();
 		}, failed);
 	}, []);
+	// 「영상 분석에서 열기」 of the editor's 레퍼런스 panel (#2543). The analysis can open in another window, which does not see
+	// this one's inputs: the link is sent from here and awaited, so that a refusal is said at the button. An analysis
+	// nobody has talked in yet (made by the CLI, or its first request was refused) is asked the link too.
+	const analyseReference = useCallback(
+		async (url: string) => {
+			if (!activity.begin(ANALYSIS_OPEN_SLOT, ANALYSIS_OPEN_SLOT))
+				throw new Error(ANALYSIS_OPENING);
+			try {
+				const started = await analysisStart({
+					conversationOf,
+					onMade: reloadProjects,
+				})(url);
+				if (!started) return;
+				const { projectId, words } = started;
+				if (words !== "drop")
+					await daemon.promptAgent(
+						projectId,
+						url,
+						undefined,
+						conversationOf(projectId),
+					);
+				showDashboard("analysis", projectId);
+			} finally {
+				activity.end(ANALYSIS_OPEN_SLOT);
+			}
+		},
+		[activity, conversationOf, reloadProjects, showDashboard],
+	);
 	useEffect(() => {
 		document.title = windowTitle;
 	}, [windowTitle]);
@@ -454,6 +548,7 @@ function WorkspaceApp() {
 						onBack={() => showDashboard("videos")}
 						onHome={() => showDashboard("home")}
 						onAnalysis={(id) => showDashboard("analysis", id)}
+						{...(remote ? {} : { onAnalyse: analyseReference })}
 						hasDashboard={hasDashboard}
 					/>
 				) : (
@@ -471,7 +566,30 @@ function WorkspaceApp() {
 						onOpenProject={openProject}
 						find={find}
 					>
-						{route.page === "metrics" ? (
+						{route.page === "references" && !remote ? (
+							<ReferencesPage
+								asked={referenceSearch}
+								onAskTaken={() => setReferenceSearch(null)}
+								answered={references.answered}
+								onAttach={references.attach}
+								newVideo={{
+									busy: start.busy,
+									error: start.error,
+									start: () => void start.create(null),
+									clear: start.clearError,
+								}}
+								onAnalyse={analyseLink}
+								onPosted={(post) => {
+									toPick.current = post;
+									go({ page: "metrics" });
+								}}
+								onProject={openWorkedOn}
+								posterOf={(id) =>
+									list.rows?.find((project) => project.id === id)?.poster_url
+								}
+								dock={{ toggle: references.toggle, panel: references.panel }}
+							/>
+						) : route.page === "metrics" ? (
 							<MetricsPage {...metrics.page} />
 						) : route.page === "analysis" ? (
 							<AnalysisPage
@@ -508,8 +626,6 @@ function WorkspaceApp() {
 								onOpenProject={openProject}
 								filter={videoFilter}
 								onFilter={setVideoFilter}
-								referenceSearch={referenceSearch}
-								onReferenceSearchTaken={() => setReferenceSearch(null)}
 								dock={{
 									toggle: homeStart ? null : <AiDockToggle dock={dock} />,
 									// no start prompt in this window on the remote address (`remote` above)

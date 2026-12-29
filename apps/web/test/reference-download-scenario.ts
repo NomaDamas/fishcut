@@ -1,7 +1,7 @@
 // The reference download scenario (#904, glossary 내려받기) on a real daemon (with the fake download provider: no
 // network, no yt-dlp; it "downloads" a generated 3-second video) and a real headless Chromium. A blank project.
 //   reference-download: the 레퍼런스 panel shows the rights notice; a pasted link and 내려받기 add one reference
-//     asset (one system entry, no track) with the source facts on it, the panel lists them under the player
+//     asset (one system entry, no track) with the source facts on it, the panel shows them on its card and under it
 //   reference-download-failed: a link the site refuses shows the error and changes nothing
 //   reference-download-cancel: 멈추기 stops a running download: no reference, no file
 // Judgements read the daemon's document. reference-download.e2e.test.ts maps the steps to feature ids.
@@ -116,9 +116,9 @@ export async function runReferenceDownloadScenario(
 						{ label: "레퍼런스 내려받기", actor: "system" },
 					);
 					await settledScreen(page, o.daemon, id);
-					const player = page.getByTestId("reference-video");
-					await player.waitFor();
-					assert.equal(await player.getAttribute("data-reference-id"), ref);
+					const card = page.getByTestId("reference-card");
+					await card.waitFor();
+					assert.equal(await card.getAttribute("data-reference-id"), ref);
 					await until(
 						async () =>
 							(await page
@@ -138,16 +138,21 @@ export async function runReferenceDownloadScenario(
 								.locator("dd")
 								.textContent()
 						)?.trim();
-					assert.equal(await shown("title"), "Fake 쇼츠 제목");
-					assert.equal(await shown("channel"), "Fake Channel");
+					const cardText = async (part: string) =>
+						(await card.getByTestId(`reference-${part}`).textContent())?.trim();
+					assert.equal(await cardText("title"), "Fake 쇼츠 제목");
+					assert.equal(await cardText("channel"), "Fake Channel");
+					assert.equal(
+						await card.getByTestId("reference-link").getAttribute("href"),
+						DOWNLOAD_LINK,
+					);
 					assert.equal(await shown("upload_date"), "2026-11-01");
 					assert.equal(await shown("view_count"), "12,345");
-					assert.equal(await shown("source_url"), DOWNLOAD_LINK);
 					assert.equal(
 						await shown("downloaded_with"),
 						"fake-download 0.0-fake",
 					);
-					return `${ref} downloaded from ${DOWNLOAD_LINK}: one system entry, tracks unchanged, facts shown under the player`;
+					return `${ref} downloaded from ${DOWNLOAD_LINK}: one system entry, tracks unchanged, facts shown on the card and under it`;
 				},
 			},
 			{

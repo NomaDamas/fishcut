@@ -9,6 +9,308 @@ import {
 } from "./preview-renderer-fixture.ts";
 
 describe("preview asset snapshot", () => {
+	test("restores a native cache hit without running the Chromium draw", async () => {
+		let fills = 0;
+		let puts = 0;
+		let reserves = 0;
+		let publishes = 0;
+		let reservedKey:
+			| {
+					document_revision?: string;
+					font_fingerprint?: string;
+					draw_width?: number;
+					draw_height?: number;
+			  }
+			| undefined;
+		const context = {
+			save() {},
+			restore() {},
+			transform() {},
+			fillRect() {
+				fills++;
+			},
+			fillText() {},
+			strokeText() {},
+			drawImage() {},
+			createImageData(width: number, height: number) {
+				return { data: new Uint8ClampedArray(width * height * 4) };
+			},
+			putImageData() {
+				puts++;
+			},
+			getImageData() {
+				return { data: new Uint8ClampedArray(320 * 180 * 4) };
+			},
+		};
+		const canvas = {
+			width: 0,
+			height: 0,
+			getContext() {
+				return context;
+			},
+		} as unknown as HTMLCanvasElement;
+		const renderer = new FrameRenderer({
+			canvas,
+			mediaUrl: (id) => id,
+			renderCache: async ({ op, key }) => {
+				if (op === "reserve") {
+					reserves++;
+					reservedKey = key;
+					return {
+						enabled: true,
+						status: "hit",
+						cache_hit: true,
+						payload: new Uint8Array(320 * 180 * 4),
+					};
+				}
+				publishes++;
+				return {
+					enabled: true,
+					status: "published",
+					cache_hit: false,
+					payload: null,
+				};
+			},
+		});
+		try {
+			renderer.setDocument(previewDocument(1), {}, undefined, {
+				revision: "42",
+				fonts: "one",
+			});
+			await renderer.draw(0);
+			expect(reserves).toBe(1);
+			expect(reservedKey).toMatchObject({
+				document_revision: "42",
+				font_fingerprint: "one",
+				draw_width: 320,
+				draw_height: 180,
+			});
+			expect(puts).toBe(1);
+			expect(publishes).toBe(0);
+			expect(fills).toBe(0);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
+	test("publishes a Chromium miss and keeps drawing when the cache is unavailable", async () => {
+		const calls: string[] = [];
+		const payloadLengths: number[] = [];
+		const { canvas } = recordingCanvas();
+		const renderer = new FrameRenderer({
+			canvas,
+			mediaUrl: (id) => id,
+			renderCache: async ({ op, payload }) => {
+				calls.push(op);
+				if (payload) payloadLengths.push(payload.byteLength);
+				if (op === "reserve")
+					return {
+						enabled: true,
+						status: "leader",
+						cache_hit: false,
+						payload: null,
+					};
+				return {
+					enabled: true,
+					status: "published",
+					cache_hit: false,
+					payload: null,
+				};
+			},
+		});
+		try {
+			renderer.setDocument(previewDocument(1), {});
+			const drawn = await renderer.draw(0);
+			expect(drawn?.frame).toBe(0);
+			expect(calls).toEqual(["reserve", "publish"]);
+			expect(payloadLengths).toEqual([320 * 180 * 4]);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
+	test("cancels a leader reservation when publishing the Chromium fallback fails", async () => {
+		const calls: string[] = [];
+		const { canvas } = recordingCanvas();
+		const renderer = new FrameRenderer({
+			canvas,
+			mediaUrl: (id) => id,
+			renderCache: async ({ op }) => {
+				calls.push(op);
+				if (op === "reserve")
+					return {
+						enabled: true,
+						status: "leader",
+						cache_hit: false,
+						payload: null,
+					};
+				if (op === "publish") throw new Error("cache unavailable");
+				return {
+					enabled: true,
+					status: "canceled",
+					cache_hit: false,
+					payload: null,
+				};
+			},
+		});
+		try {
+			renderer.setDocument(previewDocument(1), {});
+			await renderer.draw(0);
+			expect(calls).toEqual(["reserve", "publish", "cancel"]);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
+	test("publishes Chromium pixels when the native candidate fails exact parity", async () => {
+		let published: Uint8Array | undefined;
+		const { canvas } = recordingCanvas();
+		const renderer = new FrameRenderer({
+			canvas,
+			mediaUrl: (id) => id,
+			renderSolid: async () => ({
+				enabled: true,
+				status: "rendered",
+				cache_hit: false,
+				payload: new Uint8Array(320 * 180 * 4).fill(1),
+			}),
+			renderCache: async ({ op, payload }) => {
+				if (op === "reserve")
+					return {
+						enabled: true,
+						status: "leader",
+						cache_hit: false,
+						payload: null,
+					};
+				if (op === "publish") published = payload;
+				return {
+					enabled: true,
+					status: "published",
+					cache_hit: false,
+					payload: null,
+				};
+			},
+		});
+		try {
+			renderer.setDocument(previewDocument(1), {});
+			await renderer.draw(0);
+			expect(published).toBeDefined();
+			expect(published?.every((value) => value === 0)).toBe(true);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
+	test("a daemon that keeps no frames is asked once, and its answer costs the next frames nothing", async () => {
+		const off = {
+			enabled: false,
+			status: "disabled",
+			cache_hit: false,
+			payload: null,
+		};
+		for (const withSolid of [false, true]) {
+			const asked: string[] = [];
+			const { canvas, reads } = recordingCanvas();
+			const renderer = new FrameRenderer({
+				canvas,
+				mediaUrl: (id) => id,
+				renderCache: async ({ op }) => {
+					asked.push(op);
+					return off;
+				},
+				...(withSolid
+					? {
+							renderSolid: async () => {
+								asked.push("solid");
+								return off;
+							},
+						}
+					: {}),
+			});
+			try {
+				renderer.setDocument(previewDocument(1), {});
+				for (let frame = 0; frame < 5; frame++)
+					expect((await renderer.draw(frame))?.frame).toBe(frame);
+				// an edit brings a new document to the same renderer: still off
+				renderer.setDocument(previewDocument(1), {});
+				await renderer.draw(6);
+				expect(asked).toHaveLength(1);
+				expect(reads()).toBe(0);
+			} finally {
+				renderer.dispose();
+			}
+		}
+	});
+
+	test("a cache that cannot be asked is not asked again for every frame", async () => {
+		for (const refused of ["renderCache", "renderSolid"] as const) {
+			let asked = 0;
+			const { canvas, reads } = recordingCanvas();
+			const renderer = new FrameRenderer({
+				canvas,
+				mediaUrl: (id) => id,
+				[refused]: async () => {
+					asked++;
+					throw new Error("403 remote_route_forbidden");
+				},
+			});
+			try {
+				renderer.setDocument(previewDocument(1), {});
+				for (let frame = 0; frame < 5; frame++)
+					expect((await renderer.draw(frame))?.frame).toBe(frame);
+				expect(asked).toBe(1);
+				expect(reads()).toBe(0);
+			} finally {
+				renderer.dispose();
+			}
+		}
+	});
+
+	test("a preview without the cache, a phone's, never reads the canvas back", async () => {
+		const { canvas, reads } = recordingCanvas();
+		const renderer = new FrameRenderer({ canvas, mediaUrl: (id) => id });
+		try {
+			renderer.setDocument(previewDocument(1), {});
+			for (let frame = 0; frame < 3; frame++) await renderer.draw(frame);
+			expect(reads()).toBe(0);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
+	test("an edit brings its revision and fonts to the renderer that is there", async () => {
+		const keys: string[] = [];
+		const { canvas } = recordingCanvas();
+		const renderer = new FrameRenderer({
+			canvas,
+			mediaUrl: (id) => id,
+			renderCache: async ({ op, key }) => {
+				if (op === "reserve")
+					keys.push(`${key.document_revision} ${key.font_fingerprint}`);
+				return {
+					enabled: true,
+					status: op === "reserve" ? "leader" : "published",
+					cache_hit: false,
+					payload: null,
+				};
+			},
+		});
+		try {
+			const doc = previewDocument(1);
+			renderer.setDocument(doc, {}, undefined, { revision: "1", fonts: "a" });
+			await renderer.draw(0);
+			renderer.setDocument(doc, {}, undefined, { revision: "2", fonts: "b" });
+			await renderer.draw(0);
+			// a card preview's document is no committed revision
+			renderer.setDocument(doc, {});
+			await renderer.draw(0);
+			// each new document also draws the last frame again by itself
+			expect([...new Set(keys)]).toEqual(["1 a", "2 b", `${doc.id} none`]);
+		} finally {
+			renderer.dispose();
+		}
+	});
+
 	test("a pending font holds the first paint and a replacement document cancels that paint", async () => {
 		const gate = Promise.withResolvers<void>();
 		const frames: number[] = [];

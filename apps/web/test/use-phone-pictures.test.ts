@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeEach, expect, test } from "bun:test";
 import type {
 	PictureItem,
 	ThumbnailsState,
-} from "../src/pages/projects/lib/picture-requests.ts";
+} from "../src/entities/reference/lib/picture-requests.ts";
 import { usePhonePictures } from "../src/pages/projects/model/use-phone-pictures.ts";
 import { runHook, until } from "./run-hook.ts";
 

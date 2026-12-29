@@ -3,7 +3,7 @@ import {
 	clearPosterCache,
 	loadPoster,
 	requestPoster,
-} from "../src/pages/projects/model/poster-cache.ts";
+} from "../src/entities/project/model/poster-cache.ts";
 import { daemon } from "../src/shared/api/index.ts";
 
 const url = "/api/projects/p1/poster?base=instance%230";

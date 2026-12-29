@@ -1,8 +1,7 @@
 // 낮음, 평소 수준, 높음 with their counts (#2657). Pressing one keeps its 영상 in the graph, the calendar and the table;
-// pressing it again shows all.
-import type { MetricsReport } from "@fishcut/core/publishing/metrics-report";
+// pressing it again shows all. 시청 유지 draws another number in the same colours, so there the buttons say whose they are.
 import { count } from "../lib/numbers.ts";
-import { TONE_WORD, type Tone } from "../lib/words.ts";
+import { type Tone, toneName } from "../lib/words.ts";
 import s from "./ToneButtons.module.css";
 
 const HINT: Record<Tone, string> = {
@@ -13,10 +12,14 @@ const HINT: Record<Tone, string> = {
 
 export function ToneButtons({
 	tones,
+	ofViews = false,
 	value,
 	onPick,
 }: {
-	tones: MetricsReport["tones"];
+	/** The videos of each tone, and their share where the graph is of the views themselves. */
+	tones: Record<Tone, { videos: number; share?: number | undefined }>;
+	/** Say that the tone is the views' (`toneName`). */
+	ofViews?: boolean;
 	value: Tone | undefined;
 	onPick(tone: Tone | undefined): void;
 }) {
@@ -34,7 +37,7 @@ export function ToneButtons({
 						onClick={() => onPick(value === tone ? undefined : tone)}
 					>
 						<span aria-hidden="true" className={s.swatch} data-tone={tone} />
-						{TONE_WORD[tone]} <strong>{count(videos)}</strong>
+						{toneName(tone, ofViews)} <strong>{count(videos)}</strong>
 						{share === undefined ? null : (
 							<span className={s.rate}>{Math.round(share * 100)}%</span>
 						)}

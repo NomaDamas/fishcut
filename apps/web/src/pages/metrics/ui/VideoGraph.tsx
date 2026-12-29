@@ -1,7 +1,7 @@
 // 영상별 (#2657): a bar a video from the 평소 line on a log scale, its picture under it when there are few and over the
 // best five when there are many. A video under 24 hours old is an outline. The arrow keys move between bars.
 import type { ReportVideo } from "@fishcut/core/publishing/metrics-report";
-import { type CSSProperties, type KeyboardEvent, useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { dayDate, dayKey } from "../lib/days.ts";
 import {
 	barBox,
@@ -14,26 +14,9 @@ import {
 import { dateLabel, times, UNREAD } from "../lib/numbers.ts";
 import type { Tone } from "../lib/words.ts";
 import { videoLabel, videoName, viewWords } from "../lib/words.ts";
+import { stepBars } from "./bar-keys.ts";
 import { Thumb } from "./Thumb.tsx";
 import s from "./VideoGraph.module.css";
-
-/** Where the arrow keys, Home and End take the focus from bar `at`. */
-function step(event: KeyboardEvent<HTMLButtonElement>, at: number) {
-	const bars = [
-		...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-			"button[data-bar]",
-		) ?? []),
-	];
-	const next = {
-		ArrowLeft: at - 1,
-		ArrowRight: at + 1,
-		Home: 0,
-		End: bars.length - 1,
-	}[event.key];
-	if (next === undefined) return;
-	event.preventDefault();
-	bars[next]?.focus();
-}
 
 export function VideoGraph({
 	videos,
@@ -152,7 +135,7 @@ export function VideoGraph({
 								} as CSSProperties
 							}
 							onClick={() => onPick(video.key)}
-							onKeyDown={(event) => step(event, i)}
+							onKeyDown={(event) => stepBars(event, i)}
 							onMouseEnter={() => setOver(video.key)}
 							onMouseLeave={() => setOver(undefined)}
 							onFocus={() => {

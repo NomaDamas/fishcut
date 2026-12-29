@@ -264,7 +264,8 @@ async function readReport(
 /**
  * The per-video numbers beyond views and watch time, in one "top videos" report that carries none of the numbers the first
  * report asks for (so a refusal of it takes none of them): engaged views, shares, watch minutes, subscribers gained and
- * lost, and the video's content type (`SHORTS`, `VIDEO_ON_DEMAND`, ...) as the dimension.
+ * lost, and the video's content type (`SHORTS`, `VIDEO_ON_DEMAND`, ...) as the dimension. Its own `views` are kept as
+ * `reportedViews`, beside the engaged views they are to be compared with.
  */
 export async function readVideoTotals(
 	run: Run,
@@ -302,6 +303,7 @@ export async function readVideoTotals(
 		const num = (name: string) => figure(row[col(name)]);
 		out.set(id, {
 			values: defined({
+				reportedViews: num("views"),
 				engagedViews: num("engagedViews"),
 				shares: num("shares"),
 				watchMinutes: num("estimatedMinutesWatched"),

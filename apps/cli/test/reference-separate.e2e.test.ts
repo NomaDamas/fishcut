@@ -1,4 +1,4 @@
-// 소리 분리 of a reference through the real daemon and CLI (#904; command side of AC-5). The fake separator
+// 소리 분리 of a reference through the real daemon and CLI (#904). The fake separator
 // (FISHCUT_PROVIDER_MODULES) writes the fixture's own tone as 말소리 and a quiet bed with bursts at 1.2 s and 2.4 s
 // as 배경음. `reference separate` puts the two files under media/stems/<run>/, writes their paths and the model on the
 // reference (reference.set_stems) and leaves one 효과음 후보 note per burst, all in one system entry. The daemon serves
@@ -79,7 +79,6 @@ const near = (got: number[], want: number[]) =>
 	got.every((g, i) => Math.abs(g - (want[i] ?? 0)) <= 15_000);
 
 describe("소리 분리 from the CLI", () => {
-	// covers(command): reference-separate
 	test("reference separate keeps 말소리 and 배경음 on the reference and leaves 효과음 후보 notes in one system entry", async () => {
 		const before = readDoc();
 		const job = await separate();

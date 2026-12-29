@@ -274,6 +274,17 @@ test("a top Reel outside the requested period does not trigger a recent-media re
 	expect(result.status).toBe("completed");
 	expect(calls).toHaveLength(2);
 });
+test("a quarter keeps what was posted in the last 90 days", async () => {
+	const ago = (days: number) =>
+		new Date(Date.now() - days * 86_400_000).toISOString();
+	const posted = (days: number) =>
+		setup([{ data: tags }, { data: [{ ...reel, timestamp: ago(days) }] }]).run(
+			"tag0",
+			"quarter",
+		);
+	expect((await posted(89)).candidate_ids).toHaveLength(1);
+	expect((await posted(91)).candidate_ids).toHaveLength(0);
+});
 test("an empty top page may use the recent page once, even when that page is also empty", async () => {
 	const { run, calls } = setup([{ data: tags }, { data: [] }, { data: [] }]);
 	const result = await run("tag0");

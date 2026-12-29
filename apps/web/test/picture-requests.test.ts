@@ -4,8 +4,7 @@ import {
 	type PictureAnswer,
 	pauseLine,
 	wantsCandidatePicture,
-	wantsRowPicture,
-} from "../src/pages/projects/lib/picture-requests.ts";
+} from "../src/entities/reference/index.ts";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Waits for something that should happen, for at most 4 s; the assertion that follows says what is there. */
@@ -50,16 +49,6 @@ describe("which cards ask for a picture", () => {
 			}),
 		).toBe(false);
 		expect(wantsCandidatePicture({ ...card, url: "" })).toBe(false);
-	});
-
-	test("a dataset row of the same kind whose link names its own post", () => {
-		const row = { platform: "tiktok", picture: null, saveable: true };
-		expect(wantsRowPicture(row)).toBe(true);
-		expect(wantsRowPicture({ ...row, platform: "instagram" })).toBe(true);
-		expect(wantsRowPicture({ ...row, platform: "youtube" })).toBe(false);
-		expect(wantsRowPicture({ ...row, platform: "reddit" })).toBe(false);
-		expect(wantsRowPicture({ ...row, picture: "/api/x" })).toBe(false);
-		expect(wantsRowPicture({ ...row, saveable: false })).toBe(false);
 	});
 });
 

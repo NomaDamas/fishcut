@@ -4,15 +4,18 @@ import type {
 	MetricsTop,
 	PostTotal,
 	TopMedian,
+	WatchTop,
 } from "@fishcut/core/publishing/metrics-report";
 import {
 	count,
 	dateLabel,
 	followerWord,
 	percent,
+	seconds,
 	shareOf,
 	signed,
 	UNREAD,
+	wholePercent,
 } from "./numbers.ts";
 
 type Platform = "youtube" | "instagram" | "tiktok";
@@ -84,6 +87,67 @@ function followerFact(top: MetricsTop, platform: Platform | undefined): Fact {
 	};
 }
 
+const MEDIAN_VIEWS =
+	"영상의 조회수를 줄 세웠을 때 가운데 값입니다. 올린 지 24시간이 안 된 영상은 뺍니다.";
+const RETENTION = "영상 길이 가운데 평균으로 본 비율의 중간값입니다.";
+/** Over all time the median of the period is 평소 itself. */
+const ITSELF = "이 값이 평소입니다";
+const BETTER_LOW = "낮을수록 좋음";
+
+/** The six numbers of the 시청 유지 shape (#2865), in their order; `videos` is how many of the period's it is about. */
+export function watchFacts(
+	top: WatchTop,
+	days: number | undefined,
+	videos: number,
+): Fact[] {
+	const fact = (
+		id: string,
+		label: string,
+		median: TopMedian,
+		write: (value: number) => string,
+		hint: string,
+		better = "",
+	): Fact => {
+		const made = middleFact(id, label, median, write, videos, hint, better);
+		return days === undefined && median.usual !== undefined
+			? { ...made, note: [ITSELF, better].filter(Boolean).join(", ") }
+			: made;
+	};
+	return [
+		fact("median-views", "조회 중간값", top.medianViews, count, MEDIAN_VIEWS),
+		fact(
+			"early-skip",
+			"초반 넘김",
+			top.earlySkipPercent,
+			percent,
+			"처음 몇 초 안에 넘긴 비율의 중간값입니다.",
+			BETTER_LOW,
+		),
+		fact(
+			"left-at-10",
+			"10초에 남음",
+			top.leftAt10,
+			wholePercent,
+			"10초에 아직 보고 있는 비율의 중간값입니다.",
+		),
+		fact(
+			"left-at-end",
+			"끝까지 남음",
+			top.leftAtEndPercent,
+			wholePercent,
+			"마지막까지 남은 비율의 중간값입니다.",
+		),
+		fact("retention", "시청 유지율", top.retentionPercent, percent, RETENTION),
+		fact(
+			"avg-watch",
+			"평균 시청",
+			top.avgWatchSeconds,
+			seconds,
+			"한 번 볼 때 평균으로 본 시간의 중간값입니다.",
+		),
+	];
+}
+
 /** The small numbers beside the views, in their order. */
 export function topFacts(
 	top: MetricsTop,
@@ -98,11 +162,10 @@ export function topFacts(
 		medianViews,
 		whole,
 		top.videos,
-		"영상의 조회수를 줄 세웠을 때 가운데 값입니다. 올린 지 24시간이 안 된 영상은 뺍니다.",
+		MEDIAN_VIEWS,
 	);
-	// over all time the median of the period is 평소 itself
 	if (days === undefined && medianViews.usual !== undefined)
-		views.note = "이 값이 평소입니다";
+		views.note = ITSELF;
 	const list: Fact[] = [
 		views,
 		{
@@ -131,7 +194,7 @@ export function topFacts(
 				percent,
 				top.videos,
 				"처음 3초 안에 넘긴 비율의 중간값입니다.",
-				"낮을수록 좋음",
+				BETTER_LOW,
 			),
 		);
 	if (retentionPercent)
@@ -142,7 +205,7 @@ export function topFacts(
 				retentionPercent,
 				percent,
 				top.videos,
-				"영상 길이 가운데 평균으로 본 비율의 중간값입니다.",
+				RETENTION,
 			),
 		);
 	if (shareRate)

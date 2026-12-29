@@ -210,6 +210,11 @@ export type ChannelAnalysisVideo = {
 	 * refused still sets it, so the same post is not asked again on every sync.
 	 */
 	insightsAttemptedAt?: string;
+	/**
+	 * The post is gone from the channel: a list that reaches back past it did not name it (#2792, sync.ts `listReach`).
+	 * It stays until a list names the post again. It marks the post and changes no number.
+	 */
+	missing?: true;
 	[key: string]: unknown;
 };
 
@@ -262,6 +267,11 @@ export type ChannelAnalysis = {
 			points: readonly { elapsed: number; ratio: number }[];
 		}[];
 	})[];
+	/**
+	 * Post ids that only a publish record has, with no row in `videos` to carry `missing`, judged gone the same way
+	 * (#2792). Kept until a list names one.
+	 */
+	missingPosts?: readonly string[];
 	stats: readonly ChannelStat[];
 	/**
 	 * What the last sync (or the import) could not read: `scope` names the part (`videos`, `followers`, `analytics`,

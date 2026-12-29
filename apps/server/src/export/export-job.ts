@@ -327,6 +327,7 @@ export const exportJob: JobType = {
 		return {
 			worker: {
 				doc: doc as unknown as Json,
+				document_revision: revision,
 				sources: sources as unknown as Json,
 				project_dir: project.dir,
 				font_dirs: dirs,
@@ -440,6 +441,10 @@ export const exportWorkerJob: WorkerJob = {
 			let writtenIdentities: string[] = [];
 			const summary = await exportVideo({
 				doc: params.doc as unknown as VideoDocument,
+				documentRevision:
+					typeof params.document_revision === "number"
+						? String(params.document_revision)
+						: undefined,
 				sources: params.sources as unknown as ExportSources,
 				...(typeof params.project_dir === "string"
 					? { projectDir: params.project_dir }

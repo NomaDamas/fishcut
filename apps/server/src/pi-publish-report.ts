@@ -15,7 +15,13 @@ export const REPORT_ANSWER_CHARS = 15_000;
 /** A post's `platform:videoId`, and a Fishcut channel's id. */
 const PLAIN_ID = /^[A-Za-z0-9_][A-Za-z0-9_.:-]{0,159}$/;
 /** The keys whose text is such an id; `not_counted` is a list of them in the answer of `publish join`. */
-const ID_KEYS = new Set(["id", "channel_id", "not_counted", "same_as"]);
+const ID_KEYS = new Set([
+	"id",
+	"channel_id",
+	"not_counted",
+	"post_id",
+	"same_as",
+]);
 
 type Obj = Record<string, unknown>;
 const record = (v: unknown): v is Obj =>

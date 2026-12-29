@@ -128,7 +128,10 @@ export interface AiDockView {
 	start: StartWords;
 }
 
-/** What the conversation is about when the page beside the dock has picked something (#2658): a video of 지표. */
+/**
+ * What the conversation is about when the page beside the dock has picked something: a video of 지표 (#2658) or a post
+ * attached on 레퍼런스 찾기 (#2660).
+ */
 export interface AiDockSubject {
 	/** Stands at the top of the conversation. */
 	lead: ReactNode;
@@ -136,6 +139,8 @@ export interface AiDockSubject {
 	inputKey?: string | undefined;
 	/** What its prompts say it is about. */
 	about?: PromptAbout | undefined;
+	/** Asked in the empty prompt of its own conversation. */
+	placeholder: string;
 	/** Said instead of the conversation, where this window can have none about it. */
 	unavailable?: string | undefined;
 	/** Why nothing can be said in this conversation for now; what is typed waits. */
@@ -650,7 +655,7 @@ function OpenDock({
 								: hero
 									? "만들 영상을 설명하세요. 예: 제품 소개 쇼츠를 20초로 구성해 줘"
 									: subject?.inputKey
-										? "이 영상에 대해 말하기"
+										? subject.placeholder
 										: projectId
 											? "무엇을 바꿀까요?"
 											: "예: 제품 소개 영상을 20초로 구성해 줘"

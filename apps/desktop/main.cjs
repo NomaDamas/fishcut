@@ -92,7 +92,11 @@ const windows = new DesktopWindows(
 	launchUrl,
 	createWindow,
 	(win, id) => win.webContents.send(CHANNELS.revealAssistant, id),
-	(win) => win.webContents.send(CHANNELS.reopenEditor),
+	(win, at) =>
+		win.webContents.send(
+			CHANNELS.reopenEditor,
+			...(at === undefined ? [] : [at]),
+		),
 );
 
 /** The CLI to run (program.cjs), shared by the launch URL and the key calls. */
@@ -251,8 +255,8 @@ function ownWindow(event) {
 
 /** Register workspace IPC and open the dashboard when Electron is ready. */
 function startWindow() {
-	ipcMain.handle(CHANNELS.openEditor, (event, id) =>
-		ownWindow(event) ? windows.openEditor(id) : false,
+	ipcMain.handle(CHANNELS.openEditor, (event, id, at) =>
+		ownWindow(event) ? windows.openEditor(id, at) : false,
 	);
 	ipcMain.handle(CHANNELS.showDashboard, (event, view, id) =>
 		ownWindow(event) ? windows.showDashboard(view, id) : false,

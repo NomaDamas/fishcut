@@ -1,0 +1,231 @@
+/* 「몇 초에 나갔나」 (#2865). The card stands outside the 지표 view, so the colours are the app's own tokens. */
+.watch,
+.none {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--line);
+}
+
+.none {
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.none p {
+	margin: 0;
+	word-break: keep-all;
+}
+
+.head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 12px;
+}
+
+.watch h3 {
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.key {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--text-2);
+	white-space: nowrap;
+}
+
+.key i {
+	width: 12px;
+	height: 2px;
+	background: var(--text-2);
+}
+
+.of {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin: 2px 0 0;
+	color: var(--text-2);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.of svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+}
+
+.plot {
+	position: relative;
+	height: 118px;
+	margin-top: 8px;
+}
+
+/* a line along the top edge is drawn whole, not its lower half */
+.picture {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+	width: 100%;
+	height: 100%;
+}
+
+.picture path {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.picture .base {
+	stroke: var(--line-2);
+	stroke-width: 1;
+}
+
+.picture .fill {
+	fill: color-mix(in oklab, var(--accent) 14%, transparent);
+	stroke: none;
+}
+
+.picture .usual {
+	stroke: var(--text-2);
+	stroke-width: 1.5;
+}
+
+.picture .own {
+	stroke: var(--accent);
+	stroke-width: 2.5;
+}
+
+.picture .lost {
+	stroke: var(--warn);
+	stroke-width: 4;
+}
+
+.hundred {
+	position: absolute;
+	right: 0;
+	margin-top: -16px;
+	color: var(--text-2);
+	font-size: 10px;
+}
+
+.reach {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+}
+
+.at {
+	position: absolute;
+	inset: 0;
+	background: var(--text);
+	opacity: 0.55;
+}
+
+.dot {
+	position: absolute;
+	left: 50%;
+	width: 9px;
+	height: 9px;
+	margin: -4.5px 0 0 -4.5px;
+	border-radius: 50%;
+	background: var(--text);
+	box-shadow: 0 0 0 2px var(--subtle);
+}
+
+.seconds {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 3px;
+	color: var(--text-2);
+	font-size: 10px;
+}
+
+.left {
+	margin: 6px 0 0;
+}
+
+.left strong {
+	font-weight: 600;
+}
+
+.left span {
+	color: var(--text-2);
+}
+
+/* one line whatever is said, so what is under it stays while the second is dragged */
+.caption {
+	overflow: hidden;
+	margin: 0;
+	color: var(--text-2);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.watch .places {
+	margin: 10px 0 2px;
+}
+
+.place {
+	display: grid;
+	box-sizing: content-box;
+	width: 100%;
+	grid-template-columns: 62px 48px minmax(0, 1fr);
+	align-items: baseline;
+	gap: 6px;
+	margin: 0 -6px;
+	padding: 5px 6px;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-size: 12px;
+	text-align: left;
+}
+
+.place:hover {
+	background: var(--fill-1);
+}
+
+/* an edge and not a stronger ground, on which the orange and the quiet ink are too faint to read */
+.place[aria-pressed="true"] {
+	background: var(--fill-1);
+	box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.place strong {
+	color: var(--warn);
+	font-weight: 600;
+}
+
+.said {
+	overflow: hidden;
+	color: var(--text-2);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* a phone has them first under the video's line, on the page's own ground, and a place takes a finger */
+[data-phone] .watch,
+[data-phone] .none {
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+}
+
+[data-phone] .dot {
+	box-shadow: 0 0 0 2px var(--bg);
+}
+
+[data-phone] .place {
+	min-height: 34px;
+	align-items: center;
+}

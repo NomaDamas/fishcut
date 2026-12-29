@@ -70,7 +70,10 @@ import {
 	POST_FILE_BYTES,
 	POST_FILE_MIB,
 } from "@fishcut/core/publishing/manage-limits";
-import type { PublishingMetricsRead } from "@fishcut/core/publishing/metrics-read";
+import {
+	CURVES_NEWEST,
+	type PublishingMetricsRead,
+} from "@fishcut/core/publishing/metrics-read";
 import { YOUTUBE_CLI_CONSENT } from "@fishcut/core/publishing/youtube-notice";
 import { CliFailure, type DaemonClient, failure } from "./client.ts";
 import { runTikTokBusiness } from "./publish-business.ts";
@@ -1391,7 +1394,7 @@ export async function runPublish(
 				"report",
 			);
 		const question = reportQuestion(o.report ?? {});
-		const a = await get("/api/publishing/metrics");
+		const a = await get(`/api/publishing/metrics?curves=${CURVES_NEWEST}`);
 		let report = publishReport(
 			a as unknown as PublishingMetricsRead,
 			question,

@@ -90,7 +90,7 @@ export function MetricsSkeleton({ phone }: { phone: boolean }) {
 							))}
 						</span>
 						<SkeletonBlock
-							width={phone ? "182px" : "131px"}
+							width={phone ? "242px" : "188px"}
 							height={phone ? 50 : 30}
 						/>
 					</div>

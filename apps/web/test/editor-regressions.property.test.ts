@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createDocument, documentDuration } from "@fishcut/core/document";
 import { POSITION_LIMIT, VOLUME_MAX } from "@fishcut/core/kinds";
 import { DESKTOP_MEDIA_ACCEPT } from "@fishcut/core/protocol/media-import";
-import { FRAMES, STYLES, styleFrames } from "@fishcut/core/templates";
+import { FRAMES, STYLES, styleFor, styleFrames } from "@fishcut/core/templates";
 import { sampleDocument } from "../../../packages/core/test/fixtures/sample-document.ts";
 import {
 	dbToVolume,
@@ -24,7 +24,6 @@ import {
 	positionDisplay,
 	toStored,
 } from "../src/widgets/inspector/ui/Inspector.tsx";
-import { styleFor } from "../src/widgets/short-steps/lib/short.ts";
 
 // 8a593ab28, 117a2e15c: timeline height is linear; the typed inspector can reach louder imported values.
 test("dragged gain is proportional, and an inspector round trip loses at most half a display step", () => {

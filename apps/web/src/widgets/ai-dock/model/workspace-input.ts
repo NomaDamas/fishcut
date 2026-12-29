@@ -45,6 +45,12 @@ export const pickedKeyOf = (postId: string): string =>
 	JSON.stringify(["post", postId]);
 export const isPickedKey = (key: string): boolean => key.startsWith('["post",');
 
+/** The key of the conversation about a post attached on 레퍼런스 찾기 (#2660): each post has its own. */
+export const attachedKeyOf = (rowId: string): string =>
+	JSON.stringify(["reference", rowId]);
+export const isAttachedKey = (key: string): boolean =>
+	key.startsWith('["reference",');
+
 /** Without what was typed for these projects: they have left the list, and nothing sends it any more. */
 export function withoutProjects(
 	inputs: Inputs,

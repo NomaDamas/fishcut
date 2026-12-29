@@ -42,7 +42,7 @@
 
 개인 실행 기록(`.gjc/`, `**/.run/`, `prompts/`, `**/prompts/*.json`, `goal-evidence/`, `research/`, `projects/`)은 예외가 아니라 위 표에서 빠지는 대상입니다.
 
-비공개 저장소의 이슈와 PR을 가리키던 링크는 `NomaDamas/fishcut-dev`의 같은 번호로 바꿨습니다. 새 문서에서도 비공개 개발 저장소는 이전 개인 저장소 주소가 아니라 `NomaDamas/fishcut-dev`로 적습니다.
+비공개 개발 저장소의 이슈와 PR은 링크 없이 번호만 적습니다(`#2496`). 공개본을 받은 사람은 그 저장소를 열 수 없습니다. 저장소의 이름이 필요하면 이전 개인 저장소 주소가 아니라 `NomaDamas/fishcut-dev`로 적습니다.
 
 export 커밋의 작성자와 커미터는 호출한 사람의 git 설정과 무관하게 `fishcut <noreply@fishcut.invalid>`로 고정됩니다(`fishcut`의 `EXPORT_IDENTITY`).
 
@@ -58,6 +58,7 @@ export 커밋의 작성자와 커미터는 호출한 사람의 git 설정과 무
 - 다른 사람의 계정, 채널, 프로필, 게시물, 영상 주소. TikTok, YouTube, Instagram, X, Threads, Reddit, LinkedIn, Freesound, Pexels, Unsplash, Pixabay와 위키미디어 사용자 문서를 봅니다. 남의 주소는 그 사람이 불쾌해할 수 있어 저장소에 남기지 않습니다(#2507, #2611).
     - 시험과 예시에는 지어낸 값만 씁니다: `fixture`, `fake`, `example`, `filler`, `synth`로 시작하는 이름, `someone`, `sample`, `author`, 한 글자를 되풀이하거나 알파벳을 차례로 적은 값(`aaaaaaaaaaa`, `abcdefghijk`). 끝에 숫자를 붙여도 됩니다.
     - 번호로만 된 주소(TikTok 영상, 사진과 소리의 번호)는 지어낸 것인지 알 수 없어 검사하지 못합니다. 시험에는 실제로 없는 큰 번호를 씁니다.
+- 비공개 개발 저장소로 가는 주소. 이름만 적은 곳은 걸리지 않습니다.
 - 5 MB를 넘는 파일, 공개본 안에서 돌린 `./fishcut check`.
 
 ## 공개 저장소에 올리기
@@ -67,7 +68,18 @@ export 커밋의 작성자와 커미터는 호출한 사람의 git 설정과 무
 PR을 여는 순간 누구나 받을 수 있고, 지워도 사본이 남습니다. 1과 2는 push하기 전에 끝냅니다.
 
 1. 깨끗한 `main`에서 `./fishcut export-public <빈 폴더> --write`로 공개본을 만듭니다. 그 폴더에서 `bun install --frozen-lockfile`, `bash scripts/check.sh`, `bun run test:portable`, `bash scripts/release-check.sh`를 돌리고, 비밀 값을 찾는 도구(예: gitleaks)로 한 번 더 훑습니다.
-2. 앞서 올린 공개본 뒤로 새로 들어온 글, 그림, 소리를 직접 봅니다. 사람의 이름과 얼굴, 실제 채널의 숫자, 직접 한 말은 위 검사가 찾지 못합니다.
+2. 앞서 올린 공개본 뒤로 새로 들어온 글, 그림, 소리를 직접 봅니다. 사람의 이름과 얼굴, 실제 채널의 숫자, 직접 한 말은 위 검사가 찾지 못합니다. 볼 것은 공개 저장소의 clone에서 파일로 뽑습니다.
+
+    ```sh
+    git fetch origin
+    git fetch <공개본 폴더> main
+    git diff --no-color -U0 origin/main FETCH_HEAD -- '*.md' | grep '^+' > <문서 파일>
+    git diff --no-color -U0 origin/main FETCH_HEAD -- . ':!*.md' | perl -CSD -ne 'print if /^\+\+\+ |^\+.*\p{Hangul}/' > <한글 줄 파일>
+    git diff --numstat origin/main FETCH_HEAD | grep '^-'
+    wc -l <문서 파일> <한글 줄 파일>
+    ```
+
+    첫 파일은 문서에 더해진 줄, 둘째 파일은 그 밖의 파일에 더해진 한글 줄이고, 셋째 명령은 바뀐 그림과 소리를 보여 줍니다. 두 파일을 마지막 줄까지 읽은 뒤에만 push합니다. 나눠 읽을 때는 긴 줄의 뒷부분도 자르지 않고, 읽은 줄 수를 `wc -l`의 수와 맞춥니다.
 3. 공개본의 커밋은 공개 저장소의 이력과 이어지지 않습니다. 공개 저장소의 clone에서 공개본의 파일 전체를 `main` 다음 커밋 하나로 만들어 작업 브랜치에 둡니다.
 
     ```sh

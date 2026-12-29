@@ -1,6 +1,7 @@
 // 올릴 채널 (glossary, #2290) of one video as a screen shows it: the channel picked for it, else the one the daemon
-// suggests to show first. Read again when the daemon says somebody picked one (`revision`), when the settings close (a
-// channel or its 기본 목소리 may be another one) and when the window gets the focus back (the CLI).
+// suggests to show first. Read again when the daemon says somebody picked one or the script is in another language
+// (`revision`), when the settings close (a channel or its 기본 목소리 may be another one) and when the window gets the
+// focus back (the CLI).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	daemon,
@@ -27,7 +28,7 @@ export interface VideoChannelState {
 /** `wanted` false: a video that is not read aloud, for which nothing is asked. */
 export function useVideoChannel(
 	projectId: string,
-	revision: number,
+	revision: string,
 	wanted = true,
 ): VideoChannelState {
 	const [answer, setAnswer] = useState<VideoChannelAnswer | null>(null);

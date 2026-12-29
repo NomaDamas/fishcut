@@ -147,9 +147,16 @@ function expired(
 	const loose: DiscoveryCandidate[] = [];
 	for (const c of all) {
 		if (c.saved) continue;
-		if (c.account && followed(c.account))
-			byAccount.set(c.account, [...(byAccount.get(c.account) ?? []), c]);
-		else loose.push(c);
+		if (!c.account || !followed(c.account)) {
+			loose.push(c);
+			continue;
+		}
+		let rows = byAccount.get(c.account);
+		if (!rows) {
+			rows = [];
+			byAccount.set(c.account, rows);
+		}
+		rows.push(c);
 	}
 	for (const rows of byAccount.values())
 		for (const c of rows.sort(newestFirst).slice(FOLLOW_KEEP_PER_ACCOUNT))
@@ -634,7 +641,7 @@ export class ReferenceDiscoveryService {
 		const limit = body.limit ?? 10;
 		if (
 			!["youtube", "instagram", "tiktok"].includes(String(platform)) ||
-			!["all", "week", "month", "year"].includes(String(period)) ||
+			!["all", "week", "month", "quarter", "year"].includes(String(period)) ||
 			typeof limit !== "number" ||
 			!Number.isInteger(limit) ||
 			limit < 1 ||

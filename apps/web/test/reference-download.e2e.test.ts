@@ -68,7 +68,7 @@ async function expectSteps(...ids: string[]): Promise<void> {
 // covers(ui): reference-download
 describe("downloading a reference on the screen", () => {
 	browserTest(
-		"a pasted link becomes a reference with its source facts shown under the player, one system entry, under the rights notice; a refused link shows the error; 멈추기 stops a running download",
+		"a pasted link becomes a reference with its source facts shown on its card, one system entry, under the rights notice; a refused link shows the error; 멈추기 stops a running download",
 		() =>
 			expectSteps(
 				"setup",

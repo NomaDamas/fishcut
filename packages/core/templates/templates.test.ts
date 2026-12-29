@@ -28,6 +28,7 @@ import {
 	languageOfDocument,
 	regionTransform,
 	STYLES,
+	scriptLanguageOf,
 	styleFrames,
 	styleOfDocument,
 	TEXT_STYLE_PRESETS,
@@ -696,6 +697,34 @@ test("languageOfDocument (#1726): the document's own language, else its script s
 	};
 	expect(styleOfDocument(misfit)).toBeUndefined();
 	expect(languageOfDocument(misfit)).toBe("ko");
+});
+
+test("scriptLanguageOf (#2944): the language the 만들기 steps read the script in, and nothing when the document does not say", () => {
+	const blank = createDocument({ name: "blank" });
+	for (const frame of FRAMES) {
+		const started = (style?: string) =>
+			apply(blank, {
+				type: "frame.apply",
+				params: { frame: frame.id, ...(style ? { style } : {}) },
+			});
+		// without a style the steps use the frame's own default
+		const byDefault = findStyle(frame.default_style, frame.id)?.language;
+		expect(byDefault, frame.id).toBeDefined();
+		expect(scriptLanguageOf(started()), frame.id).toBe(byDefault);
+		for (const style of STYLES.filter((s) =>
+			styleFrames(s).includes(frame.id),
+		)) {
+			const doc = started(style.id);
+			const where = `${frame.id}/${style.id}`;
+			expect(scriptLanguageOf(doc), where).toBe(style.language);
+			expect(scriptLanguageOf({ ...doc, language: "es-mx" }), where).toBe(
+				"es-mx",
+			);
+		}
+	}
+	// a video made outside the steps can be in any language: not taken for a Korean one
+	expect(scriptLanguageOf(blank)).toBeUndefined();
+	expect(scriptLanguageOf({ ...blank, language: "en" })).toBe("en");
 });
 
 describe("letterbox title card: opening from the centre (카드 열림)", () => {

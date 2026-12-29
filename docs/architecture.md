@@ -1,6 +1,6 @@
 # 편집기 구조 (RFC)
 
-- 상태: 결정됨(2026-11-08). 구현은 상위 이슈 [#873](https://github.com/NomaDamas/fishcut-dev/issues/873)과 그 하위 이슈(#955, #958, #959, #960, #962, #966, #969, #971, #972, #975, #976, #980, #981, #984, #985)로 했고 모두 닫혔다.
+- 상태: 결정됨(2026-11-08). 구현은 상위 이슈 #873과 그 하위 이슈(#955, #958, #959, #960, #962, #966, #969, #971, #972, #975, #976, #980, #981, #984, #985)로 했고 모두 닫혔다.
 - 이 문서는 편집기를 새로 지으며 무엇을 왜 정했는지와 그 구조를 설명한다. 날짜와 이유는 [결정 로그](decisions/2026-11.md)의 2026-11-08 절에 있다. 지금 따를 모듈 규칙은 각 폴더의 `README.md`가 정본이고 여기서는 다시 쓰지 않는다. 저장소 작업 방식은 [`AGENTS.md`](../AGENTS.md)와 [`CONTRIBUTING.md`](../CONTRIBUTING.md)를 따른다.
 - 이 문서가 단일 편집기 RFC(2026-11-06)를 대체한다.
 - 구조 그림(Mermaid 원본 [`fishcut-versionless-architecture.mmd`](diagrams/fishcut-versionless-architecture.mmd), 이미지 [`.png`](diagrams/fishcut-versionless-architecture.png), Excalidraw 원본 `.excalidraw`)은 `docs/diagrams/`에 둔다.
@@ -73,6 +73,7 @@ flowchart TB
 - planner는 순수 TS이고 같은 입력에 같은 계획을 낸다(`hashPlan`). 합성기는 그 계획을 그린다. 그리기와 픽셀 효과가 공유하는 Canvas2D 인터페이스와 변환 함수는 `packages/core/compositor/canvas.ts`에 있다.
 - 배속 조각을 시각 `c`에서 나눌 때 원본 시각을 정수 마이크로초로 반올림하면, 그 경계 양쪽을 따로 계산하는 것만으로는 원래 프레임을 복원할 수 없다. Fishcut은 필요한 조각에 원래의 시간 변환을 보관한다. 원래 오프셋이 `o`라면 오른쪽 조각에서 시각 `t-c`를 그릴 때도 같은 변환에 `(o+c)+(t-c)=o+t`를 넣는다. 미리보기와 내보내기가 같은 프레임을 고르는 근거다. 저장 형식은 [영상 문서](../packages/core/document/README.md), 계산 규칙은 [planner](../packages/core/planner/README.md)에 있다.
 - 합성기 후보 둘(브라우저, Skia 네이티브)을 AC-2 기준으로 쟀다. 브라우저는 모든 항목을 통과했고 Skia는 30fps 재생(늦은 프레임 6/120)과 한글 글자 일치(0.79px)에서 떨어졌다. 숫자와 측정 방법은 [`scripts/proof/bench/compositor/RESULTS.md`](../scripts/proof/bench/compositor/RESULTS.md)에 있다.
+- Rust 렌더 엔진은 `native/render-engine`의 persistent cache와 worker protocol부터 도입한다(#2558). Rust cache key는 document revision, `hashPlan` 결과, frame, source fingerprint, draw size, renderer version을 포함한다. cache miss의 rasterizer와 decoder는 후속 단계에서 붙이고, 한글 glyph와 색상 parity는 Chromium fallback으로 보존한다. 기준과 측정 방법은 [`docs/rust-render-engine.md`](rust-render-engine.md)에 있다.
 - 믹스는 하나이고 true peak -1 dBFS 리미터를 건다(#390).
 
 ## 6. 데몬

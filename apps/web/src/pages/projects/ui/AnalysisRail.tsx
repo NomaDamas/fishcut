@@ -22,7 +22,7 @@ import {
 	skillsChanged,
 	useSkillCatalog,
 } from "@/shared/api/skills.ts";
-import { lastOpenedLabel, openSkillSettings } from "@/shared/lib";
+import { lastOpenedLabel, lengthLabel, openSkillSettings } from "@/shared/lib";
 import { AnalysisIcon, Button, Skeleton, SkeletonRows } from "@/shared/ui";
 import { discover } from "../lib/discover.ts";
 import { madeNumbers, viewsLine } from "../lib/made-numbers.ts";
@@ -31,17 +31,6 @@ import s from "./AnalysisPage.module.css";
 import { ProjectPoster } from "./posters.tsx";
 
 const NONE = "아직 없음";
-
-/** A video's length as people say it: "13초", "1분 5초". */
-export function lengthLabel(seconds: number): string | null {
-	if (!Number.isFinite(seconds) || seconds <= 0) return null;
-	const total = Math.max(1, Math.round(seconds));
-	const minutes = Math.floor(total / 60);
-	const rest = total % 60;
-	return [minutes && `${minutes}분`, (rest || !minutes) && `${rest}초`]
-		.filter(Boolean)
-		.join(" ");
-}
 
 /**
  * The analysed video's own first picture: the downloaded reference, served by the daemon (nothing is asked of the site it

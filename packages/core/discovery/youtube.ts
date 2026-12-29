@@ -341,7 +341,9 @@ export class YoutubeDataApiProvider implements DiscoveryProvider {
 			throw new Error(
 				"Search needs a query up to 500 characters and limit 1–20",
 			);
-		const days = { all: 0, week: 7, month: 30, year: 365 }[req.period];
+		const days = { all: 0, week: 7, month: 30, quarter: 90, year: 365 }[
+			req.period
+		];
 		if (days === undefined) throw new Error("Unknown search period");
 		const started = this.#now();
 		const observed = new Date(started).toISOString();

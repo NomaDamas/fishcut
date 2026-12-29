@@ -93,7 +93,7 @@ browserTest(
 					],
 				},
 			);
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: answer }),
 			);
 			await page.route("**/api/publishing/sync", (route) =>

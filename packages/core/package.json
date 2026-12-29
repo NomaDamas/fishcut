@@ -30,6 +30,7 @@
 		"./publishing/manage-limits": "./publishing/manage-limits.ts",
 		"./publishing/metrics-read": "./publishing/metrics-read.ts",
 		"./publishing/metrics-report": "./publishing/metrics-report.ts",
+		"./publishing/watch-curve": "./publishing/watch-curve.ts",
 		"./publishing/post-reference": "./publishing/post-reference.ts",
 		"./publishing/preserve": "./publishing/preserve.ts",
 		"./publishing/copy-labels": "./publishing/copy-labels.ts",

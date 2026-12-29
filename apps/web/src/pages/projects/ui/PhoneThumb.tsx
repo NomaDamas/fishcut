@@ -3,10 +3,10 @@
 // only when that is known.
 import type { DiscoveryCandidateView } from "@fishcut/core/discovery";
 import { useRef } from "react";
+import { useAskOnScreen, wantsCandidatePicture } from "@/entities/reference";
 import { SkeletonPoster } from "@/shared/ui";
-import { wantsCandidatePicture } from "../lib/picture-requests.ts";
 import type { usePhonePictures } from "../model/use-phone-pictures.ts";
-import { CandidateThumb, useAskOnScreen } from "./CandidateThumb.tsx";
+import { CandidateThumb } from "./CandidateThumb.tsx";
 
 export function PhoneThumb({
 	candidate: c,

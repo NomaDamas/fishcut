@@ -159,6 +159,15 @@ describe("YouTube Data API search", () => {
 		expect(videos?.searchParams.has("maxResults")).toBe(false);
 	});
 
+	test("a quarter asks for the last 90 days", async () => {
+		seen.length = 0;
+		reply = () => Response.json({ items: [] });
+		await provider().search({ ...request, period: "quarter" }, signal());
+		expect(seen[0]?.searchParams.get("publishedAfter")).toBe(
+			new Date(now - 90 * 86_400_000).toISOString(),
+		);
+	});
+
 	test("period all sends no publishedAfter; an empty answer is no candidates and no videos call", async () => {
 		seen.length = 0;
 		reply = () => Response.json({ items: [] });

@@ -167,6 +167,8 @@ describe("YouTube reports", () => {
 				);
 				// The fixture's top-videos rows report views 10, 20, 30 and watch minutes 13, 23, 33.
 				expect(observation?.values).toMatchObject({
+					// the report's own views stand beside the public count, never in its place
+					reportedViews: 10 * (i + 1),
 					views: expected.views,
 					likes: expected.likes,
 					comments: expected.comments,

@@ -497,6 +497,9 @@ browserTest(
 			"It is good",
 		]);
 		await openNarration(english);
+		// the channel of the Korean videos is not what an English one begins with (#2944)
+		await says("올릴 채널을 정하지 않아 템플릿의 목소리로 읽습니다.");
+		await choose(channel(), "dubulab_kr");
 		await says(
 			"dubulab_kr의 기본 목소리는 한국어라서 영어 대본을 읽지 못합니다. 템플릿의 목소리로 읽습니다.",
 		);
@@ -510,6 +513,30 @@ browserTest(
 		await dialog.getByRole("button", { name: "저장" }).click();
 		await says("Dubu Lab의 기본 목소리입니다.");
 		expect(defaultVoice("ch_en")).toBe("en-ryan-narrator");
+	},
+);
+
+browserTest(
+	"each language has its own channel to begin with, and an open window follows the script's (#2944)",
+	async () => {
+		const video = await project("fullscreen", "hey-claude", ["More tofu"]);
+		await openNarration(video);
+		await says("Dubu Lab의 기본 목소리입니다.");
+		// another template, one for Korean videos: nobody touched the window
+		await call(`/api/projects/${video}/apply`, {
+			commands: [
+				{
+					type: "frame.apply",
+					params: { frame: "fullscreen", style: "explainer" },
+				},
+			],
+		});
+		await says("dubulab_kr의 기본 목소리입니다.");
+		expect(await channelOf(video)).toEqual({
+			picked: false,
+			channel: null,
+			suggested: "ch_ig",
+		});
 	},
 );
 

@@ -166,6 +166,44 @@ test("a video starts without a channel, takes one by name or id, and says none w
 		).toBe("bad_params");
 });
 
+test("the channel a screen shows first is the one picked last for a video in the same language (#2944)", async () => {
+	const video = async (name: string, frame?: string, style?: string) => {
+		const { project } = (
+			await call("/api/projects/open", { path: join(root, name), create: true })
+		).body;
+		const at = `/api/projects/${project.id}`;
+		if (frame)
+			await call(`${at}/apply`, {
+				commands: [{ type: "frame.apply", params: { frame, style } }],
+			});
+		return async (channel?: string) =>
+			(
+				await call(
+					`${at}/publishing/channel`,
+					channel === undefined ? undefined : { channel },
+				)
+			).body;
+	};
+	const korean = (name: string) => video(name, "letterbox", "dev-demo");
+	const english = (name: string) => video(name, "fullscreen", "hey-claude");
+	const first = await korean("ko-1");
+	expect(await first("ch_ko")).toMatchObject({
+		channel: "ch_ko",
+		suggested: null,
+	});
+	expect((await (await english("en-1"))()).suggested).toBeNull();
+	await (await english("en-2"))("ch_en");
+	// a video made elsewhere and only published here says no language: it speaks for its own kind and no other
+	await (await video("plain-1"))("ch_en");
+	const next = await korean("ko-2");
+	expect(await next()).toMatchObject({ picked: false, suggested: "ch_ko" });
+	await next("ch_en");
+	await first("ch_ko");
+	expect((await (await english("en-3"))()).suggested).toBe("ch_en");
+	expect((await (await video("plain-2"))()).suggested).toBe("ch_en");
+	expect((await (await korean("ko-3"))()).suggested).toBe("ch_ko");
+});
+
 test("a channel's voice is a preset this computer has", async () => {
 	expect((await setVoice("ch_ko", "my.nobody")).body.error).toMatchObject({
 		code: "bad_params",
@@ -346,15 +384,19 @@ test("the first channel a video was sent to is the video's, a picked one stays, 
 		};
 	};
 	const video = at("sent");
+	const shownFirst = () =>
+		["ko", undefined].map((l) => publisher.store.suggestedChannel(l)?.id);
 	for (const status of ["failed", "uncertain"]) send(video, "ch_ko")(status);
 	expect(publisher.store.videoChannel(video.dir).picked).toBe(false);
 	expect(heard).toEqual([]);
 	send(video, "ch_en")();
 	send(video, "ch_ko")();
 	expect(publisher.store.videoChannel(video.dir).channel?.id).toBe("ch_en");
+	// this video says no language, so the channel of the Korean ones stays (#2944)
+	expect(shownFirst()).toEqual(["ch_ko", "ch_en"]);
 	expect(heard).toEqual([["video_channel", { channel: "ch_en" }]]);
 	const none = at("none");
-	publisher.store.pickVideoChannel(none.dir, undefined);
+	publisher.store.pickVideoChannel(none.dir, undefined, undefined);
 	send(none, "ch_ko")();
 	expect(publisher.store.videoChannel(none.dir)).toEqual({ picked: true });
 	// a video that is out stays out, whatever became of the state file meanwhile

@@ -158,6 +158,42 @@ describe("POST /api/publishing/channels/:ref/disconnect", () => {
 });
 
 describe("POST /api/publishing/channels/:ref/restore", () => {
+	// `?curves=newest` leaves the older curves out (#2865), so a copy is the answer without it
+	test("a copy of the default answer carries every stored curve", async () => {
+		const source = withOld();
+		const analysis = source.p.store.channelAnalysis();
+		const curves = [ago(3), ago(2)].map((fetchedAt) => ({
+			fetchedAt,
+			points: [{ elapsed: 1, ratio: 0.5 }],
+		}));
+		if (!analysis) throw new Error("no analysis");
+		source.p.store.saveChannelAnalysis({
+			...analysis,
+			channels: analysis.channels.map((c) => ({
+				...c,
+				videos: c.videos.map((v) => ({ ...v, retention: curves })),
+			})),
+		});
+		const file = await savedCopy(source.p, source.dir);
+		const target = new Publisher({
+			dir: join(folder(), "publishing"),
+			vault: new MemoryVault(),
+		});
+		target.store.saveChannel(channel("new", "acct-1"));
+		const done = await call(
+			target,
+			"POST",
+			"/api/publishing/channels/new/restore",
+			{ file, from: "old" },
+		);
+		expect(done).toMatchObject({ retention_added: 6 });
+		expect(
+			target.store
+				.channelAnalysis()
+				?.channels[0]?.videos.map((v) => v.retention),
+		).toEqual([curves, curves, curves]);
+	});
+
 	test("a copy of the metrics answer goes into the new channel: a dry run first, then the real run, then nothing more to add", async () => {
 		const source = withOld();
 		const file = await savedCopy(source.p, source.dir);

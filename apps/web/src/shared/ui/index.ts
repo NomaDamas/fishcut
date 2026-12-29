@@ -23,6 +23,7 @@ export * from "./Resizer.tsx";
 export * from "./range.ts";
 export * from "./ServiceTile.tsx";
 export * from "./Skeleton.tsx";
+export * from "./Slider.tsx";
 export * from "./Switch.tsx";
 export * from "./Tabs.tsx";
 export * from "./ToolTabs.tsx";

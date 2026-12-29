@@ -2,7 +2,7 @@
 // retention are read again and merged into the channel analysis; imported rows and observations stay; a failure of one
 // channel keeps its data; the request counts each service gets are fixed; the 30-day rule still applies. No real service.
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -24,13 +24,24 @@ import {
 	MemoryVault,
 	OBSERVE_OLD_EVERY_MS,
 	Publisher,
+	type PublishRecord,
 	readCredentials,
 	saveCredentials,
 	shouldObserve,
 	syncDueAt,
 	YOUTUBE_RETENTION_PER_SYNC,
 } from "../index.ts";
-import { retentionToRead, type SyncedVideo } from "../sync.ts";
+import {
+	type ChannelRead,
+	listIsWhole,
+	listReach,
+	mergeChannelRead,
+	type RecordedPost,
+	readYouTube,
+	retentionToRead,
+	type SyncedVideo,
+} from "../sync.ts";
+import type { YouTube } from "../youtube.ts";
 import {
 	CANARY,
 	type FakeServer,
@@ -2182,5 +2193,435 @@ describe("fields kept from requests that already go out", () => {
 			totalLikes: 5,
 			videoCount: 6,
 		});
+	});
+});
+
+describe("posts gone from the channel (#2792)", () => {
+	const NOW = Date.UTC(2026, 4, 30);
+	const day = (d: number) => iso(Date.UTC(2026, 4, d));
+	const row = (
+		videoId: string,
+		publishedAt: string,
+		over: Partial<ChannelAnalysis["videos"][number]> = {},
+	): ChannelAnalysis["videos"][number] => ({
+		id: `instagram:${videoId}`,
+		platform: "instagram",
+		videoId,
+		channelId: "ig-1",
+		title: videoId,
+		publishedAt,
+		seenAt: publishedAt,
+		observations: [],
+		retention: [],
+		...over,
+	});
+	const stored = (videos: ChannelAnalysis["videos"]): ChannelAnalysis => ({
+		channelId: "ig-1",
+		videos,
+		stats: [],
+		errors: [],
+	});
+	const listed = (
+		ids: readonly string[],
+		reach: number,
+		videosRead = true,
+	): ChannelRead => ({
+		videos: [],
+		listedIds: ids,
+		videosRead,
+		reach,
+		errors: [],
+	});
+	const merge = (
+		prev: ChannelAnalysis,
+		read: ChannelRead,
+		recorded: readonly RecordedPost[] = [],
+	) =>
+		mergeChannelRead(prev, read, {
+			channelId: "ig-1",
+			platform: "instagram",
+			now: NOW,
+			manual: true,
+			recorded,
+		}).row;
+	const marked = (analysis: ChannelAnalysis | undefined) =>
+		analysis?.videos.filter((v) => v.missing).map((v) => v.videoId);
+
+	test("a list reaches everything when complete, a cut one back to the newest of its last five, and nothing when it runs oldest first or lacks a time", () => {
+		const listed = Array.from({ length: 10 }, (_, i) => day(20 - i));
+		const fifthFromEnd = Date.parse(day(15));
+		expect(listReach(listed, false)).toBe(fifthFromEnd);
+		expect(listReach(listed.toReversed(), true)).toBe(Number.NEGATIVE_INFINITY);
+		// posts standing above their place: three at the front, one in the middle
+		const moved = [day(1), day(2), day(3), ...listed];
+		moved.splice(7, 0, day(4));
+		expect(listReach(moved, false)).toBe(fifthFromEnd);
+		// a list shorter than the two ends: the same posts are both, which is not oldest first
+		expect(listReach([day(9), day(3)], false)).toBe(Date.parse(day(9)));
+		// one such post in the last place takes the reach no further back than the next of the five
+		expect(listReach([...listed, day(2)], false)).toBe(Date.parse(day(14)));
+		for (const times of [
+			listed.toReversed(),
+			[day(9), undefined, day(3)],
+			[day(9), "soon"],
+			[],
+		])
+			expect(listReach(times, false)).toBe(Number.POSITIVE_INFINITY);
+	});
+
+	test("only a row newer than the reach is marked, it stays marked once newer posts push it out, and a list that names it takes the mark off", () => {
+		const before = stored([
+			row("older", day(1)),
+			row("edge", day(5)),
+			row("gone", day(7)),
+			row("there", day(9)),
+		]);
+		expect(merge(before, listed([], 0, false)).videos).toEqual(before.videos);
+		const first = merge(before, listed(["there"], Date.parse(day(5))));
+		expect(marked(first)).toEqual(["gone"]);
+		// the next list no longer reaches back to the post: the mark stays
+		const later = merge(first, listed(["new"], Date.parse(day(20))));
+		expect(marked(later)).toEqual(["gone"]);
+		// named, though no row of this read is made from it (a YouTube id `videos.list` skips)
+		const back = merge(later, listed(["gone"], Date.parse(day(20))));
+		expect(marked(back)).toEqual([]);
+		expect(back.videos.every((v) => !("missing" in v))).toBe(true);
+	});
+
+	test("a YouTube list cut short marks nothing, a whole one marks what it lacks", async () => {
+		const details = new Map(
+			["vidReach00001", "vidReach00002"].map((id, i) => [
+				id,
+				{ title: id, publishedAt: day(9 - i), values: {} },
+			]),
+		);
+		// not listed and public since after everything that is: an old private upload can stand past the cut like this
+		const before = stored([
+			{ ...row("vidPast000001", day(20)), platform: "youtube" },
+		]);
+		const markedBy = async (complete: boolean) => {
+			const read = await readYouTube({
+				yt: {
+					uploads: async () => ({
+						channelId: YT_ACCOUNT,
+						ids: [...details.keys()],
+						complete,
+					}),
+					videoDetails: async () => details,
+					topVideos: async () => "scope_missing",
+				} as unknown as YouTube,
+				accessToken: "token",
+				accountId: YT_ACCOUNT,
+				now: NOW,
+				tables: false,
+			});
+			return marked(
+				mergeChannelRead(before, read, {
+					channelId: "ig-1",
+					platform: "youtube",
+					now: NOW,
+					manual: true,
+				}).row,
+			);
+		};
+		expect(await markedBy(false)).toEqual([]);
+		expect(await markedBy(true)).toEqual(["vidPast000001"]);
+	});
+
+	const reel = (n: number, ageHours: number) => ({
+		id: `1791000${String(n).padStart(5, "0")}`,
+		caption: `Reel ${n}`,
+		productType: "REELS" as const,
+		mediaType: "VIDEO" as const,
+		timestamp: ago(ageHours * HOUR),
+		likes: 1,
+		comments: 0,
+	});
+
+	test("Instagram lists only the newest 50, and a recent post it stops naming is still marked", async () => {
+		const { publisher, store, channel } = setup();
+		channel("ig-1", "instagram");
+		const posts = Array.from({ length: 53 }, (_, i) => reel(i, i + 1));
+		fake.catalog.igMedia = posts;
+		await publisher.syncChannel("ig-1", { manual: true });
+		expect(marked(analysisOf(store, "ig-1"))).toEqual([]);
+		const deleted = posts[3]?.id as string;
+		fake.catalog.igMedia = posts.filter((p) => p.id !== deleted);
+		await publisher.syncChannel("ig-1", { manual: true });
+		expect(marked(analysisOf(store, "ig-1"))).toEqual([deleted]);
+		// fifty newer posts push it out of the list: it stays marked, and nothing that fell out with it is marked
+		fake.catalog.igMedia = [
+			...Array.from({ length: 50 }, (_, i) => reel(100 + i, (i + 1) / 100)),
+			...fake.catalog.igMedia,
+		];
+		await publisher.syncChannel("ig-1", { manual: true });
+		expect(marked(analysisOf(store, "ig-1"))).toEqual([deleted]);
+	});
+
+	/** An Instagram channel whose 53 reels were synced once, an hour apart, the newest 50 of them listed. */
+	const syncedReels = async () => {
+		const { publisher, store, channel } = setup();
+		channel("ig-1", "instagram");
+		const posts = Array.from({ length: 53 }, (_, i) => reel(i, i + 1));
+		fake.catalog.igMedia = posts;
+		await publisher.syncChannel("ig-1", { manual: true });
+		const resync = async (media: typeof posts) => {
+			fake.catalog.igMedia = media;
+			await publisher.syncChannel("ig-1", { manual: true });
+			return marked(analysisOf(store, "ig-1"));
+		};
+		return { posts, resync };
+	};
+
+	test("old posts standing at the front and in the middle of Instagram's list do not stop the marking", async () => {
+		const { posts, resync } = await syncedReels();
+		const deleted = posts[3]?.id as string;
+		const left = posts.filter((p) => p.id !== deleted);
+		expect(
+			await resync([
+				reel(90, 900),
+				reel(91, 901),
+				reel(92, 902),
+				...left.slice(0, 20),
+				reel(93, 800),
+				...left.slice(20),
+			]),
+		).toEqual([deleted]);
+	});
+
+	test("an old post moved into the last place of Instagram's list marks no live post behind the cut", async () => {
+		const { posts, resync } = await syncedReels();
+		expect(
+			await resync([...posts.slice(0, 49), reel(90, 900), ...posts.slice(49)]),
+		).toEqual([]);
+	});
+
+	test("an Instagram list cut short that runs oldest first marks nothing", async () => {
+		const { posts, resync } = await syncedReels();
+		// the newest three are what the cut takes, and they are live
+		expect(await resync(posts.toReversed())).toEqual([]);
+	});
+
+	test("TikTok's list of the newest 100 marks a recent video it stops naming", async () => {
+		const { publisher, store, channel } = setup();
+		channel("tt-1", "tiktok");
+		const videos = Array.from({ length: 104 }, (_, i) => ({
+			id: `70000000000001${String(i).padStart(5, "0")}`,
+			title: `Short ${i}`,
+			createdAt: Math.floor(clock.t / 1000) - (i + 1) * 3600,
+			views: 1,
+			likes: 0,
+			comments: 0,
+			shares: 0,
+		}));
+		fake.catalog.ttVideos = videos;
+		await publisher.syncChannel("tt-1", { manual: true });
+		const deleted = videos[3]?.id as string;
+		fake.catalog.ttVideos = videos.filter((v) => v.id !== deleted);
+		await publisher.syncChannel("tt-1", { manual: true });
+		expect(marked(analysisOf(store, "tt-1"))).toEqual([deleted]);
+	});
+
+	/** A channel with eight posts an hour apart, and syncs of it that the service answers with `named` and its own count. */
+	const syncedEight = async (platform: Channel["platform"]) => {
+		const { publisher, store, channel } = setup({
+			ttScopes: "user.info.basic,user.info.stats,video.upload,video.list",
+		});
+		channel("c-1", platform);
+		const count = (posts: number | undefined) => {
+			if (posts === undefined) {
+				delete fake.catalog.ytTotals;
+				delete fake.catalog.igUser;
+				delete fake.catalog.ttUser;
+				return;
+			}
+			fake.catalog.ytTotals = { views: 1, videos: posts };
+			fake.catalog.igUser = { follows: 1, media: posts };
+			fake.catalog.ttUser = { following: 1, likes: 1, videos: posts };
+		};
+		const catalog = {
+			youtube: () => fake.catalog.ytVideos,
+			instagram: () => fake.catalog.igMedia,
+			tiktok: () => fake.catalog.ttVideos,
+		}[platform] as () => { id: string }[];
+		const hours = Array.from({ length: 8 }, (_, i) => i + 1);
+		const posts: { id: string }[] =
+			platform === "youtube"
+				? hours.map((h) =>
+						yt(`vidEight0000${h}`, { publishedAt: ago(h * HOUR) }),
+					)
+				: platform === "instagram"
+					? hours.map((h) => reel(h, h))
+					: hours.map((h) => ({
+							id: `700000000000000000${h}`,
+							title: `Short ${h}`,
+							createdAt: Math.floor(clock.t / 1000) - h * 3600,
+							views: 1,
+							likes: 0,
+							comments: 0,
+							shares: 0,
+						}));
+		/** A post this computer sent three days ago that no list ever named. */
+		const record = () =>
+			store.saveRecord(published("c-1", platform, "17929999999"));
+		const sync = async (named: { id: string }[], counted?: number) => {
+			catalog().splice(0, Number.POSITIVE_INFINITY, ...named);
+			count(counted);
+			const { status } = await publisher.syncChannel("c-1", { manual: true });
+			expect(status).toBe("synced");
+			const analysis = analysisOf(store, "c-1");
+			return { rows: marked(analysis), posts: analysis?.missingPosts };
+		};
+		return { posts, record, sync, ids: posts.map((post) => post.id) };
+	};
+
+	test("a list without a next page is whole only when it holds as many posts as the service counts", () => {
+		expect(listIsWhole(true, 8, 8)).toBe(true);
+		// the service's count can leave out what its list holds (a private YouTube upload)
+		expect(listIsWhole(true, 8, 5)).toBe(true);
+		expect(listIsWhole(true, 7, 8)).toBe(false);
+		expect(listIsWhole(false, 50, 50)).toBe(false);
+		// an empty list is believed of a channel the service counts nothing in
+		expect(listIsWhole(true, 0, 0)).toBe(true);
+		expect(listIsWhole(true, 0, undefined)).toBe(false);
+		expect(listIsWhole(true, 1, undefined)).toBe(true);
+	});
+
+	for (const platform of ["youtube", "instagram", "tiktok"] as const) {
+		test(`${platform}: an empty answer marks no post, unless the service counts none`, async () => {
+			const { posts, record, sync, ids } = await syncedEight(platform);
+			const none = { rows: [], posts: undefined };
+			expect(await sync(posts, 8)).toEqual(none);
+			record();
+			expect(await sync([], 8)).toEqual(none);
+			// the count was not read either
+			expect(await sync([])).toEqual(none);
+			expect(await sync([], 0)).toEqual({
+				rows: ids,
+				posts: ["17929999999"],
+			});
+		});
+
+		test(`${platform}: an answer shorter than the service's count marks no post past its end`, async () => {
+			const { posts, sync, ids } = await syncedEight(platform);
+			await sync(posts, 8);
+			// six of the eight, and the newest but one is really gone
+			const short = posts.slice(0, 7).filter((_, i) => i !== 1);
+			const { rows } = await sync(short, 8);
+			expect(rows).toEqual(platform === "youtube" ? [] : [ids[1] as string]);
+			// the count agrees again: what the list lacks is gone
+			const whole = posts.filter((_, i) => i !== 1);
+			expect((await sync(whole, 7)).rows).toEqual([ids[1] as string]);
+		});
+	}
+
+	test("a published post that has no row is kept by its id once it is a day old and inside the reach, until a list names it", () => {
+		const recorded = [
+			{ postId: "deleted", sentAt: iso(NOW - DAY) },
+			{ postId: "young", sentAt: iso(NOW - DAY + 1) },
+			{ postId: "beyond", sentAt: day(5) },
+			{ postId: "named", sentAt: day(20) },
+			{ postId: "rowed", sentAt: day(20) },
+		];
+		const before = stored([row("rowed", day(20))]);
+		const first = merge(
+			before,
+			listed(["named"], Date.parse(day(5))),
+			recorded,
+		);
+		expect(first.missingPosts).toEqual(["deleted"]);
+		expect(marked(first)).toEqual(["rowed"]);
+		// kept when the list no longer reaches back to it, and a list that was not read changes nothing
+		const later = merge(first, listed([], Date.parse(day(29))), recorded);
+		expect(later.missingPosts).toEqual(["deleted"]);
+		expect(
+			merge(later, listed(["deleted"], 0, false), recorded).missingPosts,
+		).toEqual(["deleted"]);
+		const back = merge(later, listed(["deleted"], Date.parse(day(29))));
+		expect("missingPosts" in back).toBe(false);
+	});
+
+	const published = (
+		channelId: string,
+		platform: Channel["platform"],
+		postId: string,
+		over: Partial<PublishRecord> = {},
+	): PublishRecord => ({
+		id: `pub_${postId}`,
+		project: "",
+		channelId,
+		platform,
+		filename: "",
+		sha256: "",
+		bytes: 0,
+		title: postId,
+		privacy: "public",
+		status: "complete",
+		postId,
+		approval: "",
+		createdAt: ago(3 * DAY),
+		...over,
+	});
+
+	test("a sync judges YouTube records of every visibility by the time they went out", async () => {
+		const { publisher, store, channel } = setup();
+		channel("yt-1", "youtube");
+		for (const record of [
+			published("yt-1", "youtube", "vidPublic0001"),
+			published("yt-1", "youtube", "vidPrivate001", { privacy: "private" }),
+			published("yt-1", "youtube", "vidFailed0001", { status: "failed" }),
+			// made three days ago to go out an hour ago
+			published("yt-1", "youtube", "vidLater00001", {
+				publishAt: ago(HOUR),
+			}),
+		])
+			store.saveRecord(record);
+		fake.catalog.ytVideos = [yt("vidOther00001")];
+		await publisher.syncChannel("yt-1", { manual: true });
+		expect(analysisOf(store, "yt-1")?.missingPosts?.toSorted()).toEqual([
+			"vidPrivate001",
+			"vidPublic0001",
+		]);
+		fake.catalog.ytVideos.push(yt("vidPublic0001"));
+		await publisher.syncChannel("yt-1", { manual: true });
+		expect(analysisOf(store, "yt-1")?.missingPosts).toEqual(["vidPrivate001"]);
+	});
+
+	test("a sync judges only public records elsewhere, and a damaged record file does not fail it", async () => {
+		const { dir, publisher, store, channel } = setup();
+		channel("ig-1", "instagram");
+		store.saveRecord(published("ig-1", "instagram", "17920000001"));
+		store.saveRecord(
+			published("ig-1", "instagram", "17920000002", { privacy: "private" }),
+		);
+		fake.catalog.igMedia = [reel(1, 1)];
+		writeFileSync(join(dir, "publishing", "records", "broken.json"), "{");
+		const failed = await publisher.syncChannel("ig-1", { manual: true });
+		expect(failed.status).not.toBe("failed");
+		expect(analysisOf(store, "ig-1")?.missingPosts).toBeUndefined();
+		rmSync(join(dir, "publishing", "records", "broken.json"));
+		await publisher.syncChannel("ig-1", { manual: true });
+		expect(analysisOf(store, "ig-1")?.missingPosts).toEqual(["17920000001"]);
+	});
+
+	test("the 30-day cut keeps the listed ids, and a marked YouTube row it takes is listed by its id at the next sync", async () => {
+		const { publisher, store, channel } = setup();
+		channel("yt-1", "youtube");
+		for (const id of ["vidPublic0001", "vidNeverSeen1"])
+			store.saveRecord(published("yt-1", "youtube", id));
+		fake.catalog.ytVideos = [yt("vidPublic0001"), yt("vidOther00001")];
+		await publisher.syncChannel("yt-1", { manual: true });
+		fake.catalog.ytVideos = [yt("vidOther00001")];
+		await publisher.syncChannel("yt-1", { manual: true });
+		expect(marked(analysisOf(store, "yt-1"))).toEqual(["vidPublic0001"]);
+		clock.t += 31 * DAY;
+		publisher.expireStoredData(clock.t);
+		expect(analysisOf(store, "yt-1")?.videos).toEqual([]);
+		expect(analysisOf(store, "yt-1")?.missingPosts).toEqual(["vidNeverSeen1"]);
+		await publisher.syncChannel("yt-1", { manual: true });
+		expect(analysisOf(store, "yt-1")?.missingPosts?.toSorted()).toEqual([
+			"vidNeverSeen1",
+			"vidPublic0001",
+		]);
 	});
 });

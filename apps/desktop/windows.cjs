@@ -18,6 +18,14 @@ function projectKey(id) {
 	}
 }
 
+/**
+ * `value` as a second to open an editor at (#2865): a finite number from 0, else undefined. How late it may be is the web
+ * page's to say, which reads it from the address or the reopen (apps/web/src/shared/lib/editor-at.ts).
+ */
+function editorSeconds(value) {
+	return Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
 function dashboardHash(view, id) {
 	if (view === undefined && id === undefined) return "";
 	if ((view === "home" || view === "videos") && id === undefined)
@@ -110,9 +118,15 @@ class DesktopWindows {
 		);
 	}
 
-	openEditor(id) {
+	/** `at` opens the editor at that second (#2865); one that is out of range opens it as none would. */
+	openEditor(id, at) {
 		const key = projectKey(id);
-		return key ? this.#open(key, `#/p/${key}`) : Promise.resolve(false);
+		if (!key) return Promise.resolve(false);
+		const seconds = editorSeconds(at);
+		// a new window reads it from its address, an open one gets it with the reopen
+		const query =
+			seconds === undefined ? "" : `?at=${Math.round(seconds * 1000) / 1000}`;
+		return this.#open(key, `#/p/${key}${query}`, undefined, seconds);
 	}
 	showDashboard(view, id) {
 		const target = dashboardHash(view, id);
@@ -124,7 +138,7 @@ class DesktopWindows {
 					view === "assistant" ? id : undefined,
 				);
 	}
-	async #open(key, hash, assistantId) {
+	async #open(key, hash, assistantId, at) {
 		let entry = this.#entries.get(key);
 		const existing = !!entry;
 		if (!entry) {
@@ -142,7 +156,7 @@ class DesktopWindows {
 				await win.loadURL(target.href);
 			} else if (assistantId) this.revealAssistant(win, assistantId);
 		}
-		if (existing && key !== this.#dashboard) this.reopenEditor(win);
+		if (existing && key !== this.#dashboard) this.reopenEditor(win, at);
 		if (win.isDestroyed()) return false;
 		if (win.isMinimized()) win.restore();
 		win.show();

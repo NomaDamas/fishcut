@@ -157,6 +157,7 @@ import { importLookup, resolveLookup } from "./project-lut.ts";
 import type { PosterState } from "./project-posters.ts";
 import { providerRoute } from "./provider-routes.ts";
 import { channelSyncRoute } from "./publishing/channel-sync.ts";
+import { postCaptionsRoute } from "./publishing/post-captions.ts";
 import { postWordsRoute } from "./publishing/post-words.ts";
 import { scheduleRoute } from "./publishing/publish-schedule.ts";
 import {
@@ -174,6 +175,7 @@ import { browseRoute } from "./reference-browse.ts";
 import { referenceRecord } from "./reference-record.ts";
 import { linkHash, shelfRoute } from "./reference-shelf.ts";
 import { remoteForbidden, tailnetOnly } from "./remote-access.ts";
+import { type RenderCacheRequest, renderCacheRequest } from "./render-cache.ts";
 import type { RouteContext } from "./route-context.ts";
 import {
 	type Body,
@@ -740,6 +742,30 @@ async function dispatch(
 		path.every((p, i) => p === "*" || p === parts[i]);
 
 	if (is("GET", "health")) return Response.json(ctx.health());
+	if (is("POST", "api", "render", "cache")) {
+		if (!thisComputer) throw remoteForbidden("render cache");
+		const body = (await parseBody(
+			req,
+			256 * 1024 * 1024,
+		)) as unknown as RenderCacheRequest;
+		const validOperation =
+			body &&
+			(["reserve", "publish", "cancel", "render_solid"] as const).includes(
+				body.op,
+			);
+		const needsKey = body?.op !== "render_solid";
+		if (
+			!validOperation ||
+			(needsKey && (typeof body.key !== "object" || body.key === null))
+		)
+			throw apiError(
+				400,
+				"bad_request",
+				"render cache operation and key are required",
+			);
+		const answer = await renderCacheRequest(ctx.renderWorker, body);
+		return Response.json(answer, { headers: { "cache-control": "no-store" } });
+	}
 	const shellRefusal = agentShellRefusal(req, parts);
 	if (shellRefusal) throw shellRefusal;
 	if (parts.join("/") === "api/agent/permission-mode") {
@@ -1036,6 +1062,15 @@ async function dispatch(
 			local,
 		);
 		if (words !== undefined) return ok(words as { [key: string]: Json });
+		const captions = postCaptionsRoute(
+			method,
+			parts,
+			url.searchParams,
+			ctx.publishing,
+			ctx.projects,
+			thisComputer && !remote,
+		);
+		if (captions !== undefined) return ok(captions as { [key: string]: Json });
 		const published = await publishingRoute(
 			method,
 			parts,

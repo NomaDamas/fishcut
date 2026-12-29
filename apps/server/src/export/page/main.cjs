@@ -8,7 +8,9 @@
 // When stdin closes (the worker died or cancelled), ffmpeg is killed and the app exits.
 const { app, BrowserWindow, ipcMain } = require("electron");
 const { spawn } = require("node:child_process");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
+const net = require("node:net");
 const path = require("node:path");
 const { writeFrame } = require("./write-frame.cjs");
 
@@ -22,6 +24,26 @@ const enc = job.encoder;
 let ffmpeg = null;
 let ffmpegDone = null;
 let ffmpegErr = "";
+let renderCacheSocket;
+let renderCacheConnecting;
+let renderCacheBuffer = Buffer.alloc(0);
+let renderCacheRequestId = 1;
+const renderCachePending = new Map();
+const nativeFileHandoffs = new Set();
+const nativeFileHandoffRoots = new Set();
+
+function discardNativeHandoffRoot(root) {
+	nativeFileHandoffRoots.delete(root);
+	fs.rmSync(root, { force: true, recursive: true });
+}
+
+function discardNativeHandoffs() {
+	for (const root of nativeFileHandoffRoots)
+		fs.rmSync(root, { force: true, recursive: true });
+	nativeFileHandoffRoots.clear();
+}
+
+process.on("exit", discardNativeHandoffs);
 
 function say(line) {
 	process.stdout.write(`${JSON.stringify({ fc: line.event, ...line })}\n`);
@@ -43,6 +65,111 @@ function describe(e) {
 /** What ffmpeg said, short enough for an error. */
 const encoderSaid = () =>
 	ffmpegErr.trim().split("\n").slice(-5).join(" | ").slice(-1000);
+
+function renderCacheKey() {
+	return job.page.render_cache?.socket;
+}
+
+function onRenderCacheData(chunk) {
+	renderCacheBuffer = Buffer.concat([renderCacheBuffer, chunk]);
+	while (renderCacheBuffer.length >= 12) {
+		const headerLength = renderCacheBuffer.readUInt32BE(0);
+		const payloadLength = Number(renderCacheBuffer.readBigUInt64BE(4));
+		if (headerLength > 1 << 20 || payloadLength > 256 << 20) {
+			const error = new Error("render cache response is too large");
+			for (const pending of renderCachePending.values()) pending.reject(error);
+			renderCachePending.clear();
+			renderCacheSocket?.destroy(error);
+			return;
+		}
+		const total = 12 + headerLength + payloadLength;
+		if (renderCacheBuffer.length < total) return;
+		const header = JSON.parse(
+			renderCacheBuffer.subarray(12, 12 + headerLength).toString("utf8"),
+		);
+		const payload = renderCacheBuffer.subarray(12 + headerLength, total);
+		renderCacheBuffer = renderCacheBuffer.subarray(total);
+		const pending = renderCachePending.get(header.request_id);
+		if (!pending) continue;
+		renderCachePending.delete(header.request_id);
+		pending.resolve({ header, payload });
+	}
+}
+
+function connectRenderCache() {
+	const socketPath = renderCacheKey();
+	if (!socketPath) return Promise.reject(new Error("render cache is disabled"));
+	if (renderCacheSocket && !renderCacheSocket.destroyed)
+		return Promise.resolve(renderCacheSocket);
+	if (renderCacheConnecting) return renderCacheConnecting;
+	renderCacheConnecting = new Promise((resolve, reject) => {
+		const socket = net.createConnection(socketPath);
+		const fail = (error) => {
+			renderCacheConnecting = undefined;
+			socket.destroy();
+			reject(error);
+		};
+		socket.once("connect", () => {
+			renderCacheConnecting = undefined;
+			renderCacheSocket = socket;
+			socket.on("data", onRenderCacheData);
+			socket.on("error", (error) => {
+				for (const pending of renderCachePending.values())
+					pending.reject(error);
+				renderCachePending.clear();
+			});
+			socket.on("close", () => {
+				renderCacheSocket = undefined;
+			});
+			resolve(socket);
+		});
+		socket.once("error", fail);
+	});
+	return renderCacheConnecting;
+}
+
+async function renderCacheRequest(
+	op,
+	key,
+	payload = Buffer.alloc(0),
+	rasterPlan,
+	rasterOutputPath,
+) {
+	try {
+		const socket = await connectRenderCache();
+		const request_id = renderCacheRequestId++;
+		const header = Buffer.from(
+			JSON.stringify({
+				version: 1,
+				request_id,
+				op,
+				key: key ?? null,
+				...(rasterPlan ? { raster_plan: rasterPlan } : {}),
+				...(rasterOutputPath ? { raster_output_path: rasterOutputPath } : {}),
+			}),
+		);
+		const frame = Buffer.alloc(12 + header.length + payload.length);
+		frame.writeUInt32BE(header.length, 0);
+		frame.writeBigUInt64BE(BigInt(payload.length), 4);
+		header.copy(frame, 12);
+		payload.copy(frame, 12 + header.length);
+		const response = new Promise((resolve, reject) =>
+			renderCachePending.set(request_id, { resolve, reject }),
+		);
+		socket.write(frame);
+		return await Promise.race([
+			response,
+			new Promise((resolve) =>
+				setTimeout(
+					() => resolve(undefined),
+					["render_solid", "render_solid_file"].includes(op) ? 10_000 : 1_000,
+				),
+			),
+		]);
+	} catch {
+		return undefined;
+	}
+}
 
 /** A failure of one step, in the parts the job record keeps. */
 function failed(step, message, details = {}) {
@@ -239,6 +366,113 @@ ipcMain.handle("frame", (_e, rgba) =>
 		? Promise.reject(new Error(`ffmpeg is not running: ${encoderSaid()}`))
 		: writeFrame(ffmpeg.stdin, rgba),
 );
+ipcMain.handle("cacheReserve", async (_e, key) => {
+	const response = await renderCacheRequest("reserve", key);
+	if (!response) return undefined;
+	return {
+		...response.header,
+		...(response.payload.length > 0
+			? { payload: new Uint8Array(response.payload) }
+			: {}),
+	};
+});
+ipcMain.handle("cachePublish", async (_e, key, rgba) => {
+	const response = await renderCacheRequest("publish", key, Buffer.from(rgba));
+	return response?.header;
+});
+ipcMain.handle("cacheCancel", async (_e, key) => {
+	const response = await renderCacheRequest("cancel", key);
+	return Boolean(response);
+});
+ipcMain.handle("renderSolid", async (_e, plan) => {
+	const response = await renderCacheRequest(
+		"render_solid",
+		null,
+		Buffer.alloc(0),
+		plan,
+	);
+	if (!response) return undefined;
+	return {
+		...response.header,
+		...(response.payload.length > 0
+			? { payload: new Uint8Array(response.payload) }
+			: {}),
+	};
+});
+ipcMain.handle("renderSolidFile", async (_e, plan) => {
+	const handoffDir = job.page.native_handoff_dir;
+	if (typeof handoffDir !== "string" || !path.isAbsolute(handoffDir))
+		return {
+			status: "fallback",
+			error: "native handoff directory is unavailable",
+		};
+	fs.mkdirSync(handoffDir, { recursive: true });
+	const root = fs.mkdtempSync(path.join(handoffDir, "frame-"));
+	nativeFileHandoffRoots.add(root);
+	const outputPath = path.join(root, "frame.rgba");
+	const response = await renderCacheRequest(
+		"render_solid_file",
+		null,
+		Buffer.alloc(0),
+		plan,
+		outputPath,
+	);
+	if (!response) {
+		discardNativeHandoffRoot(root);
+		return undefined;
+	}
+	if (response.header.status !== "rendered") {
+		discardNativeHandoffRoot(root);
+		return { ...response.header };
+	}
+	nativeFileHandoffs.add(outputPath);
+	return { ...response.header, payload_path: outputPath };
+});
+ipcMain.handle("frameFile", async (_e, file) => {
+	if (!ffmpeg || ffmpeg.exitCode !== null)
+		throw new Error(`ffmpeg is not running: ${encoderSaid()}`);
+	const source = fs.createReadStream(file);
+	try {
+		for await (const chunk of source) {
+			await new Promise((resolve, reject) => {
+				const fail = (error) => {
+					ffmpeg.stdin.off("error", fail);
+					reject(error);
+				};
+				ffmpeg.stdin.once("error", fail);
+				try {
+					ffmpeg.stdin.write(chunk, (error) => {
+						ffmpeg.stdin.off("error", fail);
+						if (error) reject(error);
+						else resolve();
+					});
+				} catch (error) {
+					ffmpeg.stdin.off("error", fail);
+					reject(error);
+				}
+			});
+		}
+	} finally {
+		source.destroy();
+		if (nativeFileHandoffs.delete(file))
+			discardNativeHandoffRoot(path.dirname(file));
+	}
+});
+ipcMain.handle("hashFile", async (_e, file) => {
+	const hash = createHash("sha256");
+	const source = fs.createReadStream(file);
+	try {
+		for await (const chunk of source) hash.update(chunk);
+		return hash.digest("hex");
+	} finally {
+		source.destroy();
+	}
+});
+ipcMain.handle("discardFile", (_e, file) => {
+	if (!nativeFileHandoffs.delete(file)) return false;
+	discardNativeHandoffRoot(path.dirname(file));
+	return true;
+});
 ipcMain.on("progress", (_e, done, total) =>
 	say({ event: "progress", done, total }),
 );

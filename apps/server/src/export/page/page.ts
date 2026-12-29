@@ -17,9 +17,16 @@ import {
 	type Lut3D,
 	loadLut,
 	type Mp4Track,
+	pictureRequests,
+	pixelParityMetrics,
+	prerenderIdentity,
 	RangeReader,
+	removeFullyCoveredClips,
+	renderBackendForNativePlan,
 	type SampleReader,
+	type SolidRasterPlan,
 	type SourceName,
+	solidRasterPlan,
 	stackedAlphaAsync,
 	type WebCodecsDeps,
 	WebCodecsFrameSource,
@@ -30,6 +37,7 @@ import {
 	boundsOf,
 	canvasMeasure,
 	type FramePlan,
+	hashPlan,
 	Planner,
 	scalePlan,
 	segmentBoxes,
@@ -38,6 +46,7 @@ import {
 } from "@fishcut/core/planner";
 import type { ErrorBody } from "@fishcut/core/protocol";
 import { failureOf } from "@fishcut/core/protocol/failure";
+import { frameBufferOf, type RenderCachePayload } from "./cache-payload.ts";
 import { plainError } from "./plain-error.ts";
 import { preparePictures, streamKey } from "./prepare.ts";
 
@@ -73,11 +82,30 @@ export interface PageJob {
 	 *  this size (`scalePlan`), so the frames come out at the density of an export larger than the document (#2207). */
 	size?: { width: number; height: number };
 	mode: "export" | "preview";
+	/** Experimental native video decoder. Chromium remains the default until the decoder proves equivalent. */
+	native_video?: boolean;
+	/** Optional measured quality gate for native file handoff. */
+	native_validation?: { min_psnr_db: number; max_mean_abs: number };
+	/** Daemon-owned temporary directory for native frame files. */
+	native_handoff_dir?: string;
 	/** Return where each segment landed on every drawn frame (`frames.render`). */
 	boxes?: boolean;
 	/** Keep transparency (HEVC 알파): a clear canvas, no background fill. */
 	alpha?: boolean;
 	faults?: PageFaults;
+	render_cache?: {
+		socket: string;
+		document_revision: string;
+		font_fingerprint: string;
+		lut_fingerprint: string;
+		clip_fingerprint: string;
+		effect_fingerprint: string;
+		keyframe_fingerprint: string;
+		global_settings_fingerprint: string;
+		coverage_fingerprint: string;
+		renderer_version: string;
+		backend: string;
+	};
 }
 
 /** The upright rectangle around one drawn segment, whole canvas px (the preview's selection box). */
@@ -95,6 +123,29 @@ export interface PageResult {
 	frames: number;
 	ms: number;
 	decoders: Record<string, string>;
+	/** Native raster capability usage. A selected frame has passed Chromium pixel validation. */
+	native: {
+		attempted: number;
+		rendered: number;
+		fallback: number;
+		selected: number;
+		validation_matches: number;
+		validation_mismatches: number;
+		reader_sessions_created: number;
+		reader_sessions_reused: number;
+		reader_frames_decoded: number;
+		reader_frames_skipped: number;
+		reader_seeks: number;
+		fallback_reasons: Record<string, number>;
+		validation_min_psnr_db: number | null;
+		validation_max_mean_abs: number;
+		validation_raw_mismatches: number;
+		validation_tolerated_matches: number;
+		validation_max_mean_abs_channels: [number, number, number, number];
+		validation_first_browser_rgba: number[] | null;
+		validation_first_native_rgba: number[] | null;
+		file_handoffs: number;
+	};
 	/** Colour lookups the host resolved but could not decode: those 조각 are drawn without the filter. */
 	unreadable_luts: { path: string; reason: string }[];
 	/** Where the frame loop spent its time, in ms (#1305): waiting for pictures (decode), drawing, reading the canvas back, and handing frames to ffmpeg (which also waits while the encoder is behind). */
@@ -108,9 +159,101 @@ interface Host {
 	readRange(path: string, from: number, to: number): Promise<Uint8Array>;
 	size(path: string): Promise<number>;
 	frame(rgba: ArrayBuffer): Promise<void>;
+	frameFile?(file: string): Promise<void>;
+	hashFile?(file: string): Promise<string>;
+	discardFile?(file: string): Promise<boolean>;
+	cacheReserve?(key: RenderCacheKey): Promise<RenderCacheHit | undefined>;
+	cachePublish?(key: RenderCacheKey, rgba: ArrayBuffer): Promise<boolean>;
+	cacheCancel?(key: RenderCacheKey): Promise<boolean>;
+	renderSolid?(plan: SolidRasterPlan): Promise<RenderCacheHit | undefined>;
+	renderSolidFile?(plan: SolidRasterPlan): Promise<RenderCacheHit | undefined>;
 	progress(done: number, total: number): void;
 }
 const host = (window as unknown as { fishcutHost: Host }).fishcutHost;
+
+export interface RenderCacheKey {
+	document_revision: string;
+	plan_hash: string;
+	frame: number;
+	source_fingerprint: string;
+	font_fingerprint: string;
+	lut_fingerprint: string;
+	clip_fingerprint: string;
+	effect_fingerprint: string;
+	keyframe_fingerprint: string;
+	global_settings_fingerprint: string;
+	coverage_fingerprint: string;
+	draw_width: number;
+	draw_height: number;
+	fps: string;
+	color_mode: string;
+	alpha_mode: string;
+	renderer_version: string;
+	backend: string;
+}
+
+function sourceFingerprint(doc: VideoDocument, plan: FramePlan): string {
+	const assets = new Map(doc.assets.map((asset) => [asset.id, asset]));
+	return JSON.stringify(
+		[...new Set(pictureRequests(plan).map(({ source }) => source))]
+			.sort()
+			.map((id) => {
+				const asset = assets.get(id);
+				return [
+					id,
+					asset?.source?.root,
+					asset?.source?.path,
+					asset?.source?.sha256,
+				];
+			}),
+	);
+}
+
+export interface RenderCacheHit {
+	status: string;
+	cache_hit: boolean;
+	error?: string;
+	payload?: RenderCachePayload;
+	payload_path?: string;
+	video_reader?: {
+		sessions_created: number;
+		sessions_reused: number;
+		frames_decoded: number;
+		frames_skipped: number;
+		seeks: number;
+	};
+}
+
+const NATIVE_FILE_READ_RANGE = 64 * 1024 * 1024;
+
+async function readNativeRgbaFile(
+	host: Pick<Host, "size" | "readRange">,
+	path: string,
+	expectedBytes: number,
+): Promise<Uint8Array | undefined> {
+	if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0)
+		return undefined;
+	const size = await host.size(path);
+	if (size !== expectedBytes) return undefined;
+	const output = new Uint8Array(size);
+	for (let from = 0; from < size; from += NATIVE_FILE_READ_RANGE) {
+		const to = Math.min(size, from + NATIVE_FILE_READ_RANGE) - 1;
+		const chunk = await host.readRange(path, from, to);
+		if (chunk.byteLength !== to - from + 1) return undefined;
+		output.set(chunk, from);
+	}
+	return output;
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+	const digest = await crypto.subtle.digest(
+		"SHA-256",
+		bytes as unknown as BufferSource,
+	);
+	return [...new Uint8Array(digest)]
+		.map((byte) => byte.toString(16).padStart(2, "0"))
+		.join("");
+}
 
 /** A sample is the one shown at source time t when it starts at most this much after t (rounding of µs times). */
 const SLOP_US = 1000;
@@ -455,11 +598,79 @@ async function run(): Promise<PageResult> {
 	const t0 = performance.now();
 	let done = 0;
 	const stages = { decode: 0, draw: 0, readback: 0, encode: 0 };
+	const native: PageResult["native"] = {
+		attempted: 0,
+		rendered: 0,
+		fallback: 0,
+		selected: 0,
+		validation_matches: 0,
+		validation_mismatches: 0,
+		reader_sessions_created: 0,
+		reader_sessions_reused: 0,
+		reader_frames_decoded: 0,
+		reader_frames_skipped: 0,
+		reader_seeks: 0,
+		fallback_reasons: {},
+		validation_min_psnr_db: null,
+		validation_max_mean_abs: 0,
+		validation_raw_mismatches: 0,
+		validation_tolerated_matches: 0,
+		validation_max_mean_abs_channels: [0, 0, 0, 0],
+		validation_first_browser_rgba: null,
+		validation_first_native_rgba: null,
+		file_handoffs: 0,
+	};
 	// The loop can have two writes in transit and the next canvas readback in hand. Allow that
 	// Keep a few RGBA buffers in flight so the renderer can draw/read the next frame while FFmpeg consumes the pipe.
 	// Cap memory at 48 MiB and keep 4K surfaces at depth 1 to avoid swapping.
 	const limit = 3 * W * H * 4 <= 48 * 1024 * 1024 ? 3 : 1;
+	const nativeIpcSafe = W * H * 4 <= 16 * 1024 * 1024;
 	const handoffs: Promise<{ ok: true } | { ok: false; error: unknown }>[] = [];
+	let activeCacheKey: RenderCacheKey | undefined;
+	let activeCacheLeader = false;
+	let activeCachePublished = false;
+	const cancelActiveCache = async () => {
+		if (
+			activeCacheLeader &&
+			!activeCachePublished &&
+			activeCacheKey &&
+			host.cacheCancel
+		) {
+			try {
+				await host.cacheCancel(activeCacheKey);
+			} catch {
+				// Cache cleanup is best effort and must not replace the Chromium fallback.
+			}
+		}
+		activeCacheKey = undefined;
+		activeCacheLeader = false;
+		activeCachePublished = false;
+	};
+	const queueFrame = async (rgba: ArrayBuffer) => {
+		if (handoffs.length === limit) await finishHandoff();
+		handoffs.push(
+			host.frame(rgba).then(
+				() => ({ ok: true as const }),
+				(error: unknown) => ({ ok: false as const, error }),
+			),
+		);
+		return Promise.resolve();
+	};
+	const handoffFile = async (file: string): Promise<boolean> => {
+		if (!host.frameFile) return false;
+		const started = performance.now();
+		try {
+			await host.frameFile(file);
+			stages.encode += performance.now() - started;
+			done++;
+			host.progress(done, job.frames.length);
+			return true;
+		} catch {
+			stages.encode += performance.now() - started;
+			return false;
+		}
+	};
+	const nativeSolidValidated = new Set<string>();
 	const finishHandoff = async () => {
 		const handoff = handoffs.shift();
 		if (!handoff) return;
@@ -488,6 +699,109 @@ async function run(): Promise<PageResult> {
 					}),
 				);
 			const plan = job.size ? scalePlan(planned, W, H) : planned;
+			const renderPlan = removeFullyCoveredClips(plan).plan;
+			const prerender = prerenderIdentity(plan);
+			const nativePlan = solidRasterPlan(renderPlan, {
+				imagePath: (source) =>
+					job.sources[source]?.kind === "image"
+						? job.sources[source]?.file
+						: undefined,
+				videoPath: (source) =>
+					job.native_video === true && job.sources[source]?.kind === "video"
+						? job.sources[source]?.file
+						: undefined,
+			});
+			const nativeValidationKey = nativePlan
+				? JSON.stringify(nativePlan)
+				: undefined;
+			// Exact native pixels and Chromium fallback pixels share the same cache contract.
+			// An unvalidated native candidate is never published under a native identity.
+			const cacheKey = job.render_cache
+				? {
+						document_revision: job.render_cache.document_revision,
+						plan_hash: hashPlan(renderPlan),
+						frame: k,
+						source_fingerprint: sourceFingerprint(job.doc, plan),
+						font_fingerprint: job.render_cache.font_fingerprint,
+						lut_fingerprint: job.render_cache.lut_fingerprint,
+						...prerender,
+						draw_width: W,
+						draw_height: H,
+						fps: `${job.doc.canvas.fps.num}/${job.doc.canvas.fps.den}`,
+						color_mode: "bt709",
+						alpha_mode: alpha ? "rgba" : "opaque",
+						renderer_version: job.render_cache.renderer_version,
+						backend: renderBackendForNativePlan(false),
+					}
+				: undefined;
+			const cached =
+				cacheKey && host.cacheReserve
+					? await host.cacheReserve(cacheKey)
+					: undefined;
+			activeCacheKey = cacheKey;
+			activeCacheLeader = Boolean(
+				cached && cached.status === "leader" && !cached.cache_hit,
+			);
+			activeCachePublished = false;
+			if (cached?.cache_hit && cached.payload) {
+				const cachedBuffer = frameBufferOf(cached.payload);
+				if (cachedBuffer.byteLength === W * H * 4) {
+					await queueFrame(cachedBuffer);
+					await cancelActiveCache();
+					continue;
+				}
+			}
+			let nativeResult: RenderCacheHit | undefined;
+			let nativeSkipped = false;
+			if (nativePlan && host.renderSolid) {
+				native.attempted++;
+				if (!nativeIpcSafe) {
+					if (host.renderSolidFile)
+						nativeResult = await host.renderSolidFile(nativePlan);
+					else {
+						nativeSkipped = true;
+						native.fallback++;
+						native.fallback_reasons.native_ipc_payload_too_large =
+							(native.fallback_reasons.native_ipc_payload_too_large ?? 0) + 1;
+					}
+				} else nativeResult = await host.renderSolid(nativePlan);
+				const reader = nativeResult?.video_reader;
+				if (reader) {
+					native.reader_sessions_created = reader.sessions_created;
+					native.reader_sessions_reused = reader.sessions_reused;
+					native.reader_frames_decoded = reader.frames_decoded;
+					native.reader_frames_skipped = reader.frames_skipped;
+					native.reader_seeks = reader.seeks;
+				}
+			}
+			if (nativePlan && host.renderSolid && !nativeSkipped) {
+				if (
+					nativeResult?.status === "rendered" &&
+					(nativeResult.payload || nativeResult.payload_path)
+				)
+					native.rendered++;
+				else {
+					native.fallback++;
+					const reason =
+						nativeResult?.error ?? nativeResult?.status ?? "missing_result";
+					native.fallback_reasons[reason] =
+						(native.fallback_reasons[reason] ?? 0) + 1;
+				}
+			}
+			const nativeBuffer =
+				nativeResult?.status === "rendered" && nativeResult.payload
+					? frameBufferOf(nativeResult.payload)
+					: undefined;
+			if (
+				nativeBuffer &&
+				nativeValidationKey &&
+				nativeSolidValidated.has(nativeValidationKey)
+			) {
+				if (cacheKey && host.cachePublish)
+					await host.cachePublish(cacheKey, nativeBuffer);
+				await queueFrame(nativeBuffer);
+				continue;
+			}
 			const a = performance.now();
 			const pictures = await preparePictures(
 				plan,
@@ -502,18 +816,108 @@ async function run(): Promise<PageResult> {
 			stages.decode += b - a;
 			stages.draw += c - b;
 			stages.readback += d - c;
-			if (handoffs.length === limit) await finishHandoff();
+			let outputBuffer = px.data.buffer as ArrayBuffer;
+			let nativeFilePixels: Uint8Array | undefined;
+			if (nativeResult?.status === "rendered" && nativeResult.payload_path) {
+				if (job.native_validation) {
+					try {
+						nativeFilePixels = await readNativeRgbaFile(
+							host,
+							nativeResult.payload_path,
+							W * H * 4,
+						);
+					} catch {
+						nativeFilePixels = undefined;
+					}
+					if (!nativeFilePixels) {
+						native.fallback++;
+						native.fallback_reasons.native_file_payload_invalid =
+							(native.fallback_reasons.native_file_payload_invalid ?? 0) + 1;
+						if (host.discardFile)
+							await host.discardFile(nativeResult.payload_path);
+					}
+				}
+			}
+			const nativePixels = nativeBuffer ?? nativeFilePixels;
+			if (
+				nativeResult?.status === "rendered" &&
+				nativeResult.payload_path &&
+				!job.native_validation &&
+				nativeValidationKey
+			) {
+				let nativeHash: string | undefined;
+				if (host.hashFile) {
+					try {
+						nativeHash = await host.hashFile(nativeResult.payload_path);
+					} catch {
+						native.fallback_reasons.native_file_hash_failed =
+							(native.fallback_reasons.native_file_hash_failed ?? 0) + 1;
+					}
+				}
+				const browserHash = await sha256Hex(new Uint8Array(px.data.buffer));
+				if (nativeHash === browserHash && host.frameFile) {
+					native.validation_matches++;
+					nativeSolidValidated.add(nativeValidationKey);
+					if (await handoffFile(nativeResult.payload_path)) {
+						native.file_handoffs++;
+						native.selected++;
+						continue;
+					}
+					if (host.discardFile)
+						await host.discardFile(nativeResult.payload_path);
+				}
+				native.validation_mismatches++;
+				native.fallback_reasons.native_file_hash_mismatch =
+					(native.fallback_reasons.native_file_hash_mismatch ?? 0) + 1;
+				if (host.discardFile) await host.discardFile(nativeResult.payload_path);
+			}
+			if (nativePixels && nativeValidationKey) {
+				const browser = new Uint8Array(px.data.buffer);
+				const nativeBytes = new Uint8Array(nativePixels);
+				const parity = pixelParityMetrics(browser, nativeBytes);
+				native.validation_min_psnr_db =
+					native.validation_min_psnr_db === null
+						? parity.psnr_db
+						: Math.min(native.validation_min_psnr_db, parity.psnr_db);
+				native.validation_max_mean_abs = Math.max(
+					native.validation_max_mean_abs,
+					parity.mean_abs,
+				);
+				const accepted = parity.equal;
+				if (accepted) {
+					nativeSolidValidated.add(nativeValidationKey);
+					if (parity.equal) native.validation_matches++;
+					else native.validation_tolerated_matches++;
+					if (nativeResult?.payload_path && host.frameFile) {
+						if (await handoffFile(nativeResult.payload_path)) {
+							native.file_handoffs++;
+							native.selected++;
+							continue;
+						}
+						if (host.discardFile)
+							await host.discardFile(nativeResult.payload_path);
+					}
+					outputBuffer =
+						nativeBuffer ?? nativeFilePixels?.slice().buffer ?? outputBuffer;
+					native.selected++;
+				} else {
+					native.validation_raw_mismatches++;
+					native.validation_mismatches++;
+					if (nativeResult?.payload_path && host.discardFile)
+						await host.discardFile(nativeResult.payload_path);
+				}
+			}
+			if (cacheKey && host.cachePublish) {
+				activeCachePublished = await host.cachePublish(cacheKey, outputBuffer);
+			}
 			const dispatch = performance.now();
-			handoffs.push(
-				host.frame(px.data.buffer as ArrayBuffer).then(
-					() => ({ ok: true as const }),
-					(error: unknown) => ({ ok: false as const, error }),
-				),
-			);
+			await queueFrame(outputBuffer);
 			stages.encode += performance.now() - dispatch;
+			await cancelActiveCache();
 		}
 		while (handoffs.length) await finishHandoff();
 	} finally {
+		await cancelActiveCache();
 		streams.closeAll();
 	}
 	return {
@@ -521,6 +925,7 @@ async function run(): Promise<PageResult> {
 		frames: done,
 		ms: Math.round(performance.now() - t0),
 		decoders: { ...streams.decoders },
+		native,
 		unreadable_luts: unreadableLuts,
 		stages: {
 			decode: Math.round(stages.decode),

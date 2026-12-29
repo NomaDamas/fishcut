@@ -75,11 +75,7 @@
 		},
 		{
 			"id": "reference-analyze",
-			"label": "analyse a reference into 편집점 and 전사 notes on its own time, listed and seekable (#904)"
-		},
-		{
-			"id": "reference-rea-video",
-			"label": "analyse a reference with the rea-video model: 편집점 notes, its 분석 묶음 in the project, 곡 인식, 폰트 식별 and 전체 분석 only when chosen (paid calls confirmed), and 판독 of the 분석 묶음 (#1220)"
+			"label": "analyse a reference into 편집점 and 전사 notes on its own time (the CLI and the AI 작업실); the panel lists them with their 노트 종류, and pressing one opens 같이 보기 at that time (#904, #2543)"
 		},
 		{
 			"id": "project-bundle",
@@ -87,11 +83,11 @@
 		},
 		{
 			"id": "reference-download",
-			"label": "download the video behind a pasted link into the project as a reference, keeping its title, length, uploader, channel, upload date, views, link and tool version, under a rights notice, stoppable while it runs (#904)"
+			"label": "download the video behind a pasted link into the project as a reference, keeping its title, length, uploader, channel, upload date, views, link and tool version, under a rights notice, stoppable while it runs (#904); a video started with another person's template shows the template's source and downloads it the same way, only when asked (#2543)"
 		},
 		{
-			"id": "reference-separate",
-			"label": "separate a reference's sound into 말소리 and 배경음 with a local model, play each part, and mark 효과음 후보 times as notes on the reference (#904)"
+			"id": "reference-open-in-analysis",
+			"label": "영상 분석에서 열기: the analysis of a reference's link, opened when there is one and made when there is none (`create --analysis` of the CLI, the same `POST /api/projects`); the screen sends the link as its first request (#2543)"
 		},
 		{
 			"id": "start-template-card",
@@ -119,11 +115,7 @@
 		},
 		{
 			"id": "reference-span",
-			"label": "add, edit and remove a span note (구간 노트) with a hypothesis on a reference (#904)"
-		},
-		{
-			"id": "reference-span-compare",
-			"label": "compare a reference span with the same length of the timeline, two players in sync with the hypothesis (구간 비교, #904)"
+			"label": "add, edit and remove a span note (구간 노트) with a hypothesis on a reference: the CLI does all three, the panel shows both its ends, opens it at its start and removes it (#904, #2543)"
 		},
 		{
 			"id": "cuts-suggest",

@@ -1,0 +1,28 @@
+/* The slider over a drawing (#2865): what is under it is the caller's, and every value is a token from tokens.css. */
+.slider,
+.control {
+	position: absolute;
+	inset: 0;
+}
+
+.slider {
+	border-radius: var(--r-sm);
+}
+
+/* sideways is the slider's, up and down the page's */
+.control {
+	cursor: default;
+	touch-action: pan-y;
+	user-select: none;
+}
+
+.thumb {
+	width: 1px;
+	height: 100%;
+}
+
+/* the mark is a hair wide, so the ring stands around the whole line it moves on */
+.slider:has(input:focus-visible) {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+}

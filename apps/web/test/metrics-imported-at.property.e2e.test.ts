@@ -102,7 +102,7 @@ browserTest(
 			browser = await openBrowser({ outDir: join(tmp, "screens") });
 			const { page } = browser;
 			let response = buildPublishingMetricsRead(accounts, records, readings);
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: response }),
 			);
 			await page.goto(await daemon.launchUrl());

@@ -123,6 +123,11 @@ import {
 	parsePublicOrigin,
 	writeRemoteMode,
 } from "./remote-mode.ts";
+import {
+	RenderWorkerSocketBridge,
+	RustRenderWorker,
+	renderWorkerCommand,
+} from "./render-engine.ts";
 import { restyleJobTypes } from "./restyle-jobs.ts";
 import {
 	presenceEventFeed,
@@ -195,6 +200,8 @@ export interface DaemonOptions {
 	readonly tailnet?: TailnetLookup;
 	/** How a model connection signs in at its service (#2590); default Pi's own way. Tests give their own. */
 	readonly piConnections?: PiConnectionDeps;
+	/** Optional packaged Rust worker command. When absent, Chromium remains the render path. */
+	readonly renderWorkerCommand?: readonly string[];
 }
 
 /**
@@ -286,6 +293,10 @@ export class Daemon {
 	/** 사진과 영상 검색: search, previews and the recent results `visual_search.fetch` reads (visual-search.ts). */
 	readonly visualSearch: VisualSearchService;
 	readonly giphy: GiphyProduction;
+	/** One Rust worker per daemon, never one process per render. */
+	readonly renderWorker?: RustRenderWorker;
+	/** Unix socket bridge used by export workers and browser preview requests. */
+	readonly renderWorkerBridge?: RenderWorkerSocketBridge;
 	readonly referenceDiscovery: ReferenceDiscoveryService;
 	/** The tailnet devices that reached the remote address and the switch of each one's AI 작업실 (#2155). */
 	readonly tailnetDevices: TailnetDevices;
@@ -352,6 +363,18 @@ export class Daemon {
 		this.socketPath = resolve(
 			options.socket ?? join(this.dataDir, "daemon.sock"),
 		);
+		const renderCommand = options.renderWorkerCommand ?? renderWorkerCommand();
+		this.renderWorker = renderCommand
+			? new RustRenderWorker(renderCommand)
+			: undefined;
+		this.renderWorkerBridge = this.renderWorker
+			? new RenderWorkerSocketBridge(
+					this.renderWorker,
+					join(this.dataDir, "render-worker.sock"),
+				)
+			: undefined;
+		if (this.renderWorkerBridge)
+			process.env.FISHCUT_RENDER_SOCKET = this.renderWorkerBridge.socketPath;
 		this.gitSha = options.gitSha ?? gitSha();
 		this.sourceStamp = options.sourceStamp ?? sourceStamp();
 		const runner = new CommandRunner(
@@ -670,6 +693,12 @@ export class Daemon {
 			projects: this.projects.list().length,
 			activity: { ...activity },
 			idle: isIdle(activity),
+			render_engine: (this.renderWorker?.telemetry() ?? {
+				enabled: false,
+			}) as unknown as Json,
+			...(this.renderWorkerBridge
+				? { render_worker_socket: this.renderWorkerBridge.socketPath }
+				: {}),
 		};
 	}
 
@@ -730,6 +759,7 @@ export class Daemon {
 
 		const ctx: RouteContext = {
 			health: () => this.health(),
+			renderWorker: this.renderWorker,
 			discovery: this.discovery,
 			modelDownloads: this.modelDownloads,
 			voiceStore: this.voiceStore,
@@ -1044,6 +1074,8 @@ export class Daemon {
 		this.publisher.cancelPendingTikTokBusiness();
 		this.modelDownloads.stop();
 		this.jobs.stop();
+		await this.renderWorkerBridge?.stop();
+		await this.renderWorker?.stop();
 		this.posters.stop();
 		this.voicePresetSamples.stop();
 		this.referenceDiscovery.stop();

@@ -547,3 +547,55 @@ test("options that mean nothing are refused before anything is read", () => {
 	])
 		expect(refusal(() => reportQuestion(values)).code).toBe("usage");
 });
+
+// #2792: a post gone from its channel is named as such beside the post, and no number moves
+describe("a post gone from its channel", () => {
+	const video = list({}).videos.list.find((row) => row.posts.length > 1);
+	if (!video) throw new Error("the fixture has no video of several posts");
+	const [gone, there] = video.posts.map((post) => post.id);
+	const marked = structuredClone(answer);
+	for (const channel of marked.channel_analysis?.channels ?? [])
+		for (const row of channel.videos)
+			if (row.id === gone) Object.assign(row, { missing: true });
+
+	test("is `removed` on that post in the list and in one video, and nothing else differs", () => {
+		for (const values of [{}, { video: gone as string }]) {
+			const before = json(ask(values));
+			const after = JSON.stringify(ask(values, marked));
+			expect(after).toContain('"removed":true');
+			expect(
+				JSON.parse(after, (key, value) =>
+					key === "removed" ? undefined : value,
+				),
+			).toEqual(before);
+		}
+		const posts = one({ video: gone as string }, marked).video.posts;
+		expect(posts.map((post) => [post.id, post.removed])).toContainEqual([
+			gone,
+			true,
+		]);
+		expect(posts.find((post) => post.id === there)?.removed).toBeUndefined();
+	});
+
+	test("says so beside the post in words", () => {
+		const listed = publishReportText(ask({ limit: "9999" }, marked));
+		expect(listed).toContain(`${gone} removed`);
+		expect(listed).not.toContain(`${there} removed`);
+		const detail = publishReportText(ask({ video: gone as string }, marked));
+		const line = (id: string) =>
+			detail.split("\n").find((text) => text.startsWith(`  ${id}  `));
+		expect(line(gone as string)).toContain("  removed");
+		expect(line(there as string)).not.toContain("removed");
+		expect(publishReportText(ask({ video: gone as string }))).not.toContain(
+			"removed",
+		);
+	});
+
+	test("reaches a chat's answer", () => {
+		const chat = publishReportAnswer(
+			json(ask({ video: gone as string }, marked)),
+			(text) => text,
+		);
+		expect(JSON.stringify(chat)).toContain('"removed":true');
+	});
+});

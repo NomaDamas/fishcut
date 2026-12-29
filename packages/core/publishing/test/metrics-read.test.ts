@@ -8,6 +8,7 @@ import {
 	channelMetricsRead,
 	channelMetricVideos,
 	type MetricsVideoRead,
+	withNewestCurves,
 } from "../metrics-read.ts";
 import type { Channel, MetricSnapshot, PublishRecord } from "../types.ts";
 
@@ -861,5 +862,75 @@ describe("a record's project in the read model", () => {
 		if (!account) throw new Error("no channel");
 		const posts = channelMetricVideos(account);
 		expect(posts.map((post) => post.project)).toEqual([{ key: "key of 2" }]);
+	});
+});
+
+describe("the answer with the newest curves only (#2865)", () => {
+	const curve = (day: number, points: number) => ({
+		fetchedAt: `2026-12-${day}T00:00:00.000Z`,
+		points: Array.from({ length: points }, (_, i) => ({
+			elapsed: (i + 1) / points,
+			ratio: 0.5,
+		})),
+	});
+	const video = (id: string, retention: ReturnType<typeof curve>[]) => ({
+		id: `youtube:${id}`,
+		platform: "youtube" as const,
+		videoId: id,
+		channelId: "yt",
+		title: id,
+		publishedAt: "2026-12-01T00:00:00.000Z",
+		seenAt: "2026-12-20T00:00:00.000Z",
+		observations: [],
+		retention,
+	});
+	const model = buildPublishingMetricsRead(
+		[channel("yt", "youtube")],
+		[],
+		{},
+		{
+			version: 1,
+			channels: [
+				{
+					channelId: "yt",
+					videos: [
+						video("read", [curve(10, 2), curve(12, 3), curve(20, 0)]),
+						video("empty", [curve(20, 0)]),
+						video("none", []),
+					],
+					stats: [],
+					errors: [],
+				},
+			],
+			unmapped: [],
+		},
+	);
+	const curves = (answer: ReturnType<typeof withNewestCurves>) =>
+		answer.channel_analysis?.channels[0]?.videos.map((v) =>
+			v.retention.map((c) => [c.fetchedAt.slice(8, 10), c.points.length]),
+		);
+
+	test("keeps each video's newest curve that has points, and nothing else changes", () => {
+		const newest = withNewestCurves(model);
+		expect(curves(newest)).toEqual([[["12", 3]], [], []]);
+		const without = (answer: typeof model) => ({
+			...answer,
+			channel_analysis: answer.channel_analysis && {
+				...answer.channel_analysis,
+				channels: answer.channel_analysis.channels.map((c) => ({
+					...c,
+					videos: c.videos.map(({ retention: _, ...v }) => v),
+				})),
+			},
+		});
+		expect(without(newest)).toEqual(without(model));
+	});
+	test("the answer it is made of keeps them all", () => {
+		withNewestCurves(model);
+		expect(curves(model)?.[0]).toHaveLength(3);
+	});
+	test("an answer without an analysis is itself", () => {
+		const bare = buildPublishingMetricsRead([], [], {});
+		expect(withNewestCurves(bare)).toBe(bare);
 	});
 });

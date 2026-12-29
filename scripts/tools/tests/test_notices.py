@@ -181,7 +181,7 @@ def test_ui_icon_sets_and_brand_marks_are_listed(tmp_path):
     icons.write_text(
         'import type { IconType } from "react-icons";\n'
         'import {\n\tLuPlay,\n} from "react-icons/lu";\n'
-        'import { SiTiktok, SiYoutube } from "react-icons/si";\n'
+        'import { SiTiktok, SiX, SiYoutube } from "react-icons/si";\n'
         'import { TbBrandOpenai, TbHeartFilled } from "react-icons/tb";\n'
     )
     track(root)
@@ -190,6 +190,8 @@ def test_ui_icon_sets_and_brand_marks_are_listed(tmp_path):
     assert "| Simple Icons | `react-icons/si` | https://simpleicons.org | CC0-1.0" in text
     assert "| `SiYoutube` | YouTube | https://simpleicons.org | Trademark of Google." in text
     assert "| `SiTiktok` | TikTok |" in text and "SiInstagram" not in text
+    # an owner whose name ends with a period closes its sentence once
+    assert "Trademark of X Corp. Simple Icons" in text
     assert "| `TbBrandOpenai` | OpenAI | https://tabler.io/icons | Trademark of OpenAI. Tabler Icons (MIT)" in text
     assert "TbHeartFilled" not in text
     assert cli.notices_problems(root) == []

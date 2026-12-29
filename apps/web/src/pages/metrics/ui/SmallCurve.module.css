@@ -1,0 +1,27 @@
+.curve {
+	display: block;
+	overflow: hidden;
+	margin-left: auto;
+}
+
+.curve path {
+	fill: none;
+	stroke: var(--text);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+	vector-effect: non-scaling-stroke;
+}
+
+.curve .usual {
+	stroke: var(--text-3);
+	stroke-width: 1.2;
+}
+
+.curve [data-tone="low"] {
+	stroke: var(--tone-low);
+}
+
+.curve [data-tone="high"] {
+	stroke: var(--tone-high);
+}

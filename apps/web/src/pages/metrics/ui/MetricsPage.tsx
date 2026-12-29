@@ -26,9 +26,9 @@ import {
 	Tabs,
 } from "@/shared/ui";
 import type { CardStates } from "../lib/card-states.ts";
+import { cardWatch } from "../lib/curves.ts";
 import {
 	metricsReports,
-	type PickedVideo,
 	pickedIn,
 	projectPost,
 	shownRows,
@@ -51,6 +51,7 @@ import { MetricsSkeleton } from "./MetricsSkeleton.tsx";
 import { MetricsView, type Pick } from "./MetricsView.tsx";
 import { PickedCard } from "./PickedCard.tsx";
 import { PostDetail } from "./PostDetail.tsx";
+import type { Picked } from "./VideoTable.tsx";
 
 /**
  * On the remote address the page has the numbers and no more (#2520): the channels are connected on the Mac. The one button
@@ -181,8 +182,8 @@ export interface VideoActions {
 		picture: string | undefined;
 		withoutDraftChanges: boolean;
 	}): Promise<void>;
-	/** Opens the project that published `post` in the editor. */
-	openProject(post: ChannelMetricVideo): Promise<void>;
+	/** Opens the project that published `post` in the editor, at a second of it when one is given. */
+	openProject(post: ChannelMetricVideo, second?: number): Promise<void>;
 	/** The 새 판 last made of this video in this window, unless the dock shows its conversation. */
 	made(video: DockVideo["posts"]): { name: string; show(): void } | undefined;
 }
@@ -190,17 +191,31 @@ export interface VideoActions {
 /** The picked video as the dock takes it: its posts and its card. */
 function useDockVideo(
 	page: ReturnType<typeof useMetricsPage>,
-	picked: string | undefined,
+	pick: Picked | undefined,
 	actions: VideoActions | undefined,
 	cards: CardStates,
 ): DockVideo | undefined {
 	const { state, reports, channelId, range } = page;
-	if (!state || !reports || picked === undefined) return undefined;
-	const { selected, report, rows } = shownRows(state, reports, channelId);
-	const video: PickedVideo | undefined = pickedIn(state, rows, picked);
-	const [first] = video?.posts ?? [];
-	const [shown] = video?.row.video.posts ?? [];
-	if (!video || !first || !shown) return undefined;
+	const picked = pick?.key;
+	// the page is drawn for more than its numbers, and finding the places a video lost is not free
+	const found = useMemo(() => {
+		if (!state || !reports || picked === undefined) return undefined;
+		const { selected, report, rows } = shownRows(state, reports, channelId);
+		const video = pickedIn(state, rows, picked);
+		return (
+			video && {
+				selected,
+				report,
+				video,
+				watch: cardWatch(reports, selected?.id, video),
+			}
+		);
+	}, [state, reports, channelId, picked]);
+	if (!state || !found) return undefined;
+	const { selected, report, video, watch } = found;
+	const [first] = video.posts;
+	const [shown] = video.row.video.posts;
+	if (!first || !shown) return undefined;
 	const posts = video.posts.map((post) => post.id);
 	const source = projectPost(video.posts);
 	return {
@@ -218,6 +233,8 @@ function useDockVideo(
 				channels={state.channels}
 				usual={report.usual}
 				usualWord={selected ? "채널 평소" : "전체 평소"}
+				watch={watch}
+				at={pick?.at}
 				buttons={
 					actions && {
 						any: source.any,
@@ -236,10 +253,16 @@ function useDockVideo(
 									}),
 								);
 						},
-						onOpen: () => {
-							const post = source.post;
+						onOpen: (second) => {
+							// a second is one of the post the curve is of, which need not be the newest one
+							const post =
+								second === undefined || !watch || "none" in watch
+									? source.post
+									: watch.post;
 							if (post)
-								cards.press(posts, "open", () => actions.openProject(post));
+								cards.press(posts, "open", () =>
+									actions.openProject(post, second),
+								);
 						},
 						onLeave: () => cards.say(posts, {}),
 					}
@@ -274,7 +297,11 @@ export function MetricsPage({
 		read.current = reads;
 		void load();
 	}, [reads, load]);
-	const video = useDockVideo(page, pick?.value?.key, actions, cards);
+	const video = useDockVideo(page, pick?.value, actions, cards);
+	const whole = pick?.value?.whole;
+	useEffect(() => {
+		if (whole) setRange("all");
+	}, [whole, setRange]);
 
 	return (
 		<div className="mac-card">

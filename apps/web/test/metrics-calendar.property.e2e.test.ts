@@ -81,7 +81,7 @@ browserTest(
 				const browser = await openBrowser({ outDir: join(root, "out") });
 				try {
 					const page = browser.page;
-					await page.route("**/api/publishing/metrics", (r) =>
+					await page.route("**/api/publishing/metrics*", (r) =>
 						r.fulfill({ json: model }),
 					);
 					await page.goto(`${await daemon.launchUrl()}#/metrics`);

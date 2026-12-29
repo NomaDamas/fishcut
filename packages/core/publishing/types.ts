@@ -256,6 +256,11 @@ export const METRIC_NAMES = [
 	/** Instagram and TikTok Business: accounts that followed after seeing the post. */
 	"follows",
 	"profileVisits",
+	/**
+	 * YouTube `views` of the Analytics report that gave `engagedViews`, kept for their ratio (초반 넘김) and shown nowhere
+	 * else: `views` is the public count, which moves at once while that report lags by days.
+	 */
+	"reportedViews",
 ] as const;
 export type MetricName = (typeof METRIC_NAMES)[number];
 export type GapReason =

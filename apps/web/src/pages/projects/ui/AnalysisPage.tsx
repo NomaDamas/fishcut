@@ -13,7 +13,8 @@ import {
 	useState,
 } from "react";
 import { isAnalysis, splitAnalyses } from "@/entities/project";
-import { DaemonError, daemon, type ProjectSummary } from "@/shared/api";
+import type { ProjectSummary } from "@/shared/api";
+import { ANALYSIS_NOT_HERE } from "@/shared/lib";
 import { Button } from "@/shared/ui";
 import {
 	type AgentActivity,
@@ -21,17 +22,19 @@ import {
 	type AiDockController,
 	type AiDockView,
 	type Inputs,
+	moveInput,
 	SkeletonTalk,
 	withoutConversation,
 } from "@/widgets/ai-dock";
 import { readAnalysisLink } from "../lib/analysis-link.ts";
+import { analysisStart } from "../lib/analysis-start.ts";
 import s from "./AnalysisPage.module.css";
 import { AnalysisRail } from "./AnalysisRail.tsx";
 
 /** The conversation before there is an analysis: its own, not the home's start prompt (`AiDockProps.slot`). */
 const SLOT = "analysis";
-const OLD_DAEMON =
-	"이 데몬은 영상 분석을 지원하지 않습니다. 앱을 다시 시작하면 새 데몬이 뜹니다";
+/** A link opened from outside the page (#2660): its wait and its refusal are kept under this name. */
+export const ANALYSIS_OPEN_SLOT = "analysis-open";
 
 export interface AnalysisPageProps {
 	/** The analysis the address names. */
@@ -111,6 +114,17 @@ export function AnalysisPage({
 		[dock, id],
 	);
 
+	// a link from outside that could not be opened goes on in this view's prompt, with why
+	const opening = !id && activity.busy(ANALYSIS_OPEN_SLOT);
+	const refused = inputs.get(ANALYSIS_OPEN_SLOT)?.error;
+	useEffect(() => {
+		if (!refused) return;
+		setInputs((now) => {
+			const next = new Map(moveInput(now, ANALYSIS_OPEN_SLOT, SLOT));
+			const mine = next.get(SLOT);
+			return mine ? next.set(SLOT, { ...mine, error: refused }) : now;
+		});
+	}, [refused, setInputs]);
 	const talking = inputs.get(SLOT)?.workspaceConversation !== undefined;
 	const [round, setRound] = useState(0);
 	const startOver = () => {
@@ -144,35 +158,18 @@ export function AnalysisPage({
 			project: "고칠 점이나 질문",
 		},
 		starts: (text) => readAnalysisLink(text).kind === "video",
-		start: async (text) => {
-			const link = readAnalysisLink(text);
-			if (link.kind === "none") return undefined;
-			if (link.kind === "refused") throw new Error(link.message);
-			const { created, project } = await daemon
-				.openAnalysis(link.url)
-				.catch((error) => {
-					// a daemon older than #2541 has no such route
-					throw error instanceof DaemonError && error.status === 404
-						? new Error(OLD_DAEMON)
-						: error;
-				});
-			setMade(project);
-			onReload();
-			if (created || link.words)
-				return { projectId: project.id, words: "send" };
-			// The analysis is there already: it is opened and never started a second time. One nobody has talked in yet
-			// (`create --analysis`) has the link in its prompt, for the person to send.
-			const talk = await daemon
-				.getAgent(project.id, dock.conversationOf(project.id))
-				.catch(() => undefined);
-			const silent = talk?.agent.messages.length === 0 && !talk.agent.running;
-			return { projectId: project.id, words: silent ? "keep" : "drop" };
-		},
+		start: analysisStart({
+			conversationOf: dock.conversationOf,
+			onMade: (project) => {
+				setMade(project);
+				onReload();
+			},
+		}),
 	};
 
 	const state = !id
 		? remote
-			? "이 주소에서는 아직 새 분석을 시작할 수 없습니다."
+			? ANALYSIS_NOT_HERE
 			: null
 		: !current && projects
 			? "분석을 찾을 수 없습니다."
@@ -182,7 +179,7 @@ export function AnalysisPage({
 		<div className={`mac-card ${s.card}`} data-testid="analysis-card">
 			<div className={s.layout} data-open={current !== undefined}>
 				<main className={`mac-main ${s.main}`}>
-					{state !== null || (id && !current) ? (
+					{opening || state !== null || (id && !current) ? (
 						<>
 							{view.toolbar(null)}
 							{state === null && !listError ? (

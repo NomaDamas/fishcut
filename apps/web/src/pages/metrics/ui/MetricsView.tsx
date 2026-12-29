@@ -1,21 +1,26 @@
-// 지표 drawn from `metricsReport` (#2657): the channel row, the top numbers, the tone buttons, the graph in its three
+// 지표 drawn from `metricsReport` (#2657): the channel row, the top numbers, the tone buttons, the graph in its four
 // shapes and the videos under it. What is chosen (channel, tone, day, order, video) lives here; every number and
 // judgement comes from the report.
 import type { ChannelMetricVideo } from "@fishcut/core/publishing/metrics-read";
+import { watchTop } from "@fishcut/core/publishing/metrics-report";
+import { inWatchView } from "@fishcut/core/publishing/watch-curve";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { ChannelMetricsRead, MetricsAnswer } from "@/shared/api";
-import { latestFollowers } from "@/shared/lib";
+import { latestFollowers, themeStore, useStoreValue } from "@/shared/lib";
 import { CloseIcon, Tabs } from "@/shared/ui";
+import { noLineReason, usualWatch, watchView } from "../lib/curves.ts";
 import { dayKey, daysFrom, postDays, weeksOf } from "../lib/days.ts";
 import { count, dateLabel } from "../lib/numbers.ts";
 import { type MetricsReports, pickedIn, shownRows } from "../lib/picked.ts";
 import {
 	FIRST_SORT,
+	passes,
 	type Sort,
 	shownColumns,
-	type TableRow,
+	WATCH_COLUMNS,
 } from "../lib/table.ts";
-import { TONE_WORD, type Tone } from "../lib/words.ts";
+import { NO_USUAL, noLineWords, watchNote } from "../lib/watch-words.ts";
+import { type Tone, toneName } from "../lib/words.ts";
 import { CalendarGraph } from "./CalendarGraph.tsx";
 import { ChannelButtons } from "./ChannelButtons.tsx";
 import { DayGraph } from "./DayGraph.tsx";
@@ -26,12 +31,14 @@ import { VideoDetail } from "./VideoDetail.tsx";
 import { VideoGraph } from "./VideoGraph.tsx";
 import { VideoLines } from "./VideoLines.tsx";
 import { type Picked, places, VideoTable } from "./VideoTable.tsx";
+import { WatchGraph } from "./WatchGraph.tsx";
 
-type Shape = "video" | "day" | "calendar";
+type Shape = "video" | "day" | "calendar" | "watch";
 const SHAPES: readonly [Shape, string][] = [
 	["video", "영상별"],
 	["day", "날짜별"],
 	["calendar", "캘린더"],
+	["watch", "시청 유지"],
 ];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -85,9 +92,20 @@ export function MetricsView({
 
 	const channels = answer.channels;
 	const analysis = answer.channel_analysis?.channels ?? [];
-	const { selected, report, rows } = shownRows(answer, reports, channelId);
+	const {
+		selected,
+		report,
+		rows: every,
+	} = shownRows(answer, reports, channelId);
+	// only YouTube says what was left at each second: 시청 유지 is about the videos that went there. Where none of them has
+	// a line it says why, and the numbers and the rows are those of the other shapes
+	const watch = shape === "watch" ? watchView(report) : undefined;
+	const usualLine = watch && usualWatch(report);
+	const theme = useStoreValue(themeStore, (state) => state.theme);
+	const rows = watch ? every.filter((row) => inWatchView(row.video)) : every;
 	// the row of the picked video, which a read of new numbers or another period may have given another first post
-	const pickedKey = picked && pickedIn(answer, rows, picked.key)?.row.key;
+	const found = picked && pickedIn(answer, every, picked.key);
+	const pickedKey = found?.row.key;
 	// no card stands for a video that this channel and period do not show
 	useEffect(() => {
 		if (pick && picked && pickedKey === undefined) setPicked(undefined);
@@ -107,37 +125,43 @@ export function MetricsView({
 	// a day of another period or channel chooses nothing
 	const chosenDay = day !== undefined && byDay.has(day) ? day : undefined;
 
-	const columns = shownColumns(rows);
+	const columns = watch ? WATCH_COLUMNS : shownColumns(rows);
 	const order =
 		sort.column === "title" || columns.some((c) => c.id === sort.column)
 			? sort
 			: FIRST_SORT;
-	const passes = ({ video, judged }: TableRow) =>
-		(tone === undefined || judged?.tone === tone) &&
-		(chosenDay === undefined ||
-			video.posts.some((p) => dayKey(p.publishedAt) === chosenDay));
-	const listed = rows.filter(passes);
+	const uncounted = rows.filter((row) => !row.judged).length;
+	const listed = rows.filter((row) => passes(row, tone, chosenDay));
 
 	// In a window the card stands in the dock, so a pick in the graph or the calendar leaves the screen where it was
 	// pressed, and a second press lets the video go, as in the table. A phone opens the video under its line, so there
 	// the pick brings the line into view, past any filter that hides it
-	const pickOutside = (key: string) => {
+	const pickOutside = (key: string, second?: number) => {
+		// a second pressed on the picked video's own line moves the second and does not let go
+		const at = second === undefined ? undefined : { second };
 		if (!phone) {
-			setPicked(key === pickedKey ? undefined : { key, reveal: 0 });
+			setPicked(key === pickedKey && !at ? undefined : { key, reveal: 0, at });
 			return;
 		}
 		const row = rows.find((r) => r.key === key);
-		if (row && !passes(row)) {
+		if (row && !passes(row, tone, chosenDay)) {
 			setTone(undefined);
 			setDay(undefined);
 		}
 		picks.current += 1;
-		setPicked({ key, reveal: picks.current });
+		setPicked({ key, reveal: picks.current, at });
 	};
 	const pickRow = (key: string | undefined) =>
 		setPicked(key === undefined ? undefined : { key, reveal: 0 });
-	const detail = (video: (typeof rows)[number]["video"]) => (
-		<VideoDetail video={video} channels={channels} post={post} />
+	const detail = found && (
+		<VideoDetail
+			reports={reports}
+			channelId={selected?.id}
+			video={found}
+			channels={channels}
+			at={picked?.at}
+			post={post}
+		/>
 	);
 	const chooseChannel = (id: string | undefined) => {
 		onChannel(id);
@@ -147,10 +171,37 @@ export function MetricsView({
 	};
 	const sync = notes?.(selected);
 	const usual = report.usual.views;
+	const noLines =
+		shape === "watch" && !watch
+			? noLineWords({
+					platforms: new Set(
+						selected
+							? [selected.platform]
+							: channels.map((channel) => channel.platform),
+					),
+					rows,
+					reason: noLineReason(report),
+					everything: days === undefined,
+				})
+			: undefined;
+	const [usualChannel, ...moreChannels] = usualLine?.channels ?? [];
 	const caption = {
+		watch: watch
+			? watchNote({
+					theme,
+					channel: moreChannels.length
+						? undefined
+						: channels.find((c) => c.id === (selected?.id ?? usualChannel))
+								?.name,
+					channels: 1 + moreChannels.length,
+					usual: usualLine?.line.length ? usualLine.pool.length : undefined,
+					without: watch.videos.length - watch.drawn.length,
+					others: !selected && channels.some((c) => c.platform !== "youtube"),
+				})
+			: undefined,
 		video: usual
 			? `평소는 ${selected ? selected.name : "모든 채널"} 영상 ${count(usual.videos)}편의 조회 중간값 ${count(usual.median)}회입니다. 낮음은 그 절반 이하, 높음은 두 배 이상입니다.`
-			: "올린 지 하루가 지난 영상이 4편 이상 쌓이면 평소와 견줍니다.",
+			: NO_USUAL,
 		day: "그날 올린 영상의 조회를 더한 값입니다. 막대를 누르면 아래 표가 그날 것만 보입니다.",
 		calendar:
 			"날짜를 누르면 아래 표가 그날 것만 보이고, 그 안의 영상을 누르면 그 영상이 열립니다.",
@@ -190,15 +241,22 @@ export function MetricsView({
 					<div className={s.section}>
 						<TopNumbers
 							top={report.top}
+							watch={
+								watch && {
+									top: watchTop(report, reports.now),
+									videos: watch.videos.length,
+								}
+							}
 							days={days}
 							platform={selected?.platform}
 							phone={phone}
 						/>
-						{rows.length ? (
+						{every.length ? (
 							<>
 								<div className={s.controls}>
 									<ToneButtons
-										tones={report.tones}
+										tones={watch?.tones ?? report.tones}
+										ofViews={!!watch}
 										value={tone}
 										onPick={setTone}
 									/>
@@ -236,6 +294,22 @@ export function MetricsView({
 										since={since}
 										onPick={setDay}
 									/>
+								) : shape === "watch" ? (
+									watch && usualLine ? (
+										<WatchGraph
+											view={watch}
+											usual={usualLine}
+											tone={tone}
+											day={chosenDay}
+											picked={pickedKey}
+											onPick={pickOutside}
+										/>
+									) : (
+										<div className={s.noLines} data-testid="metrics-no-lines">
+											<p>{noLines?.head}</p>
+											{noLines?.body ? <p>{noLines.body}</p> : null}
+										</div>
+									)
 								) : (
 									<CalendarGraph
 										weeks={weeksOf(first, today)}
@@ -250,9 +324,11 @@ export function MetricsView({
 										onPick={pickOutside}
 									/>
 								)}
-								<p className={s.caption} data-testid="metrics-baseline">
-									{caption}
-								</p>
+								{caption ? (
+									<p className={s.caption} data-testid="metrics-baseline">
+										{caption}
+									</p>
+								) : null}
 							</>
 						) : null}
 					</div>
@@ -262,9 +338,9 @@ export function MetricsView({
 								<h2 id="metrics-videos-title" data-testid="metrics-shown">
 									영상 {count(listed.filter((row) => row.judged).length)}편
 								</h2>
-								{report.uncounted.length ? (
+								{uncounted ? (
 									<span className={s.note} data-testid="metrics-uncounted">
-										비공개와 일부 공개 {count(report.uncounted.length)}개 제외
+										비공개와 일부 공개 {count(uncounted)}개 제외
 									</span>
 								) : null}
 								<span className={s.filters}>
@@ -272,10 +348,10 @@ export function MetricsView({
 										<button
 											type="button"
 											data-testid="metrics-filter-clear-tone"
-											aria-label={`${TONE_WORD[tone]} 거르기 풀기`}
+											aria-label={`${toneName(tone, !!watch)} 거르기 풀기`}
 											onClick={() => setTone(undefined)}
 										>
-											{TONE_WORD[tone]}
+											{toneName(tone, !!watch)}
 											<CloseIcon size={12} />
 										</button>
 									) : null}
@@ -301,7 +377,8 @@ export function MetricsView({
 									rows={listed}
 									every={rows}
 									channels={channels}
-									sort={order}
+									// its orders are not the shape's columns, and it leaves out the ones without a number
+									sort={sort}
 									onSort={setSort}
 									all={all}
 									onAll={setAll}
@@ -313,6 +390,13 @@ export function MetricsView({
 								<VideoTable
 									rows={listed}
 									columns={columns}
+									watch={
+										watch &&
+										usualLine && {
+											curves: watch.curves,
+											usual: usualLine.line,
+										}
+									}
 									channels={channels}
 									everywhere={!selected}
 									sort={order}

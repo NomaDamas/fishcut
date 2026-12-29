@@ -28,6 +28,8 @@ const CHUNK = 4096;
 // A blocked OS audio route must not keep the browser suspended indefinitely.
 const AUDIO_START_WAIT_MS = 1500;
 
+export type AudioPreload = "all" | "none";
+
 export interface AudioPreviewStats {
 	/** Samples scheduled since the last start. */
 	scheduled: number;
@@ -59,6 +61,7 @@ export class AudioPreview {
 	readonly #loading = new Map<string, Promise<void>>();
 	readonly #controllers = new Map<string, AbortController>();
 	#activeKeys = new Set<string>();
+	#preload: AudioPreload = "all";
 	#generation = 0;
 	#disposed = false;
 	/** asset id -> source key of the current document. */
@@ -103,12 +106,18 @@ export class AudioPreview {
 		return this.#playing;
 	}
 
-	/** The document to sound and the planner of it. Decoding of new sounding assets starts now. */
-	setDocument(doc: VideoDocument, plans: AudioPlanSource, timeUs = 0): void {
+	/** The document to sound and the planner of it. `none` defers transfers until playback needs them. */
+	setDocument(
+		doc: VideoDocument,
+		plans: AudioPlanSource,
+		timeUs = 0,
+		preload: AudioPreload = "all",
+	): void {
 		if (this.#disposed) return;
 		this.#generation++;
 		this.#plans = plans;
 		this.#doc = doc;
+		this.#preload = preload;
 		// a 복합 조각's inner 조각 sound too (core planner compound.ts)
 		const referenced = new Map<string, number>();
 		for (const track of expandCompounds(doc).tracks) {
@@ -139,15 +148,16 @@ export class AudioPreview {
 		this.stats.decoded = this.#pcm.size;
 
 		if (!this.#keys.size || typeof AudioContext === "undefined") return;
-		// Start transfers before opening the device (synchronous in Chromium).
-		// Later sounds still preload even if an earlier request stalls.
-		const order = (m: Asset) => referenced.get(m.id) ?? Infinity;
-
-		this.#decodeAll(
-			assets.sort((a, b) => order(a) - order(b)),
-			referenced,
-		);
-		this.#context();
+		if (preload === "all") {
+			// Start transfers before opening the device (synchronous in Chromium).
+			// Later sounds still preload even if an earlier request stalls.
+			const order = (m: Asset) => referenced.get(m.id) ?? Infinity;
+			this.#decodeAll(
+				assets.sort((a, b) => order(a) - order(b)),
+				referenced,
+			);
+			this.#context();
+		}
 	}
 
 	#dropLoad(key: string): void {
@@ -302,6 +312,10 @@ export class AudioPreview {
 						sources.add(segment.asset_id);
 		}
 		const pending = new Map<string, Promise<void>>();
+		if (this.#preload !== "all" && this.#doc) {
+			const needed = this.#doc.assets.filter((m) => sources.has(m.id));
+			this.#decodeAll(needed, new Map(needed.map((m) => [m.id, 0] as const)));
+		}
 		for (const source of sources) {
 			const key = this.#keys.get(source);
 			if (!key) continue;
@@ -387,7 +401,17 @@ export class AudioPreview {
 								})
 							: plans;
 				}
-				return previewPlans.audioBlock(start, length, sampleRate);
+				const block = previewPlans.audioBlock(start, length, sampleRate);
+				if (this.#preload !== "all" && doc) {
+					const needed = doc.assets.filter((m) =>
+						block.voices.some((voice) => voice.source === m.id),
+					);
+					this.#decodeAll(
+						needed,
+						new Map(needed.map((m) => [m.id, 0] as const)),
+					);
+				}
+				return block;
 			},
 		};
 		this.#mixer = new AudioMixer(measuredPlans, lookup, {

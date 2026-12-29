@@ -170,6 +170,7 @@ const ROUTES = [
 	"GET /api/library/starter",
 	"POST /api/library/starter",
 	"GET /api/capcut-luts/file",
+	"POST /api/render/cache",
 	"POST /api/shutdown",
 	"GET /api/presence",
 	"GET /api/launch-url",
@@ -1073,6 +1074,8 @@ describe("a request from the same tailnet (the identity header Tailscale Serve a
 			],
 			["POST", `/api/agent/workspace/cancel?conversation=${CONVERSATION}`, {}],
 			["GET", "/api/publishing/metrics"],
+			// what the 지표 page asks (#2865): a row is matched by the path alone
+			["GET", "/api/publishing/metrics?curves=newest"],
 			["GET", "/api/publishing/sync"],
 			["POST", "/api/publishing/sync", {}],
 			["GET", `${base()}/agent/conversations`],

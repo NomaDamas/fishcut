@@ -19,8 +19,8 @@ import {
 	readAnalysisLink,
 	UNSUPPORTED_LINK,
 } from "../src/pages/projects/lib/analysis-link.ts";
-import { lengthLabel } from "../src/pages/projects/ui/AnalysisRail.tsx";
 import type { ProjectSummary } from "../src/shared/api";
+import { lengthLabel } from "../src/shared/lib/index.ts";
 import type { Inputs } from "../src/widgets/ai-dock";
 import {
 	handoffInput,

@@ -1,32 +1,49 @@
-/* 같이 보기 (#2543): the reference's half beside the preview, and the row of the two under them. The picture fits by the
-   rule of the preview's own (.preview-canvas in app/styles/preview.css), so two pictures of one ratio are one size. */
-.pane {
-	flex: 1;
+/* 같이 보기 (#2543, #2991): the references beside the preview. The sizes (--beside-*) are custom properties of
+   pages/editor/lib/panes.ts `besideLayout`, set on the row they share with the video (Preview.module.css). */
+.references {
+	flex: var(--beside-references) 1
+		calc((var(--beside-columns) - 1) * var(--beside-gap));
 	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	border-right: 1px solid var(--line);
+	max-width: var(--beside-references-max);
+	display: grid;
+	grid-template-columns: repeat(var(--beside-columns), minmax(0, 1fr));
+	grid-auto-rows: minmax(0, 1fr);
+	gap: var(--beside-row-gap) var(--beside-gap);
 }
 
+/* the picture fits to this box, and the bar follows right under it */
+.pane {
+	min-width: 0;
+	min-height: 0;
+	container-type: size;
+}
+
+/* over a reference's picture, and over the video's next to them */
 .head {
+	flex: none;
 	display: flex;
 	align-items: center;
-	gap: 6px;
-	padding: 10px 12px 0;
+	height: var(--beside-head);
+	padding-bottom: 4px;
 	font-size: 12px;
-	line-height: 22px;
 }
 
 .head b {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
 	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-.close {
+.tool,
+.align {
+	flex: none;
 	display: grid;
 	place-items: center;
 	width: 22px;
 	height: 22px;
-	margin-left: auto;
 	padding: 0;
 	border: 0;
 	border-radius: var(--r-sm);
@@ -34,102 +51,135 @@
 	color: var(--text-2);
 }
 
-.close:hover {
+.tool:hover,
+.align:hover {
 	background: var(--fill-3);
 	color: var(--text);
 }
 
-.close svg {
+.tool svg {
 	width: 14px;
 	height: 14px;
 }
 
-.area {
-	flex: 1;
-	min-height: 0;
-	display: flex;
-	align-items: flex-start;
-	justify-content: center;
-	padding: 6px 12px 12px;
-	container-type: size;
+.tool[aria-pressed="true"],
+.align {
+	color: var(--accent-text);
 }
 
-.video {
+/* by the rule of the preview's own (.preview-canvas in app/styles/preview.css), so pictures of one ratio are one size */
+.picture {
+	position: relative;
 	display: block;
-	width: min(100cqw, 100cqh * var(--ratio));
-	height: auto;
+	width: min(
+		100cqw,
+		(100cqh - var(--beside-head) - var(--beside-foot)) *
+		var(--ratio)
+	);
 	aspect-ratio: var(--ratio);
-	/* the box is the picture's own ratio but for a rounded pixel, which would show as a black line */
-	object-fit: cover;
-	background: #000;
+	margin: 0 auto;
 	box-shadow:
 		0 0 0 1px var(--line),
 		var(--shadow-raised);
 }
 
-.problem {
-	margin: 0;
-	padding: 6px 12px 0;
-	color: var(--err);
-	font-size: 12px;
-	overflow-wrap: anywhere;
+.pane[data-chosen] .picture {
+	box-shadow:
+		0 0 0 1px var(--panel),
+		0 0 0 3px var(--accent);
 }
 
-.row {
+.picture button {
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+/* clear of the chosen one's edge */
+.picture button:focus-visible {
+	outline-offset: 4px;
+}
+
+.picture video {
+	display: block;
+	width: 100%;
+	height: 100%;
+	/* the box is the picture's own ratio but for a rounded pixel, which would show as a line */
+	object-fit: cover;
+}
+
+.picture[data-blank] {
+	background: var(--player-bg);
+}
+
+/* over the picture, so that nothing moves when it comes and goes */
+.status {
+	position: absolute;
+	inset: auto 0 0;
+	max-height: 100%;
+	margin: 0;
+	padding: 6px 8px;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--player-bg) 72%, transparent);
+	color: var(--player-ink);
+	font-size: 11px;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+}
+
+.foot {
 	display: grid;
-	gap: 6px;
-	padding: 8px 12px;
-	border-top: 1px solid var(--line);
-	background: var(--panel);
-	font-size: 12px;
+	grid-template-rows: 16px 20px;
+	padding-top: 4px;
+	font-size: 11px;
 }
 
 .line {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 10px;
-}
-
-.align {
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--accent-text);
-}
-
-.align:hover {
-	text-decoration: underline;
-}
-
-.sound {
-	display: flex;
-	min-width: 0;
-	gap: 2px;
-	margin: 0 0 0 auto;
-	padding: 2px;
-	border: 0;
-	border-radius: var(--r-md);
-	background: var(--input);
-}
-
-.sound button {
-	min-height: 22px;
-	padding: 0 9px;
-	border: 0;
-	border-radius: var(--r-sm);
-	background: none;
+	gap: 6px;
 	color: var(--text-2);
 	white-space: nowrap;
 }
 
-.sound button[aria-pressed="true"] {
-	background: var(--picker);
+.line :global(.mono) {
 	color: var(--text);
-	font-weight: 600;
-	box-shadow: 0 0 0 1px var(--control-line);
+	font-size: 11px;
+	line-height: 20px;
 }
 
-:root:not([data-theme="dark"]) .sound button[aria-pressed="true"] {
-	background: var(--panel);
+.align {
+	width: 20px;
+	height: 20px;
+	margin-left: auto;
+}
+
+/* too narrow for one line: the time and 처음끼리 맞추기, and under them how far apart the two are */
+@container (max-width: 135px) {
+	.picture {
+		--beside-foot: 54px;
+	}
+
+	.foot {
+		grid-template-rows: 16px 34px;
+	}
+
+	.line {
+		flex-wrap: wrap;
+		align-content: flex-start;
+		gap: 0 2px;
+	}
+
+	.align {
+		order: 1;
+	}
+
+	.apart {
+		order: 2;
+		flex-basis: 100%;
+	}
 }

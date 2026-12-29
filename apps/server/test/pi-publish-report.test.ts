@@ -351,3 +351,41 @@ test("the posts of a video keep their ids, whatever is done to other text (#2686
 	expect(JSON.stringify(got).length).toBeLessThanOrEqual(REPORT_ANSWER_CHARS);
 	expect(got.cut).toContain(`${got.posts.length} of 200`);
 });
+
+// at which second people left is what a chat is asked about a picked video (#2865)
+test("the watch curve reaches the chat whole, whatever else is cut", () => {
+	const watch_curve = {
+		// a video id can look like a key, and it is the post the curve is of
+		post_id: "youtube:sk-AAAAAAAAAAA",
+		left_percent: Array.from({ length: 41 }, (_, at_seconds) => ({
+			at_seconds,
+			left: 100 - at_seconds,
+			usual: 90 - at_seconds,
+		})),
+		biggest_drops: [
+			{ from_seconds: 12, to_seconds: 14, lost: 20, usual_lost: 4 },
+		],
+	};
+	const observations = Array.from({ length: 2000 }, () => ({
+		at: "2026-06-01T00:00:00.000Z",
+		numbers: { views: 1000 },
+	}));
+	const got = publishReportAnswer(
+		{ video: { watch_curve, posts: [{ id: "youtube:x", observations }] } },
+		(text) => (text.startsWith("youtube:sk-") ? "[credential]" : text),
+	) as { cut?: string; video: { watch_curve: unknown } };
+	expect(got.cut).toBeDefined();
+	expect(got.video.watch_curve).toEqual(watch_curve);
+	expect(JSON.stringify(got).length).toBeLessThanOrEqual(REPORT_ANSWER_CHARS);
+});
+
+test("the command says it tells at which second people left (#2865)", async () => {
+	const own = await call(["publish", "report", "--help"], true, true);
+	const start = (await runWorkspaceCli("/nonexistent.sock", [])) as {
+		help: string;
+	};
+	for (const help of [own.help, start.help])
+		expect(help).toContain("at which second people left");
+	// no place told past where the comparing stopped is not none
+	expect(start.help).toContain("usual_reaches_seconds");
+});

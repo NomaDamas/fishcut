@@ -28,6 +28,30 @@ test("discoveryIdOfUrl is the candidate id of a public video link, whatever its 
 	).toBe("tiktok:123456");
 });
 
+// people copy a reel's address from a profile, with the account before `reel`
+test("an Instagram reel under its account is the same video; a photo post and a share link stay refused", () => {
+	for (const url of [
+		"https://www.instagram.com/fixture.account/reel/ABC_123/",
+		"https://instagram.com/fixture_account/reels/ABC_123?igsh=x",
+	]) {
+		expect(discoveryIdOfUrl(url), url).toBe("instagram:ABC_123");
+		expect(importedCandidate(url).url, url).toBe(
+			"https://www.instagram.com/reel/ABC_123/",
+		);
+	}
+	for (const url of [
+		"https://www.instagram.com/fixture_account/p/ABC_123/",
+		"https://www.instagram.com/p/ABC_123/",
+		"https://www.instagram.com/tv/ABC_123/",
+		"https://www.instagram.com/fixture_account/reel/ABC_123/comments/",
+		"https://www.instagram.com/a/b/reel/ABC_123/",
+		"https://www.instagram.com/share/reel/BAabc",
+		"https://www.instagram.com/s/reel/BAabc",
+		"https://www.instagram.com/reels/audio/123456/",
+	])
+		expect(discoveryIdOfUrl(url), url).toBeUndefined();
+});
+
 test("discoveryIdOfUrl never throws on a link that is no candidate's", () => {
 	for (const bad of [
 		undefined,

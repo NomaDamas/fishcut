@@ -3,6 +3,7 @@
 import type { PiAgentCatalog, PiAgentProvider } from "@fishcut/core/agent";
 import type { ExternalAgentState } from "@fishcut/core/external-agents";
 import type { TikTokBusinessMode } from "@fishcut/core/publishing";
+import { editorSeconds } from "./editor-at.ts";
 
 export type DashboardView = "home" | "videos" | "assistant" | "analysis";
 
@@ -55,8 +56,8 @@ declare global {
 	interface Window {
 		fishcutDesktop?: {
 			platform?: string;
-			openEditor?(projectId: string): Promise<boolean>;
-			onReopenEditor?(listener: () => void): () => void;
+			openEditor?(projectId: string, atSeconds?: number): Promise<boolean>;
+			onReopenEditor?(listener: (atSeconds?: number) => void): () => void;
 			onRevealAssistant?(listener: (projectId: string) => void): () => void;
 			showDashboard?(
 				view?: DashboardView,
@@ -113,13 +114,21 @@ export const desktopWindows = () => {
 export const REOPEN_EDITOR_EVENT = "fishcut-reopen-editor";
 export const REVEAL_ASSISTANT_EVENT = "fishcut-reveal-assistant";
 
-/** Browser children use same-origin events; Electron forwards requests through its preload. */
-export function onEditorReopened(callback: () => void): () => void {
-	const off = bridge()?.onReopenEditor?.(callback);
-	window.addEventListener(REOPEN_EDITOR_EVENT, callback);
+/**
+ * Browser children use same-origin events; Electron forwards requests through its preload. `atSeconds` is where the
+ * opener asked the editor to go (#2865), when it asked.
+ */
+export function onEditorReopened(
+	callback: (atSeconds: number | undefined) => void,
+): () => void {
+	const off = bridge()?.onReopenEditor?.((at) => callback(editorSeconds(at)));
+	// `detail`, not `instanceof CustomEvent`: the event is made in the dashboard's window
+	const receive = (e: Event) =>
+		callback(editorSeconds((e as CustomEvent<unknown>).detail));
+	window.addEventListener(REOPEN_EDITOR_EVENT, receive);
 	return () => {
 		off?.();
-		window.removeEventListener(REOPEN_EDITOR_EVENT, callback);
+		window.removeEventListener(REOPEN_EDITOR_EVENT, receive);
 	};
 }
 export function onAssistantRequested(

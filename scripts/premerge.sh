@@ -4,10 +4,12 @@
 #                                     them, every end-to-end test
 #   bash scripts/premerge.sh 4 AC-9   the same, and these Proof ACs (CONTRIBUTING.md says which a change needs)
 # One PASS/FAIL line per step, then the commit they hold for. Exit 1 when a step failed, 2 when it did not start:
-# uncommitted files, an unfinished merge, or an origin/main that is not merged in. Do not commit or edit in this checkout
-# while it runs, and start no other heavy work: a daemon's build changes or a test times out, and a step fails for a
-# reason that is not the code.
+# uncommitted files, an unfinished merge, an origin/main that is not merged in, or no Electron in this checkout. Do not
+# commit or edit in this checkout while it runs, and start no other heavy work: a daemon's build changes or a test times
+# out, and a step fails for a reason that is not the code.
 # A NOTE line is work these steps cannot do: a change that goes into the app is still to be checked in a packed app.
+# A commit that passed also gets a line in premerge-passed (the commit, the time, the Proof ACs), in the git folder that
+# every worktree of this clone shares. Who merges a PR can see there whether its commits went through these steps.
 # Environment: FISHCUT_E2E_WORKERS (end-to-end files at a time, default 2), FISHCUT_TEST_WORKERS (bun run test),
 # FISHCUT_HEAVY_LOCK (scripts/proof/lib/with-heavy-lock.sh: the end-to-end steps take turns with other sessions).
 # On macOS it does not start either where the login keychain cannot be read: the shell of an ended login session or of SSH.
@@ -26,6 +28,10 @@ fi
 [ -z "$(git status --porcelain)" ] || stop "uncommitted files; commit them first, the result holds for one commit"
 git fetch -q origin main || stop "could not read origin/main"
 git merge-base --is-ancestor origin/main HEAD || stop "origin/main is not merged in; merge it first"
+# A new worktree has no Electron of its own: the export tests fail and the window tests are skipped, minutes into the run.
+electron=$(bun -e 'const { locateElectron } = await import("./apps/desktop/electron/locations.ts");
+const found = locateElectron(process.cwd());
+if (!found.ok) { console.log(`${found.reason}; install it: ${found.fix}`); process.exit(1); }') || stop "$electron"
 
 head=$(git rev-parse HEAD)
 tmp=${TMPDIR:-/tmp}
@@ -84,5 +90,9 @@ git fetch -q origin main && ! git merge-base --is-ancestor origin/main "$head" &
 # The tests run in a checkout, whose development installs hide what the app lacks (AGENTS.md, 모듈 경계).
 git diff --quiet "origin/main...$head" -- apps packages package.json bun.lock ':(exclude)*.md' ':(exclude,glob)**/test/**' ':(exclude,glob)**/*.test.*' ||
     echo "NOTE this change goes into the app; before the merge, check it with bin/fishcut of a packed app (dir target) and a new data folder"
-[ "$failed" -eq 0 ] && printf 'PASS premerge for %s\n' "$head"
+if [ "$failed" -eq 0 ]; then
+    record=$(git rev-parse --git-common-dir)/premerge-passed
+    printf '%s\n' "$head $(date -u +%Y-%m-%dT%H:%M:%SZ)${*:+ $*}" >>"$record" || echo "NOTE could not write $record"
+    printf 'PASS premerge for %s\n' "$head"
+fi
 exit "$failed"

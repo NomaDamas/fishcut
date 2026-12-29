@@ -1,10 +1,12 @@
-// Unit tests of 같이 보기 (#2543, features/playback): the reference follows the one run of features/playback at
-// the offset the person set, on both sides of its own ends, and its sound takes the timeline's place. Fake clock and
-// player; the browser run is reference-view.e2e.test.ts.
+// Unit tests of 같이 보기 (#2543, #2991, features/playback): each reference follows the one run of features/playback at
+// the offset the person set for it, on both sides of its own ends, and the sound of one of them takes the timeline's
+// place. Fake clock and players; the browser run is reference-view.e2e.test.ts.
 import { describe, expect, test } from "bun:test";
 import {
 	type Clock,
+	MAX_BESIDE,
 	Playback,
+	placedReference,
 	type ReferenceMedia,
 	ReferenceView,
 } from "../src/features/playback/index.ts";
@@ -64,13 +66,19 @@ class FakeMedia implements ReferenceMedia {
 		this.#interrupt = undefined;
 	};
 	isPlaying = () => this.playing;
+	isSeeking = () => false;
 	setRate = (rate: number) => {
 		this.rate = rate;
 	};
 	setMuted = (muted: boolean) => {
 		this.muted = muted;
 	};
-	ready = () => this.gate;
+	/** Waits for the gate, or until nobody waits any more. */
+	ready = (signal: AbortSignal) =>
+		new Promise<void>((resolve, reject) => {
+			signal.addEventListener("abort", () => reject(signal.reason));
+			this.gate.then(resolve, reject);
+		});
 }
 
 const settle = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -80,14 +88,39 @@ function setup(duration_us = 24 * S) {
 	const playback = new Playback(clock);
 	playback.setDuration(duration_us);
 	const view = new ReferenceView(playback);
-	const media = new FakeMedia();
-	view.attach(media);
-	/** Lets time pass for the playhead and, as a real player does, for the reference that plays. */
+	const players = new Map<string, FakeMedia>();
+	/** A reference's player, on screen from the first time it is asked for. */
+	const player = (id: string): FakeMedia => {
+		const known = players.get(id);
+		if (known) return known;
+		const made = new FakeMedia();
+		players.set(id, made);
+		view.attach(id, made);
+		return made;
+	};
+	/** Puts a reference beside the preview with a player of its own. */
+	const put = (id: string, length_us: number): FakeMedia => {
+		view.open(id, length_us);
+		return player(id);
+	};
+	/** Lets time pass for the playhead and, as a real player does, for the references that play. */
 	const pass = (ms: number) => {
-		if (media.playing) media.us += ms * 1000 * media.rate;
+		for (const media of players.values())
+			if (media.playing) media.us += ms * 1000 * media.rate;
 		clock.pass(ms);
 	};
-	return { playback, view, media, pass };
+	const offset = (id: string) => placedReference(view.state, id).offset_us;
+	const problem = (id: string) => placedReference(view.state, id).problem;
+	return {
+		playback,
+		view,
+		media: player("asset_a"),
+		player,
+		put,
+		pass,
+		offset,
+		problem,
+	};
 }
 
 describe("같이 보기 is closed", () => {
@@ -118,17 +151,17 @@ describe("one run", () => {
 	});
 
 	test("moving the reference sets where they meet; the timeline then takes it along by that much", () => {
-		const { playback, view, media } = setup();
+		const { playback, view, media, offset } = setup();
 		view.open("asset_a", 30 * S);
 		playback.seek(5 * S);
-		view.move(9 * S);
+		view.move("asset_a", 9 * S);
 		expect(playback.state.time_us).toBe(5 * S);
-		expect(view.state.offset_us).toBe(4 * S);
+		expect(offset("asset_a")).toBe(4 * S);
 		expect(media.us).toBe(9 * S);
 		playback.seek(6 * S);
 		expect(media.us).toBe(10 * S);
-		view.align();
-		expect(view.state.offset_us).toBe(0);
+		view.align("asset_a");
+		expect(offset("asset_a")).toBe(0);
 		expect(media.us).toBe(6 * S);
 	});
 
@@ -200,7 +233,7 @@ describe("the ends", () => {
 		const { playback, view, media, pass } = setup();
 		view.open("asset_a", 30 * S);
 		playback.seek(5 * S);
-		view.move(2 * S);
+		view.move("asset_a", 2 * S);
 		playback.seek(0);
 		expect(media.us).toBe(0);
 		playback.play();
@@ -215,7 +248,7 @@ describe("the ends", () => {
 	test("an empty timeline plays the reference alone, with its own sound", async () => {
 		const { playback, view, media, pass } = setup(0);
 		view.open("asset_a", 30 * S);
-		expect(view.state.sound).toBe("reference");
+		expect(view.state.heard_id).toBe("asset_a");
 		playback.play();
 		await settle();
 		pass(700);
@@ -257,10 +290,10 @@ describe("the sound", () => {
 		expect(playback.state.quiet).toBe(false);
 		playback.play();
 		await settle();
-		view.listen("reference");
+		view.listen("asset_a");
 		expect(media.muted).toBe(false);
 		expect(playback.state).toMatchObject({ quiet: true, playing: true });
-		view.listen("mine");
+		view.listen(null);
 		expect(media.muted).toBe(true);
 		expect(playback.state.quiet).toBe(false);
 	});
@@ -270,13 +303,13 @@ describe("opening, closing and trouble", () => {
 	test("closing stops the reference and gives the timeline its sound and its end back", async () => {
 		const { playback, view, media, pass } = setup();
 		view.open("asset_a", 30 * S);
-		view.listen("reference");
+		view.listen("asset_a");
 		playback.play();
 		await settle();
 		pass(1000);
-		view.close();
+		view.close("asset_a");
 		expect(media.playing).toBe(false);
-		expect(view.state.reference_id).toBeNull();
+		expect(view.state.placed).toEqual([]);
 		expect(playback.state).toMatchObject({
 			playing: true,
 			quiet: false,
@@ -285,21 +318,21 @@ describe("opening, closing and trouble", () => {
 	});
 
 	test("another reference starts with its start at the video's; the same one keeps where it was put", () => {
-		const { view } = setup();
+		const { view, put, offset } = setup();
 		view.open("asset_a", 30 * S);
-		view.move(4 * S);
+		view.move("asset_a", 4 * S);
 		view.open("asset_a", 30 * S);
-		expect(view.state.offset_us).toBe(4 * S);
-		view.open("asset_b", 12 * S);
-		expect(view.state).toMatchObject({
-			reference_id: "asset_b",
+		expect(offset("asset_a")).toBe(4 * S);
+		put("asset_b", 12 * S);
+		expect(view.state.known.asset_b).toEqual({
 			length_us: 12 * S,
 			offset_us: 0,
+			problem: null,
 		});
 	});
 
 	test("a reference that does not play is told, and the video plays on alone", async () => {
-		const { playback, view, media, pass } = setup();
+		const { playback, view, media, pass, problem } = setup();
 		view.open("asset_a", 30 * S);
 		media.fails = true;
 		playback.play();
@@ -307,7 +340,7 @@ describe("opening, closing and trouble", () => {
 		pass(100);
 		await settle();
 		expect(playback.state.playing).toBe(true);
-		expect(view.state.problem).toContain("NotSupportedError");
+		expect(problem("asset_a")).toContain("NotSupportedError");
 		// it is not asked again on every frame
 		media.fails = false;
 		const { plays } = media;
@@ -318,14 +351,14 @@ describe("opening, closing and trouble", () => {
 		playback.play();
 		await settle();
 		expect(media.playing).toBe(true);
-		expect(view.state.problem).toBeNull();
+		expect(problem("asset_a")).toBeNull();
 	});
 
 	test("전체 화면 shows the video alone: the reference waits and comes back in its place", async () => {
 		const { playback, view, media, pass } = setup();
 		view.open("asset_a", 30 * S);
-		view.move(4 * S);
-		view.listen("reference");
+		view.move("asset_a", 4 * S);
+		view.listen("asset_a");
 		view.rest(true);
 		expect(playback.state).toMatchObject({ quiet: false, end_us: 24 * S });
 		playback.play();
@@ -339,7 +372,7 @@ describe("opening, closing and trouble", () => {
 	});
 
 	test("전체 화면 that comes while the reference is still starting is not a failure of it", async () => {
-		const { playback, view, media, pass } = setup();
+		const { playback, view, media, pass, problem } = setup();
 		view.open("asset_a", 30 * S);
 		media.starting = true;
 		playback.play();
@@ -347,7 +380,7 @@ describe("opening, closing and trouble", () => {
 		expect(media.playing).toBe(true);
 		view.rest(true);
 		await settle();
-		expect(view.state.problem).toBeNull();
+		expect(problem("asset_a")).toBeNull();
 		media.starting = false;
 		view.rest(false);
 		pass(16);
@@ -358,7 +391,7 @@ describe("opening, closing and trouble", () => {
 		const { playback, view } = setup();
 		view.open("asset_a", 0);
 		expect(playback.state.end_us).toBe(24 * S);
-		view.setLength(40 * S);
+		view.setLength("asset_a", 40 * S);
 		expect(playback.state.end_us).toBe(40 * S);
 	});
 
@@ -367,9 +400,249 @@ describe("opening, closing and trouble", () => {
 		view.open("asset_a", 30 * S);
 		playback.seek(3 * S);
 		const next = new FakeMedia();
-		view.attach(next);
+		view.attach("asset_a", next);
 		playback.seek(7 * S);
 		expect(media.us).toBe(3 * S);
 		expect(next.us).toBe(7 * S);
+	});
+});
+
+describe("several references", () => {
+	test("each keeps to the one run at its own place, and one is moved without the others", async () => {
+		const { playback, view, media: a, put, pass } = setup();
+		view.open("asset_a", 30 * S);
+		const b = put("asset_b", 22 * S);
+		playback.seek(5 * S);
+		view.move("asset_b", 9 * S);
+		expect([playback.state.time_us, a.us, b.us]).toEqual([5 * S, 5 * S, 9 * S]);
+		playback.play();
+		await settle();
+		pass(1000);
+		expect([a.us, b.us]).toEqual([6 * S, 10 * S]);
+		playback.seek(2 * S);
+		await settle();
+		expect([a.us, b.us]).toEqual([2 * S, 6 * S]);
+		view.align("asset_b");
+		expect(b.us).toBe(2 * S);
+	});
+
+	test("the run ends with the one that ends last on it, wherever each was put", async () => {
+		const { playback, view, media: a, put, pass } = setup(10 * S);
+		view.open("asset_a", 30 * S);
+		const b = put("asset_b", 28 * S);
+		const c = put("asset_c", 12 * S);
+		expect(playback.state.end_us).toBe(30 * S);
+		// 6 s into it at the video's start: it is over after 24 s, before the shorter one
+		view.move("asset_a", 6 * S);
+		expect(playback.state.end_us).toBe(28 * S);
+		playback.play();
+		await settle();
+		pass(25_000);
+		expect(playback.state).toMatchObject({ playing: true, past_us: 15 * S });
+		expect([a.playing, b.playing, c.playing]).toEqual([false, true, false]);
+		// those that are over rest on their last pictures
+		expect([a.us, c.us]).toEqual([30 * S, 12 * S]);
+		pass(4000);
+		expect(playback.state.playing).toBe(false);
+		expect(b.playing).toBe(false);
+		// without the longest the run ends sooner
+		view.close("asset_b");
+		expect(playback.state.end_us).toBe(24 * S);
+	});
+
+	test("one that does not open says so in its own place, and the others play", async () => {
+		const { playback, view, media: a, put, problem, pass } = setup();
+		view.open("asset_a", 30 * S);
+		const b = put("asset_b", 30 * S);
+		b.gate = Promise.reject(new Error("no such file"));
+		playback.play();
+		await settle();
+		pass(100);
+		expect(playback.state.playing).toBe(true);
+		expect([a.playing, b.playing]).toEqual([true, false]);
+		expect(problem("asset_a")).toBeNull();
+		expect(problem("asset_b")).toContain("no such file");
+	});
+
+	test("play waits for the slowest, and no longer once that one is taken away", async () => {
+		const { playback, view, media: a, put, problem } = setup();
+		view.open("asset_a", 30 * S);
+		view.open("asset_b", 30 * S);
+		const b = new FakeMedia();
+		const letGo = view.attach("asset_b", b);
+		put("asset_c", 30 * S);
+		b.gate = new Promise(() => {});
+		playback.play();
+		await settle();
+		expect(playback.state).toMatchObject({ preparing: true, playing: false });
+		expect(a.playing).toBe(false);
+		view.close("asset_b");
+		letGo();
+		await settle();
+		expect(playback.state.playing).toBe(true);
+		expect(a.playing).toBe(true);
+		expect(problem("asset_b")).toBeNull();
+	});
+
+	test("one is heard at a time; the video again when that one is taken away", () => {
+		const { playback, view, media: a, put } = setup();
+		view.open("asset_a", 30 * S);
+		const b = put("asset_b", 30 * S);
+		const c = put("asset_c", 30 * S);
+		const heard = () => [a, b, c].map((m) => !m.muted);
+		expect(heard()).toEqual([false, false, false]);
+		view.listen("asset_b");
+		expect(heard()).toEqual([false, true, false]);
+		view.listen("asset_c");
+		expect(heard()).toEqual([false, false, true]);
+		expect(playback.state.quiet).toBe(true);
+		view.close("asset_a");
+		expect(view.state.heard_id).toBe("asset_c");
+		view.close("asset_c");
+		expect(view.state.heard_id).toBeNull();
+		expect(playback.state.quiet).toBe(false);
+		// one that is not beside the preview is not heard
+		view.listen("asset_a");
+		expect(view.state.heard_id).toBeNull();
+	});
+
+	test("on an empty timeline the first is heard, another one when it goes, and the video when none is left", () => {
+		const { view, put } = setup(0);
+		view.open("asset_a", 30 * S);
+		put("asset_b", 30 * S);
+		expect(view.state.heard_id).toBe("asset_a");
+		view.close("asset_a");
+		expect(view.state.heard_id).toBe("asset_b");
+		view.close("asset_b");
+		expect(view.state.heard_id).toBeNull();
+	});
+
+	test("they stand in the order they were put there, no more than fit", () => {
+		const { view, playback } = setup();
+		const ids = Array.from({ length: MAX_BESIDE }, (_, i) => `asset_${i}`);
+		for (const id of ids) expect(view.open(id, 5 * S)).toBe(true);
+		expect(view.open("asset_long", 90 * S)).toBe(false);
+		expect(view.state).toMatchObject({ placed: ids, chosen_id: ids.at(-1) });
+		expect(playback.state.end_us).toBe(24 * S);
+		// one that is there already is chosen, and stays where it is
+		expect(view.open("asset_0", 5 * S)).toBe(true);
+		expect(view.state).toMatchObject({ placed: ids, chosen_id: "asset_0" });
+		view.close("asset_0");
+		expect(view.open("asset_long", 90 * S)).toBe(true);
+		expect(view.state.placed).toEqual([...ids.slice(1), "asset_long"]);
+	});
+});
+
+describe("a press on a name in the list", () => {
+	test("gives the chosen one's place to the pressed one, with the sound that was heard there", () => {
+		const { playback, view, media: a, put, player } = setup();
+		view.open("asset_a", 30 * S);
+		put("asset_b", 30 * S);
+		view.choose("asset_a");
+		view.listen("asset_a");
+		playback.seek(3 * S);
+		view.pick("asset_c", 40 * S);
+		expect(view.state).toMatchObject({
+			placed: ["asset_c", "asset_b"],
+			chosen_id: "asset_c",
+			heard_id: "asset_c",
+		});
+		expect(player("asset_c")).toMatchObject({ us: 3 * S, muted: false });
+		playback.seek(8 * S);
+		expect(a.us).toBe(3 * S);
+	});
+
+	test("chooses one that stands there already, and only chooses while none does", () => {
+		const { view } = setup();
+		view.pick("asset_a", 30 * S);
+		expect(view.state).toMatchObject({ placed: [], chosen_id: "asset_a" });
+		view.pick("asset_b", 30 * S);
+		expect(view.state).toMatchObject({ placed: [], chosen_id: "asset_b" });
+		view.open("asset_a", 30 * S);
+		view.open("asset_b", 30 * S);
+		view.pick("asset_a", 30 * S);
+		expect(view.state).toMatchObject({
+			placed: ["asset_a", "asset_b"],
+			chosen_id: "asset_a",
+		});
+	});
+
+	test("one just added to the document is chosen while none stands there, and otherwise waits for a press", () => {
+		const { view } = setup();
+		view.choose("asset_new");
+		expect(view.state.chosen_id).toBe("asset_new");
+		view.open("asset_a", 30 * S);
+		view.choose("asset_newer");
+		expect(view.state).toMatchObject({
+			placed: ["asset_a"],
+			chosen_id: "asset_a",
+		});
+		view.pick("asset_newer", 30 * S);
+		expect(view.state).toMatchObject({
+			placed: ["asset_newer"],
+			chosen_id: "asset_newer",
+		});
+	});
+});
+
+// The notes the panel lists are the chosen one's, and a press on one opens and moves it (References.tsx): that must never
+// find the places full, so while any reference stands there the chosen one is among them.
+test("whatever is put there, pressed, added and taken away (also by the document), the chosen one stands there or none does", () => {
+	const ids = ["a", "b", "c", "d", "e"].slice(0, MAX_BESIDE + 2);
+	const steps = ids.flatMap((id) => [
+		(view: ReferenceView) => void view.open(id, 5 * S),
+		(view: ReferenceView) => view.pick(id, 5 * S),
+		(view: ReferenceView) => view.choose(id),
+		// 「빼기」, and what EditorPage does for one that is gone from the document
+		(view: ReferenceView) => view.close(id),
+	]);
+	// every state that can be reached, once
+	const seen = new Set<string>();
+	const visit = (path: readonly ((view: ReferenceView) => void)[]) => {
+		const { view } = setup();
+		for (const step of path) step(view);
+		const { placed, chosen_id } = view.state;
+		const state = JSON.stringify([placed, chosen_id]);
+		if (seen.has(state)) return;
+		seen.add(state);
+		if (placed.length > 0) expect(placed, state).toContain(chosen_id ?? "none");
+		if (chosen_id !== null) {
+			expect(view.open(chosen_id, 5 * S), state).toBe(true);
+			view.move(chosen_id, 2 * S);
+			expect(placedReference(view.state, chosen_id).offset_us).toBe(2 * S);
+			if (placed.length > 0) expect(view.state.placed).toEqual(placed);
+		}
+		for (const step of steps) visit([...path, step]);
+	};
+	visit([]);
+	expect(seen.size).toBeGreaterThan(100);
+});
+
+describe("where each was put", () => {
+	test("is kept when it is taken away or gives its place to another", () => {
+		const { playback, view, put, offset } = setup();
+		view.open("asset_a", 30 * S);
+		put("asset_b", 30 * S);
+		view.move("asset_a", 4 * S);
+		view.move("asset_b", 7 * S);
+		view.pick("asset_c", 30 * S);
+		expect(offset("asset_c")).toBe(0);
+		view.close("asset_a");
+		playback.seek(2 * S);
+		view.pick("asset_b", 30 * S);
+		expect(offset("asset_b")).toBe(7 * S);
+		view.open("asset_a", 30 * S);
+		expect(offset("asset_a")).toBe(4 * S);
+	});
+
+	test("the last of the others is chosen when the chosen one is taken away; the last to go stays chosen", () => {
+		const { view } = setup();
+		for (const id of ["asset_a", "asset_b", "asset_c"]) view.open(id, 5 * S);
+		view.close("asset_b");
+		expect(view.state.chosen_id).toBe("asset_c");
+		view.close("asset_c");
+		expect(view.state.chosen_id).toBe("asset_a");
+		view.close("asset_a");
+		expect(view.state.chosen_id).toBe("asset_a");
 	});
 });

@@ -682,6 +682,10 @@ UI_BRAND_ICONS = {  # a brand mark's component -> (brand, trademark owner)
     "SiOpencode": ("OpenCode", "Anomaly"),
     "SiOpenrouter": ("OpenRouter", "OpenRouter"),
     "TbBrandOpenai": ("OpenAI", "OpenAI"),
+    "SiX": ("X", "X Corp."),
+    "SiReddit": ("Reddit", "Reddit"),
+    "SiFacebook": ("Facebook", "Meta"),
+    "TbBrandLinkedin": ("LinkedIn", "LinkedIn"),
 }
 # The sets that draw brand marks: the start of such a component's name, and the set as the notice names it.
 UI_BRAND_SETS = {"si": ("Si", "Simple Icons (CC0)"), "tb": ("TbBrand", "Tabler Icons (MIT)")}
@@ -1052,7 +1056,7 @@ def notices_text(root: Path, cache: dict,
                     unsourced.append(f"{UI_ICONS} imports {icon} (UI_BRAND_ICONS)")
                 brand, owner = UI_BRAND_ICONS.get(icon, (UNKNOWN, UNKNOWN))
                 brands.append([f"`{icon}`", brand, UI_ICON_SETS[set_id][1],
-                               f"Trademark of {owner}. {drawn_by} SVG via react-icons. Identification use only."])
+                               f"Trademark of {owner.removesuffix('.')}. {drawn_by} SVG via react-icons. Identification use only."])
         out += ["### 화면 아이콘 그림", "",
                 f"웹 화면의 아이콘은 npm 패키지 `react-icons`(MIT)가 묶어 오는 아이콘 세트의 그림입니다. "
                 f"`{UI_ICONS}`가 가져오는 세트와 그 그림의 라이선스입니다.", "",
@@ -1633,6 +1637,10 @@ def names_somebody(line: str) -> bool:
     """Whether the line has the address of an account or a post that is not made up."""
     return any(end in line.lower() for end in ADDRESS_ENDS) and any(not made_up(m[m.lastindex]) for m in ACCOUNT_ADDRESS.finditer(line))
 
+# An address in the private development repository. No reader of the public copy can open it, so an issue or a pull request
+# there is written as its number alone (#2496). The bare name passes: addons.json and CONTRIBUTING.md need it.
+PRIVATE_REPOSITORY = re.compile(r"github\.com[/:]NomaDamas/fishcut-dev(?![\w-])", re.I)
+
 def path_regex(pattern: str) -> str:
     """A PUBLIC_EXPORT.md path as a regex over paths from the repository root: 'dir/' is that folder and all
     below it, '*' part of one name, '**/' any number of folders (none included), '**' anything."""
@@ -1736,7 +1744,7 @@ def write_blobs(dest: Path, files: list[tuple]) -> None:
 def export_findings(root: Path, files: list[tuple]) -> dict[str, list[str]]:
     """What to look at in the export before publishing it."""
     found = {"personal paths": [], "email addresses": [], "key-like strings": [], "people's accounts and posts": [],
-             f"files over {LARGE_FILE // 1_000_000} MB": []}
+             "links to the private repository": [], f"files over {LARGE_FILE // 1_000_000} MB": []}
     for path, mode, _, size in files:
         if size > LARGE_FILE:
             found[f"files over {LARGE_FILE // 1_000_000} MB"].append(f"{path}: {size / 1e6:.1f} MB")
@@ -1763,6 +1771,8 @@ def export_findings(root: Path, files: list[tuple]) -> dict[str, list[str]]:
                                                  for m in rx.finditer(line))]
             if names_somebody(line):
                 found["people's accounts and posts"].append(f"{path}:{n}: address of an account or a post")
+            if PRIVATE_REPOSITORY.search(line):
+                found["links to the private repository"].append(f"{path}:{n}")
     return found
 
 def export_content_problems(root: Path = ROOT) -> list[str]:

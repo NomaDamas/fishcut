@@ -2,7 +2,7 @@
 // this process, the built page in Chromium, a stand-in yt-dlp (an executable script) and a stand-in picture server (a
 // function). A card that is on screen without a picture asks the daemon, and shows the same-origin file when it is kept;
 // a card that is not on screen asks nothing; a platform that refuses is left alone and the page says so in one line.
-// The dataset tab does the same for its rows. Nothing leaves this machine: the page loads no picture server's address
+// A dataset's rows in the same list do the same. Nothing leaves this machine: the page loads no picture server's address
 // (only the YouTube row's own address, answered here), and no real yt-dlp is run.
 import { expect, setDefaultTimeout } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -29,7 +29,7 @@ setDefaultTimeout(120_000);
 const PIC = "https://p16-common-sign.tiktokcdn.com/obj/fixture.jpg?x-sig=one";
 const IG_PIC = "https://scontent-fix1-1.cdninstagram.com/v/fixture.jpg?sig=two";
 const tt = (n: number) =>
-	`https://www.tiktok.com/@fixture_a/video/${7_000_000_000_000_000_000n + BigInt(n)}`;
+	`https://www.tiktok.com/@fixture_a/video/${7_000_000_000_000_000_100n + BigInt(n)}`;
 const ig = (n: number) => `https://www.instagram.com/reel/FixtureCard${n}/`;
 
 async function shot(page: Page, name: string) {
@@ -40,7 +40,7 @@ async function shot(page: Page, name: string) {
 }
 
 browserTest(
-	"cards on screen get their pictures from the daemon, cards off screen ask nothing, a refusing platform is left alone and said so, and the dataset tab does the same",
+	"cards on screen get their pictures from the daemon, cards off screen ask nothing, a refusing platform is left alone and said so, and a dataset's rows do the same",
 	async () => {
 		const tmp = mkdtempSync("/tmp/fishcut-thumbs-e2e.");
 		const saved = {
@@ -108,11 +108,13 @@ browserTest(
 			page.setDefaultTimeout(20_000);
 			await page.goto(daemon.launchUrl);
 			await page.goto(`${daemon.url}/#/references`);
-			await page.getByTestId("discovery-page").waitFor();
-			await page.getByTestId("discovery-tab-found").click();
+			await page.getByTestId("references-page").waitFor();
+			// an imported link has no publish day: only the whole period holds it
+			await page.getByTestId("period-all").click();
 
 			// 1. the cards on screen get a picture: the same-origin file, a real decoded image
-			const pictured = page.locator('[data-testid="candidate-picture"]');
+			const cards = page.getByTestId("post-card");
+			const pictured = page.getByTestId("card-picture");
 			await until(
 				async () => (await pictured.count()) >= 3,
 				"the first cards to get their pictures",
@@ -130,7 +132,9 @@ browserTest(
 			);
 			await shot(page, "thumbs-1-candidates");
 
-			// 2. only the cards that were on screen asked: not all 37, and the daemon ran yt-dlp only for those
+			// 2. only the cards that were on screen asked: with all of them on the page, not all of them asked
+			await page.getByTestId("browse-more-rest").click();
+			await until(async () => (await cards.count()) === MANY, "every card");
 			await until(
 				async () =>
 					(await page.getByTestId("thumbnail-pause").count()) === 0 &&
@@ -140,23 +144,24 @@ browserTest(
 			await Bun.sleep(600);
 			const early = tool.calls().length;
 			expect(early).toBeGreaterThan(0);
-			expect(early).toBeLessThan(MANY + 1);
+			expect(early).toBeLessThan(MANY);
 			const askedEarly = calls.flatMap(
 				(c) => (JSON.parse(c) as { ids: string[] }).ids,
 			);
-			expect(new Set(askedEarly).size).toBe(askedEarly.length);
-			expect(askedEarly.length).toBeLessThan(MANY + 1);
+			// a card still queued is asked about again, so the ids are counted once each
+			expect(new Set(askedEarly).size).toBeLessThan(MANY);
 
 			// 3. scroll to the last card: it asks, and gets its picture
-			const last = page.locator(".discovery-card").last();
+			const last = cards.last();
 			await last.scrollIntoViewIfNeeded();
 			await until(
-				async () =>
-					(await last.locator('[data-testid="candidate-picture"]').count()) ===
-					1,
+				async () => (await last.getByTestId("card-picture").count()) === 1,
 				"the last card to get its picture after it came on screen",
 			);
 			expect(tool.calls().length).toBeGreaterThan(early);
+			// however often the page asked about a card, the platform was asked once for its link
+			const links = tool.calls().map((c) => c.args.at(-1));
+			expect(new Set(links).size).toBe(links.length);
 			await shot(page, "thumbs-2-scrolled");
 
 			// 4. Instagram refuses: the platform is left alone, said in one line, and its card stays "미리보기 없음"
@@ -167,9 +172,9 @@ browserTest(
 				{ out: PIC },
 			);
 			service.import({ url: ig(1), title: "합성 릴스 후보" });
-			const igCard = page.locator(".discovery-card", {
-				hasText: "합성 릴스 후보",
-			});
+			// the list reads again by itself; the service's button then leaves that card alone on the page
+			await page.getByTestId("references-service-instagram").click();
+			const igCard = cards.filter({ hasText: "합성 릴스 후보" });
 			await igCard.scrollIntoViewIfNeeded();
 			const pause = page.getByTestId("thumbnail-pause");
 			await pause.waitFor();
@@ -180,61 +185,47 @@ browserTest(
 			expect(line).not.toMatch(/https?:|cdninstagram|tiktokcdn/);
 			expect(await igCard.getByText("미리보기 없음").count()).toBe(1);
 			await shot(page, "thumbs-3-paused");
+			await page.getByTestId("references-service-instagram").click();
 
-			// 5. the dataset tab: TikTok and Instagram rows get files kept inside the dataset, the YouTube row keeps its own address
+			// 5. a dataset's rows: a TikTok row gets a file kept inside the dataset, a YouTube row keeps its own address
 			const dataset = writeSyntheticDataset(join(tmp, "set"), {
 				rows: [...syntheticRows(), ...fillerRows(2)],
 			});
 			await daemon.referenceDiscovery.datasets.install({ path: dataset });
-			await page.getByTestId("discovery-tab-datasets").click();
-			const rowPictures = page.locator('[data-testid="dataset-picture"]');
+			const tiktokRow = page.locator(
+				'[data-testid="post-card"][data-id="tiktok:7000000000000000001"]',
+			);
+			await tiktokRow.scrollIntoViewIfNeeded();
 			await until(
-				async () => (await rowPictures.count()) >= 3,
-				"the dataset rows to get their pictures",
+				async () => (await tiktokRow.getByTestId("card-picture").count()) === 1,
+				"the dataset row to get its picture",
 			);
-			const sources = await rowPictures.evaluateAll((els) =>
-				els.map((e) => (e as HTMLImageElement).src),
-			);
-			const own = sources.filter((s) =>
-				s.startsWith(`${daemon.url}/api/discover/datasets/`),
-			);
-			expect(own.length).toBeGreaterThanOrEqual(1);
-			for (const s of own) expect(s).toMatch(/\/picture\?f=[0-9a-f]{32}\.png$/);
-			expect(sources.some((s) => s.startsWith("https://i.ytimg.com/"))).toBe(
-				true,
-			);
-			// the Instagram row is still a text card: the platform is paused, and the line is on this tab too
 			expect(
-				await page
-					.getByTestId("dataset-card-instagram:FixtureAAA1")
-					.locator("img")
-					.count(),
-			).toBe(0);
-			expect(await page.getByTestId("thumbnail-pause").textContent()).toContain(
-				"Instagram",
+				await tiktokRow.getByTestId("card-picture").getAttribute("src"),
+			).toMatch(
+				/^\/api\/discover\/datasets\/.+\/picture\?f=[0-9a-f]{32}\.png$/,
 			);
+			const youtubeRow = page
+				.locator('[data-testid="post-card"][data-platform="youtube"]')
+				.first();
+			await youtubeRow.scrollIntoViewIfNeeded();
+			await until(
+				async () =>
+					(
+						await pictured.evaluateAll((els) =>
+							els.map((e) => (e as HTMLImageElement).src),
+						)
+					).some((s) => s.startsWith("https://i.ytimg.com/")),
+				"the YouTube row to show its own address",
+			);
+			// the Instagram row is still without a picture: the platform is paused, and the line stays
+			const igRow = page.locator(
+				'[data-testid="post-card"][data-id="instagram:FixtureAAA1"]',
+			);
+			await igRow.scrollIntoViewIfNeeded();
+			expect(await igRow.getByTestId("card-picture").count()).toBe(0);
+			expect(await pause.textContent()).toContain("Instagram");
 			await shot(page, "thumbs-4-dataset");
-
-			// a text card next to a picture card keeps its own height: the grid does not stretch it to the taller card's
-			const rows = await page.locator(".dataset-card").evaluateAll((els) => {
-				const byTop = new Map<number, { text: number[]; picture: number[] }>();
-				for (const el of els) {
-					const r = el.getBoundingClientRect();
-					const key = Math.round(r.top + window.scrollY);
-					const row = byTop.get(key) ?? { text: [], picture: [] };
-					(el.querySelector("img") ? row.picture : row.text).push(r.height);
-					byTop.set(key, row);
-				}
-				return [...byTop.values()];
-			});
-			const mixed = rows.filter(
-				(r) => r.text.length > 0 && r.picture.length > 0,
-			);
-			expect(mixed.length).toBeGreaterThan(0);
-			for (const row of mixed)
-				expect(Math.max(...row.text)).toBeLessThan(Math.min(...row.picture));
-			await page.locator(".dataset-card").last().scrollIntoViewIfNeeded();
-			await shot(page, "thumbs-5-dataset-mixed");
 
 			// nothing but this daemon and the YouTube row's own address was asked for by the page
 			expect(outside.every((u) => u.startsWith("https://i.ytimg.com/"))).toBe(

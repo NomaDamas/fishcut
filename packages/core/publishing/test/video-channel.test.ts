@@ -38,46 +38,64 @@ describe("the channel a video goes to", () => {
 	test("nothing is picked and nothing is suggested until a channel was picked once", () => {
 		const store = storeWith(KO, EN);
 		expect(store.videoChannel("/videos/a")).toEqual({ picked: false });
-		store.pickVideoChannel("/videos/a", EN.id);
+		expect(store.suggestedChannel("en")).toBeUndefined();
+		store.pickVideoChannel("/videos/a", EN.id, "en");
 		expect(store.videoChannel("/videos/a")).toEqual({
 			picked: true,
 			channel: EN,
 		});
 		// the next video starts from it, and it is not that video's channel yet
-		expect(store.videoChannel("/videos/b")).toEqual({
-			picked: false,
-			suggested: EN,
-		});
+		expect(store.videoChannel("/videos/b")).toEqual({ picked: false });
+		expect(store.suggestedChannel("en")).toEqual(EN);
+	});
+
+	test("what is suggested is the channel picked last for a video in the same language (#2944)", () => {
+		const third = channel("ch_3", "dubulab");
+		const store = storeWith(KO, EN, third);
+		const suggested = () =>
+			["ko", "en", undefined].map((l) => store.suggestedChannel(l)?.id);
+		store.pickVideoChannel("/videos/ko", KO.id, "ko");
+		// a first video in another language, or in one that nothing says, is not shown the Korean one
+		expect(suggested()).toEqual([KO.id, undefined, undefined]);
+		store.pickVideoChannel("/videos/en", EN.id, "en");
+		store.pickVideoChannel("/videos/plain", third.id, undefined);
+		expect(suggested()).toEqual([KO.id, EN.id, third.id]);
+		store.pickVideoChannel("/videos/ko-2", third.id, "ko");
+		expect(suggested()).toEqual([third.id, EN.id, third.id]);
 	});
 
 	test("the only channel is suggested before anything was picked", () => {
-		expect(storeWith(KO).videoChannel("/videos/a")).toEqual({
-			picked: false,
-			suggested: KO,
-		});
-		expect(storeWith().videoChannel("/videos/a")).toEqual({ picked: false });
+		for (const language of ["ko", undefined]) {
+			expect(storeWith(KO).suggestedChannel(language)).toEqual(KO);
+			expect(storeWith().suggestedChannel(language)).toBeUndefined();
+		}
 	});
 
 	test("a video said to go to none stays so, and the channel picked last stays the one before it", () => {
 		const store = storeWith(KO, EN);
-		store.pickVideoChannel("/videos/a", KO.id);
-		store.pickVideoChannel("/videos/b", undefined);
+		store.pickVideoChannel("/videos/a", KO.id, "ko");
+		store.pickVideoChannel("/videos/b", undefined, "ko");
 		expect(store.videoChannel("/videos/b")).toEqual({ picked: true });
-		expect(store.videoChannel("/videos/c").suggested).toEqual(KO);
+		expect(store.suggestedChannel("ko")).toEqual(KO);
 	});
 
 	test("a channel that is gone is neither picked nor suggested", () => {
-		const store = storeWith(KO, EN);
-		store.pickVideoChannel("/videos/b", KO.id);
-		store.pickVideoChannel("/videos/a", EN.id);
+		const third = channel("ch_3", "dubulab");
+		const store = storeWith(KO, EN, third);
+		store.pickVideoChannel("/videos/b", KO.id, "ko");
+		store.pickVideoChannel("/videos/a", EN.id, "en");
+		store.pickVideoChannel("/videos/plain", EN.id, undefined);
 		store.removeChannel(EN.id);
-		expect(store.state()).not.toHaveProperty("lastChannel");
-		// the one that is left is the only one
-		expect(store.videoChannel("/videos/a")).toEqual({
-			picked: false,
-			suggested: KO,
-		});
+		const state = store.state();
+		expect(state).not.toHaveProperty("lastChannel");
+		expect(state.lastChannelByLanguage).toEqual({ ko: KO.id });
+		expect(store.videoChannel("/videos/a")).toEqual({ picked: false });
+		expect(store.suggestedChannel("en")).toBeUndefined();
+		expect(store.suggestedChannel(undefined)).toBeUndefined();
 		expect(store.videoChannel("/videos/b").channel).toEqual(KO);
+		// the one that is left is the only one
+		store.removeChannel(third.id);
+		expect(store.suggestedChannel("en")).toEqual(KO);
 		// a folder an older editor left with a channel nobody has any more
 		store.update((s) => ({
 			...s,
@@ -89,17 +107,28 @@ describe("the channel a video goes to", () => {
 	test("removing another channel keeps the one picked last", () => {
 		const third = channel("ch_3", "dubulab");
 		const store = storeWith(KO, EN, third);
-		store.pickVideoChannel("/videos/a", EN.id);
+		store.pickVideoChannel("/videos/a", EN.id, "en");
+		store.pickVideoChannel("/videos/plain", EN.id, undefined);
 		store.removeChannel(third.id);
-		expect(store.videoChannel("/videos/new").suggested).toEqual(EN);
+		expect(store.suggestedChannel("en")).toEqual(EN);
+		expect(store.suggestedChannel(undefined)).toEqual(EN);
+	});
+
+	test("the one channel an editor before #2944 kept is shown for a video whose language nothing says", () => {
+		const store = storeWith(KO, EN);
+		store.update((s) => ({ ...s, lastChannel: EN.id }));
+		expect(store.suggestedChannel(undefined)).toEqual(EN);
+		expect(store.suggestedChannel("ko")).toBeUndefined();
 	});
 
 	test("a 새 판 goes where its original goes", () => {
 		const store = storeWith(KO, EN);
-		store.pickVideoChannel("/videos/a", KO.id);
-		store.pickVideoChannel("/videos/b", EN.id);
+		store.pickVideoChannel("/videos/a", KO.id, "ko");
+		store.pickVideoChannel("/videos/b", EN.id, "ko");
 		store.recordEdition("/videos/a", "/videos/a-2");
 		expect(store.videoChannel("/videos/a-2").channel).toEqual(KO);
+		// copying a video picks nothing
+		expect(store.suggestedChannel("ko")).toEqual(EN);
 	});
 });
 

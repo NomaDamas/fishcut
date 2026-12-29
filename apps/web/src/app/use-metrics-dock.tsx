@@ -6,7 +6,6 @@ import {
 	type Dispatch,
 	type SetStateAction,
 	useCallback,
-	useEffect,
 	useRef,
 	useState,
 } from "react";
@@ -19,9 +18,7 @@ import {
 	type VideoActions,
 } from "@/pages/metrics";
 import { daemon } from "@/shared/api";
-import { MODAL_LAYER, useSettingsSection } from "@/shared/lib";
 import {
-	AI_DOCK_ID,
 	AiDockColumn,
 	type AiDockController,
 	type AiDockNote,
@@ -33,6 +30,8 @@ import {
 	pickedKeyOf,
 	useTurnWatch,
 } from "@/widgets/ai-dock";
+import { madeProject } from "./turn-handoff.ts";
+import { useHeldDock } from "./use-held-dock.ts";
 
 /** Said on the remote address, where a picked video has no conversation. */
 const ELSEWHERE = "이 영상에 대해서는 Mac의 Fishcut에서 말할 수 있습니다.";
@@ -73,7 +72,7 @@ export function useMetricsDock({
 	setPick: Dispatch<SetStateAction<MetricsPick | undefined>>;
 	/** What the dock takes on every view of the start window. */
 	props: DockProps;
-	openWorkedOn(projectId: string): void;
+	openWorkedOn(projectId: string, atSeconds?: number): void;
 }) {
 	const { inputs, setInputs, remote, onReload } = props;
 	const [moved, setMoved] = useState<{ pick: string; project: string }>();
@@ -100,16 +99,14 @@ export function useMetricsDock({
 
 	const { watch, busyThreads } = useTurnWatch((turn, agent) => {
 		setReads((n) => n + 1);
-		const created = agent?.created_project_id;
-		if (turn.projectId || !created) return;
-		// a video's conversation made a project of its own (#2725) while its panel may be on another video; the
-		// window's other conversations are followed by the dock that shows them
-		const key = [...latest.current.inputs].find(
-			([, input]) => input.workspaceConversation === turn.conversationId,
-		)?.[0];
-		if (!key || !isPickedKey(key)) return;
-		if (turn.conversationId === shownThread.current) goTo(created);
-		setInputs((current) => handoffInput(current, turn.conversationId, created));
+		// a video's conversation made a project of its own while its panel may be on another video; the window's
+		// other conversations are followed by the dock that shows them
+		const made = madeProject(turn, agent, latest.current.inputs, isPickedKey);
+		if (!made) return;
+		if (turn.conversationId === shownThread.current) goTo(made.project);
+		setInputs((current) =>
+			handoffInput(current, turn.conversationId, made.project),
+		);
 		onReload?.();
 	});
 
@@ -120,60 +117,12 @@ export function useMetricsDock({
 				(posts[0] as string),
 		);
 
-	/** Lets go of the pick and leaves the dock: what the focus was on (the close button, the prompt) goes with the card. */
-	const release = useCallback(() => {
-		if (document.getElementById(AI_DOCK_ID)?.contains(document.activeElement))
-			// it waits on the toolbar's button
-			document
-				.querySelector<HTMLElement>(`[aria-controls="${AI_DOCK_ID}"]`)
-				?.focus({ preventScroll: true });
-		setPick(undefined);
-	}, [setPick]);
-
-	// Escape lets go of the pick beside a column; a drawer's own Escape closes it, which lets go too
-	const hasSettings = useSettingsSection() !== null;
-	const escapes = here && pick !== undefined && !dock.drawer && !hasSettings;
-	useEffect(() => {
-		if (!escapes) return;
-		const onKey = (event: KeyboardEvent) => {
-			if (
-				event.key !== "Escape" ||
-				event.defaultPrevented ||
-				event.isComposing ||
-				event.keyCode === 229 ||
-				// an open list or dialog takes the key first
-				(event.target instanceof Element &&
-					event.target.closest(
-						"select, [data-agent-model-picker], [data-agent-skill-picker]",
-					)) ||
-				document.querySelector(`${MODAL_LAYER}, :popover-open`)
-			)
-				return;
-			event.preventDefault();
-			release();
-		};
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [escapes, release]);
-
-	// The toolbar's button and the key hide the dock: the pick goes, as a card has no other place to stand, and that
-	// the dock is shut is kept
-	const toggled: AiDockController = {
-		...dock,
-		setOpen: (open) => {
-			if (!open) setPick(undefined);
-			dock.setOpen(open);
-		},
-	};
-	// The dock's own close button (and a drawer's Escape) lets go of the card: the dock is again as it was before the
-	// pick, open with the usual conversation or shut
-	const inside: AiDockController = {
-		...dock,
-		setOpen: (open) => {
-			if (open || pick === undefined) return dock.setOpen(open);
-			release();
-		},
-	};
+	const { toggled, inside, whileShutting } = useHeldDock({
+		dock,
+		holding: pick !== undefined,
+		here,
+		letGo: useCallback(() => setPick(undefined), [setPick]),
+	});
 
 	const noteOf = (projectId: string | undefined): AiDockNote | undefined => {
 		const edition = projectId === undefined ? undefined : made.get(projectId);
@@ -212,6 +161,7 @@ export function useMetricsDock({
 		const subject: AiDockSubject = {
 			lead: video.card,
 			inputKey: project ? undefined : key,
+			placeholder: "이 영상에 대해 말하기",
 			about: project || remote ? undefined : video.about,
 			unavailable: remote ? ELSEWHERE : undefined,
 			hold:
@@ -235,12 +185,8 @@ export function useMetricsDock({
 		return { dock: own, subject, note: noteOf(project) };
 	};
 
-	// a column that slides shut keeps what it showed
-	const drawn = useRef<ReturnType<typeof drawing>>(undefined);
 	const panel: MetricsDock["panel"] = (video) => {
-		const next = drawing(video);
-		if (dock.open) drawn.current = next;
-		const shown = !dock.open && drawn.current ? drawn.current : next;
+		const shown = whileShutting(drawing(video));
 		return (
 			<AiDockColumn
 				{...props}
@@ -305,11 +251,11 @@ export function useMetricsDock({
 						setMaking((now) => held(now, false));
 					}
 				},
-				async openProject(post) {
+				async openProject(post, second) {
 					const open = post.project?.id;
-					if (open) return openWorkedOn(open);
+					if (open) return openWorkedOn(open, second);
 					const { project } = await daemon.openPostProject(post.id);
-					openWorkedOn(project.id);
+					openWorkedOn(project.id, second);
 					// the answer now has this project's id
 					setReads((n) => n + 1);
 				},

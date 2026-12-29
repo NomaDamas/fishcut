@@ -18,6 +18,10 @@ export const TONE_WORD: Record<Tone, string> = {
 	high: "높음",
 };
 
+/** The tone as a button and its chip say it; `ofViews` where the graph is of another number (시청 유지). */
+export const toneName = (tone: Tone, ofViews: boolean): string =>
+	`${ofViews ? "조회 " : ""}${TONE_WORD[tone]}`;
+
 /** A video's tone in words; nothing for one whose views or 평소 are unknown. */
 export const toneWords = (tone: VideoTone): string | undefined => {
 	if (tone === "new") return "올린 지 24시간이 안 됨";

@@ -1,6 +1,7 @@
 /** Project-independent reference candidates. Observations are separate from editable interpretation. */
 export type DiscoveryPlatform = "youtube" | "instagram" | "tiktok";
-export type DiscoveryPeriod = "all" | "week" | "month" | "year";
+/** How long ago a searched post may have been published; a quarter is 90 days. */
+export type DiscoveryPeriod = "all" | "week" | "month" | "quarter" | "year";
 /** Unlike Business Discovery, this is a search for a single hashtag on an explicit request only. */
 export const INSTAGRAM_HASHTAG_PROVIDER = "instagram-hashtag";
 export const INSTAGRAM_HASHTAG_RECENT_SOURCE = `${INSTAGRAM_HASHTAG_PROVIDER}:recent_media`;
@@ -393,13 +394,14 @@ export function normalizeDiscoveryUrl(input: unknown): {
 				short_form: short ? "confirmed" : "unknown",
 			};
 	}
-	if (platform === "instagram") {
-		const m = /^\/reels?\/([\w-]+)\/?$/.exec(u.pathname);
-		if (m?.[1])
+	if (platform === "instagram" && !isShareLink(input)) {
+		// a reel only, with or without its account before it: `/p/` and `/tv/` may be a photo
+		const post = instagramPostOfPath(u.pathname);
+		if (post?.reel)
 			return {
 				platform: "instagram",
-				source_id: m[1],
-				url: canonicalVideoUrl(`https://www.instagram.com/reel/${m[1]}/`),
+				source_id: post.code,
+				url: canonicalVideoUrl(`https://www.instagram.com/reel/${post.code}/`),
 				short_form: "confirmed",
 			};
 	}

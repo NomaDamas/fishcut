@@ -89,6 +89,7 @@ class ClaudeProcess {
 	/** Settles when it has ended, with what it said beside its lines. */
 	readonly ended: Promise<string>;
 	#listens = true;
+	#killed = false;
 	#stopping: Promise<unknown> | undefined;
 
 	constructor(command: ClaudeCommand, cwd: string, read: (line: Line) => void) {
@@ -108,6 +109,7 @@ class ClaudeProcess {
 			const lines = (rest + data).split("\n");
 			rest = lines.pop() ?? "";
 			for (const line of lines) {
+				if (this.#killed) return;
 				let said: unknown;
 				try {
 					said = JSON.parse(line);
@@ -154,7 +156,9 @@ class ClaudeProcess {
 		})();
 		return this.#stopping;
 	}
+	/** Ends it at once. What it had printed by then and nobody has read is not read any more. */
 	kill(): void {
+		this.#killed = true;
 		this.#child.kill("SIGKILL");
 	}
 }

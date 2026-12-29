@@ -497,6 +497,15 @@ export function documentToDraft(
 	};
 	const claimed = new Set<string>();
 	const keyframeClones: { [list: string]: Json[] } = {};
+	const keyframesById = new Map<string, { list: string; value: Obj }>();
+	for (const [list, items] of Object.entries(asObj(bag.keyframes) ?? {})) {
+		if (!Array.isArray(items)) continue;
+		for (const item of items) {
+			const value = asObj(item);
+			if (value && typeof value.id === "string" && !keyframesById.has(value.id))
+				keyframesById.set(value.id, { list, value });
+		}
+	}
 	const emittedAssets: { matId: string; asset: Asset }[] = [];
 
 	/** The font a text's values are compared in: the one they were read with, else the entry's (a name set by hand). */
@@ -1335,20 +1344,19 @@ export function documentToDraft(
 			}
 			if (!donorSeg) {
 				// a copy: its own keyframes (inline ones and the draft-level entries its keyframe_refs name)
-				const draftKeyframes = asObj(bag.keyframes) ?? {};
 				const refs = Array.isArray(out.keyframe_refs) ? out.keyframe_refs : [];
 				out.keyframe_refs = refs.map((r) => {
 					if (typeof r !== "string") return r;
-					for (const [list, items] of Object.entries(draftKeyframes))
-						for (const it of Array.isArray(items) ? items : []) {
-							const o = asObj(it);
-							if (o && o.id === r) {
-								const nid = derivedId("keyframe", sid, r);
-								const clone = { ...(freshenIds(o, nid) as Obj), id: nid };
-								keyframeClones[list] = [...(keyframeClones[list] ?? []), clone];
-								return nid;
-							}
-						}
+					const entry = keyframesById.get(r);
+					if (entry) {
+						const nid = derivedId("keyframe", sid, r);
+						const clone = { ...(freshenIds(entry.value, nid) as Obj), id: nid };
+						keyframeClones[entry.list] = [
+							...(keyframeClones[entry.list] ?? []),
+							clone,
+						];
+						return nid;
+					}
 					return r;
 				});
 				for (const k of Object.keys(out))

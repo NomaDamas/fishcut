@@ -6,7 +6,7 @@
 //     still with the system's 움직임 줄이기 or the page's own `data-motion`
 //   - 홈: 이어서 만들기 keeps its place with cards of the real size, so nothing below moves when the list arrives (#2726)
 //   - the editor whose event stream is refused: the error and no skeleton (#2726)
-//   - 레퍼런스 찾기 whose reads fail: it does not say there is nothing (#2726)
+//   - 레퍼런스 찾기: the skeleton of the cards, and while its reads fail it does not say there is nothing (#2726)
 import {
 	afterAll,
 	beforeAll,
@@ -93,7 +93,7 @@ describe("waiting for a read", () => {
 		async () => {
 			const { page, errors, done } = await session(1000);
 			try {
-				const answer = await hold(page, /\/api\/publishing\/metrics$/);
+				const answer = await hold(page, /\/api\/publishing\/metrics(\?.*)?$/);
 				await page.getByTestId("nav-metrics").click();
 				const skeleton = page.getByTestId("skeleton");
 				// a screen reader gets the words only; the shapes come in after a short wait
@@ -122,7 +122,7 @@ describe("waiting for a read", () => {
 				expect(errors).toEqual([]);
 
 				await page.unrouteAll({ behavior: "wait" });
-				const fail = await hold(page, /\/api\/publishing\/metrics$/);
+				const fail = await hold(page, /\/api\/publishing\/metrics(\?.*)?$/);
 				await page.reload();
 				await skeleton.waitFor();
 				fail(500);
@@ -290,10 +290,24 @@ describe("waiting for a read", () => {
 	);
 
 	browserTest(
-		"레퍼런스 찾기 does not say there is nothing before it has read its lists",
+		"레퍼런스 찾기 shows the shape of the cards while it reads, and does not say there is nothing before it has read",
 		async () => {
 			const { page, done } = await session(1360);
 			try {
+				const answer = await hold(page, /\/api\/discover\/browse\?/);
+				await page.getByTestId("nav-references").click();
+				const screen = page.getByTestId("references-page");
+				const skeleton = screen.getByTestId("skeleton");
+				await screen
+					.getByRole("status")
+					.filter({ hasText: "둘러보기 목록 불러오는 중" })
+					.waitFor();
+				expect(await screen.getByTestId("browse-empty").count()).toBe(0);
+				answer();
+				await screen.getByTestId("browse-empty").waitFor();
+				expect(await skeleton.count()).toBe(0);
+
+				await page.unrouteAll({ behavior: "wait" });
 				await page.route(/\/api\/discover\//, (route) =>
 					route.fulfill({
 						status: 500,
@@ -303,24 +317,28 @@ describe("waiting for a read", () => {
 						}),
 					}),
 				);
-				await page.getByTestId("nav-references").click();
-				const discovery = page.getByTestId("discovery-page");
-				await discovery.getByRole("alert").first().waitFor();
-				const none = (words: string) => discovery.getByText(words).count();
-				expect(await none("검색 기록 없음")).toBe(0);
-				await page.getByTestId("discovery-tab-saved").click();
-				expect(await none("저장한 후보 없음")).toBe(0);
-				await page.getByTestId("discovery-tab-accounts").click();
-				await discovery.getByTestId("follow-accounts").waitFor();
-				expect(await none("팔로우한 계정 없음")).toBe(0);
+				await page.reload();
+				await screen.getByTestId("browse-error").waitFor();
+				expect(await screen.getByTestId("browse-empty").count()).toBe(0);
+				await page.getByTestId("references-shelf").click();
+				await screen.getByRole("alert").first().waitFor();
+				expect(await screen.getByTestId("shelf-empty").count()).toBe(0);
+				await page.getByTestId("references-browse").click();
+				await page.getByTestId("group-follow").click();
+				await screen.getByRole("alert").first().waitFor();
+				expect(await screen.getByTestId("references-no-account").count()).toBe(
+					0,
+				);
 
-				// the page reads again by itself, and then the lists are empty for real
+				// the page reads again by itself, every 15 s, and then the lists are empty for real
 				await page.unrouteAll({ behavior: "wait" });
-				await discovery.getByText("팔로우한 계정 없음").waitFor();
-				await page.getByTestId("discovery-tab-saved").click();
-				await discovery.getByText("저장한 후보 없음").waitFor();
-				await page.getByTestId("discovery-tab-found").click();
-				await discovery.getByText("검색 기록 없음").waitFor();
+				await screen
+					.getByTestId("references-no-account")
+					.waitFor({ timeout: 30_000 });
+				await page.getByTestId("group-all").click();
+				await screen.getByTestId("browse-empty").waitFor();
+				await page.getByTestId("references-shelf").click();
+				await screen.getByTestId("shelf-empty").waitFor();
 			} finally {
 				await done();
 			}

@@ -13,7 +13,7 @@
 
 ## 시험
 
-편집기(`apps/`, `packages/`)는 루트 `package.json`의 bun workspace입니다. 실행기, AC별 검사, 허용치 측정은 [Proof 안내](scripts/proof/README.md)가 정본입니다. 코드를 바꾼 PR은 머지 전에 `bash scripts/premerge.sh`를 돌립니다. 아래 표의 정적 검사, 저장소 파일 검사, 기본 시험, 이식 시험(바꾼 시험 파일만), 종단 시험을 차례로 돌리고 단계마다 PASS나 FAIL 한 줄을 씁니다. 미커밋 변경이나 충돌이 있거나 `origin/main`이 합쳐져 있지 않으면 시작하지 않습니다. 변경에 필요한 Proof는 번호를 붙입니다(`bash scripts/premerge.sh 4 5`). 작업 중에는 아래에서 필요한 것만 돌립니다.
+편집기(`apps/`, `packages/`)는 루트 `package.json`의 bun workspace입니다. 실행기, AC별 검사, 허용치 측정은 [Proof 안내](scripts/proof/README.md)가 정본입니다. 코드를 바꾼 PR은 머지 전에 `bash scripts/premerge.sh`를 돌립니다. 아래 표의 정적 검사, 저장소 파일 검사, 기본 시험, 이식 시험(바꾼 시험 파일만), 종단 시험을 차례로 돌리고 단계마다 PASS나 FAIL 한 줄을 씁니다. 미커밋 변경이나 충돌이 있거나, `origin/main`이 합쳐져 있지 않거나, 이 체크아웃에 Electron이 없으면 시작하지 않습니다. 변경에 필요한 Proof는 번호를 붙입니다(`bash scripts/premerge.sh 4 5`). 작업 중에는 아래에서 필요한 것만 돌립니다.
 
 | 무엇 | 명령 |
 |---|---|

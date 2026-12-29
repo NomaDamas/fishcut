@@ -9,8 +9,8 @@ import {
 	writeArrangementPick,
 } from "../src/pages/editor/lib/arrangement.ts";
 import {
+	besideLayout,
 	PLAYER_MIN,
-	tallPairWidth,
 	tallPreviewLimits,
 	tallPreviewWidth,
 } from "../src/pages/editor/lib/panes.ts";
@@ -85,18 +85,6 @@ describe("how wide the tall arrangement's preview column is by default", () => {
 		expect(tallPreviewWidth(0, 9 / 16)).toBe(PLAYER_MIN);
 	});
 
-	test("the two pictures of 같이 보기 stand at one height in a column just wide enough for both (#2543)", () => {
-		// 1000 tall, less the head, the padding, the playbar, the names (32) and the row under them (78)
-		const tall = 1000 - 42 - 24 - 44 - 32 - 78;
-		expect(tallPairWidth(1000, 9 / 16, 9 / 16)).toBe(
-			Math.ceil(tall * (18 / 16)) + 48,
-		);
-		// a wide video beside a tall reference
-		expect(tallPairWidth(1000, 16 / 9, 9 / 16)).toBe(
-			Math.ceil(tall * (16 / 9 + 9 / 16)) + 48,
-		);
-	});
-
 	test("dragged, it leaves the columns beside it their minimums", () => {
 		expect(tallPreviewLimits(1412, 280 + 300)).toEqual({
 			min: PLAYER_MIN,
@@ -106,5 +94,84 @@ describe("how wide the tall arrangement's preview column is by default", () => {
 			min: PLAYER_MIN,
 			max: PLAYER_MIN,
 		});
+	});
+});
+
+describe("how the references and the video share the preview in 같이 보기 (#2543, #2991)", () => {
+	const TALL = 9 / 16;
+	const WIDE = 16 / 9;
+	// of 1000: the head, the playbar on one line, the space over and under, and the names
+	const room = 1000 - 42 - 44 - 14 - 26;
+	/** The parts of the room the references (all columns) and the video take. */
+	const parts = (vars: Record<string, string>) => ({
+		columns: Number(vars["--beside-columns"]),
+		references: Number(vars["--beside-references"]),
+		video: Number(vars["--beside-video"]),
+	});
+
+	test("in one row the room goes to all of them alike, over bars of one height", () => {
+		// 40 more for the bar and the time under a reference
+		const one = besideLayout(1000, TALL, [TALL], false);
+		expect(one.width).toBe(Math.ceil((room - 40) * 2 * TALL) + 10 + 24);
+		expect(parts(one.vars)).toEqual({ columns: 1, references: 1, video: 1 });
+		expect(one.vars["--beside-video-foot"]).toBe("40px");
+		const three = besideLayout(1000, TALL, [TALL, TALL, TALL], false);
+		expect(parts(three.vars)).toEqual({ columns: 3, references: 3, video: 1 });
+		// a tall reference beside a wide video
+		expect(besideLayout(1000, WIDE, [TALL], false).width).toBe(
+			Math.ceil((room - 40) * (WIDE + TALL)) + 10 + 24,
+		);
+	});
+
+	test("stacked, two take one column and three take two, and the video keeps the column's height", () => {
+		// each of two rows 8 apart, with a name and a bar of its own
+		const small = ((room + 26 - 8) / 2 - 26 - 40) * TALL;
+		const two = besideLayout(1000, TALL, [TALL, TALL], true);
+		expect(two.width).toBe(Math.ceil(room * TALL + small) + 10 + 24);
+		expect(parts(two.vars)).toEqual({
+			columns: 1,
+			references: small,
+			video: room * TALL,
+		});
+		expect(two.vars["--beside-video-foot"]).toBe("0px");
+		const three = besideLayout(1000, TALL, [TALL, TALL, TALL], true);
+		expect(three.width).toBe(Math.ceil(room * TALL + 2 * small) + 20 + 24);
+		expect(parts(three.vars)).toMatchObject({
+			columns: 2,
+			references: 2 * small,
+		});
+	});
+
+	test("stacked, a wide reference is no more than half as wide as the video", () => {
+		const { vars } = besideLayout(1000, TALL, [TALL, WIDE], true);
+		expect(parts(vars)).toEqual({
+			columns: 1,
+			references: (room * TALL) / 2,
+			video: room * TALL,
+		});
+		expect(vars["--beside-references-max"]).toBe(`${(room * TALL) / 2}px`);
+	});
+
+	test("stacked beside a wide video, a tall reference has a third of the video's width, up to what fills its height", () => {
+		const small = ((room + 26 - 8) / 2 - 26 - 40) * TALL;
+		const two = besideLayout(1000, WIDE, [TALL, TALL], true);
+		expect(two.width).toBe(Math.ceil(room * WIDE + small) + 10 + 24);
+		expect(parts(two.vars)).toEqual({
+			columns: 1,
+			references: (room * WIDE) / 3,
+			video: room * WIDE,
+		});
+		expect(two.vars["--beside-references-max"]).toBe(`${small}px`);
+		const three = besideLayout(1000, WIDE, [TALL, TALL, TALL], true);
+		expect(parts(three.vars).references).toBe((2 * room * WIDE) / 3);
+		expect(three.vars["--beside-references-max"]).toBe(`${2 * small + 10}px`);
+		// in a row nothing holds them back
+		expect(
+			besideLayout(1000, WIDE, [TALL], false).vars["--beside-references-max"],
+		).toBe("none");
+	});
+
+	test("no height yet asks for the minimum", () => {
+		expect(besideLayout(0, TALL, [TALL, TALL], true).width).toBe(PLAYER_MIN);
 	});
 });

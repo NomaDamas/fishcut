@@ -1,9 +1,14 @@
-/* 같이 보기 (#2543): the picture's half, and before it what stands beside it (widgets/reference BesideReference). Alone,
-   the picture's half is the whole room. */
+/* 같이 보기 (#2543, #2991): the picture's part, and before it what stands beside it (widgets/reference BesideReferences).
+   The sizes are custom properties of pages/editor/lib/panes.ts `besideLayout`. Alone, the picture has the whole room. */
 .pair {
 	flex: 1;
 	min-height: 0;
 	display: flex;
+}
+
+.pair[data-beside] {
+	gap: var(--beside-gap);
+	padding: var(--beside-padding);
 }
 
 .mine {
@@ -13,17 +18,20 @@
 	flex-direction: column;
 }
 
-.side {
-	padding: 10px 12px 0;
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 22px;
+.pair[data-beside] .mine {
+	flex: var(--beside-video) 1 0px;
+	padding-bottom: var(--beside-video-foot);
 }
 
-/* both pictures hang from the names over them, whatever height is left */
 .pair[data-beside] .area:not(:fullscreen, [data-fullscreen-viewport]) {
+	padding: var(--ruler) 0 0 var(--ruler);
+}
+
+/* The pictures hang from the names over them, whatever height is left. The 플랫폼 화면 is centred on the area, and the
+   video in it. */
+.pair[data-beside]
+.area:not(:fullscreen, [data-fullscreen-viewport], [data-app-screen]) {
 	align-items: flex-start;
-	padding-top: calc(6px + var(--ruler));
 }
 
 /* 눈금자 (#2595, Rulers.tsx): the strips take their thickness off the top and the left of the area, so the picture stays

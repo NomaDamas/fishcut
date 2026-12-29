@@ -35,6 +35,7 @@ import {
 	times,
 } from "../src/pages/metrics/lib/numbers.ts";
 import { openingRange } from "../src/pages/metrics/lib/range.ts";
+import { removedWords } from "../src/pages/metrics/lib/removed.ts";
 import {
 	cellNote,
 	cellText,
@@ -589,5 +590,15 @@ describe("the period the page opens on", () => {
 		// no video yet: nothing to choose by, so a later answer decides; a private post is listed and not counted
 		expect(openingRange(posted([], "public"), now)).toBeUndefined();
 		expect(openingRange(posted([2], "private"), now)).toBeUndefined();
+	});
+});
+
+describe("posts gone from their channel (#2792)", () => {
+	test("지움 is every post of the video, 지움 N개 a part of them, and nothing when none is", () => {
+		const gone = { removed: true as const };
+		expect(removedWords([gone])).toBe("지움");
+		expect(removedWords([gone, gone])).toBe("지움");
+		expect(removedWords([gone, {}, gone])).toBe("지움 2개");
+		expect(removedWords([{}, {}])).toBeUndefined();
 	});
 });

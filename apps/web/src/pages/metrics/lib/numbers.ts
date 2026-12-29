@@ -19,6 +19,8 @@ export function times(multiple: number): string {
 
 /** A percent a service gives (3초 건너뜀, 시청 유지율, 완주율). */
 export const percent = (value: number) => `${value.toFixed(1)}%`;
+/** What was left at a second, on a curve: a tenth of a percent there is nothing a person can act on. */
+export const wholePercent = (value: number) => `${Math.round(value)}%`;
 /** 공유 비율, given as a fraction. */
 export const shareOf = (fraction: number) =>
 	fraction === 0 ? "0%" : `${(fraction * 100).toFixed(2)}%`;

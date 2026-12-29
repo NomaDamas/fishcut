@@ -51,6 +51,7 @@ import type { ExportSources } from "./sources.ts";
 
 export interface ExportOptions {
 	doc: VideoDocument;
+	documentRevision?: string;
 	sources: ExportSources;
 	projectDir?: string;
 	fontDirs: readonly string[];
@@ -117,6 +118,7 @@ export interface ExportSummary {
 	missing_luts: string[];
 	electron: string;
 	chrome: string;
+	native: RenderResult["native"];
 }
 
 /** Puts the encoded sound next to the encoded picture without re-encoding; the picture file's container tags stay. */
@@ -224,6 +226,7 @@ export async function exportVideo(o: ExportOptions): Promise<ExportSummary> {
 			check();
 			render = await renderFrames({
 				doc,
+				...(o.documentRevision ? { documentRevision: o.documentRevision } : {}),
 				sources: visual,
 				...(o.projectDir ? { projectDir: o.projectDir } : {}),
 				fontDirs: o.fontDirs,
@@ -371,6 +374,28 @@ export async function exportVideo(o: ExportOptions): Promise<ExportSummary> {
 				: {}),
 			render_ms: render?.ms ?? 0,
 			...truthy({ render_stages: render?.stages }),
+			native: render?.native ?? {
+				attempted: 0,
+				rendered: 0,
+				fallback: 0,
+				selected: 0,
+				validation_matches: 0,
+				validation_mismatches: 0,
+				reader_sessions_created: 0,
+				reader_sessions_reused: 0,
+				reader_frames_decoded: 0,
+				reader_frames_skipped: 0,
+				reader_seeks: 0,
+				fallback_reasons: {},
+				validation_min_psnr_db: null,
+				validation_max_mean_abs: 0,
+				validation_raw_mismatches: 0,
+				validation_tolerated_matches: 0,
+				validation_max_mean_abs_channels: [0, 0, 0, 0],
+				validation_first_browser_rgba: null,
+				validation_first_native_rgba: null,
+				file_handoffs: 0,
+			},
 			elapsed_ms: Math.round(performance.now() - t0),
 			decoders: render?.decoders ?? {},
 			fonts: render?.fonts ?? [],

@@ -25,11 +25,10 @@ import {
 } from "@fishcut/core/providers/voice-record";
 import {
 	type Frame,
-	findStyle,
 	frameTitleText,
 	regionTransform,
 	type Style,
-	styleOfDocument,
+	styleFor,
 	styleVoice,
 	trackOf,
 } from "@fishcut/core/templates";
@@ -45,23 +44,6 @@ const cmd = (type: string, params: { [key: string]: Json }): CommandJson => ({
 
 /** The frame whose tracks the document has; one copy, in features/edit (에셋 inserts fit to it too). */
 export { frameOf };
-
-/**
- * The script style the steps use: the document's own (`doc.style`, the template card it was made from, when it fits
- * the document's frame; styleOfDocument) before the frame's default (the registry checks that the default declares
- * the frame: explainer on fullscreen). A document without a style keeps the frame default.
- */
-export function styleFor(doc: VideoDocument, frame: Frame): Style | undefined {
-	return (
-		styleOfDocument(doc) ??
-		styleOfDocument({
-			frame: frame.id,
-			style: frame.default_style,
-			template_snapshot: doc.template_snapshot,
-		}) ??
-		findStyle(frame.default_style, frame.id)
-	);
-}
 
 /** The language the script is in: the document's (a language version keeps its source's style, #682), else the style's. */
 export const scriptLanguage = (doc: VideoDocument, style: Style): string =>

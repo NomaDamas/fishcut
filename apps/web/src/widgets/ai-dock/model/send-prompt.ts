@@ -32,7 +32,7 @@ export interface PromptRequest {
 	/** The model and the 추론 강도 of this prompt; undefined keeps the conversation's. */
 	model: AgentWorkspaceInput["model"];
 	thinkingLevel: AgentWorkspaceInput["thinkingLevel"];
-	/** The video a start window's conversation is about (#2658); a project's conversation takes none. */
+	/** What a start window's conversation is about (#2658, #2660); a project's conversation takes none. */
 	about?: PromptAbout | undefined;
 	/** The words were typed somewhere else (a phone's home): what the conversation's own prompt holds stays. */
 	keepDraft?: boolean;

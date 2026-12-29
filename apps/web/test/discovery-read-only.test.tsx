@@ -12,13 +12,10 @@ import {
 	FollowedAccounts,
 } from "../src/pages/projects/ui/FollowedAccounts.tsx";
 
-const page = (readOnly: boolean) =>
-	renderToStaticMarkup(
-		<DiscoveryPage projects={[]} onOpen={() => {}} readOnly={readOnly} />,
-	);
+const page = () => renderToStaticMarkup(<DiscoveryPage />);
 
 test("the page says it is read-only and shows no search, no link import and no key button", () => {
-	const html = page(true);
+	const html = page();
 	expect(html).toContain('data-testid="discovery-read-only"');
 	expect(html).toContain(READ_ONLY_NOTICE);
 	for (const writes of [
@@ -33,15 +30,8 @@ test("the page says it is read-only and shows no search, no link import and no k
 		expect(html).toContain(`data-testid="discovery-tab-${id}"`);
 });
 
-test("on the Mac the same page has the search and the link import and no such notice", () => {
-	const html = page(false);
-	expect(html).not.toContain("discovery-read-only");
-	expect(html).toContain("레퍼런스 검색어");
-	expect(html).toContain("다른 곳에서 찾은 링크 가져오기");
-});
-
 test("the tabs say no number before the lists are read", () => {
-	const html = page(false);
+	const html = page();
 	expect(
 		["found", "saved", "accounts"].map((id) =>
 			new RegExp(`data-testid="discovery-tab-${id}"[^>]*>(.*?)</button>`)
@@ -67,23 +57,14 @@ const account: AccountView = {
 	candidates: 2,
 	next_auto_at: null,
 };
-const accounts = (readOnly: boolean) =>
-	renderToStaticMarkup(
+test("followed accounts in read-only: the list and the profile link, no form, no refresh, no unfollow", () => {
+	const html = renderToStaticMarkup(
 		<FollowedAccounts
-			readOnly={readOnly}
 			accounts={[account]}
 			selected={null}
-			busy={false}
 			onSelect={() => {}}
-			onFollow={async () => true}
-			onRefresh={() => {}}
-			onUnfollow={() => {}}
-			notice=""
 		/>,
 	);
-
-test("followed accounts in read-only: the list and the profile link, no form, no refresh, no unfollow", () => {
-	const html = accounts(true);
 	expect(html).toContain(`data-testid="follow-account-${account.id}"`);
 	expect(html).toContain(`data-testid="follow-open-${account.id}"`);
 	for (const writes of [
@@ -93,14 +74,6 @@ test("followed accounts in read-only: the list and the profile link, no form, no
 		"follow-remove-",
 	])
 		expect(html).not.toContain(writes);
-	const mac = accounts(false);
-	for (const writes of [
-		"follow-link",
-		"follow-add",
-		"follow-refresh-",
-		"follow-remove-",
-	])
-		expect(mac).toContain(writes);
 });
 
 test("a card without a picture says so; with one it draws an image or the clip's first frame", () => {

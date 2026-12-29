@@ -249,6 +249,82 @@ export function metricsFixture(now = Date.now()): PublishingMetricsRead {
 	return model;
 }
 
+/** A curve through these corners: the percent left at each second. */
+export type Corners = readonly (readonly [second: number, left: number])[];
+
+/** A video's made-up length and curve: a quick loss at the start, a slow one after it, and in some a fall later on. */
+function madeUpCurve(next: () => number): {
+	seconds: number;
+	corners: Corners;
+} {
+	const seconds = Math.round(16 + next() * 34);
+	const held = 62 + next() * 34;
+	const end = held * (0.35 + next() * 0.4);
+	const fall = Math.round(6 + next() * (seconds - 10));
+	const lost = next() < 0.4 ? 8 + next() * 14 : 0;
+	const at = (second: number) =>
+		held + ((end - held) * (second - 3)) / (seconds - 3);
+	return {
+		seconds,
+		corners: [
+			[0, 104 + next() * 22],
+			[3, held],
+			[fall, at(fall)],
+			[fall + 2, at(fall + 2) - lost],
+			[seconds, Math.max(4, end - lost)],
+		],
+	};
+}
+
+/**
+ * The same answer with what YouTube Analytics adds to its videos (#2865): a length, a curve of a hundred points where the
+ * video has the views for one, and the two numbers 초반 넘김 is made of. `given` sets the curve of a post by its number's id
+ * (`post-004`), through the corners alone.
+ */
+export function withCurves(
+	answer: PublishingMetricsRead,
+	given: Record<string, { seconds: number; corners: Corners }> = {},
+): PublishingMetricsRead {
+	const next = random(23);
+	for (const channel of answer.channel_analysis?.channels ?? [])
+		for (const video of channel.videos) {
+			if (video.platform !== "youtube") continue;
+			const own = given[video.videoId];
+			const { seconds, corners } = own ?? madeUpCurve(next);
+			const newest = video.observations.at(-1);
+			const views = newest?.values.views ?? 0;
+			const left = (second: number) => {
+				const at = corners.findIndex(([s]) => s >= second);
+				const [to, high] = corners[at] ?? corners.at(-1) ?? [0, 0];
+				const [from, low] = corners[at - 1] ?? [0, high];
+				return to === from
+					? high
+					: low + ((high - low) * (second - from)) / (to - from);
+			};
+			if (newest && views)
+				Object.assign(newest.values, {
+					reportedViews: views,
+					engagedViews: Math.round(views * (0.5 + next() * 0.35)),
+				});
+			Object.assign(video, {
+				durationSeconds: seconds,
+				retention:
+					views < 100
+						? []
+						: [
+								{
+									fetchedAt: video.seenAt,
+									points: Array.from({ length: 100 }, (_, i) => ({
+										elapsed: (i + 1) / 100,
+										ratio: left(((i + 1) / 100) * seconds) / 100,
+									})),
+								},
+							],
+			});
+		}
+	return answer;
+}
+
 /** A made-up 9:16 picture for a picture address: two colours and a shape, from the post's number. */
 export function pictureSvg(path: string): string {
 	const n = Number(path.match(/post-(\d+)/)?.[1] ?? 0);
