@@ -128,6 +128,25 @@ describe("notes (#680)", () => {
 		expect("notes" in doc).toBe(false);
 	});
 
+	// an analysis replaces its own notes by their author, so an edit must not make one the person's (#2420)
+	test("an edited note keeps the author who left it", () => {
+		const left = ok(
+			reviewDocument(),
+			{ type: "note.add", params: { id: "n5", text: "전사: 줄", at_us: 10 } },
+			"system",
+		);
+		const edited = ok(
+			left,
+			{ type: "note.set", params: { note_id: "n5", text: "전사: 고친 줄" } },
+			"human",
+		);
+		expect(edited.notes?.[0]).toMatchObject({
+			text: "전사: 고친 줄",
+			author: "system",
+			at_us: 10,
+		});
+	});
+
 	test("bad note edits are rejected and leave the document as it was", () => {
 		const doc = reviewDocument();
 		const hash = hashDocument(doc);

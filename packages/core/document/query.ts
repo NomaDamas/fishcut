@@ -148,12 +148,6 @@ export function referenceAssets(doc: VideoDocument): Asset[] {
 export const STEMS = ["vocals", "background"] as const;
 export type Stem = (typeof STEMS)[number];
 
-/** Screen words of the two parts (glossary 소리 분리). */
-export const STEM_LABELS: { readonly [stem in Stem]: string } = {
-	vocals: "말소리",
-	background: "배경음",
-};
-
 /** What a 소리 분리 left on a reference (ReferenceKind `vocals_path`, `background_path`, `separated_with`), or undefined. */
 export function referenceStems(
 	asset: Asset,
@@ -248,7 +242,7 @@ export type SpanCompareResult =
 /**
  * A span compare (glossary 구간 비교): a reference's span note next to the same length of the timeline from
  * `timelineStartUs` (default: the span's own start, so the hook 0-3 s meets the timeline's 0-3 s). View data only;
- * nothing of it is stored. The screen plays both ranges together; the CLI prints this.
+ * nothing of it is stored. The CLI prints this.
  */
 export function spanCompare(
 	doc: VideoDocument,

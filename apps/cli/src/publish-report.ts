@@ -18,9 +18,24 @@ import {
 	postReading,
 	type ReportVideo,
 	type UnjudgedVideo,
+	USUAL_MIN_VIDEOS,
 	type VideoMetric,
+	videoOfPost,
 } from "@fishcut/core/publishing/metrics-report";
 import { findPost } from "@fishcut/core/publishing/post-reference";
+import {
+	biggestDrops,
+	CURVE_MAX_SECONDS,
+	CURVE_MIN_VIEWS,
+	curveOfVideo,
+	curvePool,
+	leftAt,
+	type NoCurveReason,
+	otherVideos,
+	usualLeftAt,
+	usualReachesSecond,
+	type WatchCurve,
+} from "@fishcut/core/publishing/watch-curve";
 import { failure } from "./client.ts";
 
 /** A number's name in the JSON, in the text and in `--sort`. Watch time is in seconds and shares are in percent. */
@@ -44,11 +59,16 @@ const NAMES: Record<VideoMetric, string> = {
 	subscribersLost: "subscribers_lost",
 	totalInteractions: "total_interactions",
 	reposts: "reposts",
+	earlySkipPercent: "early_skip_percent",
+	leftAtEndPercent: "left_at_end_percent",
 };
 const METRICS = Object.keys(NAMES) as VideoMetric[];
 /** `--sort`: the newest first, or the largest first; a video without the number is last. */
 const SORTS = ["published", "multiple", ...Object.values(NAMES)];
 const TONES = ["low", "middle", "high"] as const;
+/** The seconds a curve is told at: close together where people choose to stay, then every few seconds to its end. */
+const TOLD_FIRST_SECONDS = [0, 1, 2, 3, 5];
+const TOLD_EVERY_SECONDS = 5;
 /** Videos a report lists unless `--limit` says otherwise. */
 export const REPORT_LIMIT = 20;
 const HIDDEN = "지표 숨김";
@@ -113,6 +133,8 @@ export type PostRow = {
 	platform: string;
 	url?: string;
 	published_at: string;
+	/** The post is gone from its channel's list (#2792); it counts in every number all the same. */
+	removed?: true;
 };
 export type VideoRow = {
 	/** The id of its first post. */
@@ -143,7 +165,35 @@ export type PostDetail = PostRow & {
 	/** The words on the picture of the project it was published from (#2876); `--video` only. */
 	picture_words?: PostPictureWords;
 };
+/** The 시청 유지율 곡선 of `--video` (#2865), or why there is none. Percent left: 100 is everyone, replays add to it. */
+export type WatchCurveAnswer =
+	| { none: NoCurveReason }
+	| {
+			/** The post it is of: the video's most viewed YouTube post that has one. */
+			post_id: string;
+			/** The channel of that post. */
+			channel: string;
+			read_at: string;
+			length_seconds: number;
+			/** The last one is where the stored curve ends. `usual` is 평소 at that second. */
+			left_percent: { at_seconds: number; left: number; usual?: number }[];
+			/**
+			 * The videos with a curve 평소 is made of: of every channel, or with a chosen one of `channel`. Absent, with
+			 * every `usual`, for a private or unlisted video: it is compared with nothing.
+			 */
+			usual_videos?: number;
+			/** Where more left than usual; absent when there are too few videos to tell what is usual. */
+			biggest_drops?: {
+				from_seconds: number;
+				to_seconds: number;
+				lost: number;
+				usual_lost: number;
+			}[];
+			/** Where `biggest_drops` could not compare as far as the video goes: the last second it compared up to. */
+			usual_reaches_seconds?: number;
+	  };
 export type VideoDetail = Omit<VideoRow, "posts"> & {
+	watch_curve: WatchCurveAnswer;
 	posts: PostDetail[];
 	/** What `picture_words` of the posts are, or why no post has any. */
 	picture_words_note?: string;
@@ -241,7 +291,13 @@ const channelRef = (c: ChannelMetricsRead): ChannelRef => ({
 function postNumbers(post: ChannelMetricVideo): Numbers {
 	const numbers: Numbers = {};
 	for (const metric of METRICS) {
-		if (metric === "shareRate") continue;
+		// a ratio of two numbers or a curve's end is the video's, not a reading of one post
+		if (
+			metric === "shareRate" ||
+			metric === "earlySkipPercent" ||
+			metric === "leftAtEndPercent"
+		)
+			continue;
 		const value = postReading(post, metric);
 		if (value !== undefined) numbers[NAMES[metric]] = told(metric, value);
 	}
@@ -264,6 +320,7 @@ function postRow(
 		platform: post.platform,
 		...(post.url ? { url: post.url } : {}),
 		published_at: post.publishedAt,
+		...(post.removed ? { removed: true } : {}),
 	};
 }
 
@@ -394,6 +451,97 @@ function sorted(
 	});
 }
 
+function leftPercent(
+	curve: WatchCurve,
+	pool: readonly WatchCurve[],
+): { at_seconds: number; left: number; usual?: number }[] {
+	const end = curve.points.at(-1);
+	if (!end) return [];
+	const told = [...TOLD_FIRST_SECONDS];
+	for (
+		let second = TOLD_EVERY_SECONDS * 2;
+		second < end.second;
+		second += TOLD_EVERY_SECONDS
+	)
+		told.push(second);
+	const before = told.filter((second) => second < round(end.second));
+	return [
+		...before.flatMap((second) => {
+			const left = leftAt(curve, second);
+			return left === undefined ? [] : [{ second, left }];
+		}),
+		end,
+	].map(({ second, left }) => {
+		const usual = usualLeftAt(pool, second);
+		return {
+			at_seconds: round(second),
+			left: round(left),
+			...(usual === undefined ? {} : { usual: round(usual) }),
+		};
+	});
+}
+
+/**
+ * The curve of the video `posts` are, the chosen channel's and period's posts as the screen lists them (`curveOfVideo`),
+ * beside 평소 of every channel, or with a chosen channel of the channel the curve's post is on.
+ */
+function watchCurveAnswer(
+	answer: PublishingMetricsRead,
+	report: MetricsReport,
+	posts: readonly ChannelMetricVideo[],
+	{
+		now,
+		chosen,
+		names,
+		compared,
+	}: {
+		now: number;
+		chosen?: ChannelMetricsRead;
+		names: ReadonlyMap<string, string>;
+		/** Whether the video is in the numbers: a private or unlisted one is not. */
+		compared: boolean;
+	},
+): WatchCurveAnswer {
+	const curve = curveOfVideo(
+		posts,
+		posts[0] ? videoOfPost(answer, posts[0].id) : [],
+	);
+	if ("none" in curve) return curve;
+	const { channelId } = curve;
+	const own = {
+		post_id: curve.postId,
+		channel: names.get(channelId) ?? channelId,
+		read_at: curve.readAt,
+		length_seconds: round(curve.seconds),
+	};
+	if (!compared) return { ...own, left_percent: leftPercent(curve, []) };
+	const pool = curvePool(
+		chosen && channelId !== chosen.id
+			? metricsReport(answer, { now, channelId }).usualVideos
+			: report.usualVideos,
+	);
+	const reaches = usualReachesSecond(curve, pool);
+	return {
+		...own,
+		left_percent: leftPercent(curve, pool),
+		usual_videos: pool.length,
+		// the pool holds the video itself, which is nothing to compare it with
+		...(otherVideos(curve, pool).length < USUAL_MIN_VIDEOS
+			? {}
+			: {
+					biggest_drops: biggestDrops(curve, pool).map((drop) => ({
+						from_seconds: round(drop.from),
+						to_seconds: round(drop.to),
+						lost: round(drop.lost),
+						usual_lost: round(drop.usual),
+					})),
+					...(reaches === undefined
+						? {}
+						: { usual_reaches_seconds: round(reaches) }),
+				}),
+	};
+}
+
 /** The answer of `publish report`, from the daemon's metrics answer. */
 export function publishReport(
 	answer: PublishingMetricsRead,
@@ -444,6 +592,12 @@ export function publishReport(
 			...head,
 			video: {
 				...row,
+				watch_curve: watchCurveAnswer(answer, report, found.posts, {
+					now,
+					names,
+					compared: "tone" in found,
+					...(chosen ? { chosen } : {}),
+				}),
 				posts: found.posts.map((post) => ({
 					...postRow(post, names),
 					visibility: post.visibility,
@@ -549,7 +703,9 @@ function readingsText(post: PostDetail): string {
 }
 
 function videoLine(video: VideoRow): string {
-	const posts = video.posts.map((p) => `${oneLine(p.channel)} ${p.id}`);
+	const posts = video.posts.map(
+		(p) => `${oneLine(p.channel)} ${p.id}${p.removed ? " removed" : ""}`,
+	);
 	return [
 		day(video.published_at),
 		`views ${video.numbers.views ?? "?"}`.padEnd(14),
@@ -589,6 +745,37 @@ function wordsLines(words: PostPictureWords): string[] {
 	];
 }
 
+const NO_CURVE: Record<NoCurveReason, string> = {
+	no_youtube_post: "no YouTube post of this video (the curve is YouTube's)",
+	too_few_views: `under ${CURVE_MIN_VIEWS} views`,
+	too_long: `longer than ${CURVE_MAX_SECONDS} seconds`,
+	not_read: "not read from YouTube yet",
+};
+
+function curveLines(curve: WatchCurveAnswer, oneChannel: boolean): string[] {
+	if ("none" in curve) return [`no watch curve: ${NO_CURVE[curve.none]}`];
+	const { biggest_drops: drops, usual_reaches_seconds: reaches } = curve;
+	const left = curve.left_percent.map(
+		(p) =>
+			`${p.at_seconds}s ${p.left}${p.usual === undefined ? "" : ` (${p.usual})`}`,
+	);
+	const head = `watch curve of ${curve.post_id} on ${oneLine(curve.channel)}, ${curve.length_seconds}s, read ${day(curve.read_at)}`;
+	if (curve.usual_videos === undefined)
+		return [
+			`${head} (a private or unlisted video is compared with nothing):`,
+			`  percent left: ${left.join(", ")}`,
+		];
+	return [
+		`${head}, usual from ${curve.usual_videos} videos of ${oneChannel ? oneLine(curve.channel) : "all channels"}:`,
+		`  percent left (usual): ${left.join(", ")}`,
+		!drops
+			? `  where more left than usual is not told: ${USUAL_MIN_VIDEOS} other videos with a curve are needed`
+			: drops.length
+				? `  more left than usual: ${drops.map((d) => `${d.from_seconds} to ${d.to_seconds}s lost ${d.lost} (usual ${d.usual_lost})`).join(", ")}${reaches === undefined ? "" : ` (the same seconds are compared up to ${reaches}s)`}`
+				: `  no place where more left than usual${reaches === undefined ? "" : ` up to ${reaches}s`}`,
+	];
+}
+
 function detailLines(answer: VideoAnswer): string[] {
 	const { video, usual } = answer;
 	return [
@@ -606,9 +793,10 @@ function detailLines(answer: VideoAnswer): string[] {
 			([name, value]) =>
 				`  ${name.padEnd(22)} ${String(value).padEnd(10)}${usual[name] ? ` usual ${usual[name].median}` : ""}${video.from_posts?.[name] ? ` (from ${video.from_posts[name]} of ${video.posts.length} posts)` : ""}`,
 		),
+		...curveLines(video.watch_curve, answer.channel !== null),
 		"posts:",
 		...video.posts.flatMap((post) => [
-			`  ${post.id}  ${oneLine(post.channel)} (${post.platform})  ${day(post.published_at)}  ${post.visibility}${post.url ? `  ${oneLine(post.url)}` : ""}`,
+			`  ${post.id}  ${oneLine(post.channel)} (${post.platform})  ${day(post.published_at)}  ${post.visibility}${post.removed ? "  removed" : ""}${post.url ? `  ${oneLine(post.url)}` : ""}`,
 			`    ${numbersText(post.numbers)}`,
 			`    ${readingsText(post)}`,
 			...(post.picture_words ? wordsLines(post.picture_words) : []),

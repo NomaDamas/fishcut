@@ -13,7 +13,18 @@ import {
 } from "./metrics-read.ts";
 import { DAY_MS } from "./preserve.ts";
 import type { MetricName } from "./types.ts";
+import { median, quantile, USUAL_MIN_VIDEOS } from "./usual.ts";
 import type { VideoGroups } from "./video-groups.ts";
+import {
+	curvePool,
+	EARLY_LEFT_SECOND,
+	inWatchView,
+	leftAt,
+	leftAtEndOf,
+	usualLeftAt,
+} from "./watch-curve.ts";
+
+export { median, USUAL_MIN_VIDEOS };
 
 /** 평소 대비 높음 starts at this many times the median (glossary 평소). */
 export const HIGH_VIEWS_MULTIPLE = 2;
@@ -24,8 +35,6 @@ export const multipleDigits = (multiple: number): 1 | 2 | 3 =>
 	multiple >= 0.095 ? 1 : multiple >= 0.0095 ? 2 : 3;
 /** A video younger than this is not judged low or high, and is out of 평소 and the medians. */
 export const JUDGE_AFTER_MS = DAY_MS;
-/** 평소 of a number needs this many videos that have it. */
-export const USUAL_MIN_VIDEOS = 4;
 /** A period shorter than this is a week: one video posted today is one a week, not an unbounded number. */
 const MIN_SPAN_DAYS = 7;
 
@@ -38,20 +47,6 @@ export const inPeriod = (
 	video: Pick<ChannelMetricVideo, "publishedAt">,
 	cutoff: number,
 ) => cutoff === 0 || Date.parse(video.publishedAt) >= cutoff;
-
-/** The value `q` of the way up the sorted values (linear between the two around it); undefined for nothing. */
-function quantile(values: readonly number[], q: number): number | undefined {
-	if (!values.length) return undefined;
-	const sorted = [...values].sort((a, b) => a - b);
-	const at = (sorted.length - 1) * q;
-	const below = sorted[Math.floor(at)] ?? 0;
-	const above = sorted[Math.ceil(at)] ?? 0;
-	return below + (above - below) * (at - Math.floor(at));
-}
-
-/** The one in the middle, or the mean of the two there; undefined for nothing. */
-export const median = (values: readonly number[]): number | undefined =>
-	quantile(values, 0.5);
 
 export type MetricsPeriod = {
 	/** The start of the period in ms; 0 is no limit (전체). */
@@ -181,17 +176,33 @@ export function followerGrowth(
 // ---- one video out of the posts of it
 
 /** A number of a video. Watch time is `watchTotalSeconds` whichever unit the service gave. */
-export type VideoMetric = Exclude<MetricName, "watchMinutes"> | "shareRate";
+export type VideoMetric =
+	| Exclude<MetricName, "watchMinutes" | "reportedViews">
+	| "shareRate"
+	/** 초반 넘김, percent: the views of one Analytics report that did not stay past the first seconds. */
+	| "earlySkipPercent"
+	/** 끝까지 남음, percent: the end of the video's curve (watch-curve.ts). */
+	| "leftAtEndPercent";
 /** A video's number with how many of its posts gave it (went into it). */
 export type VideoValue = { value: number; posts: number };
 /**
  * The only numbers that can be bad. Average watch is not one: seconds follow the video's length, so a short video watched
  * to its end would come out bad.
  */
-const JUDGED = ["views", "skipRate", "retentionPercent", "shareRate"] as const;
+const JUDGED = [
+	"views",
+	"skipRate",
+	"retentionPercent",
+	"shareRate",
+	"earlySkipPercent",
+	"leftAtEndPercent",
+] as const;
 export type JudgedMetric = (typeof JUDGED)[number];
 /** Of the judged numbers, the ones where less is better. */
-const LOWER_IS_BETTER: ReadonlySet<JudgedMetric> = new Set(["skipRate"]);
+const LOWER_IS_BETTER: ReadonlySet<JudgedMetric> = new Set([
+	"skipRate",
+	"earlySkipPercent",
+]);
 
 /** How the posts of one video make one number: a count adds up, a ratio (percent or average) weighs posts by views. */
 const COMBINE = {
@@ -214,6 +225,7 @@ const COMBINE = {
 	skipRate: "ratio",
 	follows: "sum",
 	profileVisits: "sum",
+	reportedViews: "sum",
 } as const satisfies Record<MetricName, "sum" | "ratio">;
 
 /**
@@ -329,16 +341,49 @@ function shareRate(
 		: undefined;
 }
 
+/**
+ * 초반 넘김, from the posts whose report gave both numbers, all their views over all their views. Both are of one reading,
+ * the newest that has the two: numbers of two days are of two reports. No public count stands in for the report's: it is
+ * days ahead, and a young video would look left by everyone it has not counted yet.
+ */
+function earlySkip(
+	posts: readonly ChannelMetricVideo[],
+): VideoValue | undefined {
+	const given = posts.flatMap((post) => {
+		const read = post.observations.findLast(
+			(o) =>
+				Number.isFinite(o.values.reportedViews) &&
+				Number.isFinite(o.values.engagedViews),
+		);
+		const views = read?.values.reportedViews;
+		const engaged = read?.values.engagedViews;
+		return views === undefined ||
+			engaged === undefined ||
+			views <= 0 ||
+			engaged > views
+			? []
+			: [{ views, engaged }];
+	});
+	if (!given.length) return undefined;
+	const views = sum(given.map((post) => post.views));
+	const engaged = sum(given.map((post) => post.engaged));
+	return { value: 100 * (1 - engaged / views), posts: given.length };
+}
+
 function valuesOf(posts: readonly ChannelMetricVideo[]): ReportVideo["values"] {
 	const values: ReportVideo["values"] = {};
 	for (const metric of Object.keys(COMBINE) as MetricName[]) {
-		if (metric === "watchMinutes") continue;
+		if (metric === "watchMinutes" || metric === "reportedViews") continue;
 		const value =
 			COMBINE[metric] === "sum" ? added(posts, metric) : weighed(posts, metric);
 		if (value) values[metric] = value;
 	}
 	const rate = shareRate(posts);
 	if (rate) values.shareRate = rate;
+	const skipped = earlySkip(posts);
+	if (skipped) values.earlySkipPercent = skipped;
+	const end = leftAtEndOf(posts);
+	if (end !== undefined) values.leftAtEndPercent = { value: end, posts: 1 };
 	return values;
 }
 
@@ -577,6 +622,8 @@ export type MetricsReport = {
 	uncounted: readonly UnjudgedVideo[];
 	/** 평소 of the chosen channels over all time, whatever the period. */
 	usual: UsualValues;
+	/** The videos 평소 is made of: the counted ones of the chosen channels over all time that are a day old. */
+	usualVideos: readonly UnjudgedVideo[];
 	tones: Record<"low" | "middle" | "high", ToneCount>;
 	top: MetricsTop;
 };
@@ -593,7 +640,7 @@ function viewTotal(posts: readonly ChannelMetricVideo[]): PostTotal {
 function topMedian(
 	videos: readonly ReportVideo[],
 	usual: UsualValues,
-	metric: JudgedMetric,
+	metric: keyof UsualValues,
 ): TopMedian {
 	const values = given(videos, metric);
 	return {
@@ -662,9 +709,10 @@ export function metricsReport(
 	const ranged = counted.filter((post) => inPeriod(post, cutoff));
 
 	const groups = answer.video_groups;
-	const usual = usualOf(
-		videosOf(counted, groups).filter((video) => settled(video, now)),
+	const usualVideos = videosOf(counted, groups).filter((video) =>
+		settled(video, now),
 	);
+	const usual = usualOf(usualVideos);
 	const videos = videosOf(ranged, groups).map((video) =>
 		judged(video, usual, now),
 	);
@@ -736,11 +784,54 @@ export function metricsReport(
 			.filter((post) => !isCounted(post) && inPeriod(post, cutoff))
 			.flatMap((post) => videosOf([post], undefined)),
 		usual,
+		usualVideos,
 		tones: {
 			low: share(counts.low),
 			middle: share(counts.middle),
 			high: share(counts.high),
 		},
 		top,
+	};
+}
+
+/**
+ * The six numbers above the 「시청 유지」 view: a median of the period's videos that are a day old, beside 평소, both of the
+ * videos the view holds (`inWatchView`).
+ */
+export type WatchTop = Record<
+	| "medianViews"
+	| "earlySkipPercent"
+	| "leftAt10"
+	| "leftAtEndPercent"
+	| "retentionPercent"
+	| "avgWatchSeconds",
+	TopMedian
+>;
+
+/**
+ * The 「시청 유지」 numbers of one report. It builds the curves of every video it covers, so it is asked for the channel on
+ * screen only and is no part of `metricsReport`. `now` is the one the report was asked with.
+ */
+export function watchTop(report: MetricsReport, now: number): WatchTop {
+	const old = report.videos.filter(
+		(video) => inWatchView(video) && settled(video, now),
+	);
+	const usualVideos = report.usualVideos.filter(inWatchView);
+	const usual = usualOf(usualVideos);
+	const of = (metric: keyof UsualValues) => topMedian(old, usual, metric);
+	const early = curvePool(old).flatMap(
+		(curve) => leftAt(curve, EARLY_LEFT_SECOND) ?? [],
+	);
+	return {
+		medianViews: of("views"),
+		earlySkipPercent: of("earlySkipPercent"),
+		leftAt10: {
+			value: median(early),
+			videos: early.length,
+			usual: usualLeftAt(curvePool(usualVideos), EARLY_LEFT_SECOND),
+		},
+		leftAtEndPercent: of("leftAtEndPercent"),
+		retentionPercent: of("retentionPercent"),
+		avgWatchSeconds: of("avgWatchSeconds"),
 	};
 }

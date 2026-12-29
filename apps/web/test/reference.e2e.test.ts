@@ -1,4 +1,4 @@
-// References and their analysis on the screen (#904; UI side of AC-5): one run of reference-scenario.ts against a
+// References and their notes on the screen (#904, #2543; UI side of AC-5): one run of reference-scenario.ts against a
 // real daemon (fake reference analysis provider) and headless Chromium, then one test per feature group that
 // passes only when the steps that drive it passed. Skips (with a warning) when Chromium is missing, unless
 // FISHCUT_E2E_REQUIRE=1.
@@ -61,47 +61,31 @@ async function expectSteps(...ids: string[]): Promise<void> {
 // covers(ui): reference-add
 describe("adding a reference on the screen", () => {
 	browserTest(
-		"the 레퍼런스 panel puts a video in as a reference asset (one entry, no track) and plays it in its own player",
+		"the 레퍼런스 panel puts a video in as a reference asset (one entry, no track) and shows it as a card: no 분석 열기, no player and no note form of its own",
 		() => expectSteps("setup", "reference-add"),
+	);
+	browserTest(
+		"a file that does not open leaves the card with its words; a deleted reference leaves the panel and the preview; no analysis model is listed",
+		() => expectSteps("picture-fails", "reference-gone"),
 	);
 });
 
 // covers(ui): reference-analyze
-describe("analysing a reference on the screen", () => {
+describe("the notes of an analysed reference on the screen", () => {
 	browserTest(
-		"분석 실행 on the 분석 작업면 leaves 편집점 and 전사 notes on the reference's time, listed in time order with their 노트 종류 chips; the list follows the player; pressing a note seeks; the CLI reads the same notes",
-		() => expectSteps("reference-analyze", "reference-seek", "reference-cli"),
+		"the panel lists the 편집점 and 전사 an analysis left in time order with their 노트 종류, as the CLI reads them",
+		() => expectSteps("reference-notes"),
+	);
+	browserTest(
+		"pressing a note's time opens 같이 보기 with the reference there, or moves it when it is open, and starts nothing",
+		() => expectSteps("note-opens", "note-moves", "note-other-reference"),
 	);
 });
 
 // covers(ui): reference-span
 describe("span notes on a reference on the screen", () => {
 	browserTest(
-		"the 분석 작업면 leaves a span with a hypothesis and 노트 고치기 changes its text and range (or makes it a plain note), on a note an analysis left too (#2420); the panel's trash button deletes one; CLI edits show",
-		() =>
-			expectSteps("span-add", "system-note-edit", "span-edit", "span-remove"),
-	);
-});
-
-// covers(ui): reference-span-compare
-describe("comparing a span with the timeline on the screen", () => {
-	browserTest(
-		"구간 비교 shows the hypothesis and plays the reference span and the same length of the timeline together, stopping both on their ends; the CLI gives the same ranges",
-		() => expectSteps("span-compare", "span-cli"),
-	);
-});
-
-describe("reference analysis workspace", () => {
-	browserTest(
-		"isolates source analysis and human feedback while retaining production editing state",
-		() => expectSteps("analysis-workspace"),
-	);
-	browserTest(
-		"lists no analysis model until 분석 열기 and remembers the model and 전사 per project",
-		() => expectSteps("analysis-remembers"),
-	);
-	browserTest(
-		"shows recoverable media failures and returns from a removed reference",
-		() => expectSteps("analysis-missing-source"),
+		"a 구간 노트 is listed with both its ends, follows a CLI edit, opens at its start and is deleted with the panel's trash button",
+		() => expectSteps("span-note"),
 	);
 });

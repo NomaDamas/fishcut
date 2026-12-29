@@ -165,6 +165,11 @@ function PhoneEditor({ projectId }: { projectId: string }) {
 			<Preview
 				pairedPhone
 				projectId={projectId}
+				documentRevision={
+					view.summary?.revision === undefined
+						? undefined
+						: String(view.summary.revision)
+				}
 				doc={doc}
 				table={view.table}
 				fonts={view.fonts}

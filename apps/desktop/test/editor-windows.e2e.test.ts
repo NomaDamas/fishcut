@@ -127,6 +127,26 @@ electronTest(
 			);
 			const [amber, blue] = fixtures;
 			if (!amber || !blue) throw new Error("window fixtures missing");
+			// a length, so that an editor has seconds to open at (#2865)
+			await daemon.socketJson(`/api/projects/${amber.id}/apply`, {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: JSON.stringify({
+					commands: [
+						{ type: "track.add", params: { id: "t", type: "visual" } },
+						{
+							type: "segment.add",
+							params: {
+								track_id: "t",
+								asset: { id: "a", kind: "text", props: { text: "sample" } },
+								at_us: 0,
+								duration_us: 20_000_000,
+							},
+						},
+					],
+					label: "window fixture content",
+				}),
+			});
 			app = await _electron.launch({
 				executablePath: electron.path,
 				args: [
@@ -342,6 +362,34 @@ electronTest(
 				.getByRole("heading", { name: renamed, exact: true })
 				.waitFor();
 			await dashboardIntact();
+
+			// #2865: the real preload, main and window registry carry the second to an open window and to a new one
+			// (a string: this test's tsconfig has no DOM types)
+			const openAt = (seconds?: number) =>
+				dashboard.evaluate(
+					`window.fishcutDesktop.openEditor(${JSON.stringify(amber.id)}${seconds === undefined ? "" : `, ${seconds}`})`,
+				);
+			const playhead = (editor: Page) => () =>
+				editor.getByTestId("timecode").getAttribute("data-time-us");
+			await openAt(3);
+			await playwrightExpect.poll(playhead(reopened)).toBe("3000000");
+			await openAt();
+			expect(await playhead(reopened)()).toBe("3000000");
+			const closedForTime = reopened.waitForEvent("close");
+			await reopened.close();
+			await closedForTime;
+			const [timed] = await Promise.all([
+				desktop.waitForEvent("window"),
+				openAt(5),
+			]);
+			await playwrightExpect.poll(playhead(timed)).toBe("5000000");
+			await playwrightExpect
+				.poll(() => new URL(timed.url()).hash)
+				.toBe(`#/p/${amber.id}`);
+			expect(desktop.windows()).toHaveLength(3);
+			console.log(
+				"DESKTOP_EDITORS a second reached an open editor window and a new one",
+			);
 			const saved = (await daemon.socketJson("/api/projects")) as {
 				projects: { id: string }[];
 			};

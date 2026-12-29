@@ -65,6 +65,7 @@ import {
 	failChannelRead,
 	type MergeOutcome,
 	mergeChannelRead,
+	type RecordedPost,
 	readInstagram,
 	readTikTok,
 	readYouTube,
@@ -2237,8 +2238,12 @@ export class Publisher {
 				? { ...read, errors: [...read.errors, ...fileErrors] }
 				: read;
 			const done: { outcome?: MergeOutcome } = {};
+			const recorded = this.#recordedPosts(channel);
 			this.store.updateChannelAnalysis(channel.id, (current) => {
-				done.outcome = mergeChannelRead(current, stored, ctx);
+				done.outcome = mergeChannelRead(current, stored, {
+					...ctx,
+					recorded,
+				});
 				return done.outcome.row;
 			});
 			if (extras.change)
@@ -2309,6 +2314,28 @@ export class Publisher {
 				error: storedFailure(e, "read"),
 			};
 		}
+	}
+
+	/**
+	 * The channel's posts that publish records say went out and that its list should name: on YouTube every one (the list
+	 * is the owner's), elsewhere the public ones.
+	 */
+	#recordedPosts(channel: Channel): RecordedPost[] {
+		let records: PublishRecord[];
+		try {
+			records = this.store.records();
+		} catch {
+			// a damaged record file does not fail the sync; these posts are judged once it reads again
+			return [];
+		}
+		return records.flatMap((r) =>
+			r.channelId === channel.id &&
+			r.status === "complete" &&
+			r.postId &&
+			(channel.platform === "youtube" || r.privacy === "public")
+				? [{ postId: r.postId, sentAt: r.publishAt ?? r.createdAt }]
+				: [],
+		);
 	}
 
 	/**

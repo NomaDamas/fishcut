@@ -19,6 +19,7 @@ export {
 	withAdded,
 	withoutFile,
 } from "./model/prompt-files.ts";
+export { type StartWords, sendFirstWords } from "./model/start-words.ts";
 export {
 	AI_DOCK_DEFAULT_OPEN,
 	AI_DOCK_DRAWER_QUERY,
@@ -48,11 +49,13 @@ export {
 export { useTalkOf } from "./model/use-talks.ts";
 export { useTurnWatch, type WatchedTurn } from "./model/use-turn-watch.ts";
 export {
+	attachedKeyOf,
 	handoffInput,
 	handoffStarted,
 	hasDraft,
 	type Inputs,
 	inputKeyOf,
+	isAttachedKey,
 	isPickedKey,
 	moveInput,
 	pickedKeyOf,

@@ -1,0 +1,77 @@
+/* The 레퍼런스 panel's list (ReferenceList.tsx): five rows and a half, then it scrolls. */
+.list {
+	flex: none;
+	max-height: 182px;
+	margin: 0;
+	padding: 0 8px 8px;
+	overflow: auto;
+	list-style: none;
+}
+
+.list li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding-right: 4px;
+	border-radius: var(--r-sm);
+}
+
+.list li:hover {
+	background: var(--fill-2);
+}
+
+.list li[data-chosen] {
+	background: var(--accent-soft);
+}
+
+.name {
+	flex: 1;
+	min-width: 0;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 0 4px 8px;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font-size: 12px;
+	text-align: left;
+}
+
+.name span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.name small {
+	color: var(--text-2);
+}
+
+.list li[data-chosen] .name {
+	color: var(--accent-text);
+}
+
+.list .place {
+	flex: none;
+	gap: 3px;
+	width: 66px;
+	min-height: 24px;
+	padding: 0;
+}
+
+.list .place[data-beside] {
+	color: var(--accent-text);
+}
+
+.full {
+	margin: 0;
+	padding: 0 12px 8px;
+	color: var(--text-2);
+	font-size: 11px;
+	line-height: 1.5;
+}

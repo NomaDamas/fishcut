@@ -1,7 +1,13 @@
 // scripts/premerge.sh (#2546) in a small repository of its own: what it refuses to start on, what each step's result
 // does to the exit code, and that a checkout which changed under it gives no result. The steps are stand-ins.
 import { afterAll, describe, expect, setDefaultTimeout, test } from "bun:test";
-import { chmodSync, copyFileSync, mkdirSync } from "node:fs";
+import {
+	chmodSync,
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { cleanTemps, REPO_ROOT, sh, tempDir, writeFiles } from "./helpers.ts";
 
@@ -32,6 +38,8 @@ async function repository(files: Record<string, string> = {}) {
 			'expect(process.env.FISHCUT_E2E_REQUIRE).toBe("1")',
 		),
 		"apps/web/test/ui-system-ax.e2e.test.ts": E2E("expect(1).toBe(1)"),
+		"apps/desktop/electron/locations.ts":
+			"export const locateElectron = () => ({ ok: true });",
 		...files,
 	};
 	for (const [path, text] of Object.entries(all)) {
@@ -67,14 +75,15 @@ async function repository(files: Record<string, string> = {}) {
 	await git("commit", "-qm", "start");
 	await git("push", "-q", "origin", "main");
 	await git("checkout", "-qb", "work");
-	const premerge = (...args: string[]) =>
-		sh(["bash", join(dir, "scripts/premerge.sh"), ...args], {
+	const premergeIn = (folder: string, ...args: string[]) =>
+		sh(["bash", join(folder, "scripts/premerge.sh"), ...args], {
 			...GIT,
 			PATH: `${join(root, "bin")}:${process.env.PATH}`,
 			TMPDIR: root,
 			FISHCUT_HEAVY_LOCK: join(root, "lock"),
 		});
-	return { dir, git, keychain, premerge };
+	const premerge = (...args: string[]) => premergeIn(dir, ...args);
+	return { root, dir, git, keychain, premerge, premergeIn };
 }
 /** The result lines without their seconds. */
 const lines = (stdout: string) =>
@@ -144,6 +153,19 @@ describe("premerge.sh", () => {
 		expect(slower.code).toBe(1);
 	});
 
+	test("does not start without an Electron in the checkout, and says how to install it", async () => {
+		const r = await repository({
+			"apps/desktop/electron/locations.ts":
+				'export const locateElectron = () => ({ ok: false, reason: "no Electron here", fix: "(the command)" });',
+		});
+		const out = await r.premerge();
+		expect(out.code).toBe(2);
+		expect(out.stderr).toContain(
+			"premerge: no Electron here; install it: (the command)",
+		);
+		expect(lines(out.stdout)).toEqual([]);
+	});
+
 	test("does not start on uncommitted files, a conflict or an origin/main that is not merged in", async () => {
 		const r = await repository();
 		writeFiles(r.dir, { "new.txt": "new" });
@@ -206,11 +228,34 @@ describe("premerge.sh", () => {
 		expect(out.code).toBe(0);
 	});
 
+	test("writes the commit that passed where every worktree of the clone finds it, and no failed one", async () => {
+		const r = await repository({ "scripts/check.sh": "[ ! -f broken ]" });
+		const record = join(r.dir, ".git/premerge-passed");
+		const worktree = join(r.root, "worktree");
+		await r.git("worktree", "add", "-q", "-b", "other", worktree);
+		writeFiles(worktree, { broken: "" });
+		await r.git("-C", worktree, "add", "-A");
+		await r.git("-C", worktree, "commit", "-qm", "breaks the check");
+		expect((await r.premergeIn(worktree)).code).toBe(1);
+		expect(existsSync(record)).toBe(false);
+
+		await r.git("-C", worktree, "rm", "-q", "broken");
+		await r.git("-C", worktree, "commit", "-qm", "repairs it");
+		expect((await r.premergeIn(worktree, "4", "AC-9")).code).toBe(0);
+		expect((await r.premerge()).code).toBe(0);
+		const passed = readFileSync(record, "utf8").trimEnd().split("\n");
+		expect(passed.map((line) => line.replace(/ \S+Z/, " <time>"))).toEqual([
+			`${await r.git("-C", worktree, "rev-parse", "HEAD")} <time> 4 AC-9`,
+			`${await r.git("rev-parse", "HEAD")} <time>`,
+		]);
+	});
+
 	test("a commit made while the steps run leaves no result", async () => {
 		const r = await repository({
 			"scripts/check.sh": "git commit -q --allow-empty -m meanwhile",
 		});
 		const out = await r.premerge();
+		expect(existsSync(join(r.dir, ".git/premerge-passed"))).toBe(false);
 		expect(out.stdout).toContain("FAIL checkout changed while the steps ran");
 		expect(out.stdout).not.toContain("PASS premerge");
 		expect(out.code).toBe(1);

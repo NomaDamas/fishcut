@@ -82,6 +82,7 @@
 |---|---|---|---|
 | `SiCursor` | Cursor | https://simpleicons.org | Trademark of Anysphere. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiDeepseek` | DeepSeek | https://simpleicons.org | Trademark of DeepSeek. Simple Icons (CC0) SVG via react-icons. Identification use only. |
+| `SiFacebook` | Facebook | https://simpleicons.org | Trademark of Meta. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiGithubcopilot` | GitHub Copilot | https://simpleicons.org | Trademark of GitHub. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiGooglegemini` | Gemini | https://simpleicons.org | Trademark of Google. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiInstagram` | Instagram | https://simpleicons.org | Trademark of Meta. Simple Icons (CC0) SVG via react-icons. Identification use only. |
@@ -92,9 +93,12 @@
 | `SiOllama` | Ollama | https://simpleicons.org | Trademark of Ollama. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiOpencode` | OpenCode | https://simpleicons.org | Trademark of Anomaly. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiOpenrouter` | OpenRouter | https://simpleicons.org | Trademark of OpenRouter. Simple Icons (CC0) SVG via react-icons. Identification use only. |
+| `SiReddit` | Reddit | https://simpleicons.org | Trademark of Reddit. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiTiktok` | TikTok | https://simpleicons.org | Trademark of ByteDance. Simple Icons (CC0) SVG via react-icons. Identification use only. |
+| `SiX` | X | https://simpleicons.org | Trademark of X Corp. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiYoutube` | YouTube | https://simpleicons.org | Trademark of Google. Simple Icons (CC0) SVG via react-icons. Identification use only. |
 | `SiYoutubeshorts` | YouTube Shorts | https://simpleicons.org | Trademark of Google. Simple Icons (CC0) SVG via react-icons. Identification use only. |
+| `TbBrandLinkedin` | LinkedIn | https://tabler.io/icons | Trademark of LinkedIn. Tabler Icons (MIT) SVG via react-icons. Identification use only. |
 | `TbBrandOpenai` | OpenAI | https://tabler.io/icons | Trademark of OpenAI. Tabler Icons (MIT) SVG via react-icons. Identification use only. |
 
 ### 오디오

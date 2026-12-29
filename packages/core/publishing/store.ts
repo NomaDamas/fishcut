@@ -100,7 +100,9 @@ export interface PublishingState {
 	readonly copyHistory: Readonly<Record<string, readonly CopyEntry[]>>;
 	/** 올릴 채널 (glossary, #2290) by project folder: a channel's id, or "" for a video said to go to none. */
 	readonly selections: Readonly<Record<string, string>>;
-	/** The channel picked last for any video. Absent: none was. */
+	/** The channel picked last for a video in each language (`scriptLanguageOf`, #2944). Absent: none was. */
+	readonly lastChannelByLanguage?: Readonly<Record<string, string>>;
+	/** The one picked last for a video whose language nothing says; before #2944, for any video. Absent: none was. */
 	readonly lastChannel?: string;
 	/** The Google Drive connection's account (#1591); the token is in the vault. Absent when Drive is not connected. */
 	readonly drive?: DriveState;
@@ -142,11 +144,6 @@ export interface VideoChannel {
 	/** A channel was picked for this video, or it was said to go to none. */
 	readonly picked: boolean;
 	readonly channel?: Channel;
-	/**
-	 * Nothing is picked yet: the channel a screen shows first. Only a person who sees it makes it the video's channel, so
-	 * nothing else reads it as one.
-	 */
-	readonly suggested?: Channel;
 }
 /** YouTube API policy III.E.4.c (#1233): stored YouTube API data is refreshed or deleted within 30 days. */
 export const YOUTUBE_DATA_MAX_AGE_MS = YOUTUBE_READ_DAYS * DAY_MS;
@@ -429,7 +426,9 @@ export class PublishingStore {
 					(v) => v && typeof v === "object",
 				) &&
 				validPinnedTemplates(s.pinnedTemplates) &&
-				(s.editions === undefined || typeof s.editions === "object") &&
+				[s.editions, s.lastChannelByLanguage].every(
+					(v) => v === undefined || typeof v === "object",
+				) &&
 				validVideoGroups(s.videoGroups),
 		);
 		return { ...EMPTY, ...stored };
@@ -555,38 +554,66 @@ export class PublishingStore {
 	}
 
 	removeChannel(id: string): void {
-		this.update(({ lastChannel, ...s }) => ({
+		const others = (table: Readonly<Record<string, string>>) =>
+			Object.fromEntries(Object.entries(table).filter(([, c]) => c !== id));
+		this.update(({ lastChannel, lastChannelByLanguage, ...s }) => ({
 			...s,
 			...(lastChannel !== undefined && lastChannel !== id
 				? { lastChannel }
 				: {}),
+			...(lastChannelByLanguage
+				? { lastChannelByLanguage: others(lastChannelByLanguage) }
+				: {}),
 			channels: s.channels.filter((c) => c.id !== id),
-			selections: Object.fromEntries(
-				Object.entries(s.selections).filter(([, c]) => c !== id),
-			),
+			selections: others(s.selections),
 		}));
 	}
 
 	/** The channel the video of the project folder `project` goes to. One that is gone counts as not picked. */
 	videoChannel(project: string): VideoChannel {
-		const { channels, selections, lastChannel } = this.state();
+		const { channels, selections } = this.state();
 		const id = selections[project];
 		if (id === "") return { picked: true };
 		const channel = channels.find((c) => c.id === id);
-		if (channel) return { picked: true, channel };
-		const suggested =
-			channels.find((c) => c.id === lastChannel) ??
-			(channels.length === 1 ? channels[0] : undefined);
-		return { picked: false, ...(suggested ? { suggested } : {}) };
+		return channel ? { picked: true, channel } : { picked: false };
 	}
 
-	/** Keeps the channel named for a video, by its id, or with undefined that the video goes to none. */
-	pickVideoChannel(project: string, id: string | undefined): void {
-		this.update((s) => ({
-			...s,
-			selections: { ...s.selections, [project]: id ?? "" },
-			...(id === undefined ? {} : { lastChannel: id }),
-		}));
+	/**
+	 * The channel a screen shows first for a video in `language` (undefined: nothing says it) that none is picked for: the
+	 * one picked last for a video in the same language, never one picked for another (#2944), else the only one there is.
+	 * Only a person who sees it makes it the video's channel, so it is asked apart from `videoChannel`.
+	 */
+	suggestedChannel(language: string | undefined): Channel | undefined {
+		const { channels, lastChannel, lastChannelByLanguage } = this.state();
+		const last =
+			language === undefined ? lastChannel : lastChannelByLanguage?.[language];
+		return (
+			channels.find((c) => c.id === last) ??
+			(channels.length === 1 ? channels[0] : undefined)
+		);
+	}
+
+	/**
+	 * Keeps the channel named for a video, by its id, or with undefined that the video goes to none. A channel is also what
+	 * `suggestedChannel` answers from now on for videos in this one's `language`.
+	 */
+	pickVideoChannel(
+		project: string,
+		id: string | undefined,
+		language: string | undefined,
+	): void {
+		this.update((s) => {
+			const picked = {
+				...s,
+				selections: { ...s.selections, [project]: id ?? "" },
+			};
+			if (id === undefined) return picked;
+			if (language === undefined) return { ...picked, lastChannel: id };
+			return {
+				...picked,
+				lastChannelByLanguage: { ...s.lastChannelByLanguage, [language]: id },
+			};
+		});
 	}
 
 	// ---- deleting what a channel's data policy no longer lets us keep (#1233)

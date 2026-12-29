@@ -660,3 +660,59 @@ describe("a copy comes from outside: a bad one is refused whole, before anything
 		);
 	});
 });
+
+// #2792: post ids without a row, judged gone, travel with the rows
+describe("posts gone from the channel that have no row", () => {
+	const gone = (store: Publisher["store"], id = "ch_new") =>
+		rowOf(store, id)?.missingPosts;
+	const copyGone = (missingPosts: unknown) => {
+		const copy = copyOf();
+		Object.assign(copy.channel_analysis.channels[0] ?? {}, { missingPosts });
+		return copy;
+	};
+	const own = (missingPosts: readonly string[]) => ({
+		version: 1 as const,
+		channels: [
+			{
+				channelId: "ch_new",
+				videos: [],
+				missingPosts,
+				stats: [],
+				errors: [],
+			},
+		],
+		unmapped: [],
+	});
+
+	test("a copy brings them, except one it also brings a row for", () => {
+		const { publisher, store } = setup();
+		run(publisher, copyGone(["post-a", "v0"]));
+		expect(gone(store)).toEqual(["post-a"]);
+	});
+
+	test("the channel keeps its own, except one the copy brings a row for", () => {
+		const { publisher, store } = setup();
+		store.saveChannelAnalysis(own(["v1", "post-b"]));
+		run(publisher, copyGone(["post-a"]));
+		expect(gone(store)?.toSorted()).toEqual(["post-a", "post-b"]);
+	});
+
+	test("a disconnect and a reconnect keep them", () => {
+		const { store } = setup();
+		store.saveChannelAnalysis(own(["post-b"]));
+		store.preserveChannelData(target());
+		expect(gone(store)).toBeUndefined();
+		const back = target({ id: "ch_back" });
+		store.saveChannel(back);
+		store.attachPreserved(back);
+		expect(gone(store, "ch_back")).toEqual(["post-b"]);
+	});
+
+	test("a list that is not post ids refuses the whole copy", () => {
+		for (const bad of ["post-a", [1], [""]]) {
+			const { publisher, store } = setup();
+			expect(() => run(publisher, copyGone(bad))).toThrow(/missingPosts/);
+			expect(store.records()).toEqual([]);
+		}
+	});
+});

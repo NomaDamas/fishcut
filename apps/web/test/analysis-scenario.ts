@@ -53,6 +53,8 @@ export const unexpected = (errors: readonly string[]) =>
 export async function analysisSetup(
 	viewport: { width: number; height: number },
 	answer?: Parameters<typeof startFakeModel>[1],
+	/** More of the daemon's environment, given the generated video (a fake 내려받기 provider hands it over). */
+	env?: (video: string) => Record<string, string>,
 ) {
 	const root = mkdtempSync(join(tmpdir(), "fc-analysis."));
 	const web = await buildWeb(join(root, "web"));
@@ -72,6 +74,7 @@ export async function analysisSetup(
 			// publish records a test writes are read, never sent: no keychain, no service
 			FISHCUT_KEY_STORE: "memory",
 			FISHCUT_API_FAKE_ONLY: "1",
+			...env?.(video),
 		},
 	});
 	const browser = await openBrowser({
@@ -106,7 +109,11 @@ export async function analysisSetup(
 		return project.id;
 	};
 	/** A reference video as `reference download` leaves it, without the download. */
-	const addReference = async (id: string, facts: VideoFacts, file = video) => {
+	const addReference = async (
+		id: string,
+		facts: Partial<VideoFacts>,
+		file = video,
+	) => {
 		const { asset } = (await daemon.socketJson(
 			`/api/projects/${id}/import?name=ref.webm&as=reference`,
 			{

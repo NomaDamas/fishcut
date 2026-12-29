@@ -429,10 +429,11 @@ Commands
                                  at most 3 rounds (--rounds lowers it). Stops with fixed, no_change, round_limit,
                                  error or dry_run; a rejected batch changes nothing. --report writes the report JSON.
                                  Exit 1 on error
-  discover search <query> [--platform youtube|instagram|tiktok] [--period all|week|month|year] [--limit 10]
+  discover search <query> [--platform youtube|instagram|tiktok] [--period all|week|month|quarter|year] [--limit 10]
                                  YouTube with YOUTUBE_DATA_API_KEY (default 100 searches/day) or Instagram by hashtag
                                  (--platform instagram, 30 distinct hashtags per rolling 7 days). Instagram checks
                                  recent posts once only when the first top page has no Reels, then filters by date.
+                                 quarter is the last 90 days.
                                  status/results/cancel <search-id>
                                  TikTok trends: one hashtag or '*' (up to ten trending tags), week (default) or month,
                                  --params '{"country_code":"US"}'. Use publish tiktok-business connect discovery and choose
@@ -814,7 +815,9 @@ Commands
                                  one line per video. Without --days: every date. --channel is an id or a name. --video is one
                                  post (platform:videoId or its address) and shows the video that holds it, post by post.
                                  --sort published (default, newest first), multiple or a number's name (largest first). --limit
-                                 videos, ${REPORT_LIMIT} unless said. It asks no service (publish sync does); no project needed
+                                 videos, ${REPORT_LIMIT} unless said. It asks no service (publish sync does); no project needed.
+                                 A post its channel no longer lists (deleted, archived or made private) is marked removed and
+                                 still counts in every number
     publish history                every step of the project's saved words (one per edit; restore one with publish copy --params {"restore":N})
     publish manage get <channel> --params JSON    read video_get, comments_list, creator_info or audio_search
     publish manage review <channel> --params JSON [--file P]   review one change (thumbnail_set, caption_add,
@@ -2089,13 +2092,11 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				throw failure("usage", "--aspect goes with create --frame", {
 					next: ["--help"],
 				});
-			let a = await made(
-				await client.requestOk("POST", "/api/projects/open", {
-					...(dir ? { path: cliPath(io, dir) } : {}),
-					create: command === "create",
-					...(values.name ? { name: values.name } : {}),
-				}),
-			);
+			let a = await client.requestOk("POST", "/api/projects/open", {
+				...(dir ? { path: cliPath(io, dir) } : {}),
+				create: command === "create",
+				...(values.name ? { name: values.name } : {}),
+			});
 			let p = a.project as { id: string; path: string; revision: number };
 			if (frame) {
 				const applied = await client.requestOk(
@@ -2121,6 +2122,10 @@ export async function run(argv: string[], output: Io): Promise<number> {
 				// the daemon puts the style's references in with the start (스타일 레퍼런스 넣기) and says what it did
 				if (applied.style_references)
 					a = { ...a, style_references: applied.style_references };
+			}
+			// after the frame and its style, which says the language the channel is remembered for (#2944)
+			a = await made(a);
+			if (frame) {
 				// a HyperFrames frame's picture is a composition: its starter goes into the project now (no undo entry)
 				const catalog = await client.requestOk("GET", "/api/templates");
 				const info = (

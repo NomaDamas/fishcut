@@ -6,10 +6,10 @@
 // frame in the line under the poster (`FrameName`, #2021, #2047), so the picture is never covered and the name does not move
 // when the picture arrives. Only a template card's poster (the start window's grid) still carries its badge inside.
 import { findFrame } from "@fishcut/core/templates";
-import { type Ref, useCallback, useEffect, useState } from "react";
+import type { Ref } from "react";
+import { useRenderedPoster } from "@/entities/project";
 import { FramePoster } from "@/entities/template-card";
 import type { ProjectSummary } from "@/shared/api";
-import { requestPoster } from "../model/poster-cache.ts";
 
 /** The blueprint cover: a name over the frame outline (the empty document; a frame project shows its frame). */
 export function BlueprintPoster({
@@ -25,110 +25,6 @@ export function BlueprintPoster({
 			<span className="blueprint-name">{name}</span>
 		</span>
 	);
-}
-
-/** How far outside the view a card starts asking for its poster, so a scroll finds it drawn. */
-const POSTER_VIEW_MARGIN = "200px";
-/** The nearest ancestor that scrolls (the page's content card): the view a card's margin is measured in. */
-function scrollRoot(el: Element): Element | null {
-	for (let p = el.parentElement; p; p = p.parentElement) {
-		if (["auto", "scroll", "overlay"].includes(getComputedStyle(p).overflowY))
-			return p;
-	}
-	return null;
-}
-
-interface PosterObserverGroup {
-	readonly observer: IntersectionObserver;
-	readonly targets: Map<Element, () => void>;
-}
-
-/** One observer per scrolling card area, instead of one observer for every project card. */
-const posterObservers = new Map<Element | null, PosterObserverGroup>();
-
-function observePoster(el: HTMLSpanElement, onVisible: () => void): () => void {
-	const root = scrollRoot(el);
-	let group = posterObservers.get(root);
-	if (!group) {
-		const targets = new Map<Element, () => void>();
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (!entry.isIntersecting) continue;
-					const callback = targets.get(entry.target);
-					if (!callback) continue;
-					targets.delete(entry.target);
-					observer.unobserve(entry.target);
-					callback();
-				}
-				if (targets.size === 0) {
-					observer.disconnect();
-					if (posterObservers.get(root)?.observer === observer)
-						posterObservers.delete(root);
-				}
-			},
-			{ root, rootMargin: POSTER_VIEW_MARGIN },
-		);
-		group = { observer, targets };
-		posterObservers.set(root, group);
-	}
-	group.targets.set(el, onVisible);
-	group.observer.observe(el);
-	return () => {
-		group?.targets.delete(el);
-		group?.observer.unobserve(el);
-		if (group?.targets.size === 0) {
-			group.observer.disconnect();
-			if (posterObservers.get(root) === group) posterObservers.delete(root);
-		}
-	};
-}
-
-/**
- * The picture of the project's 프로젝트 포스터 as an object URL, or null while there is none (not asked yet, being drawn,
- * nothing to show, an older daemon). It is asked for once the element `ref` points at comes within POSTER_VIEW_MARGIN of
- * its scrolling container's view, and asked again after every edit (`url` changes); the picture shown stays until a newer
- * one replaces it, or the daemon says the document has nothing to show.
- */
-function useRenderedPoster(url: string | undefined): {
-	ref: (el: HTMLSpanElement | null) => (() => void) | undefined;
-	src: string | null;
-} {
-	const [seen, setSeen] = useState(false);
-	const [src, setSrc] = useState<string | null>(null);
-	// React 19 calls the returned cleanup when the element goes. Cards in one
-	// scrolling area share a single IntersectionObserver.
-	const ref = useCallback(
-		(el: HTMLSpanElement | null) => {
-			if (!el || seen || !url) return undefined;
-			if (typeof IntersectionObserver === "undefined") {
-				setSeen(true);
-				return undefined;
-			}
-			return observePoster(el, () => setSeen(true));
-		},
-		[seen, url],
-	);
-	useEffect(() => {
-		if (!url || !seen) return;
-		const abort = new AbortController();
-		const request = requestPoster(url);
-		void request.promise.then(
-			(answer) => {
-				if (abort.signal.aborted) return;
-				if (answer.state === "ready") setSrc(answer.src);
-				else if (answer.state === "none") setSrc(null);
-			},
-			() => {
-				// the daemon is gone, refused, or the card left: the card keeps the poster it shows
-			},
-		);
-		return () => {
-			abort.abort();
-			request.release();
-		};
-	}, [url, seen]);
-	return { ref, src };
 }
 
 /** The 프로젝트 포스터 itself: the daemon's JPEG of one real frame, the whole frame shown (a wide video sits in the

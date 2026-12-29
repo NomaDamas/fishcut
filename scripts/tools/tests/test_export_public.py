@@ -369,6 +369,38 @@ def test_the_sites_own_pages_and_shapes_that_name_nobody_pass(tmp_path):
         assert account_findings(tmp_path, f"https://{page}") == [], page
 
 
+# #2496: the development repository is private, so an address in it opens for no reader of the public copy.
+PRIVATE = "github" + ".com/NomaDamas/fishcut-dev"  # in two pieces, so this file does not hold the address
+
+
+def private_links(root: Path, text: str) -> list[str]:
+    (root / "a.md").write_text(text, encoding="utf-8")
+    return cli.export_findings(root, [("a.md", "100644", "", len(text))])["links to the private repository"]
+
+
+@pytest.mark.parametrize("line", [
+    f"see [#873](https://{PRIVATE}/issues/873).", f"[branch](https://{PRIVATE}/tree/prototype/a)", f"<https://{PRIVATE}>",
+    f"[873]: http://www.{PRIVATE}/pull/873", f"`https://{PRIVATE}.git`", f"https://{PRIVATE.lower()}/releases/tag/v1",
+    "git@" + PRIVATE.replace("/", ":", 1) + ".git"])
+def test_an_address_in_the_private_repository_is_a_finding(tmp_path, line):
+    assert private_links(tmp_path, f"first line\n{line}\n") == ["a.md:2"]
+
+
+@pytest.mark.parametrize("line", [
+    "see #873.", "`NomaDamas/fishcut-dev`", '"repository": "NomaDamas/fishcut-dev"', "https://github.com/NomaDamas/fishcut/pull/5",
+    f"https://{PRIVATE}tools", f"https://{PRIVATE}-docs"])
+def test_the_name_of_the_private_repository_and_other_repositories_pass(tmp_path, line):
+    assert private_links(tmp_path, line) == []
+
+
+def test_a_private_link_is_found_in_the_decision_log_and_not_in_a_file_the_export_leaves_out(repo):
+    link = f"[#873](https://{PRIVATE}/issues/873)\n"
+    (repo / "docs").mkdir(exist_ok=True)
+    (repo / "docs/decisions.md").write_text(link)  # the document link check skips this file, and the export keeps it
+    (repo / "research/notes.md").write_text(link)  # left out of the export
+    assert cli.export_content_problems(repo) == ["docs/decisions.md:1 [links to the private repository]"]
+
+
 # #910, #1207, #2497: the export ran only before publishing, so the change that broke it had already passed.
 def test_the_regular_check_stops_on_what_would_stop_the_export(repo, tmp_path, monkeypatch, capsys):
     key, mail = "sk-" + "a1B2" * 8, "someone" + "@" + "gmail.com"

@@ -80,6 +80,7 @@ export function countedAssets(doc: VideoDocument) {
 }
 export function recordingCanvas() {
 	const pictures: unknown[] = [];
+	let read = 0;
 	const ctx = {
 		save() {},
 		restore() {},
@@ -87,6 +88,14 @@ export function recordingCanvas() {
 		fillRect() {},
 		fillText() {},
 		strokeText() {},
+		createImageData(width: number, height: number) {
+			return { data: new Uint8ClampedArray(width * height * 4) };
+		},
+		putImageData() {},
+		getImageData(_x: number, _y: number, width: number, height: number) {
+			read++;
+			return { data: new Uint8ClampedArray(width * height * 4) };
+		},
 		drawImage(p: unknown) {
 			pictures.push(p);
 		},
@@ -98,5 +107,9 @@ export function recordingCanvas() {
 			return ctx;
 		},
 	} as unknown as HTMLCanvasElement;
-	return { canvas, pictures };
+	return {
+		canvas,
+		pictures,
+		/** Times the canvas was read back. */ reads: () => read,
+	};
 }

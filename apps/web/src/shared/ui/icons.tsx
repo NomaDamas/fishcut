@@ -45,6 +45,7 @@ import {
 	LuCompass,
 	LuContrast,
 	LuDiamond,
+	LuDownload,
 	LuEllipsis,
 	LuExternalLink,
 	LuEye,
@@ -129,6 +130,7 @@ import {
 import {
 	SiCursor,
 	SiDeepseek,
+	SiFacebook,
 	SiGithubcopilot,
 	SiGooglegemini,
 	SiInstagram,
@@ -139,12 +141,15 @@ import {
 	SiOllama,
 	SiOpencode,
 	SiOpenrouter,
+	SiReddit,
 	SiTiktok,
+	SiX,
 	SiYoutube,
 	SiYoutubeshorts,
 } from "react-icons/si";
 import {
 	TbBookmarkFilled,
+	TbBrandLinkedin,
 	TbBrandOpenai,
 	TbHeartFilled,
 	TbLayoutSidebar,
@@ -234,6 +239,7 @@ export const VideosIcon = named(LuClapperboard);
 export const ReferencesIcon = named(LuCompass);
 /** 영상 분석 (#2542): a frame being read, not a magnifier (that is the 찾기 창's). */
 export const AnalysisIcon = named(LuScanLine);
+export const DownloadIcon = named(LuDownload);
 /** Opening a project folder that exists (기존 폴더 열기). */
 export const FolderOpenIcon = named(LuFolderOpen);
 export const SearchIcon = named(LuSearch, false, 14);
@@ -352,6 +358,11 @@ export const YoutubeIcon = named(SiYoutube);
 export const InstagramIcon = named(SiInstagram);
 export const TiktokIcon = named(SiTiktok);
 export const ShortsIcon = named(SiYoutubeshorts);
+export const XIcon = named(SiX);
+export const RedditIcon = named(SiReddit);
+export const FacebookIcon = named(SiFacebook);
+/** Simple Icons has no LinkedIn mark: Tabler's stands in. */
+export const LinkedInIcon = named(TbBrandLinkedin);
 // the 플랫폼 화면 (#2283): the solid buttons the short-video apps draw over a video (Tabler has the filled ones)
 export const AppLikeIcon = named(TbHeartFilled);
 export const AppCommentIcon = named(TbMessageCircleFilled);

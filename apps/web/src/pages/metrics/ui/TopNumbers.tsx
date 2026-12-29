@@ -3,24 +3,54 @@
 import type {
 	MetricsTop,
 	PostTotal,
+	WatchTop,
 } from "@fishcut/core/publishing/metrics-report";
 import { count, UNREAD } from "../lib/numbers.ts";
-import { partial, topFacts } from "../lib/top.ts";
+import { type Fact, partial, topFacts, watchFacts } from "../lib/top.ts";
 import s from "./TopNumbers.module.css";
+
+const Facts = ({ facts, wide }: { facts: readonly Fact[]; wide?: boolean }) => (
+	<dl
+		className={s.facts}
+		data-wide={wide || undefined}
+		aria-label="고른 채널과 기간의 숫자"
+	>
+		{facts.map((fact) => (
+			<div
+				key={fact.id}
+				title={fact.hint}
+				data-testid={`metrics-stat-${fact.id}`}
+			>
+				<dt>{fact.label}</dt>
+				<dd className={s.value}>{fact.value}</dd>
+				<dd>{fact.note}</dd>
+			</div>
+		))}
+	</dl>
+);
 
 export function TopNumbers({
 	top,
+	watch,
 	days,
 	platform,
 	phone = false,
 }: {
 	top: MetricsTop;
+	/** The six numbers of the 시청 유지 shape, which stand alone, and how many videos it is about. */
+	watch?: { top: WatchTop; videos: number } | undefined;
 	days: number | undefined;
 	/** The chosen channel's service; undefined for every channel. */
 	platform: "youtube" | "instagram" | "tiktok" | undefined;
 	/** A phone has nothing to hover: a sum of some of the posts says so under its number. */
 	phone?: boolean;
 }) {
+	if (watch)
+		return (
+			<div className={s.top} data-testid="metrics-summary">
+				<Facts facts={watchFacts(watch.top, days, watch.videos)} wide />
+			</div>
+		);
 	const views = (total: PostTotal) =>
 		total.value === undefined ? UNREAD : count(total.value);
 	const written = phone ? partial(top.views) : undefined;
@@ -59,19 +89,7 @@ export function TopNumbers({
 					</span>
 				) : null}
 			</div>
-			<dl className={s.facts} aria-label="고른 채널과 기간의 숫자">
-				{topFacts(top, days, platform).map((fact) => (
-					<div
-						key={fact.id}
-						title={fact.hint}
-						data-testid={`metrics-stat-${fact.id}`}
-					>
-						<dt>{fact.label}</dt>
-						<dd className={s.value}>{fact.value}</dd>
-						<dd>{fact.note}</dd>
-					</div>
-				))}
-			</dl>
+			<Facts facts={topFacts(top, days, platform)} />
 		</div>
 	);
 }

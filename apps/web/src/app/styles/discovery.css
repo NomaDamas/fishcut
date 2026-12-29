@@ -6,8 +6,6 @@
 	gap: 12px;
 	min-width: 0;
 }
-.discovery-controls,
-.discovery-import > div,
 .discovery-tabs,
 .discovery-detail-head {
 	display: flex;
@@ -15,51 +13,8 @@
 	gap: 8px;
 	flex-wrap: wrap;
 }
-.discovery label {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-	color: var(--text-2);
-	font-size: 12px;
-}
-.discovery input,
-.discovery .select-root,
-.discovery textarea {
-	min-width: 0;
-	padding: 6px 8px;
-	border: 1px solid var(--sep);
-	border-radius: var(--r-ctl);
-	background: var(--fill-1);
-	color: var(--text);
-	font: inherit;
-}
-/* a text field is as tall as the selects and buttons beside it (--ctl), so a row and its captions line up */
-.discovery input {
-	height: var(--ctl);
-	padding: 0 8px;
-}
-.discovery-query {
-	flex: 1;
-	min-width: 180px;
-}
 .discovery-external {
 	color: var(--text-2);
-}
-.discovery-provider {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-.discovery-import {
-	color: var(--text-2);
-	font-size: 12px;
-}
-.discovery-import > div {
-	margin-top: 8px;
-}
-.discovery-import input {
-	flex: 1;
 }
 /* the page's tabs (#1734) are the shared segmented control, inline at the page top like the metrics page's (#1762) */
 .discovery-tabs [role="tablist"] {
@@ -211,9 +166,6 @@
 	box-shadow: var(--shadow-raised);
 	overflow-wrap: anywhere;
 }
-.discovery-detail-head .chrome-button[aria-pressed="true"] {
-	color: var(--accent);
-}
 .discovery-numbers {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -235,11 +187,6 @@
 	color: var(--text-2);
 	font-size: 12px;
 	font-weight: 500;
-}
-.discovery-take {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
 }
 /* 찾은 후보's two scopes: all unsaved candidates or the last search only (#2196, R1) */
 .discovery-scope {
@@ -283,10 +230,6 @@
 .discovery-detail h2 {
 	flex: 1;
 	font-size: 15px;
-}
-.discovery-detail textarea {
-	min-height: 72px;
-	resize: vertical;
 }
 .discovery-detail hr {
 	width: 100%;
@@ -365,10 +308,4 @@
 		min-width: 44px;
 		min-height: 44px;
 	}
-}
-/* 메모와 후보 저장 button and its "저장하지 않은 메모" note (#2420) */
-.discovery-memo-save {
-	display: flex;
-	align-items: center;
-	gap: 8px;
 }

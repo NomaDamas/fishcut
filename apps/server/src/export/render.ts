@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { documentLutPaths } from "@fishcut/core/compositor";
-import type { VideoDocument } from "@fishcut/core/document";
+import { hashDocument, type VideoDocument } from "@fishcut/core/document";
 import { FFMPEG } from "@fishcut/core/ffmpeg";
 import { truthy } from "@fishcut/core/kernel";
 import {
@@ -43,6 +43,8 @@ const PAGE_DIR = join(import.meta.dir, "page");
 
 export interface RenderOptions {
 	doc: VideoDocument;
+	/** Committed daemon revision. Preview and export use the same revision identity when available. */
+	documentRevision?: string;
 	/** Asset id -> file and how to decode it (every video/image asset a visible segment shows). */
 	sources: Record<string, PageSource>;
 	projectDir?: string;
@@ -224,6 +226,28 @@ export async function renderFrames(o: RenderOptions): Promise<RenderResult> {
 	mkdirSync(o.workDir, { recursive: true });
 	const html = await bundlePage(join(o.workDir, "page"));
 	const size = drawSize(o.doc, o.kind, o.video, o.size);
+	const renderCacheSocket = process.env.FISHCUT_RENDER_SOCKET?.trim();
+	const renderCache = renderCacheSocket
+		? {
+				socket: renderCacheSocket,
+				document_revision: o.documentRevision ?? hashDocument(o.doc),
+				font_fingerprint: JSON.stringify(
+					fonts
+						.map(({ family, weight, file }) => [family, weight, file])
+						.sort(([a], [b]) => String(a).localeCompare(String(b))),
+				),
+				lut_fingerprint: JSON.stringify(
+					Object.entries(luts).sort(([a], [b]) => a.localeCompare(b)),
+				),
+				clip_fingerprint: "none",
+				effect_fingerprint: "none",
+				keyframe_fingerprint: "none",
+				global_settings_fingerprint: "none",
+				coverage_fingerprint: "none",
+				renderer_version: "web-compositor-v1",
+				backend: "chromium",
+			}
+		: undefined;
 	const page: PageJob = {
 		doc: o.doc,
 		table,
@@ -232,6 +256,12 @@ export async function renderFrames(o: RenderOptions): Promise<RenderResult> {
 		...(Object.keys(luts).length > 0 ? { luts } : {}),
 		frames,
 		mode: o.mode,
+		native_handoff_dir: join(o.workDir, "native-handoffs"),
+		...(process.env.FISHCUT_NATIVE_VIDEO === "1" ? { native_video: true } : {}),
+		...(process.env.FISHCUT_NATIVE_VALIDATION === "quality"
+			? { native_validation: { min_psnr_db: 34, max_mean_abs: 1 } }
+			: {}),
+		...(renderCache ? { render_cache: renderCache } : {}),
 		// absent: the document size (the page draws the plan as the planner made it)
 		...(size.width !== o.doc.canvas.width || size.height !== o.doc.canvas.height
 			? { size }

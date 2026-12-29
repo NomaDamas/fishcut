@@ -122,6 +122,8 @@ const isLong = (box: HTMLElement, thread: HTMLElement) =>
 /**
  * Holds the list where the person left it while its words and its height change: at its end, or at the words further up. A
  * place in it is counted from the end, so a line that comes in there, or something over the prompt, would push those up.
+ * Under a finger's scroll its place is not set, for that would stop the scroll: what comes in is kept out below the end by a
+ * margin, and is let in when the scroll is over (#2926).
  * Not every browser does it (scroll anchoring; PhoneConversation.module.css turns it off). It also marks a long list.
  */
 function useHeldPlace(
@@ -143,11 +145,44 @@ function useHeldPlace(
 		// where this put the list itself: that is no finger's scroll, and the next change may come right after it
 		let put = 0;
 		let atEnd = box.scrollTop > -1;
+		let finger = false;
+		let keptOut = 0;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const scrolling = () => finger || performance.now() - moved <= SCROLLING_MS;
+		const keepOut = (px: number) => {
+			keptOut = px;
+			thread.style.marginBottom = px === 0 ? "" : `${-px}px`;
+		};
+		const letIn = () => {
+			clearTimeout(timer);
+			if (keptOut === 0) return;
+			if (scrolling()) {
+				timer = setTimeout(letIn, SCROLLING_MS);
+				return;
+			}
+			const to = atEnd ? 0 : box.scrollTop - keptOut;
+			keepOut(0);
+			box.scrollTop = to;
+			put = box.scrollTop;
+		};
 		const scrolled = () => {
 			if (box.scrollTop !== put) moved = performance.now();
 			atEnd = box.scrollTop > -1;
 		};
+		// the end of a touch goes to what it began on, and the answer may have taken that out of the page by then
+		const lifted = (event: Event) => {
+			if (event instanceof TouchEvent && event.touches.length > 0) return;
+			finger = false;
+			event.target?.removeEventListener("touchend", lifted);
+			event.target?.removeEventListener("touchcancel", lifted);
+		};
+		const touched = (event: TouchEvent) => {
+			finger = true;
+			event.target?.addEventListener("touchend", lifted, { passive: true });
+			event.target?.addEventListener("touchcancel", lifted, { passive: true });
+		};
 		box.addEventListener("scroll", scrolled, { passive: true });
+		box.addEventListener("touchstart", touched, { passive: true });
 		const watch = new ResizeObserver(() => {
 			const long = isLong(box, thread);
 			box.toggleAttribute("data-long", long);
@@ -156,11 +191,10 @@ function useHeldPlace(
 			const more = now.width === was.width ? now.below - was.below : 0;
 			was = now;
 			if (atEnd) box.scrollTop = 0;
-			// a step in the middle of a finger's scroll would stop it, and is not seen there
-			else if (
-				box.scrollTop < -READS_FROM &&
-				performance.now() - moved > SCROLLING_MS
-			) {
+			else if (scrolling() || keptOut !== 0) {
+				keepOut(keptOut + more);
+				letIn();
+			} else if (box.scrollTop < -READS_FROM) {
 				box.scrollTop -= more;
 				put = box.scrollTop;
 			}
@@ -170,7 +204,10 @@ function useHeldPlace(
 		watch.observe(box);
 		return () => {
 			box.removeEventListener("scroll", scrolled);
+			box.removeEventListener("touchstart", touched);
 			watch.disconnect();
+			clearTimeout(timer);
+			keepOut(0);
 		};
 	}, [list, onReading]);
 }

@@ -109,8 +109,13 @@ async function main(folder: string, argv: string[]) {
 
 	const session = flag("--resume") ?? flag("--session-id") ?? "none";
 	const file = join(folder, "sessions", `${session}.json`);
-	const print = (line: object) =>
-		void writeSync(1, `${JSON.stringify({ ...line, session_id: session })}\n`);
+	/** While this is set, what is printed waits in it. It then goes out in one piece, as a busy reader finds it. */
+	let held: string | undefined;
+	const print = (line: object) => {
+		const text = `${JSON.stringify({ ...line, session_id: session })}\n`;
+		if (held === undefined) writeSync(1, text);
+		else held += text;
+	};
 	let last = "";
 	const result = (extra: object = {}) =>
 		print({
@@ -377,6 +382,8 @@ async function main(folder: string, argv: string[]) {
 					await use(words[0] ?? "", {}, parent);
 					break;
 				case "unasked":
+					// the rest of the answer is out before anyone has read that the tool was used
+					held = "";
 					await use("Read", { file_path: what }, parent, false);
 					break;
 				case "wait":
@@ -407,6 +414,8 @@ async function main(folder: string, argv: string[]) {
 				await answer(textOf(next));
 			}
 		}
+		if (held) writeSync(1, held);
+		held = undefined;
 		return true;
 	}
 

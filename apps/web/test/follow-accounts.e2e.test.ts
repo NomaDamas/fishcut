@@ -15,11 +15,14 @@ setDefaultTimeout(180_000);
 const CHANNEL = "UCFixtureChannel00000001";
 const ACCOUNT = `youtube:${CHANNEL}`;
 const feedCalls: URL[] = [];
+// days before now: the feed's videos are inside the period 둘러보기 starts with
+const ago = (days: number) =>
+	new Date(Date.now() - days * 86_400_000).toISOString();
 const entries = Array.from({ length: 3 }, (_, i) => {
 	const id = `feedvideo${String(i).padStart(2, "0")}`
 		.slice(0, 11)
 		.padEnd(11, "x");
-	return `<entry><yt:videoId>${id}</yt:videoId><title>Fixture feed video ${i}</title><link rel="alternate" href="https://www.youtube.com/shorts/${id}"/><author><name>Fixture channel</name></author><published>2026-11-2${i}T00:00:00+00:00</published><media:group><media:community><media:statistics views="${1000 + i}"/></media:community></media:group></entry>`;
+	return `<entry><yt:videoId>${id}</yt:videoId><title>Fixture feed video ${i}</title><link rel="alternate" href="https://www.youtube.com/shorts/${id}"/><author><name>Fixture channel</name></author><published>${ago(3 - i)}</published><media:group><media:community><media:statistics views="${1000 + i}"/></media:community></media:group></entry>`;
 }).join("");
 let feedFails = false;
 const fakeFeed = Bun.serve({
@@ -74,35 +77,35 @@ browserTest(
 								}),
 							);
 							await page.getByTestId("nav-references").click();
-							await page.getByTestId("discovery-tab-accounts").click();
-							await page.getByText("팔로우한 계정 없음").waitFor();
-							await page
-								.getByTestId("follow-link")
-								.fill(`https://www.youtube.com/channel/${CHANNEL}`);
-							await page.getByTestId("follow-add").click();
+							await page.getByTestId("group-follow").click();
+							await page.getByTestId("references-no-account").waitFor();
+							const input = page.getByTestId("references-input");
+							await input.fill(`https://www.youtube.com/channel/${CHANNEL}`);
+							const send = page.getByTestId("references-send");
+							expect(await send.textContent()).toBe("팔로우");
+							await send.click();
 							await page.getByTestId(`follow-account-${ACCOUNT}`).waitFor();
 							expect(feedCalls).toHaveLength(1);
 							expect(feedCalls[0]?.searchParams.get("channel_id")).toBe(
 								CHANNEL,
 							);
-							// the account is chosen and its three videos are cards, newest first
+							// the account is picked and its three videos are cards, the most played first
+							const cards = page.getByTestId("post-card");
 							await until(
-								async () =>
-									(await page.locator(".discovery-card").count()) === 3,
+								async () => (await cards.count()) === 3,
 								"three feed videos as cards",
 								15_000,
 							);
-							const firstCard = page.locator(".discovery-card").first();
-							const first = await firstCard.textContent();
+							const first = (await cards.first().textContent()) ?? "";
 							expect(first).toContain("Fixture feed video 2");
+							expect(first).toContain("1,002회");
 							expect(first).not.toContain("외부 관측");
-							// #2196: the card shows the short count on its picture; the exact number and whose it is
-							// are in its title, the short-form check in the detail
-							const views = await firstCard
-								.locator(".discovery-views")
+							const hint = await cards
+								.first()
+								.locator("strong")
 								.getAttribute("title");
-							expect(views).toContain("1,002");
-							expect(views).toContain("YouTube 피드");
+							expect(hint).toContain("1,002");
+							expect(hint).toContain("YouTube 피드");
 							expect(
 								await page.getByTestId(`follow-read-${ACCOUNT}`).textContent(),
 							).toContain("새 영상 3개");
@@ -111,13 +114,7 @@ browserTest(
 									.getByTestId(`follow-open-${ACCOUNT}`)
 									.getAttribute("href"),
 							).toBe(`https://www.youtube.com/channel/${CHANNEL}`);
-							await page.locator(".discovery-card").first().click();
-							const detail = await page
-								.locator(".discovery-detail")
-								.textContent();
-							expect(detail).toContain("YouTube 채널 피드");
-							expect(detail).toContain("숏폼 링크");
-							return "YouTube account registered by its channel link: the feed was read once, three Shorts arrived with the feed's label";
+							return "YouTube account registered by its channel link: the feed was read once, three Shorts arrived with the feed's name on their number";
 						},
 					},
 					{
@@ -125,45 +122,41 @@ browserTest(
 						async run({ page }) {
 							await page.getByTestId(`follow-refresh-${ACCOUNT}`).click();
 							await page
-								.getByTestId("follow-notice")
-								.getByText(/새로 고침 · 새 영상 0개/)
+								.getByTestId("references-notice")
+								.getByText("새로 고쳤습니다. 새 영상 0개")
 								.waitFor();
 							expect(feedCalls).toHaveLength(2);
-							expect(await page.locator(".discovery-card").count()).toBe(3);
+							expect(await page.getByTestId("post-card").count()).toBe(3);
 							return "Refresh reads the feed again and announces nothing new";
 						},
 					},
 					{
 						id: "instagram-and-tiktok",
 						async run({ page }) {
-							await page
-								.getByTestId("follow-link")
-								.fill("https://www.instagram.com/fixture_channel/");
-							await page.getByTestId("follow-add").click();
-							const ig = page.getByTestId(
-								"follow-account-instagram:fixture_channel",
-							);
-							await ig.waitFor();
+							const input = page.getByTestId("references-input");
+							const send = page.getByTestId("references-send");
+							await input.fill("https://www.instagram.com/fixture_channel/");
+							await send.click();
+							const line = page.getByTestId("references-account");
 							const refresh = page.getByTestId(
 								"follow-refresh-instagram:fixture_channel",
 							);
+							await refresh.waitFor();
 							expect(await refresh.textContent()).toContain(
 								"Instagram 1회 호출",
 							);
 							// no Instagram connection in this daemon: the button is off and says why
 							expect(await refresh.isDisabled()).toBe(true);
-							expect(await ig.textContent()).toContain(
-								"Instagram 연결이 필요합니다",
-							);
 							await page
-								.getByTestId("follow-link")
-								.fill("https://www.tiktok.com/@fixture_channel");
-							await page.getByTestId("follow-add").click();
-							const tt = page.getByTestId(
-								"follow-account-tiktok:fixture_channel",
-							);
-							await tt.waitFor();
-							expect(await tt.textContent()).toContain("아직 확인하지 않음");
+								.getByText("Instagram 연결이 필요합니다", { exact: false })
+								.first()
+								.waitFor();
+							await input.fill("https://www.tiktok.com/@fixture_channel");
+							await send.click();
+							await page
+								.getByTestId("follow-refresh-tiktok:fixture_channel")
+								.waitFor();
+							expect(await line.textContent()).toContain("아직 확인하지 않음");
 							expect(
 								await page
 									.getByTestId("follow-open-tiktok:fixture_channel")
@@ -174,7 +167,7 @@ browserTest(
 								.click();
 							await until(
 								async () =>
-									(await tt.textContent())?.includes(
+									(await line.textContent())?.includes(
 										"마지막으로 직접 확인함",
 									) ?? false,
 								"TikTok marked checked",
@@ -203,33 +196,25 @@ browserTest(
 					},
 					{
 						id: "bad-link-and-reload",
-						async run({ page, expectErrors }) {
-							// the daemon refuses the video link with a 400: that is the step's point, not a page fault
-							expectErrors(
-								(e) =>
-									e === "http 400: /api/discover/accounts" ||
-									e.startsWith(
-										"console: Failed to load resource: the server responded with a status of 400",
-									),
-							);
+						async run({ page }) {
 							await page
-								.getByTestId("follow-link")
-								.fill("https://www.youtube.com/watch?v=abcdefghijk");
-							await page.getByTestId("follow-add").click();
+								.getByTestId("references-input")
+								.fill("https://www.youtube.com/c/fixture");
+							await page.getByTestId("references-send").click();
 							await page
-								.getByRole("alert")
+								.getByTestId("references-refused")
 								.getByText(/채널 링크/)
 								.waitFor();
 							await page.reload();
-							await page.getByTestId("discovery-tab-accounts").click();
+							await page.getByTestId("group-follow").click();
 							await page.getByTestId(`follow-account-${ACCOUNT}`).waitFor();
-							return "A video link is refused with the reason; the accounts survive a reload";
+							return "A link that cannot be followed says why; the accounts survive a reload";
 						},
 					},
 					{
 						id: "read-error-color",
 						async run({ page, expectErrors }) {
-							// the daemon answers a failed read with a 502: the account row must show it in the error color
+							// the daemon answers a failed read with a 502: the account's line must show it in the error color
 							expectErrors(
 								(e) =>
 									e.startsWith("http 502: /api/discover/accounts/") ||
@@ -238,11 +223,12 @@ browserTest(
 									),
 							);
 							feedFails = true;
+							await page.getByTestId(`follow-account-${ACCOUNT}`).click();
 							await page.getByTestId(`follow-refresh-${ACCOUNT}`).click();
-							const alert = page.locator(
-								`[data-testid="follow-account-${ACCOUNT}"] [role="alert"]`,
-							);
-							await alert.waitFor();
+							await page
+								.getByTestId("references-account")
+								.getByRole("alert")
+								.waitFor();
 							const colors = await page.evaluate((account) => {
 								const color = (el: Element) => getComputedStyle(el).color;
 								const probe = document.createElement("i");
@@ -250,14 +236,16 @@ browserTest(
 								document.body.append(probe);
 								const err = color(probe);
 								probe.remove();
-								const row = document.querySelector(
-									`[data-testid="follow-account-${account}"]`,
+								const line = document.querySelector(
+									`[data-testid="references-account"]`,
 								);
 								return {
 									err,
-									alert: color(row?.querySelector('[role="alert"]') as Element),
+									alert: color(
+										line?.querySelector('[role="alert"]') as Element,
+									),
 									read: color(
-										row?.querySelector(
+										line?.querySelector(
 											`[data-testid="follow-read-${account}"]`,
 										) as Element,
 									),
@@ -266,7 +254,7 @@ browserTest(
 							feedFails = false;
 							expect(colors.alert).toBe(colors.err);
 							expect(colors.alert).not.toBe(colors.read);
-							return "A failed read shows its reason in the account row in the error color, not the muted one";
+							return "A failed read shows its reason in the account's line in the error color, not the muted one";
 						},
 					},
 					{
@@ -281,7 +269,11 @@ browserTest(
 								"the YouTube account is gone",
 								15_000,
 							);
-							expect(await page.locator(".discovery-card").count()).toBe(0);
+							await until(
+								async () => (await page.getByTestId("post-card").count()) === 0,
+								"its videos are gone",
+								15_000,
+							);
 							return "Unfollow removes the account and its unsaved candidates";
 						},
 					},

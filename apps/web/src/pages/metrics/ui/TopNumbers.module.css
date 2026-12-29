@@ -31,6 +31,13 @@
 	margin: 0;
 }
 
+/* six with no large number beside them share one row, and two where each would be narrower than its note */
+.facts[data-wide] {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 12px 14px;
+}
+
 .facts dt,
 .facts dd {
 	margin: 0;
@@ -49,8 +56,14 @@
 	font-variant-numeric: tabular-nums;
 }
 
+@container (max-width: 620px) {
+	.facts[data-wide] {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
 @container (max-width: 560px) {
-	.facts {
+	.facts:not([data-wide]) {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		flex-basis: 100%;

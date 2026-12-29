@@ -26,6 +26,10 @@ export const ERROR_SENTENCES = {
 		"이 대화에는 사진과 영상을 더 붙일 수 없습니다. 새 영상으로 시작하세요.",
 	path_not_absolute: "절대 경로나 ~/로 시작하는 경로를 적으세요.",
 
+	// 레퍼런스 찾기 (#2660)
+	no_reference:
+		"붙인 글을 둘러보기에서 찾을 수 없습니다. 검색 결과가 만료됐거나 데이터셋을 지웠을 수 있습니다.",
+
 	// 영상 분석 (#2541, #2542)
 	analysis_link_unsupported:
 		"지원하지 않는 링크입니다. Instagram 릴스, TikTok, YouTube 영상 링크를 넣으세요.",
@@ -149,6 +153,10 @@ export const CLIENT_FAILURE_SENTENCES = {
 	microphone_failed: "마이크를 열지 못했습니다.",
 	microphone_unsupported: "이 브라우저에서는 마이크 녹음을 사용할 수 없습니다.",
 } as const;
+
+/** Where no analysis can be started: the daemon makes no 분석 프로젝트 for the remote address (#2541). */
+export const ANALYSIS_NOT_HERE =
+	"이 주소에서는 아직 새 분석을 시작할 수 없습니다.";
 
 /** The sentence for a daemon code or a page-made failure name, or undefined when the table has none. */
 export function errorSentence(code: string): string | undefined {

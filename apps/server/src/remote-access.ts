@@ -88,7 +88,7 @@ export const REMOTE_ROUTES: readonly RemoteRoute[] = [
 	},
 	// the 레퍼런스 찾기 screen, read-only (#2150). `GET /api/discover/candidates/:id`, `.../accounts/:id`, `/api/discover/datasets/*`
 	// and every POST are not here: a page without the proof of TAILNET_ROUTES hides those controls (every page on the remote
-	// address the 데이터셋 tab), and the 분석 작업면 reads a candidate's 내 메모 on this Mac only (#2198)
+	// address the 데이터셋 tab), and 영상 분석 finds a candidate's 내 메모 in `saved` there (#2859)
 	{
 		method: "GET",
 		path: "/api/discover/providers",

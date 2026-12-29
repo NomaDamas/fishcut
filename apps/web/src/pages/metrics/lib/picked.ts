@@ -74,7 +74,9 @@ const CARD_NUMBERS: readonly (readonly [
 ])[] = [
 	["views", "조회", count],
 	["skipRate", "처음 3초 건너뜀", percent],
+	["earlySkipPercent", "초반 넘김", percent],
 	["retentionPercent", "시청 유지율", percent],
+	["leftAtEndPercent", "끝까지 남음", percent],
 	["shareRate", "공유 비율", shareOf],
 	["avgWatchSeconds", "평균 시청", seconds],
 ];

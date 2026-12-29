@@ -2,6 +2,8 @@
 // Phones, including iPadOS requesting desktop sites, keep their existing in-place workspace navigation.
 import {
 	type DashboardView,
+	editorSeconds,
+	hashAt,
 	REOPEN_EDITOR_EVENT,
 	REVEAL_ASSISTANT_EVENT,
 } from "@/shared/lib";
@@ -73,7 +75,11 @@ export function browserDashboard(): Window | null {
 	}
 }
 
-export function openBrowserEditor(projectId: string): boolean {
+/** Opens the project's editor window, or returns to it. `atSeconds` asks it for that second (#2865). */
+export function openBrowserEditor(
+	projectId: string,
+	atSeconds?: number,
+): boolean {
 	const hash = routeHash({ page: "editor", projectId });
 	const name = editorName(projectId);
 	// Opening a language version from an existing child keeps the original dashboard as its owner.
@@ -82,11 +88,16 @@ export function openBrowserEditor(projectId: string): boolean {
 	// even after reloading the dashboard or opening the child from a sibling editor.
 	const child = dashboard.open("", name);
 	if (!child || child.closed) return false;
+	const at = editorSeconds(atSeconds);
 	if (ownedWindow(child, name, hash)) {
-		child.dispatchEvent(new Event(REOPEN_EDITOR_EVENT));
+		child.dispatchEvent(
+			at === undefined
+				? new Event(REOPEN_EDITOR_EVENT)
+				: new CustomEvent(REOPEN_EDITOR_EVENT, { detail: at }),
+		);
 	} else {
 		const url = new URL("/", location.origin);
-		url.hash = hash;
+		url.hash = hashAt(hash, at);
 		child.location.replace(url.href);
 	}
 	child.focus();

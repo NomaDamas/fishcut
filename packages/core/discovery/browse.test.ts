@@ -6,9 +6,11 @@ import {
 	type BrowseDataset,
 	type BrowseInput,
 	type BrowsePage,
+	type BrowseRow,
 	browsePage,
 	browsePost,
 	browseQuery,
+	candidateRow,
 	readBrowseWords,
 	withoutWord,
 	withWord,
@@ -211,6 +213,7 @@ describe("what is gathered", () => {
 			// a word of the search and a word of the dataset's text: both are this post's
 			first: { follow: true, words: ["lantern", "kettles"] },
 			saved: false,
+			candidate: true,
 			dataset: { id: "fixture-set", row: shortId(1) },
 			video: true,
 		});
@@ -287,6 +290,8 @@ describe("what is gathered", () => {
 			["dataset:fixture-set:reddit:fixture1", null, false, false],
 		]);
 		expect(found.rows[1]?.creator).toBe("r/fixture");
+		// a dataset's post alone is no candidate: it is kept through its dataset
+		expect(found.rows.some((r) => r.candidate)).toBe(false);
 	});
 
 	test("of two datasets with one post the one collected later gives the row", () => {
@@ -647,6 +652,20 @@ describe("filters", () => {
 });
 
 /** A small seeded generator, so a failure repeats. */
+// a search's own results are drawn as the cards of the list are (#2660)
+test("a candidate alone is the row the list gives it", () => {
+	const one = candidate(shortUrl(1), {
+		views: 1200,
+		title: "fixture title",
+		creator: "fixture maker",
+		published_at: at(3),
+		thumbnail_url: "https://i.ytimg.com/vi/fixture0001/hqdefault.jpg",
+		saved: true,
+	});
+	const [listed] = page(input({ candidates: [one] })).rows;
+	expect(candidateRow(one.candidate)).toEqual(listed as BrowseRow);
+});
+
 function random(seed: number) {
 	let state = seed;
 	const next = () => {

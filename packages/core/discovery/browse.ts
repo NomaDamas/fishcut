@@ -71,6 +71,8 @@ export interface BrowseRow {
 	first?: { follow?: true; words?: string[] };
 	/** It is in the 레퍼런스 보관함. */
 	saved: boolean;
+	/** The daemon holds a candidate under this id: saving it needs no dataset. */
+	candidate?: true;
 	/** The dataset row it came from, for saving it and asking for its picture. */
 	dataset?: { id: string; row: string };
 	/** 영상 분석 opens this link. */
@@ -476,7 +478,7 @@ function reactionOrder(items: readonly Item[]): Item[] {
 
 function browseRow(
 	item: Item,
-	input: BrowseInput,
+	input: Pick<BrowseInput, "words" | "references">,
 	pictures: ReadonlyMap<string, BrowseDataset["picture"]>,
 ): BrowseRow {
 	const { candidate, data } = item;
@@ -518,10 +520,22 @@ function browseRow(
 				}
 			: {}),
 		saved: candidate?.saved === true || input.references.has(item.id),
+		...(candidate ? { candidate: true as const } : {}),
 		...(data ? { dataset: { id: data.dataset, row: data.row.id } } : {}),
 		video: url !== null && discoveryIdOfUrl(url) !== undefined,
 	};
 }
+
+/**
+ * A candidate alone as a row, without why it comes first: a screen draws a search's own results with it, which the list
+ * does not tell apart from the rest.
+ */
+export const candidateRow = (candidate: DiscoveryCandidateView): BrowseRow =>
+	browseRow(
+		candidateItem({ candidate, gathered: true, follow: false, queries: [] }),
+		{ words: [], references: new Set() },
+		new Map(),
+	);
 
 const picturesOf = ({ datasets }: BrowseInput) =>
 	new Map(datasets.map((set) => [set.index.manifest.id, set.picture]));

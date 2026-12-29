@@ -15,7 +15,14 @@ import {
 	type ReadingOverrides,
 	spokenText,
 } from "@fishcut/core/providers/readings";
-import { FRAMES, findFrame, findStyle } from "@fishcut/core/templates";
+import {
+	FRAMES,
+	findFrame,
+	findStyle,
+	STYLES,
+	scriptLanguageOf,
+	styleFor,
+} from "@fishcut/core/templates";
 import type { ImportAnswer } from "../src/shared/api/daemon.ts";
 import {
 	assetOf,
@@ -31,8 +38,8 @@ import {
 	playsSound,
 	screenJobSegments,
 	screenLines,
+	scriptLanguage,
 	segmentsOfRole,
-	styleFor,
 	subtitlesStale,
 	titleCommands,
 	titleStale,
@@ -364,6 +371,24 @@ describe("the steps read the document's script style first (#947 row 59)", () =>
 		// a style recorded for another frame does not apply here
 		const odd = { ...made(), style: "tips" };
 		expect(styleFor(odd, letterbox)?.id).toBe("dev-demo");
+	});
+
+	test("the language the panel reads in is the one the daemon suggests a channel by (#2944)", () => {
+		for (const frame of FRAMES)
+			for (const style of [undefined, ...STYLES.map((s) => s.id)])
+				for (const language of [undefined, "es-mx"]) {
+					const doc = {
+						...createDocument({ name: "language" }),
+						frame: frame.id,
+						style,
+						language,
+					};
+					const used = styleFor(doc, frame);
+					if (!used) throw new Error(`no style on ${frame.id}`);
+					expect(scriptLanguageOf(doc), `${frame.id}/${style}`).toBe(
+						scriptLanguage(doc, used),
+					);
+				}
 	});
 });
 

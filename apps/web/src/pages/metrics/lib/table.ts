@@ -9,6 +9,7 @@ import {
 	type UnjudgedVideo,
 	type VideoMetric,
 } from "@fishcut/core/publishing/metrics-report";
+import { dayKey } from "./days.ts";
 import {
 	count,
 	dateLabel,
@@ -20,7 +21,7 @@ import {
 	times,
 	UNREAD,
 } from "./numbers.ts";
-import { videoName } from "./words.ts";
+import { type Tone, videoName } from "./words.ts";
 
 export type ColumnId =
 	| "title"
@@ -28,6 +29,7 @@ export type ColumnId =
 	| "views"
 	| "multiple"
 	| "trail"
+	| "curve"
 	| Exclude<VideoMetric, "views">;
 
 export type Column = {
@@ -50,9 +52,19 @@ export const COLUMNS: readonly Column[] = [
 		group: true,
 	},
 	{
+		id: "earlySkipPercent",
+		label: "초반 넘김",
+		hint: "처음 몇 초 안에 넘긴 비율. 낮을수록 좋습니다",
+	},
+	{
 		id: "retentionPercent",
 		label: "시청 유지율",
 		hint: "영상 길이 가운데 평균으로 본 비율",
+	},
+	{
+		id: "leftAtEndPercent",
+		label: "끝까지",
+		hint: "마지막까지 남은 비율",
 	},
 	{ id: "completionPercent", label: "완주율", hint: "끝까지 본 비율" },
 	{
@@ -105,6 +117,27 @@ export const COLUMNS: readonly Column[] = [
 		hint: "이 게시물에서 프로필로 간 수",
 	},
 ];
+/** The columns of the 시청 유지 shape (#2865), in its order: the watch numbers beside each video's small curve. */
+export const WATCH_COLUMNS: readonly Column[] = (
+	[
+		"date",
+		"views",
+		"multiple",
+		"curve",
+		"earlySkipPercent",
+		"retentionPercent",
+		"leftAtEndPercent",
+		"avgWatchSeconds",
+	] as const
+).flatMap((id) =>
+	id === "curve"
+		? {
+				id,
+				label: "시청 유지",
+				hint: "초마다 남은 비율. 회색 선이 평소입니다",
+			}
+		: (COLUMNS.find((column) => column.id === id) ?? []),
+);
 /** These stand whether or not a video on screen has them. */
 const ALWAYS: ReadonlySet<ColumnId> = new Set(["date", "views", "multiple"]);
 
@@ -122,10 +155,36 @@ export const tableRows = (
 	...uncounted.map((video) => ({ key: video.key, video })),
 ];
 
+/** Whether the tone buttons and the chosen day leave a video on screen. */
+export const passes = (
+	{ video, judged }: Pick<TableRow, "video" | "judged">,
+	tone: Tone | undefined,
+	day: string | undefined,
+): boolean =>
+	(tone === undefined || judged?.tone === tone) &&
+	(day === undefined ||
+		video.posts.some((post) => dayKey(post.publishedAt) === day));
+
+/** The columns that are no number of the video. */
+type Drawn = "title" | "date" | "multiple" | "trail" | "curve";
+const DRAWN: ReadonlySet<ColumnId> = new Set<Drawn>([
+	"title",
+	"date",
+	"multiple",
+	"trail",
+	"curve",
+]);
+const isDrawn = (id: ColumnId): id is Drawn => DRAWN.has(id);
+
 /** The number of one post behind a column: what says which services give it. */
-const readingOf = (
-	id: Exclude<ColumnId, "title" | "date" | "multiple" | "trail">,
-): MetricName => (id === "shareRate" ? "shares" : id);
+const readingOf = (id: Exclude<ColumnId, Drawn>): MetricName =>
+	id === "shareRate"
+		? "shares"
+		: id === "earlySkipPercent"
+			? "reportedViews"
+			: id === "leftAtEndPercent"
+				? "retentionPercent"
+				: id;
 
 export type Platform = UnjudgedVideo["posts"][number]["platform"];
 /** The services that gave a column's number to one of the rows. */
@@ -133,8 +192,7 @@ export function columnServices(
 	id: ColumnId,
 	rows: readonly TableRow[],
 ): Platform[] {
-	if (id === "title" || id === "date" || id === "multiple" || id === "trail")
-		return [];
+	if (isDrawn(id)) return [];
 	const metric = readingOf(id);
 	return [
 		...new Set(
@@ -158,6 +216,8 @@ export function columnValue(
 	if (id === "multiple") return judged?.multiple;
 	if (id === "trail")
 		return video.trail.length > 1 ? video.trail.length : undefined;
+	// a curve is seen and not sorted by
+	if (id === "curve") return undefined;
 	return video.values[id]?.value;
 }
 
@@ -167,9 +227,17 @@ export const shownColumns = (rows: readonly TableRow[]): Column[] =>
 			ALWAYS.has(id) || rows.some((row) => columnValue(id, row) !== undefined),
 	);
 
+const PERCENTS: ReadonlySet<ColumnId> = new Set([
+	"skipRate",
+	"earlySkipPercent",
+	"retentionPercent",
+	"leftAtEndPercent",
+	"completionPercent",
+]);
+
 /** What a cell says. */
 export function cellText(
-	id: Exclude<ColumnId, "trail">,
+	id: Exclude<ColumnId, "trail" | "curve">,
 	row: TableRow,
 ): string {
 	const value = columnValue(id, row);
@@ -177,8 +245,7 @@ export function cellText(
 	if (value === undefined) return id === "views" ? UNREAD : NONE;
 	if (id === "date") return dateLabel(value);
 	if (id === "multiple") return times(value);
-	if (id === "skipRate" || id === "retentionPercent") return percent(value);
-	if (id === "completionPercent") return percent(value);
+	if (PERCENTS.has(id)) return percent(value);
 	if (id === "shareRate") return shareOf(value);
 	if (id === "avgWatchSeconds") return seconds(value);
 	if (id === "watchTotalSeconds") return duration(value);
@@ -205,8 +272,7 @@ const ADDED: ReadonlySet<ColumnId> = new Set([
 
 /** What a cell says when only some of the video's posts are in it. */
 export function cellNote(id: ColumnId, { video }: TableRow): string {
-	if (id === "title" || id === "date" || id === "multiple" || id === "trail")
-		return "";
+	if (isDrawn(id)) return "";
 	const given = video.values[id]?.posts;
 	if (given === undefined || given >= video.posts.length) return "";
 	return `게시물 ${video.posts.length}개 가운데 이 숫자를 주는 ${given}개${ADDED.has(id) ? "를 더한" : "의"} 값`;

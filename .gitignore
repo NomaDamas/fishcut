@@ -65,6 +65,7 @@ apps/*/node_modules/
 apps/desktop/electron/node_modules/
 apps/desktop/dist/
 packages/*/node_modules/
+/native/render-engine/target/
 # current 웹 앱 빌드 결과(bun apps/web/build.ts). 데몬이 이 폴더를 / 로 연다
 apps/web/dist/
 # 체크아웃의 데몬이 시작할 때 화면을 다시 빌드하는 동안의 옆 폴더(apps/server/src/web-sync.ts, #2152)

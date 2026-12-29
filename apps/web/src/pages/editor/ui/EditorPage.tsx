@@ -21,7 +21,6 @@
 // edit key waits. A file dragged from the desktop and dropped on the editor goes in at the playhead (on the timeline,
 // at the time under the pointer); a drop never leaves the page.
 import {
-	type Asset,
 	documentDuration,
 	findAsset,
 	referenceAssets,
@@ -35,9 +34,11 @@ import {
 	isFrameRateRenderable,
 } from "@fishcut/core/planner";
 import { DESKTOP_MEDIA_ACCEPT } from "@fishcut/core/protocol/media-import";
+import { scriptLanguageOf } from "@fishcut/core/templates";
 import {
 	type CSSProperties,
 	type ReactNode,
+	useCallback,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
@@ -71,11 +72,12 @@ import {
 import { Selection } from "@/features/select-segment";
 import { daemon } from "@/shared/api";
 import {
+	editorSecondsOf,
+	hashWithoutAt,
 	isMac,
 	keyBelongsToField,
 	onEditorReopened,
 	onRemoteAddress,
-	takeEditorPanel,
 	useSettingsSection,
 	useStore,
 	useStoreValue,
@@ -141,8 +143,8 @@ import { boundsOf, Preview, type SegmentBox } from "@/widgets/preview";
 import { ProjectDetails, ProjectSettings } from "@/widgets/project-settings";
 import { PublishPanel } from "@/widgets/publish";
 import {
-	BesideBar,
-	BesideReference,
+	BesideReferences,
+	BesideVideoHead,
 	References,
 	referenceRatio,
 } from "@/widgets/reference";
@@ -164,13 +166,13 @@ import { VisualSearch } from "@/widgets/visual-search";
 import { ARRANGEMENT_NAMES, type Arrangement } from "../lib/arrangement.ts";
 import { editKeyOf, isNativePasteChord, menuKeyOf } from "../lib/edit-keys.ts";
 import {
+	besideLayout,
 	EDITOR_AI_PANE,
 	editorAiLimits,
 	PANES,
 	paneVars,
 	sideLimits,
 	TALL_PREVIEW,
-	tallPairWidth,
 	tallPreviewLimits,
 	tallPreviewWidth,
 	timelineLimits,
@@ -197,6 +199,8 @@ export interface EditorPageProps {
 	onHome(): void;
 	/** 영상 분석, on the conversation about one of this video's 출처 (#2542). */
 	onAnalysis?(projectId: string): void;
+	/** 「영상 분석에서 열기」 of the 레퍼런스 panel (#2543): the analysis of a video link. Absent where none can be started. */
+	onAnalyse?(url: string): Promise<void>;
 	/** This editor has a dashboard window or tab of its own to go back to (the desktop app, a browser tab opened from one). */
 	hasDashboard?: boolean;
 }
@@ -322,6 +326,8 @@ function ToolPanel({
 	);
 }
 
+const NO_DRAG = { count: 0, width: null };
+
 /** Who made the last history entry, when it was not the person at this screen. */
 const ACTOR: { [actor: string]: string } = { ai: "AI", system: "시스템" };
 
@@ -340,6 +346,7 @@ export function EditorPage({
 	onBack,
 	onHome,
 	onAnalysis,
+	onAnalyse,
 	hasDashboard = false,
 }: EditorPageProps) {
 	const [aiInputs, setAiInputs] = useState(
@@ -351,9 +358,9 @@ export function EditorPage({
 	const playback = useMemo(() => new Playback(), []);
 	/** 전체 화면 미리보기 (#1639): the preview area is attached by the Preview; the playbar's button and the key ask it. */
 	const fullscreen = useMemo(() => new PreviewFullscreen(), []);
-	/** 같이 보기 (#2543): the reference beside the preview, run by the same playback. */
+	/** 같이 보기 (#2543, #2991): the references beside the preview, run by the same playback. */
 	const together = useMemo(() => new ReferenceView(playback), [playback]);
-	const besideId = useStoreValue(together.store, (v) => v.reference_id);
+	const placed = useStoreValue(together.store, (v) => v.placed);
 	const isFullscreen = useStore(fullscreen.active);
 	useEffect(() => together.rest(isFullscreen), [together, isFullscreen]);
 	// the settings screen (Cmd+, or the app menu) opens outside the preview area, so full screen ends first
@@ -380,8 +387,14 @@ export function EditorPage({
 	const replaceInput = useRef<HTMLInputElement>(null);
 	const replaceTarget = useRef<string | null>(null);
 	const view = useStore(mirror.store);
-	/** Goes up when the 올릴 채널 of this video may be another one: somebody picked it, or the events were cut (#2290). */
-	const channelRevision = view.channelPicks + view.connections;
+	/**
+	 * Another value when the 올릴 채널 on the screen may be another one: somebody picked it, the events were cut (#2290), or
+	 * the script is in another language now, for which another channel is shown first (#2944).
+	 */
+	const channelRevision = [
+		view.channelPicks + view.connections,
+		view.doc && scriptLanguageOf(view.doc),
+	].join();
 	// a paired phone has AI when the Mac allowed it; every other page has it, the remote address too (#2135): there the
 	// dock itself asks the daemon whether this device may use it (#2155) and shows a notice until it may
 	const aiAllowed = pairedWorkspace
@@ -412,8 +425,12 @@ export function EditorPage({
 	const [leftWidth, setLeftWidth] = usePaneSize(PANES.left.storageKey);
 	const [rightWidth, setRightWidth] = usePaneSize(PANES.right.storageKey);
 	const [previewWidth, setPreviewWidth] = usePaneSize(TALL_PREVIEW.storageKey);
-	/** The same edge dragged during 같이 보기: for this time only, so closing it gives the kept width back. */
-	const [pairWidth, setPairWidth] = useState<number | null>(null);
+	/** The same edge dragged during 같이 보기: for that many references, which another number lays out anew, and until the
+	 *  last of them is taken away. Never kept, so closing it gives the kept width back. */
+	const [besideDrag, setBesideDrag] = useState<{
+		count: number;
+		width: number | null;
+	}>(NO_DRAG);
 	const [timelineHeight, setTimelineHeight] = usePaneSize(
 		PANES.timeline.storageKey,
 	);
@@ -445,10 +462,11 @@ export function EditorPage({
 	const { pick, arrangement, choose } = useArrangement(view.doc?.canvas);
 	/** Where the preview drew each segment last (a ref: it changes while playing, the inspector reads it on a click). */
 	const boxes = useRef<readonly SegmentBox[]>([]);
-	// a page that opened this editor may have asked for its 레퍼런스 tab and the 분석 작업면 of one reference (레퍼런스
-	// 찾기's 가져가 분석, #2196, #2198)
-	const [asked] = useState(() => takeEditorPanel(projectId));
-	const [panel, setPanel] = useState<Tool | null>(asked?.panel ?? null);
+	// the second a page asked this editor to open at (`?at=`, #2865), taken once
+	const [asking] = useState<{ at: number | undefined }>(() => ({
+		at: editorSecondsOf(location.hash),
+	}));
+	const [panel, setPanel] = useState<Tool | null>(null);
 	/** The project settings window (#1141): from 수정하기 in the details or the canvas size in the toolbar. */
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	/** The category picked in each tool with a category list; a tool not in here shows its first. */
@@ -464,19 +482,33 @@ export function EditorPage({
 	const exportDialogRef = useRef(false);
 	exportDialogRef.current = exportDialog !== null;
 	docRef.current = view.doc;
+	/** Seeks to the second asked for once there is a document; then the address loses it, so a reload stays put. */
+	const seekAsked = useCallback(() => {
+		const at = asking.at;
+		if (at === undefined || !docRef.current) return;
+		asking.at = undefined;
+		playback.seek(Math.round(at * 1_000_000));
+		const rest = hashWithoutAt(location.hash);
+		if (rest !== location.hash) history.replaceState(history.state, "", rest);
+	}, [asking, playback]);
 
 	useEffect(() => {
 		mirror.start();
 		if (pairedWorkspace) void mirror.refresh();
 		const reopen = () => mirror.reopenIfClosed();
 		window.addEventListener("focus", reopen);
-		const off = onEditorReopened(reopen);
+		const off = onEditorReopened((at) => {
+			reopen();
+			if (at === undefined) return;
+			asking.at = at;
+			seekAsked();
+		});
 		return () => {
 			off();
 			window.removeEventListener("focus", reopen);
 			mirror.stop();
 		};
-	}, [mirror, pairedWorkspace]);
+	}, [mirror, pairedWorkspace, asking, seekAsked]);
 	useEffect(() => {
 		verdicts.start();
 		// every edit the controls send is held back when the daemon already refused it (#1534)
@@ -514,16 +546,19 @@ export function EditorPage({
 		seenRevision.current = revision;
 	}, [revision, exporter]);
 	useEffect(() => {
-		if (view.doc) playback.setDuration(documentDuration(view.doc));
-	}, [view.doc, playback]);
+		if (!view.doc) return;
+		playback.setDuration(documentDuration(view.doc));
+		// after the length: a seek is held to it
+		seekAsked();
+	}, [view.doc, playback, seekAsked]);
 	// a reference that left the document (deleted, an undo) leaves the preview too
 	useEffect(() => {
-		if (view.doc && besideId && !findAsset(view.doc, besideId))
-			together.close();
-	}, [view.doc, besideId, together]);
+		if (!view.doc) return;
+		for (const id of placed) if (!findAsset(view.doc, id)) together.close(id);
+	}, [view.doc, placed, together]);
 	useEffect(() => {
-		if (besideId === null) setPairWidth(null);
-	}, [besideId]);
+		if (placed.length === 0) setBesideDrag(NO_DRAG);
+	}, [placed]);
 	// After an undo, the segments it brought back: the first in time is selected (CapCut식). An undone delete of a main
 	// segment brings its 딸린 조각 back too (a sound may start before it); the main segment is the one selected.
 	const restoreRef = useRef<VideoDocument | null>(null);
@@ -810,15 +845,6 @@ export function EditorPage({
 			(leftShown ? PANES.left.min : 0) + (rightShown ? PANES.right.min : 0),
 		);
 
-	/** 세로's preview column: as dragged, or just wide enough for the picture, or for the two of 같이 보기. */
-	const tallWidth = (shownDoc: VideoDocument, reference?: Asset) => {
-		const ratio = shownDoc.canvas.width / shownDoc.canvas.height;
-		return reference
-			? (pairWidth ??
-					tallPairWidth(gridHeight, ratio, referenceRatio(reference)))
-			: (previewWidth ?? tallPreviewWidth(gridHeight, ratio));
-	};
-
 	const lastUndo = s?.undo?.at(-1);
 	const lastRedo = s?.redo?.at(-1);
 	const doc = pairedWorkspace && view.error ? null : view.doc;
@@ -877,8 +903,26 @@ export function EditorPage({
 		: 0;
 	const references = doc ? referenceAssets(doc).length : 0;
 	const beside = doc
-		? referenceAssets(doc).find((m) => m.id === besideId)
-		: undefined;
+		? placed.flatMap(
+				(id) => referenceAssets(doc).find((m) => m.id === id) ?? [],
+			)
+		: [];
+	const canvasRatio = doc ? doc.canvas.width / doc.canvas.height : 1;
+	// 세로 with a column beside the preview has its full height for them: the video large, two or more references stacked
+	const besideRoom = besideLayout(
+		gridHeight,
+		canvasRatio,
+		beside.map(referenceRatio),
+		beside.length > 1 &&
+			shownArrangement === "tall" &&
+			(leftShown || rightShown),
+	);
+	/** 세로's preview column: as dragged, or just wide enough for the picture, or for all of 같이 보기. */
+	const tallWidth =
+		beside.length === 0
+			? (previewWidth ?? tallPreviewWidth(gridHeight, canvasRatio))
+			: ((besideDrag.count === beside.length ? besideDrag.width : null) ??
+				besideRoom.width);
 	// a frame project opens on 만들기, any other on 미디어; the person's pick wins after that
 	const shown: Tool = panel ?? (framed ? "make" : "media");
 	const categoryOf = (tool: Tool): string | undefined =>
@@ -1369,7 +1413,7 @@ export function EditorPage({
 										...paneVars(),
 										"--left-width": leftWidth ? `${leftWidth}px` : undefined,
 										"--right-width": rightWidth ? `${rightWidth}px` : undefined,
-										"--preview-width": `${tallWidth(doc, beside)}px`,
+										"--preview-width": `${tallWidth}px`,
 									} as CSSProperties
 								}
 								data-testid="editor-drop"
@@ -1608,7 +1652,7 @@ export function EditorPage({
 												editor={editor}
 												playback={playback}
 												together={together}
-												openAnalysisOf={asked?.reference}
+												onAnalyse={onAnalyse}
 											/>
 										</ToolPanel>
 										<ToolPanel tool="cuts" shown={shown}>
@@ -1644,6 +1688,11 @@ export function EditorPage({
 									<Preview
 										pairedPhone={pairedWorkspace}
 										projectId={projectId}
+										documentRevision={
+											view.summary?.revision === undefined
+												? undefined
+												: String(view.summary.revision)
+										}
 										doc={doc}
 										table={view.table}
 										fonts={view.fonts}
@@ -1662,19 +1711,23 @@ export function EditorPage({
 											setGuideAsk({ ...(id ? { id } : {}) });
 										}}
 										beside={
-											beside ? (
-												<BesideReference
-													key={beside.id}
-													projectId={projectId}
-													asset={beside}
-													view={together}
-												/>
-											) : undefined
+											beside.length > 0
+												? {
+														references: (
+															<BesideReferences
+																projectId={projectId}
+																doc={doc}
+																references={beside}
+																playback={playback}
+																view={together}
+															/>
+														),
+														head: <BesideVideoHead view={together} />,
+														vars: besideRoom.vars,
+													}
+												: undefined
 										}
 									/>
-									{beside ? (
-										<BesideBar doc={doc} playback={playback} view={together} />
-									) : null}
 									<Transport
 										playback={playback}
 										fps={doc.canvas.fps}
@@ -1770,7 +1823,11 @@ export function EditorPage({
 										pane={() => previewPane.current}
 										edge="left"
 										limits={previewRange}
-										onSize={beside ? setPairWidth : setPreviewWidth}
+										onSize={(width) =>
+											beside.length > 0
+												? setBesideDrag({ count: beside.length, width })
+												: setPreviewWidth(width)
+										}
 										label="미리보기 너비"
 										testId="preview-resizer"
 									/>

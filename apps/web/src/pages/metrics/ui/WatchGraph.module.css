@@ -1,0 +1,263 @@
+/* 시청 유지: percent left up, seconds across. The heights are lib/watch.ts's (PLOT_HEIGHT, the words and the tip). */
+.graph {
+	position: relative;
+	height: 324px;
+	min-width: 0;
+	margin: 14px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.line {
+	position: absolute;
+	right: 0;
+	left: 42px;
+	border-top: 1px solid var(--line);
+}
+
+/* everyone who started: replays go over it */
+.line[data-base] {
+	border-color: var(--text-3);
+}
+
+.line span {
+	position: absolute;
+	top: 0;
+	left: -42px;
+	width: 36px;
+	transform: translateY(-50%);
+	color: var(--text-2);
+	font-size: 11px;
+	text-align: right;
+}
+
+.plot {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 42px;
+	height: 300px;
+}
+
+.second {
+	position: absolute;
+	bottom: -21px;
+	transform: translateX(-50%);
+	color: var(--text-2);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+/* a phone's edge is nearer than half of the last label */
+[data-phone] .second[data-last] {
+	transform: translateX(-100%);
+}
+
+.strokes {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	/* a line over 150% is cut at the edge */
+	overflow: hidden;
+	pointer-events: none;
+}
+
+/* its own layer: what moves over it does not paint it again */
+.still {
+	will-change: transform;
+}
+
+.strokes path {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+
+.still [data-look="quiet"] {
+	stroke: var(--tone-middle);
+	stroke-width: 1;
+	opacity: 0.4;
+}
+
+.still [data-look="low"] {
+	stroke: var(--tone-low);
+	stroke-width: 1.3;
+	opacity: 0.6;
+}
+
+.still [data-look="high"] {
+	stroke: var(--tone-high);
+	stroke-width: 1.6;
+	opacity: 0.85;
+}
+
+.still [data-look][data-faded] {
+	opacity: 0.1;
+}
+
+.strokes .halo {
+	stroke: var(--bg);
+	stroke-width: 6;
+}
+
+.strokes .usual {
+	stroke: var(--text);
+	stroke-width: 2.5;
+}
+
+.strokes .picked,
+.strokes .over {
+	stroke: var(--text-2);
+	stroke-width: 3;
+}
+
+.strokes .picked[data-look="low"],
+.strokes .over[data-look="low"] {
+	stroke: var(--tone-low);
+}
+
+.strokes .picked[data-look="high"],
+.strokes .over[data-look="high"] {
+	stroke: var(--tone-high);
+}
+
+.word {
+	position: absolute;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 4px;
+	background: var(--bg);
+	color: var(--text);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.word[data-look="quiet"] {
+	color: var(--text-2);
+}
+
+.word[data-look="low"] {
+	color: var(--tone-low);
+}
+
+.word[data-look="high"] {
+	color: var(--tone-high);
+}
+
+.reach {
+	position: absolute;
+	inset: 0;
+}
+
+.surface {
+	position: absolute;
+	inset: 0;
+}
+
+.surface[data-over] {
+	cursor: pointer;
+}
+
+/* a line's button is where its line is at 10 seconds; it is pressed on the surface and seen by its focus */
+.stop {
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	margin: -9px 0 0 -9px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	pointer-events: none;
+}
+
+.stop:focus-visible {
+	z-index: 1;
+	outline: 2px solid var(--accent);
+}
+
+.at {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	border-left: 1px solid var(--fill-5);
+	pointer-events: none;
+}
+
+.dot {
+	position: absolute;
+	width: 9px;
+	height: 9px;
+	margin: -4.5px 0 0 -4.5px;
+	border-radius: 50%;
+	background: var(--text-2);
+	box-shadow: 0 0 0 2px var(--bg);
+	pointer-events: none;
+}
+
+.dot[data-look="low"] {
+	background: var(--tone-low);
+}
+
+.dot[data-look="high"] {
+	background: var(--tone-high);
+}
+
+.tip {
+	position: absolute;
+	z-index: 2;
+	display: flex;
+	box-sizing: border-box;
+	overflow: hidden;
+	max-height: 130px;
+	gap: 9px;
+	padding: 9px 10px;
+	border-radius: 10px;
+	background: var(--raise);
+	box-shadow: var(--shadow-window);
+	font-size: 12px;
+	line-height: 1.5;
+	pointer-events: none;
+}
+
+.tip > div {
+	min-width: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.tip strong,
+.said {
+	display: -webkit-box;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.tip strong {
+	font-weight: 600;
+}
+
+.said {
+	color: var(--text-2);
+}
+
+.tipPicture {
+	flex: none;
+	overflow: hidden;
+	width: 30px;
+	height: 53px;
+	border-radius: 4px;
+	background: var(--fill-2);
+}
+
+.tipPicture img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}

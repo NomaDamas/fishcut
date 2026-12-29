@@ -200,6 +200,11 @@
 	font-size: 15px;
 	overflow-wrap: anywhere;
 }
+.metrics-observations .metrics-removed {
+	margin: 0;
+	color: var(--text-2);
+	word-break: keep-all;
+}
 .metrics-observations dd small {
 	display: block;
 	color: var(--content-secondary);

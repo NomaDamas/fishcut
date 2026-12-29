@@ -78,6 +78,7 @@ import {
 	type Connection,
 	type ConnectTarget,
 	type CopyField,
+	CURVES_NEWEST,
 	channelMetricsRead,
 	clearAppSettings,
 	copyStepLabel,
@@ -108,8 +109,9 @@ import {
 	TIKTOK_DIRECT_PARAMS,
 	templateName,
 	videoOfPost,
+	withNewestCurves,
 } from "@fishcut/core/publishing";
-import { languageOfDocument } from "@fishcut/core/templates";
+import { languageOfDocument, scriptLanguageOf } from "@fishcut/core/templates";
 import { ApiError, apiError, badParams } from "../errors.ts";
 import type { JobType } from "../jobs.ts";
 import { openInBrowser } from "../open-in-browser.ts";
@@ -248,7 +250,7 @@ const noPost = (reference: string) =>
 	);
 
 /** The post of the metrics that `reference` names: its address or its id. */
-function postNamed(
+export function postNamed(
 	publisher: Publisher,
 	openProjects: readonly Pick<Project, "dir" | "id">[],
 	reference: string,
@@ -310,25 +312,39 @@ export function pickedOnScreen(
 }
 
 /**
+ * The folder of the project a post of the metrics was published from; undefined when no record holds one (published
+ * outside Fishcut, or restored without its folder). For a caller that has the post already: finding one builds the whole
+ * metrics model. Only the daemon reads the folder: no answer holds it.
+ */
+export function folderOfPost(
+	publisher: Publisher,
+	post: Pick<ChannelMetricVideo, "channelId" | "platform" | "videoId">,
+): string | undefined {
+	return (
+		publisher.store
+			.records()
+			.findLast(
+				(r) =>
+					r.status === "complete" &&
+					r.channelId === post.channelId &&
+					r.platform === post.platform &&
+					r.postId === post.videoId,
+			)?.project || undefined
+	);
+}
+
+/**
  * The folder of the project that the post `reference` names was published from (#2725: a 새 판 is asked for by post).
- * Only the daemon reads the folder: no answer holds it.
  */
 export function postProjectFolder(
 	publisher: Publisher,
 	openProjects: readonly Pick<Project, "dir" | "id">[],
 	reference: string,
 ): string {
-	const post = postNamed(publisher, openProjects, reference);
-	const folder = publisher.store
-		.records()
-		.findLast(
-			(r) =>
-				r.status === "complete" &&
-				r.channelId === post.channelId &&
-				r.platform === post.platform &&
-				r.postId === post.videoId,
-		)?.project;
-	// published outside Fishcut, or by a record that was restored without its folder
+	const folder = folderOfPost(
+		publisher,
+		postNamed(publisher, openProjects, reference),
+	);
 	if (!folder)
 		throw apiError(
 			409,
@@ -529,17 +545,19 @@ export async function publishingRoute(
 		((rest.length === 1 && rest[0] === "metrics") ||
 			(rest.length === 3 && rest[0] === "metrics" && rest[1] === "channels"))
 	) {
+		const curves = query.get("curves");
+		if (curves !== null && curves !== CURVES_NEWEST)
+			throw badParams(`curves is "${CURVES_NEWEST}"`);
 		publisher.expireStoredData();
 		const model = metricsModel(
 			publisher,
 			openProjects(),
 			thisComputer ? folderGone() : undefined,
 		);
-		if (rest.length === 1) return model as unknown as Json;
 		const id = decodeURIComponent(rest[2] ?? "");
-		const one = channelMetricsRead(model, id);
-		if (!one) throw apiError(404, "no_channel", `no channel "${id}"`);
-		return one as unknown as Json;
+		const asked = rest.length === 1 ? model : channelMetricsRead(model, id);
+		if (!asked) throw apiError(404, "no_channel", `no channel "${id}"`);
+		return (curves ? withNewestCurves(asked) : asked) as unknown as Json;
 	}
 	if (method === "POST" && rest[0] === "apps" && rest.length === 2) {
 		only();
@@ -1283,11 +1301,11 @@ const copyValue = (copy: PublishCopy | undefined, field: CopyField): Json =>
 
 /** Keeps the channel a video goes to (undefined: none) and tells the windows that have the video open. */
 function pickVideoChannel(
-	project: Pick<Project, "dir" | "emit">,
+	project: Pick<Project, "dir" | "doc" | "emit">,
 	store: PublishingStore,
 	id: string | undefined,
 ): void {
-	store.pickVideoChannel(project.dir, id);
+	store.pickVideoChannel(project.dir, id, scriptLanguageOf(project.doc));
 	project.emit("video_channel", { channel: id ?? null });
 }
 
@@ -1297,7 +1315,7 @@ function pickVideoChannel(
  */
 export async function videoChannelRoute(
 	method: string,
-	project: Pick<Project, "dir" | "emit">,
+	project: Pick<Project, "dir" | "doc" | "emit">,
 	body: () => Promise<Body>,
 	store: PublishingStore,
 ): Promise<{ [key: string]: Json }> {
@@ -1315,7 +1333,10 @@ export async function videoChannelRoute(
 				: badParams("channel is a channel id or name, or null for none");
 		pickVideoChannel(project, store, channel?.id);
 	}
-	const { picked, channel, suggested } = store.videoChannel(project.dir);
+	const { picked, channel } = store.videoChannel(project.dir);
+	const suggested = picked
+		? undefined
+		: store.suggestedChannel(scriptLanguageOf(project.doc));
 	return {
 		picked,
 		channel: channel?.id ?? null,

@@ -221,11 +221,9 @@ export function PhoneWorkspace() {
 				return (
 					<PhoneReferences
 						allowed={access.state === "checking" ? undefined : allowed}
-						projects={projects}
 						videos={videos}
 						enter={enter}
 						onBack={phoneBack}
-						onOpen={openVideo}
 					/>
 				);
 			case "metrics":

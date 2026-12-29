@@ -81,7 +81,7 @@ async function inventedMetrics(page: Page, answer: Answer) {
 			body: pictureSvg(new URL(route.request().url()).pathname),
 		}),
 	);
-	await page.route("**/api/publishing/metrics", (route) => {
+	await page.route("**/api/publishing/metrics*", (route) => {
 		reads.count++;
 		return route.fulfill({ json: answer });
 	});

@@ -44,6 +44,7 @@ export function videoMedia(video: HTMLVideoElement): VideoMedia {
 		},
 		pause: () => video.pause(),
 		isPlaying: () => !video.paused && !video.ended,
+		isSeeking: () => video.seeking || next !== undefined,
 		setRate: (rate) => {
 			if (video.playbackRate !== rate) video.playbackRate = rate;
 		},

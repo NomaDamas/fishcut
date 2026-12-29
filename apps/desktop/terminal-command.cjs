@@ -13,6 +13,8 @@
 //     is never used (brew installs there later), and no shell startup file is edited.
 //   - else /usr/local/bin as before: the link is tried as the person, then macOS asks for an administrator password with
 //     `osascript ... with administrator privileges` after a dialog that says so.
+//     `do shell script` answers a syntax error (-2740) only in a shell left over from an earlier macOS login session; from
+//     the app it works. A native helper stood here for that reason once and could not install or remove anything (#2994).
 // It differs from both apps in two ways:
 //   - it never replaces or removes a `fishcut` that is not its own (VS Code runs `ln -sf`, Zed removes the file first).
 //     Its own is a symlink whose target ends in `.app/Contents/Resources/fishcut/bin/fishcut`, wherever that app is and

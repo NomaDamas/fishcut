@@ -1,12 +1,12 @@
 // The videos of 지표 on a phone (#2520): a line each instead of a row, because a table this wide hides its numbers past
 // the edge of a phone. A line opens its video under it, and the orders are the table's columns people sort by.
-import type { UnjudgedVideo } from "@fishcut/core/publishing/metrics-report";
 import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import type { ChannelMetricsRead } from "@/shared/api";
 import { VISIBILITY_LABEL } from "@/shared/lib";
 import { ChevronDownIcon } from "@/shared/ui";
 import { Select } from "@/shared/ui/Select.tsx";
 import { dateLabel, times } from "../lib/numbers.ts";
+import { REMOVED_HINT, removedWords } from "../lib/removed.ts";
 import {
 	COLUMNS,
 	type ColumnId,
@@ -37,8 +37,13 @@ function useReveal(
 	// biome-ignore lint/correctness/useExhaustiveDependencies: only a new pick brings it into view
 	useEffect(() => {
 		if (!reveal) return;
-		box.current?.querySelector('[data-picked="true"]')?.scrollIntoView({
-			block: "center",
+		const line = box.current?.querySelector<HTMLElement>(
+			'[data-picked="true"]',
+		);
+		// a detail as tall as the screen would have its own head cut off in the middle of it
+		const tall = line && line.offsetHeight > window.innerHeight * 0.7;
+		line?.scrollIntoView({
+			block: tall ? "start" : "center",
 			inline: "nearest",
 			behavior: reducedMotion() ? "auto" : "smooth",
 		});
@@ -77,7 +82,8 @@ export function VideoLines({
 	onAll(all: boolean): void;
 	picked: Picked | undefined;
 	onPick(key: string | undefined): void;
-	detail(video: UnjudgedVideo): ReactNode;
+	/** What stands under the picked line. */
+	detail: ReactNode;
 }) {
 	const list = useRef<HTMLUListElement>(null);
 	useReveal(list, picked?.reveal);
@@ -113,6 +119,7 @@ export function VideoLines({
 					const open = picked?.key === row.key;
 					const visibility = video.posts[0]?.visibility;
 					const tone = judged?.tone;
+					const gone = removedWords(video.posts);
 					return (
 						<li
 							key={row.key}
@@ -150,18 +157,21 @@ export function VideoLines({
 												{SERVICE_ICON[place.platform]}
 											</span>
 										))}
-										{dateLabel(video.publishedAt)}
-										{!judged && visibility
-											? `, ${VISIBILITY_LABEL[visibility]}`
-											: ""}
-										{tone === "new" ? ", 새 영상" : ""}
+										<span title={gone ? REMOVED_HINT : undefined}>
+											{dateLabel(video.publishedAt)}
+											{!judged && visibility
+												? `, ${VISIBILITY_LABEL[visibility]}`
+												: ""}
+											{tone === "new" ? ", 새 영상" : ""}
+											{gone ? `, ${gone}` : ""}
+										</span>
 									</small>
 								</span>
 								<ChevronDownIcon size={14} />
 							</button>
 							{open ? (
 								<div className={s.detail} data-testid="metrics-detail">
-									{detail(video)}
+									{detail}
 								</div>
 							) : null}
 						</li>

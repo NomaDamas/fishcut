@@ -564,7 +564,7 @@ describe.skipIf(!mac)("what a turn does", () => {
 		expect(known).toContain("Only the fishcut: skills are used here.");
 	});
 
-	test("ends when Claude Code did something without asking", async () => {
+	test("ends when Claude Code did something without asking, and nothing it said after that stays", async () => {
 		const { at, turn } = await setup();
 		const { error, messages } = await turn(
 			`unasked ${at.project}/script.txt\nsay Went on`,

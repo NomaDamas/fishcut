@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
+import {
+	editorSeconds,
+	editorSecondsOf,
+} from "../../web/src/shared/lib/editor-at.ts";
 
 const {
 	DesktopWindows,
@@ -46,6 +50,7 @@ function registry() {
 	let starts = 0;
 	const revealed: string[] = [];
 	const reopened: Window[] = [];
+	const times: unknown[] = [];
 	const manager = new DesktopWindows(
 		async () => {
 			starts++;
@@ -57,9 +62,12 @@ function registry() {
 			return win;
 		},
 		(_win: Window, id: string) => revealed.push(id),
-		(win: Window) => reopened.push(win),
+		(win: Window, at?: number) => {
+			reopened.push(win);
+			times.push(at);
+		},
 	);
-	return { manager, windows, revealed, reopened, starts: () => starts };
+	return { manager, windows, revealed, reopened, times, starts: () => starts };
 }
 test("concurrent opens share one daemon and one window per project; dashboard and other projects retain their state", async () => {
 	const { manager, windows, starts, revealed, reopened } = registry();
@@ -226,4 +234,44 @@ test("a restarted daemon: every open window loads again from its launch address 
 	// the registry still knows them: no second window for the same project
 	await manager.openEditor("A");
 	expect(windows).toHaveLength(3);
+});
+
+// #2865: a new window reads the second from its address, one already open gets it with the reopen.
+test("a second goes into a new editor window's address and to an open one with the reopen", async () => {
+	const { manager, windows, times } = registry();
+	expect(await manager.openEditor("A", 49.5)).toBe(true);
+	const win = windows[0];
+	if (!win) throw new Error("Missing window");
+	expect(new URL(win.url).hash).toBe("#/p/A?at=49.5");
+	await manager.openEditor("A", 0);
+	await manager.openEditor("A");
+	await manager.openEditor("A", 86_400);
+	expect(times).toEqual([0, undefined, 86_400]);
+	expect(win.loads).toHaveLength(1);
+});
+
+test("a value that is no second opens the editor as none would", async () => {
+	const { manager, windows, times } = registry();
+	const unusable = [-1, Number.NaN, Number.POSITIVE_INFINITY, "5", null];
+	for (const [n, at] of unusable.entries()) {
+		expect(await manager.openEditor(`p${n}`, at)).toBe(true);
+		expect(new URL(windows[n]?.url ?? "").hash).toBe(`#/p/p${n}`);
+		await manager.openEditor(`p${n}`, at);
+	}
+	expect(times).toEqual(unusable.map(() => undefined));
+});
+
+// the upper end is the web page's alone (editor-at.ts): what the desktop passes on past it is read there as no second
+test("a second past the web page's last is passed on and read by it as none", async () => {
+	const { manager, windows, times } = registry();
+	for (const [n, at] of [86_401, 1e300].entries()) {
+		await manager.openEditor(`p${n}`, at);
+		const hash = new URL(windows[n]?.url ?? "").hash;
+		expect(hash).toBe(`#/p/p${n}?at=${at}`);
+		expect(editorSecondsOf(hash)).toBeUndefined();
+		// an open window gets it with the reopen, which the page reads with the same range
+		await manager.openEditor(`p${n}`, at);
+		expect(times.at(-1)).toBe(at);
+		expect(editorSeconds(times.at(-1))).toBeUndefined();
+	}
 });

@@ -35,9 +35,21 @@ export const DATA_SVG: Record<string, { count: number; why: string }> = {
 		count: 1,
 		why: "a post's views over its observations: the opened video's line (#2197)",
 	},
+	"pages/metrics/ui/SmallCurve.tsx": {
+		count: 1,
+		why: "what was left of a video at each second: the small curve of its row (#2865)",
+	},
 	"pages/metrics/ui/VideoTable.tsx": {
 		count: 1,
 		why: "a video's views over its readings: the 추이 line of its row (#2657)",
+	},
+	"pages/metrics/ui/WatchCurve.tsx": {
+		count: 1,
+		why: "what was left of the picked video at each second: the curve of its card (#2865)",
+	},
+	"pages/metrics/ui/WatchGraph.tsx": {
+		count: 1,
+		why: "what was left of each video at each second: the lines of the 시청 유지 graph (#2865)",
 	},
 	"widgets/inspector/ui/SpeedTab.tsx": {
 		count: 2,

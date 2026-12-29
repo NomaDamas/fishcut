@@ -9,3 +9,4 @@ export { closeVideo } from "./model/close-video.ts";
 export * from "./model/open-in-daemon.ts";
 export * from "./model/project-mirror.ts";
 export * from "./model/use-project-list.ts";
+export { useRenderedPoster } from "./model/use-rendered-poster.ts";

@@ -67,7 +67,7 @@ browserTest(
 				try {
 					const page = browser.page;
 					let model = buildPublishingMetricsRead([account], [], {});
-					await page.route("**/api/publishing/metrics", (r) =>
+					await page.route("**/api/publishing/metrics*", (r) =>
 						r.fulfill({ json: model }),
 					);
 					await page.goto(await daemon.launchUrl());

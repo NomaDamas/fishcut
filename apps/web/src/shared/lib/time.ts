@@ -88,6 +88,17 @@ export function minuteText(us: number): string {
 	return `${Math.floor(total / 60)}:${two(total % 60)}`;
 }
 
+/** A video's length as people say it: "13초", "1분 5초". */
+export function lengthLabel(seconds: number): string | null {
+	if (!Number.isFinite(seconds) || seconds <= 0) return null;
+	const total = Math.max(1, Math.round(seconds));
+	const minutes = Math.floor(total / 60);
+	const rest = total % 60;
+	return [minutes && `${minutes}분`, (rest || !minutes) && `${rest}초`]
+		.filter(Boolean)
+		.join(" ");
+}
+
 /**
  * How long ago something happened, for a line that has little room (#2520): "방금", "18분 전", "3시간 전", "어제", "12월
  * 17일", "2025. 11. 23.". A time a little ahead of this device's clock (the Mac's is not the phone's) is "방금". Null when

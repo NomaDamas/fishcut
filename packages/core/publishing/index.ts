@@ -40,5 +40,6 @@ export type {
 export * from "./types.ts";
 export * from "./vault.ts";
 export * from "./video-groups.ts";
+export * from "./watch-curve.ts";
 export * from "./youtube.ts";
 export * from "./youtube-extra.ts";

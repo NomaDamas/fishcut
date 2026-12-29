@@ -10,7 +10,12 @@
 import { bgmFit } from "@fishcut/core/commands";
 import type { VideoDocument } from "@fishcut/core/document";
 import type { VoiceRecord } from "@fishcut/core/providers/voice-record";
-import { type FrameStepId, frameSteps, trackOf } from "@fishcut/core/templates";
+import {
+	type FrameStepId,
+	frameSteps,
+	styleFor,
+	trackOf,
+} from "@fishcut/core/templates";
 import { audioMixProfile } from "@fishcut/core/templates/audio-mix";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ScriptText, useScriptReadings } from "@/entities/reading";
@@ -60,7 +65,6 @@ import {
 	scriptLanguage,
 	scriptText,
 	segmentsOfRole,
-	styleFor,
 	subtitleCommands,
 	subtitlesStale,
 	synthesizeParams,
@@ -84,8 +88,8 @@ export interface ShortStepsProps {
 	projectId: string;
 	doc: VideoDocument;
 	editor: DocumentEditor;
-	/** Goes up when somebody picked the 올릴 채널 of this video elsewhere. */
-	channelRevision?: number;
+	/** Another value when the 올릴 채널 of this video is to be read again. */
+	channelRevision?: string;
 	/** A 시험 듣기 is about to play: the timeline's own sound stops. */
 	onSound?: () => void;
 }
@@ -118,7 +122,7 @@ export function ShortSteps({
 	projectId,
 	doc,
 	editor,
-	channelRevision = 0,
+	channelRevision = "",
 	onSound,
 }: ShortStepsProps) {
 	const frame = frameOf(doc);

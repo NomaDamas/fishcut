@@ -36,6 +36,7 @@ import {
 	placeScratch,
 	scratchPerSize,
 } from "./picture-look.ts";
+import { removeFullyCoveredClips } from "./prerender.ts";
 import { applyWheels } from "./wheels.ts";
 
 export {
@@ -67,7 +68,8 @@ const isPicture = (op: DrawOp): op is PictureOp =>
 
 /** Every picture the plan shows, in draw order: an op's own, then its 모션 블러 samples (other times of the same asset). */
 function shownPictures(plan: FramePlan): PictureRequest[] {
-	return plan.ops.filter(isPicture).flatMap((op) =>
+	const effective = removeFullyCoveredClips(plan).plan;
+	return effective.ops.filter(isPicture).flatMap((op) =>
 		(op.kind === "video"
 			? [op, ...(op.samples ?? [])]
 			: [{ frame: 0, source_us: 0 }]
@@ -608,9 +610,10 @@ export function drawPlan<Image>(
 	lookup: FrameLookup<Image>,
 	options: DrawOptions = {},
 ): void {
+	const effectivePlan = removeFullyCoveredClips(plan).plan;
 	const dx = options.shiftX ?? 0;
 	const ignoreAlpha = options.ignoreAlpha ?? false;
-	const { width: W, height: H } = plan;
+	const { width: W, height: H } = effectivePlan;
 	const pixelScratch = () =>
 		(options.scratch ?? defaultScratch)(W, H) as ScratchCanvas<Image>;
 	const lookScratch = () =>
@@ -618,21 +621,21 @@ export function drawPlan<Image>(
 	ctx.save();
 	ctx.globalAlpha = 1;
 	// a "transparent" background (HEVC 알파 export) clears the last frame's pixels; any other one paints over them
-	if (plan.background === "transparent") ctx.clearRect?.(0, 0, W, H);
+	if (effectivePlan.background === "transparent") ctx.clearRect?.(0, 0, W, H);
 	else {
-		ctx.fillStyle = plan.background;
+		ctx.fillStyle = effectivePlan.background;
 		ctx.fillRect(0, 0, W, H);
 	}
 	ctx.textBaseline = "alphabetic";
-	for (const op of plan.ops) {
+	for (const op of effectivePlan.ops) {
 		if (op.kind === "adjust-layer") {
 			if (op.opacity <= 0) continue;
-			drawAdjustLayer(ctx, plan, op, dx, pixelScratch(), options.luts);
+			drawAdjustLayer(ctx, effectivePlan, op, dx, pixelScratch(), options.luts);
 			continue;
 		}
 		if ((op.kind === "fill" || op.kind === "text") && op.mask) {
 			// 마스크 of a solid or text (over the frame): drawn on the scratch, cut, then onto the frame
-			drawMaskedShape(ctx, op, lookup, plan, dx, lookScratch());
+			drawMaskedShape(ctx, op, lookup, effectivePlan, dx, lookScratch());
 			continue;
 		}
 		const picture = isPicture(op) ? op : undefined;
@@ -640,20 +643,30 @@ export function drawPlan<Image>(
 			// 마스크, 크로마 키, 모션 블러 (with the op's 조정 and 혼합 on the same scratch)
 			const { adjust } = picture;
 			const scratch = lookScratch();
-			drawPictureLook(ctx, picture, lookup, plan, dx, ignoreAlpha, scratch, {
-				filter: adjustFilter(adjust),
-				...(adjust && needsPixels(adjust)
-					? {
-							pixels: (px: PixelData) => adjustPixels(px, adjust, options.luts),
-						}
-					: {}),
-			});
+			drawPictureLook(
+				ctx,
+				picture,
+				lookup,
+				effectivePlan,
+				dx,
+				ignoreAlpha,
+				scratch,
+				{
+					filter: adjustFilter(adjust),
+					...(adjust && needsPixels(adjust)
+						? {
+								pixels: (px: PixelData) =>
+									adjustPixels(px, adjust, options.luts),
+							}
+						: {}),
+				},
+			);
 			continue;
 		}
 		if (picture && needsPixels(picture.adjust)) {
 			drawThroughScratch(
 				ctx,
-				plan,
+				effectivePlan,
 				picture,
 				lookup,
 				dx,

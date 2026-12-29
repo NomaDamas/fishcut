@@ -590,6 +590,34 @@ export function languageOfDocument(doc: VideoDocument): string {
 	return doc.language ?? styleOfDocument(doc)?.language ?? "ko";
 }
 
+/**
+ * The script style the 만들기 steps use: the document's own (`doc.style`, the template card it was made from, when it
+ * fits the document's frame; styleOfDocument) before the frame's default (the registry checks that the default
+ * declares the frame: explainer on fullscreen). A document without a style keeps the frame default.
+ */
+export function styleFor(doc: VideoDocument, frame: Frame): Style | undefined {
+	return (
+		styleOfDocument(doc) ??
+		styleOfDocument({
+			frame: frame.id,
+			style: frame.default_style,
+			template_snapshot: doc.template_snapshot,
+		}) ??
+		findStyle(frame.default_style, frame.id)
+	);
+}
+
+/**
+ * The language of the script as the 만들기 steps read it: the document's own `language`, else the one of the style they
+ * use (`styleFor`). Undefined when the document says neither: a video without a frame was made outside the steps, in
+ * any language, so it is not taken for a Korean one here as `languageOfDocument` does (#2944).
+ */
+export function scriptLanguageOf(doc: VideoDocument): string | undefined {
+	const frame = frameOfDocument(doc);
+	const style = frame ? styleFor(doc, frame) : styleOfDocument(doc);
+	return doc.language ?? style?.language;
+}
+
 /** The text of a frame document's title lines, top first; undefined until every line has one. */
 export function frameTitleText(
 	doc: VideoDocument,

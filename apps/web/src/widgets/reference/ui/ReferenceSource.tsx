@@ -1,15 +1,13 @@
-// Where a downloaded reference came from (#904): the source facts 내려받기 left on the asset's props. A reference put
-// in from a file has none, and nothing is shown.
+// The rest of what a downloaded reference says of where it came from (#904), under its card, which has the title, the
+// channel and the link: the source facts 내려받기 left on the asset's props. A reference put in from a file has none, and
+// nothing is shown.
 import type { Asset } from "@fishcut/core/document";
 
 const ROWS: readonly [string, string][] = [
-	["title", "제목"],
-	["channel", "채널"],
 	["uploader", "올린 사람"],
 	["upload_date", "올린 날"],
 	["view_count", "조회수"],
 	["license", "라이선스"],
-	["source_url", "링크"],
 	["downloaded_with", "내려받은 도구"],
 ];
 

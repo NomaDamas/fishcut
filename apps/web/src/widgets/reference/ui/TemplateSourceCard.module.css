@@ -1,0 +1,26 @@
+/* The source of the video's template while the project does not have that video (#2543) */
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 8px 10px;
+	padding: 10px;
+	border: 1px solid var(--line-2);
+	border-radius: var(--r-sm);
+	font-size: 12px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.card b {
+	font-weight: 600;
+}
+
+.card a {
+	color: var(--text-2);
+}
+
+/* the button's own margins are the panel's; the card has its own */
+.card > div {
+	margin: 0;
+}

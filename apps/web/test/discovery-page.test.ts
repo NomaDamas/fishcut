@@ -1,6 +1,6 @@
 // The reference discovery page's own rules: when the download action shows, when an external observation gets a card
 // line, which search is the latest, what the 임시 후보 tab lists, which picture a card draws (#2150) and which reference of
-// a project is already a candidate's video (#2196). The page in a real window is reference-discovery.e2e.test.ts.
+// a project is already a candidate's video (#2196). A search in a real window is reference-discovery.e2e.test.ts.
 import { expect, test } from "bun:test";
 import {
 	DISCOVERY_IMPORT_PROVIDER,
@@ -11,14 +11,12 @@ import {
 import type { Asset } from "@fishcut/core/document";
 import {
 	cardPicture,
+	downloadable,
 	latestSearch,
 	referenceOfCandidate,
 	temporaryCandidates,
 } from "../src/pages/projects/lib/discovery-views.ts";
-import {
-	downloadable,
-	externalNumbers,
-} from "../src/pages/projects/ui/DiscoveryPage.tsx";
+import { externalNumbers } from "../src/pages/projects/ui/DiscoveryPage.tsx";
 
 test("a candidate whose video is gone (no link) offers no download", () => {
 	// 247f6a2e5 (#1211): a download is offered only for a video with a usable address, regardless of its remaining metadata.

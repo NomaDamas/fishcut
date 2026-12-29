@@ -84,8 +84,33 @@ describe("the channel a video goes to", () => {
 			channel: null,
 			suggested: "ch_ko",
 		});
+		// one in a language no channel was picked for yet is shown none (#2944)
+		const english = join(root, "english");
+		await run([
+			"create",
+			english,
+			...["--frame", "fullscreen", "--style", "hey-claude"],
+		]);
+		expect((await channelOf(english)).suggested).toBeNull();
 		const opened = await run(["open", next, "--channel", "ch_en"]);
 		expect(opened.json.error.code).toBe("usage");
+	});
+
+	test("create --channel with a frame and a style is remembered for the language of the style (#2944)", async () => {
+		const start = async (name: string, ...flags: string[]) => {
+			const dir = join(root, name);
+			const made = await run(["create", dir, ...flags]);
+			expect(made.code, made.stderr + made.stdout).toBe(0);
+			return dir;
+		};
+		const korean = ["--frame", "letterbox", "--style", "dev-demo"];
+		const english = ["--frame", "fullscreen", "--style", "hey-claude"];
+		await start("en-1", ...english, "--channel", "ch_en");
+		await start("ko-1", ...korean, "--channel", "ch_ko");
+		const shownFirst = async (name: string, ...flags: string[]) =>
+			(await channelOf(await start(name, ...flags))).suggested;
+		expect(await shownFirst("en-2", ...english)).toBe("ch_en");
+		expect(await shownFirst("ko-2", ...korean)).toBe("ch_ko");
 	});
 
 	test("a new edition goes where its original goes, a language version to the one that is named", async () => {

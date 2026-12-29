@@ -1,0 +1,569 @@
+/* 레퍼런스 찾기 (#2660): the toolbar, the input and its buttons stay; the wall of cards under them scrolls. */
+.bar {
+	flex-wrap: wrap;
+	row-gap: 4px;
+	/* the line is under the buttons (.head), not under the title */
+	box-shadow: none;
+}
+
+/* the tabs stand right after the title, not at the toolbar's far end */
+.bar .title {
+	flex: none;
+}
+
+/* the segmented controls sit on the toolbar, not on the inspector's inset */
+.bar [role="tablist"] {
+	margin: 0;
+}
+
+.orders {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.head {
+	flex: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-height: 55%;
+	overflow-y: auto;
+	padding: 4px 24px 12px;
+	border-bottom: 1px solid var(--sep, var(--line));
+}
+
+.ask {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: none;
+	min-height: 46px;
+	padding: 0 8px 0 14px;
+	border-radius: 12px;
+	background: var(--fill-2);
+	color: var(--text-3);
+}
+
+.ask:focus-within {
+	outline: 2px solid var(--accent);
+}
+
+.ask input {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	outline: none;
+	font: inherit;
+	color: var(--text);
+}
+
+/* the bar draws the ring; the input's own white band would stand as a box inside it */
+.ask input:focus-visible {
+	outline: 0;
+	box-shadow: none;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	max-width: 100%;
+	padding: 0 13px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.chip:hover:not([aria-disabled="true"], [aria-pressed="true"]) {
+	background: var(--fill-2);
+}
+
+.chip[aria-pressed="true"] {
+	border-color: var(--text);
+	background: var(--text);
+	color: var(--bg);
+	font-weight: 600;
+}
+
+.chip[aria-disabled="true"] {
+	cursor: default;
+	color: var(--text-disabled);
+}
+
+/* a button that does something, not a choice */
+.doing {
+	min-height: 28px;
+	border-radius: var(--r-md);
+	font-size: 12px;
+}
+
+.count {
+	color: var(--text-3);
+}
+
+.chip[aria-pressed="true"] .count {
+	color: inherit;
+	opacity: 0.65;
+}
+
+.services {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.service {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	background: transparent;
+	color: var(--text);
+}
+
+.service:hover:not([aria-pressed="true"]) {
+	background: var(--fill-2);
+}
+
+.service[aria-pressed="true"] {
+	border-color: var(--text);
+	background: var(--text);
+	color: var(--bg);
+}
+
+.country {
+	width: 3.5em;
+	min-height: 28px;
+	border: 0;
+	border-radius: var(--r-md);
+	background: var(--fill-2);
+	color: var(--text);
+	font: inherit;
+	text-align: center;
+}
+
+.line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0;
+	color: var(--text-2);
+	font-size: 12px;
+}
+
+.hint {
+	margin: 0;
+	color: var(--text-3);
+	font-size: 12px;
+}
+
+.alert {
+	margin: 0;
+	color: var(--err);
+	font-size: 12px;
+}
+
+.kept {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--fill-1);
+}
+
+.kept > img {
+	width: 40px;
+	aspect-ratio: 9 / 16;
+	border-radius: 6px;
+	object-fit: cover;
+}
+
+.kept > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.kept strong {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kept p {
+	margin: 4px 0 0;
+	color: var(--text-3);
+	font-size: 12px;
+}
+
+.page {
+	padding: 16px 24px 40px;
+}
+
+.section + .section {
+	margin-top: 32px;
+}
+
+.sectionHead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.sectionHead h2 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.wall {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 24px 14px;
+}
+
+.after {
+	margin-top: 16px;
+}
+
+.more {
+	display: flex;
+	margin: 16px auto 0;
+}
+
+.message {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.message p {
+	margin: 0;
+}
+
+.foot {
+	margin-top: 28px;
+	color: var(--text-3);
+	font-size: 12px;
+}
+
+.foot p {
+	margin: 0 0 6px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.card p {
+	margin: 0;
+}
+
+.poster {
+	position: relative;
+	aspect-ratio: 9 / 16;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--fill-2);
+}
+
+.original {
+	position: absolute;
+	inset: 0;
+	display: block;
+	color: var(--text);
+	text-decoration: none;
+}
+
+a.original:focus-visible {
+	outline-offset: -3px;
+	border-radius: 10px;
+}
+
+.original img,
+.original video {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.noPicture {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	color: var(--text-3);
+	font-size: 12px;
+}
+
+.writing {
+	display: block;
+	padding: 14px 14px 56px;
+}
+
+.writing strong {
+	display: block;
+	margin-bottom: 10px;
+	padding-right: 30px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.writing span {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 9;
+	line-height: 1.6;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+/* over any picture: a dark plate with a white mark, in both themes */
+.keep {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border: 0;
+	border-radius: 9px;
+	background: rgb(0 0 0 / 0.55);
+	color: #fff;
+}
+
+.keep[aria-disabled="true"] {
+	cursor: default;
+	opacity: 0.75;
+}
+
+.card .act {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	left: 8px;
+	justify-content: center;
+	min-height: 34px;
+	/* hidden to the eye only: the keyboard and a screen reader always reach it */
+	opacity: 0;
+	transition: opacity var(--dur) var(--ease);
+}
+
+.card:hover .act,
+.card:focus-within .act,
+.card.lead .act {
+	opacity: 1;
+}
+
+/* the first card shows where the button is; it steps back while another card is pointed at */
+.wall:hover .lead:not(:hover, :focus-within) .act {
+	opacity: 0;
+}
+
+@media (hover: none) {
+	.card .act,
+	.wall:hover .lead:not(:hover, :focus-within) .act {
+		opacity: 1;
+	}
+}
+
+.numbers {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.numbers strong {
+	font-size: 13px;
+}
+
+.numbers small {
+	color: var(--text-3);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.numbers time {
+	margin-left: auto;
+	color: var(--text-3);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.name {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	line-height: 1.4;
+}
+
+.creator,
+.who {
+	overflow: hidden;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--text-3);
+	font: inherit;
+	font-size: 12px;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.who {
+	color: var(--text);
+}
+
+button.creator:hover,
+button.who:hover {
+	color: var(--text);
+	text-decoration: underline;
+}
+
+.memo {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	color: var(--text-2);
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.made {
+	--tone-low: var(--warn);
+	--tone-middle: var(--text-3);
+	--tone-high: var(--accent);
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.made button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 7px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--fill-1);
+	color: var(--text);
+	font: inherit;
+	text-align: left;
+}
+
+.made button:hover:not([aria-disabled="true"]) {
+	background: var(--fill-3);
+}
+
+.made img {
+	flex: none;
+	width: 30px;
+	aspect-ratio: 9 / 16;
+	border-radius: 4px;
+	background: var(--fill-3);
+	object-fit: cover;
+}
+
+.made button > span:last-child {
+	display: block;
+	min-width: 0;
+}
+
+.made small,
+.made strong,
+.madeTitle {
+	display: block;
+}
+
+.made small {
+	color: var(--text-3);
+	font-size: 11px;
+}
+
+.made strong {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.madeTitle {
+	overflow: hidden;
+	font-size: 12px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.tone {
+	flex: none;
+	width: 8px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--tone-middle);
+}
+
+.tone[data-tone="low"] {
+	background: var(--tone-low);
+}
+
+.tone[data-tone="high"] {
+	background: var(--tone-high);
+}
+
+.hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

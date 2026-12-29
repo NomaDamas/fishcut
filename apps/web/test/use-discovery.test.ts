@@ -140,9 +140,7 @@ function fakeDaemon() {
 
 /** A phone on the page, which reads by itself after a press or a long wait alone. */
 function phone(restMs = 600_000) {
-	const hook = runHook(() =>
-		useDiscovery({ readOnly: false, offline: OFFLINE, restMs }),
-	);
+	const hook = runHook(() => useDiscovery({ offline: OFFLINE, restMs }));
 	opened.push(hook);
 	const card = (id: string) => {
 		const { temporary, saved } = hook.now();
@@ -188,7 +186,6 @@ test("an answer opens no sheet that was closed, and takes none that was opened s
 	await settle();
 	expect(now().selected?.id).toBe(B.id);
 	expect(now().notes).toBe("B의 메모");
-	expect(now().message).toBe("");
 
 	// the link that was brought in the meantime is in the saved ones, and its sheet is not put over this one
 	daemon.hold = "import";

@@ -201,6 +201,25 @@ describe("preview audio document scope", () => {
 			audio.dispose();
 		}
 	});
+	test("mobile preload none keeps audio transfers out of the paused document setup", async () => {
+		const requests: string[] = [];
+		install(async (url) => {
+			requests.push(url);
+			return new Response(new Uint8Array(1));
+		});
+		const doc = audioDocument([voice("active"), voice("future", 1_000_000)]);
+		const audio = new AudioPreview((id) => id);
+		try {
+			audio.setDocument(doc, new Planner(doc), 0, "none");
+			await Bun.sleep(0);
+			expect(requests).toEqual([]);
+			await audio.unlock();
+			await audio.readyAt(0, new AbortController().signal);
+			expect(requests).toEqual(["active-pcm"]);
+		} finally {
+			audio.dispose();
+		}
+	});
 	test("the first audible chunk starts while a later clip is still downloading", async () => {
 		const gate = Promise.withResolvers<void>();
 		install(async (url) => {

@@ -134,7 +134,7 @@ async function onRow() {
 		held: Promise.resolve(),
 	};
 	const opened = await session(async (page) => {
-		await page.route("**/api/publishing/metrics", (route) =>
+		await page.route("**/api/publishing/metrics*", (route) =>
 			route.fulfill({ json: model }),
 		);
 		await page.route("**/api/publishing/sync", async (route) => {
@@ -220,7 +220,7 @@ describe("지표 keeps its place", () => {
 		async () => {
 			let ages: number[] = [];
 			const { page, errors, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					route.fulfill({ json: posted(ages) }),
 				);
 				await page.route("**/api/publishing/sync", (route) =>
@@ -272,7 +272,7 @@ describe("지표 keeps its place", () => {
 			const model = metricsFixture();
 			let fails = true;
 			const { page, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					fails
 						? route.fulfill({
 								status: 500,
@@ -331,7 +331,7 @@ describe("지표 keeps its place", () => {
 			const model = metricsFixture();
 			let pressed = false;
 			const { page, errors, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					route.fulfill({ json: model }),
 				);
 				await page.route("**/api/publishing/sync", (route) => {
@@ -425,7 +425,7 @@ describe("지표 keeps its place", () => {
 			let failures = 0;
 			let answers: keyof typeof left | "skipped" | "refused" = "skipped";
 			const { page, errors, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					route.fulfill({ json: model }),
 				);
 				await page.route("**/api/publishing/sync", (route) => {
@@ -678,7 +678,7 @@ describe("지표 keeps its place", () => {
 			let answer = refusal("시험 오류 하나");
 			let held = Promise.resolve();
 			const { page, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", async (route) => {
+				await page.route("**/api/publishing/metrics*", async (route) => {
 					await held;
 					await route.fulfill(answer);
 				});
@@ -726,7 +726,7 @@ describe("지표 keeps its place", () => {
 		const model = metricsFixture();
 		let broken = true;
 		const { page, done } = await session(async (page) => {
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill(broken ? refusal("시험 오류") : { json: model }),
 			);
 			await page.route("**/api/publishing/sync", (route) =>
@@ -758,7 +758,7 @@ describe("지표 keeps its place", () => {
 		async () => {
 			const model = metricsFixture();
 			const { page, errors, done } = await session(async (page) => {
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					route.fulfill({ json: model }),
 				);
 				await page.route("**/api/publishing/sync", (route) =>
@@ -811,7 +811,7 @@ describe("지표 keeps its place", () => {
 			const { page, errors, done } = await session(async (page) => {
 				await page.emulateMedia({ reducedMotion: "reduce" });
 				await page.setViewportSize({ width: 900, height: 800 });
-				await page.route("**/api/publishing/metrics", (route) =>
+				await page.route("**/api/publishing/metrics*", (route) =>
 					route.fulfill({ json: model }),
 				);
 				await page.route("**/api/publishing/sync", (route) =>

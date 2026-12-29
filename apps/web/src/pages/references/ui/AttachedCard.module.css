@@ -1,0 +1,50 @@
+/* The attached post in the AI 작업실 (#2660). A card in a conversation is flat, as a picked video's is. */
+.card {
+	flex: none;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid var(--line);
+	border-radius: var(--r-xl);
+	background: var(--subtle);
+	color: var(--text);
+	font-size: 13px;
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
+}
+.card p {
+	margin: 0;
+}
+.by {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.by strong {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.words {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 5;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+.card .words {
+	margin-top: 6px;
+}
+.numbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	color: var(--text-2);
+	font-size: 12px;
+}
+.card .numbers {
+	margin-top: 8px;
+}
+.numbers a {
+	color: var(--accent);
+}

@@ -1,4 +1,4 @@
-// The rea-video reference model through the real daemon and CLI (#1220; command side of AC-5 `reference-rea-video`).
+// The rea-video reference model through the real daemon and CLI (#1220).
 // A stand-in rea-video (packages/core/providers/test/fake-rea-video.sh, FISHCUT_REA_VIDEO_BIN) analyses the
 // generated 3-second reference: 편집점 notes, the 분석 묶음 in the project, the start-time checks of 전체 분석 and
 // 폰트 식별 (rea-video model only, key, paid confirmation), then 판독 준비 and 판독 반영 on the 분석 묶음 with a
@@ -62,7 +62,6 @@ const bundle = () =>
 	join(project, "analysis", "references", refId, "rea-video");
 
 describe("the rea-video reference model from the CLI", () => {
-	// covers(command): reference-rea-video
 	test("analyze with rea-video leaves 편집점 notes, keeps the 분석 묶음 and says why the transcript is empty", async () => {
 		const job = await analyze({ model: "rea-video-analysis" });
 		expect(job.code, job.stderr).toBe(0);
@@ -89,7 +88,6 @@ describe("the rea-video reference model from the CLI", () => {
 		]);
 	});
 
-	// covers(command): reference-rea-video
 	test("record prints the 분석 기록 of the 분석 묶음: shots, captions from the per-frame OCR, no loudness guesses", async () => {
 		const got = await run(["reference", "record", refId]);
 		expect(got.code, got.stderr).toBe(0);
@@ -122,14 +120,12 @@ describe("the rea-video reference model from the CLI", () => {
 		expect(text.stdout).toContain("3 shots, 1 captions, 0 sfx events");
 	});
 
-	// covers(command): reference-rea-video
 	test("record of an unknown reference or one without a 분석 묶음 says what to run", async () => {
 		const unknown = await run(["reference", "record", "asset_nope"]);
 		expect(unknown.code).toBe(1);
 		expect(unknown.json.error.code).toBe("not_found");
 	});
 
-	// covers(command): reference-rea-video
 	test("전체 분석 adds the transcript; its VLM stays off without a paid confirmation", async () => {
 		const job = await analyze({
 			model: "rea-video-analysis",
@@ -151,7 +147,22 @@ describe("the rea-video reference model from the CLI", () => {
 		expect(last).not.toContain("--no-asr");
 	});
 
-	// covers(command): reference-rea-video
+	test("a paid confirmation allows the VLM for that one run", async () => {
+		const full = { model: "rea-video-analysis", full_analysis: true };
+		const vlm = async (params: object) => {
+			const job = await analyze(params);
+			expect(job.code, job.stderr).toBe(0);
+			return job.json.job.result.analysis.full_analysis.vlm.status;
+		};
+		const flags = () =>
+			readFileSync(log, "utf8").trim().split("\n").at(-1) ?? "";
+		// asked for one, the stand-in still runs none and says "off"
+		expect(await vlm({ ...full, confirm_paid: true })).toBe("off");
+		expect(flags()).toContain(" --vlm");
+		expect(await vlm(full)).toBe("paid_not_allowed");
+		expect(flags()).toContain("--no-vlm");
+	});
+
 	test("the start refuses what cannot run: extras on another model, a font model without its key or without a paid confirmation", async () => {
 		const other = await analyze({ full_analysis: true });
 		expect(other.code).toBe(1);
@@ -200,7 +211,6 @@ describe("the rea-video reference model from the CLI", () => {
 		expect(vlm.json.error.code).toBe("paid_cost_unknown");
 	});
 
-	// covers(command): reference-rea-video
 	test("편집점 조사 stops at its question, the next analysis cuts by the answer, 핵심 순간 찾기 goes on the same way", async () => {
 		const step = async (sub: string, params: object = {}) => {
 			const got = await run([
@@ -280,7 +290,6 @@ describe("the rea-video reference model from the CLI", () => {
 		}
 	});
 
-	// covers(command): reference-rea-video
 	test("판독 준비 writes the review files; 판독 반영 merges them with the reviewer as one --by value", async () => {
 		const analysis = await analyze({ model: "rea-video-analysis" });
 		expect(analysis.code, analysis.stderr).toBe(0);

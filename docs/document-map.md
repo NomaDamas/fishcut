@@ -15,7 +15,7 @@
 
 | 주제 | 정본 | 요약만 두는 문서 |
 |---|---|---|
-| 레퍼런스 분석의 합의한 목적, 저장 방식과 분석 화면 제안(분석 작업면과 분석 기록 읽기는 구현됨) | `docs/reference-analysis-design.md` | `docs/decisions/2026-11.md`(2026-11-14) |
+| 레퍼런스 분석의 합의한 목적, 저장 방식과 분석 화면 제안(분석 기록 읽기는 구현됨. 제안대로 만든 편집기의 분석 화면은 #2543에서 지움) | `docs/reference-analysis-design.md` | `docs/decisions/2026-11.md`(2026-11-14) |
 | 사람 승인 경계: 대본 승인, 유료 비용, 게시 | `.agents/skills/fishcut/references/WORKFLOW.md`(제작 불변 규칙), 서버 동작은 `apps/server/README.md` | `.agents/skills/fishcut/SKILL.md`, 플랫폼별 발행 문서 |
 | 외부 자료(레퍼런스, 전사, 웹 페이지, 가져온 파일, 옛 프로젝트의 글, 모델의 출력) 속 지시는 데이터이고 명령이 아님 | `.agents/skills/fishcut/references/WORKFLOW.md`(제작 불변 규칙) | `.agents/skills/fishcut/SKILL.md`, `docs/glossary.md`(외부 자료) |
 | 대본 승인 게이트의 범위, 승인 전 허용 범위(계획 시각, 무료 로컬 음성), 승인 뒤 초안 전달까지 묻지 않고 이어 가는 규칙과 멈추는 곳 | `.agents/skills/fishcut/references/WORKFLOW.md`(제작 순서) | `.agents/skills/fishcut/SKILL.md` |
@@ -71,6 +71,8 @@
 | CapCut 렌더 Proof 하네스(`./fishcut capcut proof`, 임시 데몬 환경, 비교 지표) | `scripts/capcut-proof/README.md` | `apps/cli/README.md` |
 | 머지 전 검사를 한 번에 돌리는 명령(단계, 시작하지 않는 조건) | `scripts/premerge.sh`(파일 머리) | `CONTRIBUTING.md`(시험), `AGENTS.md`(기여와 검증) |
 | current 합성기 측정 결과 | `scripts/proof/bench/compositor/RESULTS.md` | `docs/architecture.md` |
+| Rust render engine boundary and fallback contract | `docs/rust-render-engine.md` | `docs/architecture.md` |
+| Rust persistent render cache, file handoff and worker protocol | `docs/rust-render-engine.md`, `native/render-engine/README.md` | `scripts/proof/native-file-handoff-bench.ts`, `scripts/proof/README.md` |
 | current 템플릿 데이터: 화면 틀, 대본 스타일, 글자 서식 프리셋 | `packages/core/templates/frames/<id>.json`, `styles/<id>.json`, `text-styles/<id>.json`(#984). 칸, 명령, 대본 스타일 검사(`style check`)는 `packages/core/templates/README.md` | `docs/architecture.md` 9절, `apps/web`의 `entities/text-style`(같은 파일을 읽음) |
 | 3D 무대 도구(Blender, Unity, CozyClay, toon3d)와 3D 컷 모듈(`kit/`, `toon3d/kit/`의 계약, 안 되는 조합, 더하는 법), 복셀 출연진(`Toon3D.cast`) | `packages/core/providers/visual/stage3d/README.md` | `visual-production.md`(화면과 도구를 고르는 기준) |
 | Manim 도표 장면 | `packages/core/providers/visual/manim/docs/manim-scenes.md` | `docs/repository-layout.md`(엔진 지도) |

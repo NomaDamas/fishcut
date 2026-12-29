@@ -132,9 +132,15 @@ afterEach(() => {
 	globalThis.EncodedVideoChunk = realChunk;
 });
 
-async function frames(): Promise<{ stamps: number[]; fed: typeof fed }> {
+async function frames(
+	rangeChunkBytes?: number,
+): Promise<{ stamps: number[]; fed: typeof fed }> {
 	fed = [];
-	const source = await openVideoSource("http://daemon/media/a");
+	const source = await openVideoSource(
+		"http://daemon/media/a",
+		undefined,
+		rangeChunkBytes === undefined ? {} : { rangeChunkBytes },
+	);
 	const stamps: number[] = [];
 	try {
 		// forward, a jump ahead, and a seek back: every kind of request the preview makes
@@ -192,6 +198,28 @@ describe("an mp4 is read by byte range, whatever its size (#1305)", () => {
 	test("no single request is larger than a chunk", async () => {
 		await frames();
 		expect(Math.max(...served.ranges)).toBeLessThanOrEqual(4 * 1024 * 1024);
+	});
+	test("uses the smaller range chunk requested by a mobile preview", async () => {
+		const original = file;
+		const free = Buffer.alloc(128 * 1024);
+		free.writeUInt32BE(free.length);
+		free.write("free", 4);
+		const offset = original.indexOf("mdat") - 4;
+		const index = Buffer.from(original.subarray(0, offset));
+		const stco = index.indexOf("stco");
+		for (let i = 0; i < index.readUInt32BE(stco + 8); i++) {
+			const pos = stco + 12 + i * 4;
+			index.writeUInt32BE(index.readUInt32BE(pos) + free.length, pos);
+		}
+		file = Buffer.concat([index, free, original.subarray(offset)]);
+		try {
+			await frames(1024);
+			expect(served.ranges.length).toBeGreaterThan(1);
+			expect(Math.max(...served.ranges.slice(1))).toBeLessThanOrEqual(1024);
+			expect(served.whole).toBe(0);
+		} finally {
+			file = original;
+		}
 	});
 });
 

@@ -7,6 +7,7 @@ import type {
 } from "@/shared/api";
 import { GAP_LABEL, METRIC_LABEL, type MetricName } from "@/shared/lib";
 import { count, dateLabel } from "../lib/numbers.ts";
+import { REMOVED_HINT } from "../lib/removed.ts";
 import { PostPicture } from "./PostPicture.tsx";
 import { TikTokVideoMetrics } from "./TikTokVideoMetrics.tsx";
 
@@ -121,6 +122,14 @@ export function PostDetail({
 				{inCard?.name === (video.title || video.videoId) ? null : (
 					<h3>{video.title || video.videoId}</h3>
 				)}
+				{video.removed ? (
+					<p
+						className="metrics-removed"
+						data-testid={`metrics-removed-${video.videoId}`}
+					>
+						{REMOVED_HINT}
+					</p>
+				) : null}
 				<div className="metrics-observations-line">
 					{points.length >= 2 ? (
 						<svg

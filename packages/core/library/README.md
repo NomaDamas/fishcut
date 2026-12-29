@@ -23,7 +23,7 @@
 
 애드온 전의 설치(이 클론의 `audio/sfx`, `audio/bgm` 링크와 `audio/.packs/`)도 데몬이 계속 읽지만 애드온이 먼저다. 옮기려면 `./fishcut library install`(검증된 파일 복사) 또는 `./fishcut library link <그 링크가 가리키던 폴더>`를 실행하고, 그 뒤 클론의 링크와 `.packs/`는 지워도 된다. 남겨 두면 빌드 스탬프가 그 파일을 세어 같은 커밋의 앱과 다른 빌드로 보인다(`apps/desktop/README.md`의 `build.json`). 음원을 고치는 관리자 도구(`audio_index.py`, `audio_clap.py`)는 이 클론의 `audio/` 아래 실제 파일에서 동작하므로, 그 작업에는 파일을 클론에 둔다.
 
-오프라인 환경에서는 이 저장소의 [Release](https://github.com/NomaDamas/fishcut-dev/releases/tag/assets-audio-v6)에서 `shorts-assets-audio-v6.tar.gz`를 먼저 받은 뒤 `./fishcut library install --archive <받은 파일>`로 같은 검사를 거쳐 설치할 수 있다. 색인과 묶음 버전이 다르면 설치하지 않는다. 음성, 계정 정보, 원본 `src/`와 프로젝트별 자료는 이 묶음에 들어 있지 않다. 기존 색인의 `license` 표기를 그대로 유지하며, `unknown` 항목은 출처가 확인된 것으로 바꾸지 않는다. 비공개 전달은 영상 게시나 외부 재배포 권리의 확인을 대신하지 않는다.
+오프라인 환경에서는 비공개 개발 저장소의 Release `assets-audio-v6`에서 `shorts-assets-audio-v6.tar.gz`를 먼저 받은 뒤 `./fishcut library install --archive <받은 파일>`로 같은 검사를 거쳐 설치할 수 있다. 색인과 묶음 버전이 다르면 설치하지 않는다. 음성, 계정 정보, 원본 `src/`와 프로젝트별 자료는 이 묶음에 들어 있지 않다. 기존 색인의 `license` 표기를 그대로 유지하며, `unknown` 항목은 출처가 확인된 것으로 바꾸지 않는다. 비공개 전달은 영상 게시나 외부 재배포 권리의 확인을 대신하지 않는다.
 
 공개 export에는 비공개 묶음과 색인이 없다(로컬 효과음 키트도 없다). 그 경우에는 이용 조건을 확인한 효과음 폴더와 BGM 폴더를 각각 색인한다. 원본은 그대로 두고 `audio/` 아래에 사본을 만든다:
 

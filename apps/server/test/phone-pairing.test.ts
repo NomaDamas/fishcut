@@ -771,6 +771,7 @@ test("only a locally enabled workspace device can use project AI and register ve
 			"/api/agent/conversations",
 			`${base}/jobs`,
 			"/api/publishing",
+			"/api/publishing/captions?post=instagram%3Av1",
 			"/api/agent/models/default",
 		])
 			expect((await read(path)).ok).toBe(false);

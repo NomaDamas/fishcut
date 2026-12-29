@@ -282,7 +282,7 @@ browserTest(
 		};
 		let model = buildPublishingMetricsRead([account], [], {});
 		try {
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: model }),
 			);
 			await page.goto(await daemon.launchUrl());
@@ -525,7 +525,7 @@ browserTest(
 		const hint = (id: string) =>
 			page.getByTestId(`metrics-stat-${id}`).getAttribute("title");
 		try {
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: model }),
 			);
 			// each channel was read on another day
@@ -782,7 +782,7 @@ browserTest(
 		let reads = 0;
 		try {
 			await page.clock.install();
-			await page.route("**/api/publishing/metrics", (route) => {
+			await page.route("**/api/publishing/metrics*", (route) => {
 				reads++;
 				return route.fulfill({ json: answer(pictures) });
 			});
@@ -916,7 +916,7 @@ browserTest(
 		);
 		try {
 			await page.emulateMedia({ reducedMotion: "reduce" });
-			await page.route("**/api/publishing/metrics", (route) =>
+			await page.route("**/api/publishing/metrics*", (route) =>
 				route.fulfill({ json: model }),
 			);
 			await page.goto(await daemon.launchUrl());
@@ -1538,9 +1538,12 @@ describe("the 동기화 buttons of the 지표 page", () => {
 				// the toolbar button reads both channels: the fake sees Instagram's list, followers, the one reel's insights and
 				// the account's (four read daily, four weekly)
 				let metricsReads = 0;
+				const curves: (string | null)[] = [];
 				page.on("request", (request) => {
-					if (new URL(request.url()).pathname === "/api/publishing/metrics")
-						metricsReads++;
+					const url = new URL(request.url());
+					if (url.pathname !== "/api/publishing/metrics") return;
+					metricsReads++;
+					curves.push(url.searchParams.get("curves"));
 				});
 				await page.getByTestId("metrics-sync-all").click();
 				const notice = page.getByTestId("metrics-sync-notice");
@@ -1575,6 +1578,8 @@ describe("the 동기화 buttons of the 지표 page", () => {
 				expect(await underNumbers("ig-sync")).toBe(true);
 				// one press reads the metrics once, not once for the state it saw change and once more for the press
 				expect(metricsReads).toBe(1);
+				// the screen draws one curve a video and asks for no more (#2865)
+				expect(curves).toEqual(["newest"]);
 				const body = await page.locator("body").innerText();
 				expect(body).not.toContain(CANARY.ytRefresh);
 				expect(body).not.toContain(CANARY.igPage);

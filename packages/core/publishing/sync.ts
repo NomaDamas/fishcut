@@ -7,8 +7,9 @@
 // `Publisher.syncChannel` joins them: token under the channel lock, reads without it, merge and write in one step.
 //
 // Merge, never overwrite: a stored row (imported from v1 or made by an earlier sync) keeps every key it has, its
-// observations and retention curves stay, and a new observation is appended. A video a complete list no longer names is
-// marked `missing` and stays. A failed read changes only `errors` and `sync.attemptedAt`.
+// observations and retention curves stay, and a new observation is appended. A video the list reaches back past and no
+// longer names is marked `missing` and stays (`listReach`, #2792). A failed read changes only `errors` and
+// `sync.attemptedAt`.
 
 import { defined, truthy } from "../kernel/index.ts";
 import {
@@ -148,8 +149,8 @@ export interface ChannelRead {
 	readonly listedIds: readonly string[];
 	/** The video list was read. False when the service refused the list itself (a missing scope). */
 	readonly videosRead: boolean;
-	/** The list reached the end of the channel's videos, so a stored video it did not name is gone. */
-	readonly complete: boolean;
+	/** A stored video published after this and not named is gone from the channel (ms, `listReach`). */
+	readonly reach: number;
 	readonly followers?: number;
 	/** The channel's other counts the request that gave the followers also gave (#1766). */
 	readonly counts?: Omit<ChannelStat, "fetchedAt" | "followers">;
@@ -161,13 +162,48 @@ export interface ChannelRead {
 
 // ---- readers
 
+/** The posts at each end of a list cut short that say how far it reaches (`listReach`). */
+const REACH_END_POSTS = 5;
+
+/**
+ * Whether a list that has no next page is the whole channel: it holds at least as many posts as the service counts there.
+ * A service can answer with a list that is empty or stops short, and one taken for whole would mark every live post
+ * outside it. Where the service gave no count, a list that holds anything is taken for whole.
+ */
+export const listIsWhole = (
+	noNextPage: boolean,
+	listed: number,
+	counted: number | undefined,
+): boolean => noNextPage && listed >= (counted ?? 1);
+
+/**
+ * How far back a read's list reaches (ms): a post published after this that the list does not name is not on the channel.
+ * `times` are the listed posts' publication times in the service's own order, newest first. A whole list
+ * (`listIsWhole`) reaches everything. One cut short reaches back to the newest of its last `REACH_END_POSTS` posts, not to
+ * its last one: a list may hold a post above the place its time gives it (a pinned one, a trial reel shared later), and
+ * one of those at the end would stretch the reach over live posts. It reaches nothing when a time is missing or the list
+ * runs oldest first.
+ */
+export function listReach(
+	times: readonly (string | undefined)[],
+	whole: boolean,
+): number {
+	if (whole) return Number.NEGATIVE_INFINITY;
+	const at = times.map((time) => Date.parse(time ?? ""));
+	if (at.length === 0 || at.some(Number.isNaN)) return Number.POSITIVE_INFINITY;
+	const front = Math.max(...at.slice(0, REACH_END_POSTS));
+	const end = Math.max(...at.slice(-REACH_END_POSTS));
+	// oldest first: what is cut off is the newest, so no time says what should have been there
+	return front < end ? Number.POSITIVE_INFINITY : end;
+}
+
 /** A read whose list was answered. What the service did not say is left out. */
 const answeredRead = ({
 	insights,
 	followers,
 	counts,
 	...read
-}: Pick<ChannelRead, "videos" | "complete" | "errors"> & {
+}: Pick<ChannelRead, "videos" | "reach" | "errors"> & {
 	listedIds?: readonly string[];
 	insights?: readonly InsightWrite[] | undefined;
 	followers?: number | undefined;
@@ -381,7 +417,11 @@ export async function readYouTube(input: {
 			...defined({ retention: curves.get(v.videoId) }),
 		})),
 		listedIds: uploads.ids,
-		complete: uploads.complete,
+		// only a whole list judges: a place in the uploads is the upload's and `publishedAt` is when the video went public,
+		// so an old private upload made public yesterday can stand past the cut with a new time
+		reach: listIsWhole(uploads.complete, uploads.ids.length, uploads.videoCount)
+			? Number.NEGATIVE_INFINITY
+			: Number.POSITIVE_INFINITY,
 		insights: writes,
 		followers: uploads.subscribers,
 		counts: defined({
@@ -441,7 +481,7 @@ export async function readTikTok(input: {
 				videos: [],
 				listedIds: [],
 				videosRead: false,
-				complete: false,
+				reach: Number.POSITIVE_INFINITY,
 				errors: [syncError("videos", error)],
 			};
 		throw error;
@@ -503,7 +543,14 @@ export async function readTikTok(input: {
 	return answeredRead({
 		videos,
 		insights: business?.insights,
-		complete: list.complete,
+		reach: listReach(
+			list.videos.map((v) => v.createdAt),
+			listIsWhole(
+				list.complete,
+				list.videos.length,
+				account.counts?.videoCount,
+			),
+		),
 		...account,
 		errors,
 	});
@@ -695,7 +742,11 @@ export async function readInstagram(input: {
 				});
 	return answeredRead({
 		videos,
-		complete: list.complete,
+		// the service's order: `videos` is sorted here and would always look newest first
+		reach: listReach(
+			list.items.map((m) => m.timestamp),
+			listIsWhole(list.complete, list.items.length, numbers.counts?.videoCount),
+		),
 		insights: writes,
 		...numbers,
 		errors,
@@ -720,12 +771,21 @@ export function shouldObserve(
 	return now - Date.parse(last.fetchedAt) >= OBSERVE_OLD_EVERY_MS;
 }
 
+/** A post that a publish record of this computer says went out. */
+export interface RecordedPost {
+	readonly postId: string;
+	/** The record's `publishAt`, else when the record was made. */
+	readonly sentAt: string;
+}
+
 export interface MergeContext {
 	readonly channelId: string;
 	readonly platform: Platform;
 	readonly now: number;
 	/** A person started the sync: every video gets an observation. */
 	readonly manual: boolean;
+	/** The channel's published posts a list should name (#2792); those without a row are judged by these. */
+	readonly recorded?: readonly RecordedPost[];
 }
 
 const emptyRow = (channelId: string): ChannelAnalysis => ({
@@ -835,15 +895,33 @@ export function mergeChannelRead(
 		if (v.platform !== ctx.platform) return v;
 		const row = touched.get(v.videoId);
 		if (row) return row;
-		// a complete list that does not name it: gone from the channel (the row and its numbers stay)
-		return read.videosRead &&
-			read.complete &&
-			!named.has(v.videoId) &&
-			!v.missing
+		if (!read.videosRead) return v;
+		// named without an answer of its own (a YouTube id `videos.list` skipped): the post is there
+		if (named.has(v.videoId)) {
+			const { missing, ...there } = v;
+			return missing ? (there as Row) : v;
+		}
+		// inside what the list reaches and not in it: gone from the channel (the row and its numbers stay). Judged now
+		// and stored, because newer posts push this one out of the list later
+		return !v.missing && Date.parse(v.publishedAt) > read.reach
 			? { ...v, missing: true }
 			: v;
 	});
 	for (const [id, row] of touched) if (!stored.has(id)) videos.push(row);
+	// a post that only a publish record has is kept by its id, as it has no row to mark
+	const missingPosts = new Set(base.missingPosts);
+	if (read.videosRead) {
+		for (const post of ctx.recorded ?? []) {
+			const sent = Date.parse(post.sentAt);
+			// a day: a service's list can lag behind a new post
+			if (sent > read.reach && ctx.now - sent >= DAY)
+				missingPosts.add(post.postId);
+		}
+		for (const id of named) missingPosts.delete(id);
+		for (const v of videos)
+			if (v.platform === ctx.platform) missingPosts.delete(v.videoId);
+	}
+	const { missingPosts: _before, ...rest } = base;
 	const sync: ChannelSyncMeta = {
 		...base.sync,
 		attemptedAt: at,
@@ -853,8 +931,9 @@ export function mergeChannelRead(
 	};
 	return {
 		row: {
-			...base,
+			...rest,
 			videos,
+			...(missingPosts.size ? { missingPosts: [...missingPosts] } : {}),
 			// a line is kept when the service gave any number: a YouTube channel that hides its subscribers still gives its
 			// total views and video count, so `followers` is not what decides
 			stats:

@@ -45,6 +45,7 @@ export const METRIC_LABEL: Record<MetricName, string> = {
 	skipRate: "처음 3초 건너뜀",
 	follows: "게시물로 늘어난 팔로워",
 	profileVisits: "프로필 방문",
+	reportedViews: "보고서 조회수",
 };
 
 export const GAP_LABEL: Record<GapReason, string> = {

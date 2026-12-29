@@ -153,9 +153,23 @@ export function mergeAnalysisRow(
 	}
 	const stats = mergeByTime(into?.stats ?? [], from.stats);
 	counts.followersAdded = stats.added;
-	const row: ChannelAnalysis = into
-		? { ...into, videos, stats: stats.merged }
-		: { channelId: to.channelId, videos, stats: stats.merged, errors: [] };
+	// a post with a row is marked by the row, so one that either side brings a row for leaves the list
+	const rowed = new Set(
+		videos.flatMap((v) => (v.platform === to.platform ? [v.videoId] : [])),
+	);
+	const missingPosts = [
+		...new Set([...(into?.missingPosts ?? []), ...(from.missingPosts ?? [])]),
+	].filter((id) => !rowed.has(id));
+	const { missingPosts: _before, ...kept } = into ?? {
+		channelId: to.channelId,
+		errors: [],
+	};
+	const row: ChannelAnalysis = {
+		...kept,
+		videos,
+		stats: stats.merged,
+		...(missingPosts.length ? { missingPosts } : {}),
+	};
 	return { row, counts };
 }
 
@@ -321,8 +335,15 @@ export function readMetricsCopy(text: string, from: string): MetricsCopyPart {
 			checkTimed(r.stats ?? [], "channel_analysis stats", (s) =>
 				typeof s.followers === "number" ? undefined : "has no followers",
 			);
+			const gone = r.missingPosts ?? [];
+			if (
+				!Array.isArray(gone) ||
+				!gone.every((id) => typeof id === "string" && id !== "")
+			)
+				throw bad("the analysis row's missingPosts is not a list of post ids");
 			analysis = {
 				channelId: from,
+				...(gone.length ? { missingPosts: gone as string[] } : {}),
 				videos: r.videos as ChannelAnalysis["videos"],
 				stats: (r.stats ?? []) as ChannelAnalysis["stats"],
 				errors: [],

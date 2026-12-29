@@ -1,0 +1,9 @@
+/* 「영상 분석에서 열기」 and the line under it that says why it is off or what failed (#2543) */
+.open {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 4px 12px 10px;
+	font-size: 12px;
+	line-height: 1.5;
+}

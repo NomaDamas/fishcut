@@ -1,7 +1,8 @@
 // proof: heavy browser
 // 내 메모 under an analysis' 출처 and the views of the videos made from it (#2859), on a real daemon. The memo is the
-// candidate's: saved here it is the one 레퍼런스 찾기 shows, a draft goes both ways, one another window wrote is not
-// written over, and the remote address only reads it. The videos, publish records and numbers are made up.
+// candidate's: saved here it is the one the 보관함 of 레퍼런스 찾기 shows, a draft stays with the analysis, one another
+// window wrote is not written over, and the remote address only reads it. The videos, publish records and numbers are
+// made up.
 import { expect } from "bun:test";
 import { dirname, join } from "node:path";
 import { PublishingStore } from "@fishcut/core/publishing";
@@ -173,19 +174,18 @@ browserTest(
 				creator: "@example_channel",
 			});
 
-			// 3. it is there after a reload, and in the candidate's detail of 레퍼런스 찾기
+			// 3. it is there after a reload, and on the reference's card in the 보관함 of 레퍼런스 찾기
 			await page.reload();
 			await memo.waitFor();
 			expect(await memo.inputValue()).toBe("첫 컷만 따라 하기");
+			await memo.fill("첫 컷만 따라 하기. 음악도");
+			await unsaved.waitFor();
 			await page.getByTestId("nav-references").click();
-			await page.getByTestId("discovery-tab-saved").click();
-			await page.locator(".discovery-card").click();
-			const there = page.getByLabel("후보 메모");
-			expect(await there.inputValue()).toBe("첫 컷만 따라 하기");
-			// a draft written there is the one here
-			await there.fill("첫 컷만 따라 하기. 음악도");
-			await page.getByTestId("discovery-memo-unsaved").waitFor();
-			await page.getByTestId("nav-analysis").click();
+			await page.getByTestId("references-shelf").click();
+			// the card says what is stored, not what is only typed
+			expect(await page.getByTestId("shelf-memo").innerText()).toBe(
+				"내 메모: 첫 컷만 따라 하기",
+			);
 			await page.goto(`${daemon.url}/#/analysis/${project.id}`);
 			await unsaved.waitFor();
 			expect(await memo.inputValue()).toBe("첫 컷만 따라 하기. 음악도");

@@ -1,6 +1,7 @@
-// The state and the requests of 레퍼런스 찾기 (#2717): what the Mac's page (`ui/DiscoveryPage.tsx`) and an allowed phone's
-// (`ui/PhoneDiscovery.tsx`) both do with the daemon's `/api/discover`. Each page draws it its own way, and asks for its
-// card pictures itself. Nothing here reads a dataset, which a phone is refused.
+// The state and the requests of the old 레퍼런스 찾기 (#2717): what the remote address' read-only page
+// (`ui/DiscoveryPage.tsx`) and an allowed phone's (`ui/PhoneDiscovery.tsx`) do with the daemon's `/api/discover`. Each
+// draws it its own way, and the phone asks for its card pictures itself; this Mac's window has its own page
+// (`pages/references`, #2660). Nothing here reads a dataset, which a phone is refused.
 import {
 	type DiscoveryCandidateView as Candidate,
 	INSTAGRAM_HASHTAG_PROVIDER,
@@ -24,13 +25,10 @@ import {
 	savedMemoDraft,
 	writeMemoDraft,
 } from "../lib/memo-drafts.ts";
-import type { ThumbnailsState } from "../lib/picture-requests.ts";
 
 interface Providers {
 	providers: ProviderState[];
 	store_error: { moved_to: string } | null;
-	/** The daemon's queue of card pictures (#2229). */
-	thumbnails?: ThumbnailsState;
 }
 
 /** The two search refusals the screen words itself; the provider state line shows the quota wait. */
@@ -56,19 +54,11 @@ export const candidateRequest = (
 /**
  * The lists of the page: the tabs at its top, one panel under them (#1734, #2196). 찾은 후보 is every candidate that is
  * not saved (glossary 임시 후보: the search results and the imported links, newest first); its "마지막 검색만" chip
- * narrows it to the last search's own candidates (#2150 had that as a tab of its own). 데이터셋 is the posts of an
- * installed reference dataset (#2215): its tab comes after the three, only when one is installed, and not on the
- * remote address.
+ * narrows it to the last search's own candidates (#2150 had that as a tab of its own).
  */
-export type DiscoveryTab = "found" | "saved" | "accounts" | "datasets";
+export type DiscoveryTab = "found" | "saved" | "accounts";
 /** What the 찾은 후보 tab shows: every unsaved candidate, or the last search's candidates only. */
 type FoundScope = "all" | "last";
-
-/** A search another part of the window asks this page to run (the 찾기 창's row); `id` tells two asks apart. */
-export interface ReferenceSearch {
-	query: string;
-	id: number;
-}
 
 /** The provider a platform's search names itself (YouTube: the daemon picks one). */
 const SEARCH_PROVIDERS: { readonly [platform: string]: string } = {
@@ -80,13 +70,6 @@ const SEARCH_PROVIDERS: { readonly [platform: string]: string } = {
 const READ_MS = 1500;
 
 export interface DiscoveryOptions {
-	/** The page only looks: an asked search is not sent. */
-	readOnly: boolean;
-	/** A search to run once, as if typed and sent; `onAskTaken` is told when it has been taken. */
-	asked?: ReferenceSearch | null | undefined;
-	onAskTaken?: (() => void) | undefined;
-	/** The daemon's account of its picture queue, as each providers read has it. It must not change between renders. */
-	onThumbs?: (state: ThumbnailsState | null) => void;
 	/**
 	 * What to say when the Mac cannot be reached, for a page on another device: it stands in place of the browser's own
 	 * words, and goes by itself once a read gets through.
@@ -96,14 +79,7 @@ export interface DiscoveryOptions {
 	restMs?: number;
 }
 
-export function useDiscovery({
-	readOnly,
-	asked = null,
-	onAskTaken,
-	onThumbs,
-	offline,
-	restMs = READ_MS,
-}: DiscoveryOptions) {
+export function useDiscovery({ offline, restMs = READ_MS }: DiscoveryOptions) {
 	const [query, setQuery] = useState("");
 	const [period, setPeriod] = useState("all");
 	const [platform, setPlatform] = useState<Search["platform"]>("youtube");
@@ -117,8 +93,6 @@ export function useDiscovery({
 	const [accounts, setAccounts] = useState<AccountView[]>([]);
 	const [accountId, setAccountId] = useState<string | null>(null);
 	const [accountRows, setAccountRows] = useState<Candidate[]>([]);
-	/** What the last account action did, shown in the accounts panel (the detail sheet may be closed). */
-	const [notice, setNotice] = useState("");
 	const accountRef = useRef<string | null>(null);
 	const [selected, setSelected] = useState<Candidate | null>(null);
 	/** The same for an answer that comes back later: it opens no sheet, and takes none the person has opened since. */
@@ -130,8 +104,6 @@ export function useDiscovery({
 	const [loading, setLoading] = useState(true);
 	/** The lists have been read once: until then their tabs say no number, an unknown one is not 0. */
 	const [counted, setCounted] = useState(false);
-	const [link, setLink] = useState("");
-	const [message, setMessage] = useState("");
 	const active = useRef(true);
 	const restored = useRef(false);
 	/** The reads asked for so far, and whether the newest of them is still on its way. */
@@ -181,7 +153,6 @@ export function useDiscovery({
 			}
 			setProviders(c.providers);
 			setStoreError(c.store_error?.moved_to ?? null);
-			onThumbs?.(c.thumbnails ?? null);
 			// a link import leaves a search record too: it is not the last search (its candidates are in 찾은 후보)
 			const latest = latestSearch(a.searches);
 			if (!restored.current) {
@@ -225,7 +196,7 @@ export function useDiscovery({
 				setLoading(false);
 			}
 		}
-	}, [onThumbs]);
+	}, []);
 	/** What the last request that failed said, on a page that takes it back (`offline`). */
 	const failedRead = useRef<string | null>(null);
 	/** A read no press waits for. */
@@ -307,21 +278,6 @@ export function useDiscovery({
 			setScope("last");
 			await refresh();
 		});
-	// a search the 찾기 창 asked for: put in the field and sent once, as the person would type and send it. The asked
-	// text wins over the last search the page puts back when it opens. The remote address only looks: nothing is sent.
-	const took = useRef<number | null>(null);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: a new ask (its id) is what runs it, once
-	useEffect(() => {
-		if (!asked || took.current === asked.id) return;
-		took.current = asked.id;
-		onAskTaken?.();
-		if (readOnly) return;
-		restored.current = true;
-		setQuery(asked.query);
-		setTab("found");
-		setPlatform("youtube");
-		void start(asked.query, "youtube");
-	}, [asked?.id]);
 	const cancelSearch = () =>
 		perform<true>(async () => {
 			if (!search) return;
@@ -331,7 +287,6 @@ export function useDiscovery({
 	const choose = (c: Candidate) => {
 		setSelected(c);
 		setNotes(readMemoDraft(c.id) ?? c.user_notes);
-		setMessage("");
 	};
 	/** A change in the memo field: kept as the candidate's draft (`memo-drafts.ts`) until it is saved or is what is saved. */
 	const writeNotes = (c: Candidate, text: string) => {
@@ -343,11 +298,7 @@ export function useDiscovery({
 	/** What a save sends of the memo: a list that is out of date does not write its old memo over the saved one. */
 	const unsavedNotes = memoUnsaved ? notes : undefined;
 	/** Saves or releases the candidate. What is typed in the memo while that is on its way stays, as a draft. */
-	const keep = async (
-		c: Candidate,
-		action: "save" | "unsave",
-		words: string,
-	) => {
+	const keep = async (c: Candidate, action: "save" | "unsave") => {
 		const { candidate } = await candidateRequest(c, action, {
 			user_notes: unsavedNotes,
 		});
@@ -355,13 +306,12 @@ export function useDiscovery({
 		if (selectedRef.current?.id !== c.id) return;
 		setSelected(candidate);
 		setNotes((now) => (now === notes ? candidate.user_notes : now));
-		setMessage(words);
 	};
 	/** Saves or releases the candidate with the memo as it is written now (the bookmark in the sheet's head). */
 	const toggleSave = (c: Candidate) =>
 		perform<string>(async (tell) => {
 			const words = c.saved ? "저장 해제함" : "저장함";
-			await keep(c, c.saved ? "unsave" : "save", words);
+			await keep(c, c.saved ? "unsave" : "save");
 			tell(words);
 			await refresh();
 		});
@@ -372,7 +322,7 @@ export function useDiscovery({
 	 */
 	const saveMemo = (c: Candidate) =>
 		perform<string>(async (tell) => {
-			await keep(c, "save", "메모 저장함");
+			await keep(c, "save");
 			tell("메모 저장함");
 			await refresh();
 		});
@@ -391,7 +341,7 @@ export function useDiscovery({
 		setAccountId(null);
 		setAccountRows([]);
 	};
-	const importLink = (metadata: boolean, url = link) =>
+	const importLink = (metadata: boolean, url: string) =>
 		perform<true>(async (tell) => {
 			const at = selectedRef.current?.id;
 			const { candidate } = await request<{ candidate: Candidate }>("import", {
@@ -400,7 +350,6 @@ export function useDiscovery({
 			});
 			await request(`candidates/${candidate.id}/save`, {});
 			tell(true);
-			setLink("");
 			setTab("saved");
 			if (selectedRef.current?.id === at) choose(candidate);
 			await refresh();
@@ -421,7 +370,6 @@ export function useDiscovery({
 					: r.account.platform === "instagram"
 						? "팔로우함 · 새로 고침을 누르면 읽습니다"
 						: "팔로우함 · TikTok은 영상 링크를 직접 가져와 넣습니다";
-			setNotice(words);
 			tell(words);
 			await refresh();
 		});
@@ -435,7 +383,6 @@ export function useDiscovery({
 				a.platform === "tiktok"
 					? "확인함으로 표시"
 					: `새로 고침 · 새 영상 ${r.added}개`;
-			setNotice(words);
 			tell(words);
 			pickAccount(a.id);
 			await refresh();
@@ -444,7 +391,6 @@ export function useDiscovery({
 		perform<string>(async (tell) => {
 			await request(`accounts/${encodeURIComponent(a.id)}/unfollow`, {});
 			if (accountRef.current === a.id) closeAccount();
-			setNotice("팔로우 해제함");
 			tell("팔로우 해제함");
 			await refresh();
 		});
@@ -468,11 +414,8 @@ export function useDiscovery({
 		query,
 		setQuery: own(setQuery),
 		period,
-		setPeriod: own(setPeriod),
 		platform,
 		setPlatform: own(setPlatform),
-		country,
-		setCountry: own(setCountry),
 		tab,
 		setTab,
 		scope,
@@ -484,7 +427,6 @@ export function useDiscovery({
 		accounts,
 		accountId,
 		accountRows,
-		notice,
 		selected,
 		setSelected,
 		notes,
@@ -495,19 +437,11 @@ export function useDiscovery({
 		setError,
 		loading,
 		counted,
-		link,
-		setLink,
-		message,
-		setMessage,
-		/** False once the page is gone. */
-		active,
 		providers,
 		provider,
 		storeError,
 		cannotSearch,
 		look,
-		refresh,
-		perform,
 		start,
 		cancelSearch,
 		choose,

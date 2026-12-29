@@ -17,6 +17,7 @@ import {
 	savedFromCopy,
 	tokenAccount,
 } from "@fishcut/core/publishing";
+import { channelMetricVideos } from "@fishcut/core/publishing/metrics-read";
 import { createEdition } from "../src/edition.ts";
 import type { ApiError } from "../src/errors.ts";
 import type { Project } from "../src/project.ts";
@@ -116,7 +117,100 @@ const get = async (p: Publisher, path: string, local = false) =>
 		local,
 	)) as unknown as PublishingMetricsRead;
 
+describe("GET /api/publishing/metrics?curves=newest (#2865)", () => {
+	const curve = (fetchedAt: string, ratio: number) => ({
+		fetchedAt,
+		points: [{ elapsed: 1, ratio }],
+	});
+	const stored = () => {
+		const p = publisher();
+		p.store.saveChannelAnalysis({
+			version: 1,
+			channels: [
+				{
+					channelId: "yt",
+					videos: [
+						{
+							id: "youtube:short",
+							platform: "youtube",
+							videoId: "short",
+							channelId: "yt",
+							title: "short",
+							publishedAt: AT,
+							seenAt: AT,
+							observations: [],
+							retention: [curve(AT, 0.4), curve(FETCHED, 0.5)],
+						},
+					],
+					stats: [],
+					errors: [],
+				},
+			],
+			unmapped: [],
+		});
+		return p;
+	};
+	const read = async (path: string, query = "") =>
+		(await publishingRoute(
+			"GET",
+			path.split("/").filter(Boolean),
+			async () => ({}),
+			stored(),
+			false,
+			new URLSearchParams(query),
+		)) as unknown as PublishingMetricsRead;
+	const curves = (answer: PublishingMetricsRead) =>
+		answer.channel_analysis?.channels[0]?.videos[0]?.retention;
+	const paths = [
+		"/api/publishing/metrics",
+		"/api/publishing/metrics/channels/yt",
+	];
+
+	test("every stored curve by default, the newest alone when asked", async () => {
+		for (const path of paths) {
+			expect(curves(await read(path))).toEqual([
+				curve(AT, 0.4),
+				curve(FETCHED, 0.5),
+			]);
+			expect(curves(await read(path, "curves=newest"))).toEqual([
+				curve(FETCHED, 0.5),
+			]);
+		}
+	});
+
+	test("another value is refused", async () => {
+		for (const query of ["curves=all", "curves="])
+			for (const path of paths) {
+				const error = await read(path, query).then(
+					() => undefined,
+					(e) => e as ApiError,
+				);
+				expect([error?.status, error?.body.code]).toEqual([400, "bad_params"]);
+			}
+	});
+});
+
 describe("GET /api/publishing/metrics", () => {
+	// #2792: the screen and the CLI read the mark off this answer, so what a sync stored has to be in it
+	test("carries the posts gone from a channel, and they read as `removed`", async () => {
+		const p = publisher();
+		p.store.updateChannelAnalysis("yt", (current) => ({
+			...(current as NonNullable<typeof current>),
+			missingPosts: ["post-pub"],
+		}));
+		const model = await get(p, "/api/publishing/metrics");
+		const [channel] = model.channels;
+		if (!channel) throw new Error("no channel");
+		const posts = channelMetricVideos(
+			channel,
+			model.channel_analysis?.channels[0],
+		);
+		expect(posts.map((post) => [post.videoId, post.removed]).sort()).toEqual([
+			["post-priv", undefined],
+			["post-pub", true],
+		]);
+	});
+
 	test("answers on the port: channels, records and analysis without a disconnected channel's numbers", async () => {
 		const model = await get(publisher(), "/api/publishing/metrics");
 		expect(model.schema).toBe("fishcut-publishing-metrics/1");

@@ -39,7 +39,7 @@ import {
 } from "@/shared/ui";
 import { sortProjects } from "../lib/sort-projects.ts";
 import type { ProjectStarter } from "../lib/start-project.ts";
-import { DiscoveryPage, type ReferenceSearch } from "./DiscoveryPage.tsx";
+import { DiscoveryPage } from "./DiscoveryPage.tsx";
 import {
 	BlueprintPoster,
 	FrameName,
@@ -72,9 +72,6 @@ export interface ProjectsPageProps {
 	/** 모든 영상's filter text; the app keeps it. */
 	filter: string;
 	onFilter(text: string): void;
-	/** A search the 찾기 창 asked 레퍼런스 찾기 to run; the page tells when it has taken it. */
-	referenceSearch?: ReferenceSearch | null;
-	onReferenceSearchTaken?(): void;
 	/** The AI dock (#1956): its toolbar button and its panel, both made by the app so this page does not know Pi. */
 	dock?: { toggle: ReactNode; panel: ReactNode; hero?: ReactNode };
 }
@@ -90,8 +87,6 @@ export function ProjectsPage({
 	onOpenProject,
 	filter,
 	onFilter,
-	referenceSearch,
-	onReferenceSearchTaken,
 	dock,
 }: ProjectsPageProps) {
 	const { clearError } = start;
@@ -151,12 +146,7 @@ export function ProjectsPage({
 						</p>
 					) : null}
 					{view === "references" ? (
-						<DiscoveryPage
-							projects={projects ?? []}
-							onOpen={onOpen}
-							search={referenceSearch ?? null}
-							onSearchTaken={onReferenceSearchTaken}
-						/>
+						<DiscoveryPage />
 					) : view === "home" ? (
 						<StartScreen
 							projects={projects}

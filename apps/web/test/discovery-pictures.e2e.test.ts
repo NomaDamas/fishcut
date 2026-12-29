@@ -13,10 +13,11 @@ import { CLIP_SOURCE } from "./fixture-project.ts";
 
 setDefaultTimeout(180_000);
 
-// The 레퍼런스 찾기 page's candidate pictures and its 찾은 후보 tab in a real window (#2150, #2196), against a real daemon with its
-// own data folder (no key, no network). The links are made up, the covers are generated here, and the one video is the
+// The pictures of kept links on 레퍼런스 찾기 in a real window (#2150, #2660), against a real daemon with its own data
+// folder (no key, no network). The links are made up, the covers are generated here, and the one video is the
 // repository's synthetic clip. An imported Instagram link has no picture unless its import gave a file; a downloaded
-// reference gives its card the clip's first frame; imports that come one after another all stay in the 찾은 후보 tab.
+// reference gives its card the clip's first frame; imports that come one after another all stay in 둘러보기, with
+// nothing pressed on the page.
 const IG = (id: string) => `https://www.instagram.com/reel/${id}/`;
 const TT = "https://www.tiktok.com/@fixture/video/7000000000000000001";
 const YT = "https://www.youtube.com/shorts/aaaaaaaaaaa";
@@ -64,7 +65,7 @@ function png(width: number, height: number, rgb: [number, number, number]) {
 }
 
 browserTest(
-	"candidate pictures and the 찾은 후보 tab: an import's own picture, a downloaded reference's first frame, earlier imports stay",
+	"candidate pictures: an import's own picture, a downloaded reference's first frame, earlier imports stay",
 	async () => {
 		const tmp = mkdtempSync(join(tmpdir(), "discovery-pictures."));
 		const web = await buildWeb(join(tmp, "dist"));
@@ -161,24 +162,18 @@ browserTest(
 								body: JSON.stringify({ project_id: project }),
 							});
 
-							// no search was run: the three links are 임시 후보, all in 찾은 후보 (#2196), and there is no
-							// last search to narrow to
-							await page.getByTestId("discovery-tab-found").click();
-							expect(
-								await page.getByTestId("discovery-scope-last").count(),
-							).toBe(0);
+							// an imported link has no publish day: only the whole period holds it
+							await page.getByTestId("period-all").click();
+							const cards = page.getByTestId("post-card");
 							await until(
-								async () =>
-									(await page.locator(".discovery-card").count()) === 3,
-								"three imported links in the 찾은 후보 tab",
+								async () => (await cards.count()) === 3,
+								"three imported links in 둘러보기",
 							);
-							expect(
-								await page.getByTestId("discovery-tab-found").textContent(),
-							).toBe("찾은 후보 3");
-							const card = (title: string) =>
-								page.locator(".discovery-card").filter({ hasText: title });
+							const card = (title: string) => cards.filter({ hasText: title });
 							// the cover file: an image from the page's own origin that decoded
-							const image = card("그림 있음").locator('[data-picture="image"]');
+							const image = card("그림 있음").locator(
+								'img[data-testid="card-picture"]',
+							);
 							await image.waitFor();
 							expect(await image.getAttribute("src")).toMatch(
 								/^\/api\/discover\/candidates\/.+\/thumbnail\?f=[0-9a-f]{32}\.png$/,
@@ -191,7 +186,9 @@ browserTest(
 								"the cover decoded",
 							);
 							// the downloaded reference: the first frame of its own media, drawn by the page
-							const video = card("받은 자리").locator('[data-picture="video"]');
+							const video = card("받은 자리").locator(
+								'video[data-testid="card-picture"]',
+							);
 							await video.waitFor();
 							expect(await video.getAttribute("src")).toMatch(
 								new RegExp(`^/api/projects/${project}/media/[^/#]+#t=0\\.1$`),
@@ -207,7 +204,7 @@ browserTest(
 							expect(
 								await card("그림 없음").getByText("미리보기 없음").count(),
 							).toBe(1);
-							return "three imports in the 찾은 후보 tab: the cover file as an image, the downloaded reference as its first frame, the bare link as 미리보기 없음";
+							return "three imports in 둘러보기: the cover file as an image, the downloaded reference as its first frame, the bare link as 미리보기 없음";
 						},
 					},
 					{
@@ -218,84 +215,80 @@ browserTest(
 								"그 다음에 가져온 Instagram 릴스",
 								["--thumbnail", cover("cover-2.png", [60, 150, 220])],
 							);
+							const cards = page.getByTestId("post-card");
 							await until(
-								async () =>
-									(await page.locator(".discovery-card").count()) === 4,
+								async () => (await cards.count()) === 4,
 								"the second import joins the first three",
+								15_000,
 							);
-							const titles = await page
-								.locator(".discovery-card strong")
-								.allTextContents();
-							// the newest first, and every earlier one is still there
-							expect(titles).toEqual([
+							for (const title of [
 								"그 다음에 가져온 Instagram 릴스",
 								"내려받은 YouTube 쇼츠 (받은 자리)",
 								"가져온 TikTok 영상 (그림 없음)",
 								"가져온 Instagram 릴스 (그림 있음)",
-							]);
-							await until(
-								async () =>
-									(await page
-										.getByTestId("discovery-tab-found")
-										.textContent()) === "찾은 후보 4",
-								"the tab count",
-							);
-							// an import is not a search: there is still no last search to narrow to
-							expect(
-								await page.getByTestId("discovery-scope-last").count(),
-							).toBe(0);
+							])
+								expect(await cards.filter({ hasText: title }).count()).toBe(1);
 							// every picture is drawn before the step's picture is taken
 							await until(
 								async () =>
 									(await page.evaluate(() =>
 										[
 											...document.querySelectorAll<HTMLElement>(
-												"[data-picture]",
+												'[data-testid="card-picture"]',
 											),
 										].every((el) =>
 											el instanceof HTMLVideoElement
 												? el.videoWidth > 0
-												: el instanceof HTMLImageElement
-													? el.naturalWidth > 0
-													: true,
+												: (el as HTMLImageElement).naturalWidth > 0,
 										),
 									)) === true,
 								"every picture decoded",
 							);
-							return "a second import joined the first three in the 찾은 후보 tab; an import made no last search";
+							return "a second import joined the first three with nothing pressed";
 						},
 					},
 					{
-						id: "saved-and-detail",
+						id: "kept",
 						async run({ page }) {
-							await page.getByTestId("discovery-tab-found").click();
-							await page
-								.locator(".discovery-card")
+							const cards = page.getByTestId("post-card");
+							// a video holds the downloaded one already, so it is in 보관함 and its bookmark has nothing to do
+							const held = cards
 								.filter({ hasText: "받은 자리" })
+								.getByTestId("card-keep");
+							expect(await held.getAttribute("aria-label")).toBe(
+								"이걸로 만든 영상이 있어 보관함에 남습니다",
+							);
+							expect(await held.isDisabled()).toBe(true);
+							await cards
+								.filter({ hasText: "그림 있음" })
+								.getByTestId("card-keep")
 								.click();
-							await page.getByTestId("discovery-save").click();
-							await page.getByText("저장함", { exact: true }).waitFor();
-							await page.getByTestId("discovery-tab-saved").click();
-							const saved = page
-								.locator(".discovery-card")
-								.filter({ hasText: "받은 자리" });
-							const savedFrame = saved.locator('[data-picture="video"]');
+							await page.getByTestId("references-shelf").click();
+							const shelf = page.getByTestId("shelf-card");
+							await until(
+								async () => (await shelf.count()) === 2,
+								"the held one and the kept one",
+							);
+							const savedFrame = shelf.locator(
+								'video[data-testid="card-picture"]',
+							);
 							await savedFrame.waitFor();
 							await until(
 								async () =>
 									(await savedFrame.evaluate(
 										(el: HTMLVideoElement) => el.videoWidth,
 									)) > 0,
-								"the saved card's first frame was decoded",
+								"the held card's first frame was decoded",
 							);
+							const cover = shelf.locator('img[data-testid="card-picture"]');
 							await until(
 								async () =>
-									(await page
-										.getByTestId("discovery-tab-found")
-										.textContent()) === "찾은 후보 3",
-								"a saved candidate leaves the 찾은 후보 count",
+									(await cover.evaluate(
+										(el: HTMLImageElement) => el.naturalWidth,
+									)) === 270,
+								"the kept card's cover was decoded",
 							);
-							return "saving moved the downloaded reference's card to the saved tab, its first frame with it";
+							return "the kept links are in 보관함 with their pictures";
 						},
 					},
 				],

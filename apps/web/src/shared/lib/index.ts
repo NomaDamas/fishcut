@@ -3,7 +3,7 @@ export * from "./build.ts";
 export * from "./cli-hint.ts";
 export * from "./desktop.ts";
 export * from "./drag-cursor.ts";
-export * from "./editor-panel-ask.ts";
+export * from "./editor-at.ts";
 export * from "./error-message.ts";
 export * from "./error-sentences.ts";
 export * from "./keys.ts";

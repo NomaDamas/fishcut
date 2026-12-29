@@ -293,6 +293,7 @@ async function openRangedSource(
 	total: number,
 	prefix: Uint8Array,
 	stacked: boolean,
+	rangeChunkBytes: number | undefined,
 	signal?: AbortSignal,
 ): Promise<WebCodecsSource | undefined> {
 	const fetchRange = async (from: number, to: number) => {
@@ -317,7 +318,9 @@ async function openRangedSource(
 			return undefined;
 		return new WebCodecsSource(
 			track,
-			new RangeReader(fetchRange, total),
+			new RangeReader(fetchRange, total, {
+				...(rangeChunkBytes ? { chunk: rangeChunkBytes } : {}),
+			}),
 			4,
 			stacked,
 			// `/api/projects/<id>/media/<asset id>`
@@ -338,6 +341,7 @@ const PROBE_BYTES = 64 * 1024;
 export async function openVideoSource(
 	url: string,
 	signal?: AbortSignal,
+	options: { rangeChunkBytes?: number } = {},
 ): Promise<PictureSource> {
 	// Read the leading MP4 boxes with the type probe. Most fast-start indexes fit here.
 	const probe = await fetch(url, {
@@ -372,6 +376,7 @@ export async function openVideoSource(
 			total,
 			prefix.length === end + 1 ? prefix : new Uint8Array(),
 			stacked,
+			options.rangeChunkBytes,
 			signal,
 		);
 		if (ranged) return ranged;

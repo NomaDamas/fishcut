@@ -11,6 +11,11 @@ import {
 	lutPaths,
 	pictureKey,
 	pictureRequests,
+	prerenderIdentity,
+	removeFullyCoveredClips,
+	renderBackendForNativePlan,
+	type SolidRasterPlan,
+	solidRasterPlan,
 } from "@fishcut/core/compositor";
 import type { Asset, VideoDocument } from "@fishcut/core/document";
 import {
@@ -42,16 +47,61 @@ export interface DrawnFrame {
 	document: VideoDocument;
 }
 
+export interface RenderCacheKey {
+	document_revision: string;
+	plan_hash: string;
+	frame: number;
+	source_fingerprint: string;
+	font_fingerprint: string;
+	lut_fingerprint: string;
+	clip_fingerprint: string;
+	effect_fingerprint: string;
+	keyframe_fingerprint: string;
+	global_settings_fingerprint: string;
+	coverage_fingerprint: string;
+	draw_width: number;
+	draw_height: number;
+	fps: string;
+	color_mode: string;
+	alpha_mode: string;
+	renderer_version: string;
+	backend: string;
+}
+
+export interface RenderCacheResult {
+	enabled: boolean;
+	status: string;
+	cache_hit: boolean;
+	payload: Uint8Array | null;
+}
+
+/** Whose frames a cache entry holds. It comes with the document: an edit changes it, and the renderer stays. */
+export interface DocumentIdentity {
+	/** Committed project revision. It prevents a cache entry from crossing edits with an unchanged frame plan. */
+	revision: string | undefined;
+	/** Identity of the fonts resolved for this document. */
+	fonts: string;
+}
+
 export interface FrameRendererOptions {
 	canvas: HTMLCanvasElement;
 	/** URL the daemon serves an asset's file at. */
 	mediaUrl(assetId: string): string;
+	/** Optional media byte chunk for remote or mobile previews. Desktop keeps the 4 MiB default. */
+	rangeChunkBytes?: number;
 	/** URL the daemon serves a colour lookup file at (the path is relative to CapCut's User Data folder). */
 	lutUrl?(path: string): string;
 	onDrawn?(frame: DrawnFrame): void;
 	onError?(error: unknown): void;
 	/** A colour lookup the daemon cannot give or that cannot be decoded: its 조각 is drawn without the filter. */
 	onLutMissing?(path: string, reason: string): void;
+	/** Optional daemon-owned cache hook. Chromium drawing remains the fallback when it is absent or unavailable. */
+	renderCache?(request: {
+		op: "reserve" | "publish" | "cancel";
+		key: RenderCacheKey;
+		payload?: Uint8Array;
+	}): Promise<RenderCacheResult>;
+	renderSolid?(plan: SolidRasterPlan): Promise<RenderCacheResult>;
 }
 
 /** Identity of an asset's bytes: a new file under the same id needs a new source. */
@@ -65,9 +115,42 @@ function sourceKey(m: Asset, slot = 0): string {
 	]);
 }
 
+function sourceFingerprint(
+	assets: ReadonlyMap<string, Asset>,
+	ids: readonly string[],
+): string {
+	return JSON.stringify(
+		[...new Set(ids)].sort().map((id) => {
+			const asset = assets.get(id);
+			return [
+				id,
+				asset?.source?.root,
+				asset?.source?.path,
+				asset?.source?.sha256,
+			];
+		}),
+	);
+}
+
+function lutFingerprint(
+	paths: readonly string[],
+	lutUrl?: (path: string) => string,
+): string {
+	return JSON.stringify(
+		[...new Set(paths)].sort().map((path) => [path, lutUrl?.(path) ?? ""]),
+	);
+}
+
 export class FrameRenderer {
 	#planner: Planner | undefined;
 	#fontsReady: Promise<void> | undefined;
+	#identity: DocumentIdentity | undefined;
+	/**
+	 * The daemon keeps no frames, as in every install without a native worker (#2558), or could not be asked. Asking again
+	 * would hold each frame for one more answer, so this renderer draws as if it had no cache (#2973).
+	 */
+	#cacheOff = false;
+	#nativeSolidValidated = new Set<string>();
 	/** Immutable for one document snapshot; draw captures it alongside that snapshot's planner. */
 	#assets: ReadonlyMap<string, Asset> = new Map();
 	#assetDocument: VideoDocument | undefined;
@@ -124,8 +207,10 @@ export class FrameRenderer {
 		doc: VideoDocument,
 		table: TextTable,
 		fontsReady?: Promise<void>,
+		identity?: DocumentIdentity,
 	): void {
 		this.#fontsReady = fontsReady;
+		this.#identity = identity;
 		this.#generation++;
 		this.#cancelWaiters();
 		this.#cancelDraw?.();
@@ -145,6 +230,7 @@ export class FrameRenderer {
 			if (!live.has(entry.base)) this.#retire(key, entry.source);
 		const again = this.#wanted ?? this.#lastDrawn;
 		this.#lastDrawn = undefined;
+		this.#nativeSolidValidated.clear();
 		if (again !== undefined) this.request(again);
 	}
 
@@ -252,7 +338,9 @@ export class FrameRenderer {
 					? Promise.resolve(
 							new ImageSource(url, isCapCutPhoto(m), controller.signal),
 						)
-					: openVideoSource(url, controller.signal);
+					: openVideoSource(url, controller.signal, {
+							rangeChunkBytes: this.options.rangeChunkBytes,
+						});
 			// A failed open is retried on the next frame rather than cached, except a file the daemon does not have
 			// (404): that stays failed until the document's asset changes (a relink gives it a new key), so a missing
 			// clip is not asked for again on every frame of playback.
@@ -348,43 +436,159 @@ export class FrameRenderer {
 			this.#luts.reset();
 		}
 		const assets = this.#assets;
+		const planHash = hashPlan(plan);
+		const framePictures = pictureRequests(plan);
+		// made before anything is waited for: an edit meanwhile brings other files and fonts
+		const cacheKey =
+			this.options.renderCache && !this.#cacheOff
+				? this.#cacheKey(plan, framePictures, document)
+				: undefined;
+		let reservation: RenderCacheResult | undefined;
+		let nativeValidationKey: string | undefined;
+		let nativePayload: Uint8Array | undefined;
+		const { renderSolid } = this.options;
+		if (renderSolid && !this.#cacheOff) {
+			const nativePlan = solidRasterPlan(removeFullyCoveredClips(plan).plan);
+			if (nativePlan) {
+				nativeValidationKey = JSON.stringify(nativePlan);
+				try {
+					const native = await renderSolid(nativePlan);
+					if (!native.enabled) this.#cacheOff = true;
+					if (native.status === "rendered" && native.payload)
+						nativePayload = native.payload;
+				} catch {
+					// Native solid rendering is an optimization. Chromium remains authoritative.
+					this.#cacheOff = true;
+				}
+			}
+		}
+		const renderCache = this.#cacheOff ? undefined : this.options.renderCache;
+		let reservationCancelled = false;
+		let published = false;
+		const cancelReservation = async () => {
+			if (
+				reservationCancelled ||
+				published ||
+				!renderCache ||
+				!cacheKey ||
+				!reservation?.enabled ||
+				reservation.cache_hit ||
+				reservation.status !== "leader"
+			)
+				return;
+			reservationCancelled = true;
+			try {
+				await renderCache({ op: "cancel", key: cacheKey });
+			} catch {
+				// A cache cleanup failure must not break the Chromium frame.
+			}
+		};
+		if (renderCache && cacheKey) {
+			try {
+				reservation = await renderCache({
+					op: "reserve",
+					key: cacheKey,
+				});
+				if (!reservation.enabled) this.#cacheOff = true;
+				if (
+					aborted() ||
+					this.#planner !== planner ||
+					planner.document !== document ||
+					this.#disposed
+				) {
+					await cancelReservation();
+					return undefined;
+				}
+				if (reservation.enabled && reservation.cache_hit) {
+					const payload = reservation.payload;
+					if (payload && this.#putCachedPixels(payload)) {
+						this.#lastDrawn = k;
+						return {
+							frame: k,
+							time_us: plan.time_us,
+							plan_hash: planHash,
+							ms: performance.now() - started,
+							plan,
+							document,
+						};
+					}
+				}
+			} catch {
+				reservation = undefined;
+				this.#cacheOff = true;
+			}
+		}
+		if (
+			nativePayload &&
+			nativeValidationKey &&
+			this.#nativeSolidValidated.has(nativeValidationKey) &&
+			this.#putCachedPixels(nativePayload)
+		) {
+			if (
+				renderCache &&
+				cacheKey &&
+				reservation?.enabled &&
+				!reservation.cache_hit
+			) {
+				try {
+					await renderCache({
+						op: "publish",
+						key: cacheKey,
+						payload: nativePayload,
+					});
+					published = true;
+				} catch {
+					await cancelReservation();
+				}
+			}
+			if (!published) await cancelReservation();
+			this.#lastDrawn = k;
+			return {
+				frame: k,
+				time_us: plan.time_us,
+				plan_hash: planHash,
+				ms: performance.now() - started,
+				plan,
+				document,
+			};
+		}
 		const pictures = new Map<string, Picture>();
 		const used = new Map<PictureSource, number>();
 		const slots = new Map<string, number>();
 		const active = new Set<string>();
 		try {
 			await Promise.all(
-				pictureRequests(plan).map(
-					async ({ source: id, segment, sourceUs: at }) => {
-						const m = assets.get(id);
-						if (!m)
-							throw new Error(`문서에 없는 에셋을 계획이 가리킵니다: ${id}`);
-						const base = sourceKey(m);
-						const slot = m.kind === "image" ? 0 : (slots.get(base) ?? 0);
-						slots.set(base, slot + 1);
-						active.add(sourceKey(m, slot));
-						const pending = this.#source(m, slot);
-						leases.set(sourceKey(m, slot), pending);
-						const source = await pending;
-						if (
-							aborted() ||
-							this.#disposed ||
-							this.#planner !== planner ||
-							planner.document !== document
-						)
-							return;
-						pictures.set(pictureKey(id, segment, at), await source.picture(at));
-						used.set(source, Math.min(used.get(source) ?? at, at));
-					},
-				),
+				framePictures.map(async ({ source: id, segment, sourceUs: at }) => {
+					const m = assets.get(id);
+					if (!m)
+						throw new Error(`문서에 없는 에셋을 계획이 가리킵니다: ${id}`);
+					const base = sourceKey(m);
+					const slot = m.kind === "image" ? 0 : (slots.get(base) ?? 0);
+					slots.set(base, slot + 1);
+					active.add(sourceKey(m, slot));
+					const pending = this.#source(m, slot);
+					leases.set(sourceKey(m, slot), pending);
+					const source = await pending;
+					if (
+						aborted() ||
+						this.#disposed ||
+						this.#planner !== planner ||
+						planner.document !== document
+					)
+						return;
+					pictures.set(pictureKey(id, segment, at), await source.picture(at));
+					used.set(source, Math.min(used.get(source) ?? at, at));
+				}),
 			);
 		} catch (error) {
 			if (
 				this.#planner !== planner ||
 				planner.document !== document ||
 				this.#disposed
-			)
+			) {
+				await cancelReservation();
 				return undefined;
+			}
 			throw error;
 		}
 		if (
@@ -392,8 +596,10 @@ export class FrameRenderer {
 			this.#planner !== planner ||
 			planner.document !== document ||
 			this.#disposed
-		)
+		) {
+			await cancelReservation();
 			return undefined; // the document changed meanwhile
+		}
 		// Decode in parallel with font loading, but never paint fallback glyphs.
 		if (fontsReady) await fontsReady;
 		const tables = new Map<string, Lut3D | undefined>();
@@ -410,19 +616,56 @@ export class FrameRenderer {
 			this.#planner !== planner ||
 			planner.document !== document ||
 			this.#disposed
-		)
+		) {
+			await cancelReservation();
 			return undefined; // the document changed while the tables came in
-		drawPlan<Picture>(
-			this.#ctx,
-			plan,
-			(source, frame, segment, sourceUs) => {
-				const p = pictures.get(pictureKey(source, segment, sourceUs));
-				if (!p)
-					throw new Error(`프레임 ${frame}에 그릴 그림이 없습니다: ${source}`);
-				return p;
-			},
-			{ luts: (p) => tables.get(p) },
-		);
+		}
+		try {
+			drawPlan<Picture>(
+				this.#ctx,
+				plan,
+				(source, frame, segment, sourceUs) => {
+					const p = pictures.get(pictureKey(source, segment, sourceUs));
+					if (!p)
+						throw new Error(
+							`프레임 ${frame}에 그릴 그림이 없습니다: ${source}`,
+						);
+					return p;
+				},
+				{ luts: (p) => tables.get(p) },
+			);
+		} catch (error) {
+			await cancelReservation();
+			throw error;
+		}
+		const publish =
+			renderCache && cacheKey && reservation?.enabled && !reservation.cache_hit
+				? (payload: Uint8Array) =>
+						renderCache({ op: "publish", key: cacheKey, payload })
+				: undefined;
+		// Reading a whole canvas back can cost more than drawing it, so only a frame that is kept or compared is read.
+		const pixels = publish || nativePayload ? this.#pixels() : undefined;
+		let payloadToPublish = pixels;
+		if (nativePayload && nativeValidationKey && pixels) {
+			if (
+				pixels.length === nativePayload.length &&
+				pixels.every((value, index) => value === nativePayload?.[index])
+			) {
+				this.#nativeSolidValidated.add(nativeValidationKey);
+				payloadToPublish = nativePayload;
+			}
+		}
+		if (publish) {
+			try {
+				if (payloadToPublish) {
+					await publish(payloadToPublish);
+					published = true;
+				}
+			} catch {
+				// The native cache is an optimization. A failed publish never invalidates the Chromium frame.
+			}
+		}
+		if (!published) await cancelReservation();
 		for (const [source, at] of used) source.release(at);
 		// Keep the original one-stream cache per asset, but retire no-longer-concurrent slots after drawing.
 		for (const [key, entry] of this.#sources)
@@ -431,11 +674,70 @@ export class FrameRenderer {
 		return {
 			frame: k,
 			time_us: plan.time_us,
-			plan_hash: hashPlan(plan),
+			plan_hash: planHash,
 			ms: performance.now() - started,
 			plan,
 			document,
 		};
+	}
+
+	/** What the daemon keeps the frame under: everything its pixels come from. */
+	#cacheKey(
+		plan: FramePlan,
+		pictures: readonly { source: string }[],
+		document: VideoDocument,
+	): RenderCacheKey {
+		return {
+			document_revision: this.#identity?.revision ?? document.id,
+			plan_hash: hashPlan(removeFullyCoveredClips(plan).plan),
+			frame: plan.frame,
+			source_fingerprint: sourceFingerprint(
+				this.#assets,
+				pictures.map(({ source }) => source),
+			),
+			font_fingerprint: this.#identity?.fonts ?? "none",
+			lut_fingerprint: lutFingerprint(lutPaths(plan), this.options.lutUrl),
+			...prerenderIdentity(plan),
+			draw_width: this.options.canvas.width,
+			draw_height: this.options.canvas.height,
+			fps: `${document.canvas.fps.num}/${document.canvas.fps.den}`,
+			color_mode: "bt709",
+			alpha_mode: "opaque",
+			renderer_version: "web-compositor-v1",
+			// Exact native pixels and Chromium fallback pixels share the same cache contract.
+			// An unvalidated native candidate is never published under a native identity.
+			backend: renderBackendForNativePlan(false),
+		};
+	}
+
+	#pixels(): Uint8Array | undefined {
+		if (!this.#ctx.getImageData) return undefined;
+		try {
+			return new Uint8Array(
+				this.#ctx.getImageData(
+					0,
+					0,
+					this.options.canvas.width,
+					this.options.canvas.height,
+				).data,
+			);
+		} catch {
+			return undefined;
+		}
+	}
+
+	#putCachedPixels(payload: Uint8Array): boolean {
+		const width = this.options.canvas.width;
+		const height = this.options.canvas.height;
+		if (payload.byteLength !== width * height * 4) return false;
+		try {
+			const image = this.#ctx.createImageData(width, height);
+			image.data.set(payload);
+			this.#ctx.putImageData(image, 0, 0);
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	dispose(): void {

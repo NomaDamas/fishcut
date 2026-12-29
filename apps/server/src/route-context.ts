@@ -22,6 +22,7 @@ import type { ChannelSync } from "./publishing/channel-sync.ts";
 import type { PostPictures } from "./publishing/post-pictures.ts";
 import type { PublishScheduler } from "./publishing/publish-schedule.ts";
 import type { ReferenceDiscoveryService } from "./reference-discovery.ts";
+import type { RustRenderWorker } from "./render-engine.ts";
 import type { UserReadingStore } from "./speech/user-readings.ts";
 import type { VoicePresetSamples } from "./speech/voice-preset-samples.ts";
 import type { VoicePresetStore } from "./speech/voice-presets.ts";
@@ -69,6 +70,8 @@ export interface RouteContext {
 	readonly models: () => readonly ModelListing[];
 	readonly folderGrants: FolderGrants;
 	readonly waveforms: WaveformCache;
+	/** Optional daemon-owned Rust frame cache. The browser falls back when absent or unavailable. */
+	readonly renderWorker?: RustRenderWorker;
 	readonly posters?: ProjectPosters;
 	readonly versions?: ProjectVersions;
 	readonly activity: () => DaemonActivity;

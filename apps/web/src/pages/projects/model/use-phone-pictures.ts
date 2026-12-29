@@ -3,13 +3,13 @@
 // (`POST /api/discover/thumbnails`, for an allowed device alone): the answer has the address of a picture that is there,
 // and the Mac fetches the others as it does for its own page.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DiscoverError, unreachable } from "../lib/discover.ts";
 import {
 	createRequester,
 	type PictureAnswer,
 	pauseLine,
 	type ThumbnailsState,
-} from "../lib/picture-requests.ts";
+} from "@/entities/reference";
+import { DiscoverError, unreachable } from "../lib/discover.ts";
 import { request } from "./use-discovery.ts";
 
 /** What the phone knows of a card's picture. Of one that has not been on screen it knows nothing. */

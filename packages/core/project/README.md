@@ -35,6 +35,16 @@
 
 `projectSources(doc)`가 문서만 읽어 프로젝트가 어떤 영상에서 나왔는지 돌려준다(단어장 「영상 출처」, #2541): `template_snapshot.style.source_video`와 `source_url`이 있는 레퍼런스. `videoPage(link)`는 `normalizeDiscoveryUrl`이 아는 영상 페이지의 정본 링크와 영상 id이고(분석 프로젝트는 이 링크만 받는다), `projectSources(doc, hash)`는 그 밖의 https 링크도 레퍼런스 보관함의 `shelfLink`로 다듬어 `link:` id로 낸다(#2905), `referenceIdOfVideo(doc, videoId)`는 그 영상의 첫 레퍼런스다. 제목과 채널은 템플릿 계층의 `sourceLine`(보이지 않는 글자와 제어 문자 없는 한 줄, 200자)을 거친다.
 
+## 게시물의 자막 줄
+
+`captionLines(doc)`는 영상의 어느 초에 어떤 자막이 떠 있었는지 읽는다(`caption-lines.ts`, #2865). 문서만 읽는다.
+
+- 줄은 자막 트랙("자막")의 조각이고 `{start_seconds, end_seconds, text}`를 시작 순으로 낸다. 숨긴 트랙, 끈 조각, 빈 글은 없고 복합 조각 안의 것은 영상의 시각으로 옮긴다. 글은 한 줄로 만든다.
+- 자막 트랙에 글이 없는 문서는 그 밖의 글자 조각 가운데 6초보다 짧은 것을 낸다.
+- 대화에 주는 `pictureWords`와 달리 반복을 빼거나 줄 수나 글자 수를 자르지 않는다. 어느 초든 그 줄을 찾아야 하기 때문이다.
+
+`videoCaptions(doc, 영상 초)`는 게시한 영상 옆에 그 줄을 보여도 되는지 정한다. 문서의 마지막 조각 끝과 영상 길이의 차이가 1.5초 이하일 때만 `{lines, project_seconds}`다(서비스는 길이를 정수 초로 세고 YouTube는 올림한다). 줄의 시각은 영상의 초다. 서비스가 센 길이에 맞춰 곡선의 초를 세므로 문서의 시각에 `영상 길이 / 문서 길이`를 곱한다. `project_seconds`는 문서 길이(초, 소수 둘째 자리)이고 `no_text_segments`에도 싣는다. 아니면 `{none}`이고 길이를 글보다 먼저 차례대로 본다: `post_length_unknown`(영상 길이를 모름), `length_differs`(올린 뒤 문서 길이가 달라져 초가 영상과 맞지 않음), `no_text_segments`(길이는 맞고 낼 줄이 없음). 화면은 길이만 맞으면 자막이 없어도 그 초에서 편집기를 열 수 있어야 하기 때문이다. 프로젝트를 찾지 못한 `not_published_from_a_fishcut_project`와 읽지 못한 `project_unreadable`은 데몬이 붙이며 `PostPictureWords`의 같은 이름과 뜻이 같다.
+
 ## 제작 단계
 
 제작 단계(단어장 "제작 단계", #1609)는 한 프로젝트의 제작이 사람의 승인과 비용이 걸린 명령 앞에서 어디까지 왔는지다. 단계 목록과 관문의 정본은 `stage-rules.json` 하나다: CLI `stage`(`apps/cli/README.md`), 훅 플러그인 `plugins/fishcut-stage-gates`, 시험이 이 파일을 읽는다. 프로젝트 폴더의 `stages.json`은 상태만 갖는다(`schema` `fishcut.stages`, `version` 1, 단계 id마다 `status` `in_progress`나 `done`, 시각, 증거 `{path, sha256}[]`, 승인이면 사람의 말 `quote`나 카드로 승인한 표시 `via`, 묶인 것(게시할 영상 파일에 묶은 초안 승인은 `file` `{path, sha256}`), 앞선 승인 `history[]`). 판정은 순수 함수이고 파일을 읽고 쓰는 일은 CLI(`apps/cli/src/stage.ts`)가 한다. 데몬을 거치지 않고 문서 파일을 읽기만 하므로 영상 문서를 바꾸지 않는다. 단계 승인은 문서 편집의 자동 저장 규칙과 별개다(`docs/architecture.md` 4절): 대본 승인, 유료 비용, 게시처럼 사람이 정하는 제작 경계를(`.agents/skills/fishcut/references/WORKFLOW.md`의 제작 불변 규칙) 파일로 남긴다.
@@ -67,6 +77,7 @@
 |---|---|
 | `bundle-rules.json` | 프로젝트 묶음에 넣는 것과 빼는 것(정본) |
 | `bundle.ts` | `planBundle`, `excludedBy`, `readManifest`, 매니페스트 타입과 상수 |
+| `caption-lines.ts` | `captionLines`, `videoCaptions`(게시물의 자막 줄과 초) |
 | `edition.ts` | `deriveEdition`(새 판의 문서), `editionName`. 폴더 복사는 `apps/server/src/edition.ts`다 |
 | `language-version.ts` | `deriveLanguageVersion`, `spokenSegments`, `languageCheck`, `foreignScripts`, `VERSION_LANGUAGES` |
 | `sources.ts` | `projectSources`, `videoPage`, `referenceIdOfVideo` |

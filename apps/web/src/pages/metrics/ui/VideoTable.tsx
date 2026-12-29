@@ -3,12 +3,17 @@
 // (#2658). Private and unlisted posts are listed as rows of their own with their visibility, without a multiple or a
 // colour.
 import type { UnjudgedVideo } from "@fishcut/core/publishing/metrics-report";
+import type {
+	CurvePoint,
+	WatchCurve,
+} from "@fishcut/core/publishing/watch-curve";
 import { useEffect, useRef, useState } from "react";
 import type { ChannelMetricsRead } from "@/shared/api";
 import { serviceName, VISIBILITY_LABEL } from "@/shared/lib";
 import { ArrowDownIcon, ArrowUpIcon, NextIcon, PrevIcon } from "@/shared/ui";
 import { linePoints } from "../lib/graph.ts";
 import { count, NONE } from "../lib/numbers.ts";
+import { REMOVED_HINT, removedWords } from "../lib/removed.ts";
 import {
 	type Column,
 	type ColumnId,
@@ -23,6 +28,7 @@ import {
 } from "../lib/table.ts";
 import { TONE_WORD, videoName } from "../lib/words.ts";
 import { PostPicture } from "./PostPicture.tsx";
+import { SmallCurve } from "./SmallCurve.tsx";
 import { SERVICE_ICON } from "./service-icons.tsx";
 import s from "./VideoTable.module.css";
 
@@ -33,6 +39,10 @@ export type Picked = {
 	key: string;
 	/** Counts a phone's picks made outside the list, each of which brings the line into view. */
 	reveal: number;
+	/** Picked from outside the page: its whole period is shown, so the video is in it. */
+	whole?: boolean;
+	/** Picked at a second of its line (시청 유지, #2865). Each press is a new one, so the same second counts again. */
+	at?: { readonly second: number } | undefined;
 };
 
 export const reducedMotion = () =>
@@ -91,11 +101,14 @@ export function places(
 	return [...times].map(([id, count]) => {
 		const channel = channels.find((c) => c.id === id);
 		const platform = channel?.platform ?? "youtube";
+		const gone = removedWords(
+			video.posts.filter((post) => post.channelId === id),
+		);
 		return {
 			id,
 			platform,
 			count,
-			say: `${serviceName(platform)} ${channel?.name ?? ""}${count > 1 ? ` ${count}번` : ""}`,
+			say: `${serviceName(platform)} ${channel?.name ?? ""}${count > 1 ? ` ${count}번` : ""}${gone ? ` ${gone}` : ""}`,
 		};
 	});
 }
@@ -168,6 +181,7 @@ function useSideways() {
 export function VideoTable({
 	rows,
 	columns,
+	watch,
 	channels,
 	everywhere,
 	sort,
@@ -179,6 +193,13 @@ export function VideoTable({
 }: {
 	rows: readonly TableRow[];
 	columns: readonly Column[];
+	/** The curves of the rows by their key and the 평소 line, for the 시청 유지 column. */
+	watch?:
+		| {
+				curves: ReadonlyMap<string, WatchCurve>;
+				usual: readonly CurvePoint[];
+		  }
+		| undefined;
 	channels: readonly ChannelMetricsRead[];
 	/** Every channel: a column some services do not give names those that do. */
 	everywhere: boolean;
@@ -212,7 +233,7 @@ export function VideoTable({
 				}
 				title={hint || undefined}
 			>
-				{id === "trail" ? (
+				{id === "trail" || id === "curve" ? (
 					label
 				) : (
 					<button
@@ -271,6 +292,7 @@ export function VideoTable({
 								const open = picked?.key === row.key;
 								const id = video.posts[0]?.videoId;
 								const visibility = video.posts[0]?.visibility;
+								const gone = removedWords(video.posts);
 								const toggle = () => onPick(open ? undefined : row.key);
 								return (
 									// the title button in the row does the same for the keyboard
@@ -319,6 +341,7 @@ export function VideoTable({
 														{!judged && visibility ? (
 															<em>{VISIBILITY_LABEL[visibility]}</em>
 														) : null}
+														{gone ? <em title={REMOVED_HINT}>{gone}</em> : null}
 													</span>
 												</span>
 											</span>
@@ -326,6 +349,7 @@ export function VideoTable({
 										{columns.map((column) => {
 											const weak = cellWeak(column.id, row);
 											const tone = judged?.tone;
+											const curve = watch?.curves.get(row.key);
 											const chip =
 												column.id !== "multiple"
 													? undefined
@@ -350,6 +374,16 @@ export function VideoTable({
 													) : null}
 													{column.id === "trail" ? (
 														<Trail video={video} />
+													) : column.id === "curve" ? (
+														watch && curve ? (
+															<SmallCurve
+																curve={curve}
+																usual={watch.usual}
+																tone={tone}
+															/>
+														) : (
+															NONE
+														)
 													) : (
 														<span data-weak={weak || undefined}>
 															{cellText(column.id, row)}

@@ -129,7 +129,9 @@ export class InstagramHashtagProvider implements DiscoveryProvider {
 		try {
 			const result = await this.reader.read(tag, signal);
 			signal.throwIfAborted();
-			const days = { all: 0, week: 7, month: 30, year: 365 }[request.period];
+			const days = { all: 0, week: 7, month: 30, quarter: 90, year: 365 }[
+				request.period
+			];
 			const since = Date.now() - days * 86400000;
 			const candidates = result.candidates
 				.filter(

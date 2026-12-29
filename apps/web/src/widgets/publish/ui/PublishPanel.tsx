@@ -87,13 +87,13 @@ interface Review {
 export function PublishPanel({
 	projectId,
 	exportId,
-	channelRevision = 0,
+	channelRevision = "",
 	narration,
 }: {
 	projectId: string;
 	exportId?: string | null;
-	/** Goes up when somebody picked the 올릴 채널 of this video elsewhere. */
-	channelRevision?: number;
+	/** Another value when the 올릴 채널 of this video is to be read again. */
+	channelRevision?: string;
 	/** Undefined for a video without a narration track. */
 	narration?: PublishNarration | undefined;
 }) {

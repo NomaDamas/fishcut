@@ -1,5 +1,5 @@
 // 내 메모 written in the 후보 상세 but not saved yet (#2420). The memo is saved by its button only, so the typed text is
-// kept per candidate on this device (a view setting, like `widgets/reference/lib/analysis-choice.ts`): it comes back
+// kept per candidate on this device (a view setting): it comes back
 // when another candidate is chosen, the page is left, or the window is closed and opened again. It is not document or
 // candidate data. Saving the candidate with the memo (the button, the bookmark, 가져가 분석) takes the draft away.
 import { readViewSetting, writeViewSetting } from "@/shared/lib";

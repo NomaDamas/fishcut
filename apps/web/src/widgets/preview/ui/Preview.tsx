@@ -46,6 +46,7 @@ import type { Selection } from "@/features/select-segment";
 import { daemon, type FontInfo } from "@/shared/api";
 import {
 	errorMessage,
+	onThisMac,
 	useStore,
 	useStoreValue,
 	useWorkspacePaneVisible,
@@ -76,6 +77,7 @@ import { Rulers } from "./Rulers.tsx";
 
 export interface PreviewProps {
 	projectId: string;
+	documentRevision?: string;
 	doc: VideoDocument;
 	table: TextTable;
 	fonts: FontInfo[];
@@ -96,12 +98,30 @@ export interface PreviewProps {
 	onOpenSettings?(): void;
 	/** Opens the 격자 and 안내선 fields of the 속성 panel, on one line when it is named (#2595). */
 	onOpenGuides?(id?: string): void;
-	/** 같이 보기 (#2543): what stands left of the picture, the two sharing the room in halves. */
-	beside?: ReactNode;
+	/** 같이 보기 (#2543, #2991): what shares the room with the picture. */
+	beside?: PreviewBeside | undefined;
+}
+
+export interface PreviewBeside {
+	/** What stands left of the picture. */
+	references: ReactNode;
+	/** The line over the picture. */
+	head: ReactNode;
+	/** The custom properties the stylesheets of both read (pages/editor/lib/panes.ts `besideLayout`). */
+	vars: Record<string, string>;
+}
+
+function previewFontFingerprint(fonts: readonly FontInfo[]): string {
+	return JSON.stringify(
+		fonts
+			.map(({ family, weight, url }) => [family, weight, url])
+			.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+	);
 }
 
 export function Preview({
 	projectId,
+	documentRevision,
 	doc,
 	table,
 	fonts,
@@ -138,6 +158,9 @@ export function Preview({
 	// value the attribute takes once it does
 	const docRef = useRef(doc);
 	docRef.current = doc;
+	// read where the document is handed over: a revision alone is no reason to build the renderer or the sound anew
+	const revisionRef = useRef(documentRevision);
+	revisionRef.current = documentRevision;
 	const wantedBoxes = useRef<SegmentBox[]>([]);
 	const boxesRendering = useRef(false);
 	const boxesPlan = useRef("");
@@ -162,6 +185,17 @@ export function Preview({
 		const renderer = new FrameRenderer({
 			canvas,
 			mediaUrl: (id) => daemon.mediaUrl(projectId, id),
+			// A phone should not wait for a 4 MiB range when its first frame needs only a small sample.
+			...(pairedPhone || viewOnly ? { rangeChunkBytes: 1_024 * 1_024 } : {}),
+			// The render-cache endpoint is local-only. The remote address, paired and view-only pages keep the
+			// Chromium path and must not send a write-like request to the remote allowlist.
+			...(!pairedPhone && !viewOnly && onThisMac(location)
+				? {
+						renderCache: (request: Parameters<typeof daemon.renderCache>[0]) =>
+							daemon.renderCache(request),
+						renderSolid: (plan) => daemon.renderSolid(plan),
+					}
+				: {}),
 			lutUrl: (path) =>
 				pairedPhone || path.startsWith("luts/")
 					? daemon.projectLutUrl(projectId, path)
@@ -267,7 +301,7 @@ export function Preview({
 			rendererRef.current = null;
 			audioRef.current = null;
 		};
-	}, [projectId, playback, pairedPhone]);
+	}, [projectId, playback, pairedPhone, viewOnly]);
 
 	// the area is what the browser puts on the screen; leaving the editor takes it back
 	useEffect(() => {
@@ -380,11 +414,19 @@ export function Preview({
 			if (!r || revision.signal.aborted) return Promise.resolve();
 			const fontsReady = loadFonts(fonts, revision.signal);
 			const prepareMedia = async () => {
-				r.setDocument(doc, table, fontsReady);
+				r.setDocument(doc, table, fontsReady, {
+					revision: revisionRef.current,
+					fonts: previewFontFingerprint(fonts),
+				});
 				r.request(r.frameAt(shownTime(playback.state)));
 				const audio = audioRef.current;
 				if (audio && r.planner) {
-					audio.setDocument(doc, r.planner, playback.state.time_us);
+					audio.setDocument(
+						doc,
+						r.planner,
+						playback.state.time_us,
+						pairedPhone || viewOnly ? "none" : "all",
+					);
 					if (playback.state.playing)
 						void audio.play(
 							playback.state.time_us,
@@ -409,7 +451,7 @@ export function Preview({
 		return () => {
 			revision.abort();
 		};
-	}, [doc, table, fonts, playback, card]);
+	}, [doc, table, fonts, playback, card, pairedPhone, viewOnly]);
 
 	const { width, height } = doc.canvas;
 	// 29.97, not 29.97002997002997: the head has 보기 beside this line, also in a narrow column
@@ -485,10 +527,14 @@ export function Preview({
 				) : null}
 			</div>
 			{/* the same elements with and without `beside`: the canvas, its renderer and the full-screen area stay */}
-			<div className={styles.pair} data-beside={beside ? "" : undefined}>
-				{beside ?? null}
+			<div
+				className={styles.pair}
+				data-beside={beside ? "" : undefined}
+				style={beside?.vars as CSSProperties | undefined}
+			>
+				{beside?.references ?? null}
 				<div className={styles.mine}>
-					{beside ? <b className={styles.side}>내 영상</b> : null}
+					{beside?.head ?? null}
 					<div
 						ref={areaRef}
 						className={`preview-area ${styles.area}`}
